@@ -1,7 +1,13 @@
+import puppeteer from "puppeteer";
+
 import { Competition } from "../types/Competition";
 
-// https://www.cmas.org/freediving/calendar.html
+export const scraper = async (competitions: Competition[]) => {
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+  await page.goto("https://www.cmas.org/freediving/calendar.html");
 
-export const scraper = async (): Promise<Competition[]> => {
-  return [];
+  //
+
+  await browser.close();
 };
