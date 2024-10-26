@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "prepare": "husky",
+    "send:whatsapp": "bun run scripts/send-whatsapp.ts",
     "scrape:aida": "bun run scripts/scrape.ts aida",
     "scrape:cmas": "bun run scripts/scrape.ts cmas",
     "scrape": "bun run scripts/scrape.ts",
