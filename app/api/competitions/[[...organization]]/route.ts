@@ -5,11 +5,17 @@
  * - /api/competitions - returns all competitions
  * - /api/competitions/aida - returns AIDA competitions
  * - /api/competitions/cmas - returns CMAS competitions
+ *
+ * Caching:
+ * - Results are cached for 1 hour
+ * - Cache is revalidated when expired
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { scrapeCompetitions } from "@/scrapers";
 import { type CompetitionOrganization } from "@/types/Competition";
+
+const CACHE_MAX_AGE = 3600; // 1 hour in seconds
 
 export async function GET(
   request: NextRequest,
@@ -21,7 +27,17 @@ export async function GET(
       params.organization?.[0]?.toUpperCase() as CompetitionOrganization;
 
     const competitions = await scrapeCompetitions(organization);
-    return NextResponse.json({ competitions });
+
+    // Create response with cache headers
+    const response = NextResponse.json({ competitions });
+
+    // Set cache control headers
+    response.headers.set(
+      "Cache-Control",
+      `s-maxage=${CACHE_MAX_AGE}, stale-while-revalidate`
+    );
+
+    return response;
   } catch (error) {
     console.error("Scraping error:", error);
     return NextResponse.json(
