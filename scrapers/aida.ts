@@ -36,7 +36,7 @@ export const scraper = async (competitions: Competition[]) => {
     const event_type = await event.$(".eventcalendar__events__single__type");
     const typeText =
       (await event_type?.evaluate((el) => el.textContent)) || "<no type>";
-    let type: CompetitionType = CompetitionTypeSchema.enum.ALL;
+    let type: CompetitionType = CompetitionTypeSchema.enum.MIXED;
     if (typeText.toUpperCase().includes("POOL"))
       type = CompetitionTypeSchema.enum.POOL;
     if (typeText.toUpperCase().includes("DEPTH"))
@@ -53,13 +53,19 @@ export const scraper = async (competitions: Competition[]) => {
         ?.split("\n")[2]
         ?.trim() || "<no location>";
 
+    const dates = await event.$$(".eventcalendar__events__single__country"); // note: the word "country" is a misnomer here but it is what's in the html
+    const startDate =
+      (await dates[0]?.evaluate((el) => el.textContent)) || "<no startDate>";
+    const endDate =
+      (await dates[1]?.evaluate((el) => el.textContent)) || "<no endDate>";
+
     const competition: Competition = {
       name,
       type,
       organization: "AIDA", // hardcoded
 
-      startDate: new Date("2000-01-01"), // TODO
-      endDate: new Date("2000-01-01"), // TODO
+      startDate,
+      endDate,
 
       url,
       venue,

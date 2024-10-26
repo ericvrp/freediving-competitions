@@ -17,7 +17,7 @@ const main = async (organization: string) => {
   if (["aida", "all"].includes(organization)) await aidaScraper(competitions);
   if (["cmas", "all"].includes(organization)) await aidaScraper(competitions);
 
-  console.log(competitions);
+  console.log(JSON.stringify(competitions, null, 2));
 };
 
 const organization = process.argv[2] || "all";

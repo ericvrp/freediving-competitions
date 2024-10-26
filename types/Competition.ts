@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CompetitionTypeSchema = z.enum(["POOL", "DEPTH", "ALL"]);
+export const CompetitionTypeSchema = z.enum(["POOL", "DEPTH", "MIXED"]);
 export type CompetitionType = z.infer<typeof CompetitionTypeSchema>;
 
 //
@@ -15,8 +15,8 @@ export const CompetitionSchema = z.object({
   type: CompetitionTypeSchema,
   organization: CompetitionOrganizationSchema,
 
-  startDate: z.date(),
-  endDate: z.date(),
+  startDate: z.string(), // .date(),
+  endDate: z.string(), // .date(),
 
   url: z.string().url(),
   venue: z.string(),
