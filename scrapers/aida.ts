@@ -1,6 +1,10 @@
 import puppeteer from "puppeteer";
 
-import { Competition } from "../types/Competition";
+import {
+  type Competition,
+  type CompetitionType,
+  CompetitionTypeSchema,
+} from "../types/Competition";
 
 const AIDA_URL = "https://www.aidainternational.org";
 const EVENT_CALENDAR_URL = `${AIDA_URL}/Events/EventCalendar`;
@@ -21,7 +25,6 @@ export const scraper = async (competitions: Competition[]) => {
     const url = `${AIDA_URL}${await a?.evaluate((el) =>
       el.getAttribute("href")
     )}`;
-
     // this gives the same result
     // const url = await (await a?.getProperty("href"))?.jsonValue();
     // console.log("url", url);
@@ -30,21 +33,39 @@ export const scraper = async (competitions: Competition[]) => {
       (await (await a?.$("strong"))?.evaluate((el) => el.textContent)) ||
       "<no name>";
 
+    const event_type = await event.$(".eventcalendar__events__single__type");
+    const typeText =
+      (await event_type?.evaluate((el) => el.textContent)) || "<no type>";
+    let type: CompetitionType = CompetitionTypeSchema.enum.ALL;
+    if (typeText.toUpperCase().includes("POOL"))
+      type = CompetitionTypeSchema.enum.POOL;
+    if (typeText.toUpperCase().includes("DEPTH"))
+      type = CompetitionTypeSchema.enum.DEPTH;
+
+    const event_city = await event.$(".eventcalendar__events__single__city");
+    const venue =
+      (await (
+        await event_city?.$("strong")
+      )?.evaluate((el) => el.textContent)) || "<no venue>";
+
+    const location =
+      (await event_city?.evaluate((el) => el.textContent))
+        ?.split("\n")[2]
+        ?.trim() || "<no location>";
+
     const competition: Competition = {
       name,
-      type: "POOL",
+      type,
+      organization: "AIDA", // hardcoded
 
-      startDate: new Date("2000-01-01"),
-      endDate: new Date("2000-01-01"),
+      startDate: new Date("2000-01-01"), // TODO
+      endDate: new Date("2000-01-01"), // TODO
 
       url,
-      venue: "<venue goes here>",
-      location: "<location goes here>",
+      venue,
+      location,
     };
     competitions.push(competition);
-
-    // const event_page = await browser.newPage();
-    // await event_page.goto(event_url);
   }
 
   await browser.close();

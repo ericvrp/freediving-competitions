@@ -1,8 +1,19 @@
 import { z } from "zod";
 
+export const CompetitionTypeSchema = z.enum(["POOL", "DEPTH", "ALL"]);
+export type CompetitionType = z.infer<typeof CompetitionTypeSchema>;
+
+//
+export const CompetitionOrganizationSchema = z.enum(["AIDA", "CMAS"]);
+export type CompetitionOrganization = z.infer<
+  typeof CompetitionOrganizationSchema
+>;
+
+//
 export const CompetitionSchema = z.object({
   name: z.string(),
-  type: z.enum(["POOL", "DEPTH", "ALL"]),
+  type: CompetitionTypeSchema,
+  organization: CompetitionOrganizationSchema,
 
   startDate: z.date(),
   endDate: z.date(),
