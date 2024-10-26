@@ -9,7 +9,7 @@ import {
 const AIDA_URL = "https://www.aidainternational.org";
 const EVENT_CALENDAR_URL = `${AIDA_URL}/Events/EventCalendar`;
 
-export const scraper = async (competitions: Competition[]) => {
+export const scrapeAidaCompetitions = async (competitions: Competition[]) => {
   const browser = await puppeteer.launch({ headless: true });
 
   const page = await browser.newPage();

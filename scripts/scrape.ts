@@ -1,24 +1,22 @@
-import { Competition } from "@/types/Competition";
-import { scraper as aidaScraper } from "../scrapers/aida";
-import { scraper as cmasScraper } from "../scrapers/cmas";
+/**
+ * CLI script for scraping competition data
+ * Usage: bun scripts/scrape.ts [organization]
+ * organization is optional, defaults to 'all'
+ */
 
-const ALLOWED_ORGANIZATIONS = ["aida", "cmas", "all"];
+import { type CompetitionOrganization } from "@/types/Competition";
+import { scrapeCompetitions } from "../scrapers";
 
-const main = async (organization: string) => {
-  if (!ALLOWED_ORGANIZATIONS.includes(organization))
-    return console.error(
-      `error: organization ${organization} not in ${ALLOWED_ORGANIZATIONS.join(
-        "/"
-      )}`
-    );
-
-  const competitions: Competition[] = [];
-
-  if (["aida", "all"].includes(organization)) await aidaScraper(competitions);
-  if (["cmas", "all"].includes(organization)) await aidaScraper(competitions);
-
-  console.log(JSON.stringify(competitions, null, 2));
+const main = async () => {
+  try {
+    const organization =
+      process.argv[2]?.toUpperCase() as CompetitionOrganization;
+    const competitions = await scrapeCompetitions(organization);
+    console.log(JSON.stringify(competitions, null, 2));
+  } catch (error) {
+    console.error("Error:", error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
 };
 
-const organization = process.argv[2] || "all";
-main(organization);
+main();
