@@ -1,3 +1,9 @@
+import competitions from "./competitions.json";
+
 export default function Home() {
-  return <main>EMPTY</main>;
+  return (
+    <main>
+      <pre>{JSON.stringify(competitions, null, 2)}</pre>
+    </main>
+  );
 }
