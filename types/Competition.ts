@@ -15,8 +15,8 @@ export const CompetitionSchema = z.object({
   type: CompetitionTypeSchema,
   organization: CompetitionOrganizationSchema,
 
-  startDate: z.string(), // .date(),
-  endDate: z.string(), // .date(),
+  startDate: z.string(),
+  endDate: z.string(),
 
   url: z.string().url(),
   venue: z.string(),
