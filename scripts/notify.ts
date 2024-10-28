@@ -39,7 +39,7 @@ const main = async (isDryRun: boolean) => {
       // console.log(notification.notified);
 
       if (message) message += "- - - - - -\n";
-      message += `"${competition.name}" from ${competition.startDate} to ${competition.endDate}\n`;
+      message += `"${competition.name}" from ${competition.startDate} to ${competition.endDate}`; // \n
 
       if (isDryRun) {
         console.log(
