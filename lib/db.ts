@@ -21,8 +21,7 @@ export function getDb(): Database {
     CREATE TABLE IF NOT EXISTS competitions (
       url TEXT PRIMARY KEY,
       data TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      updated_at TEXT NOT NULL
     );
   `);
 
@@ -31,8 +30,7 @@ export function getDb(): Database {
     CREATE TABLE IF NOT EXISTS notifications (
       id TEXT PRIMARY KEY,
       data TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      updated_at TEXT NOT NULL
     );
   `);
 
@@ -42,12 +40,16 @@ export function getDb(): Database {
     .get() as { count: number };
   if (notificationsCount.count === 0) {
     const stmt = db.prepare(`
-      INSERT INTO notifications (id, data, created_at, updated_at)
-      VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      INSERT INTO notifications (id, data, updated_at)
+      VALUES (?, ?, ?)
     `);
 
     for (const notification of mockNotifications) {
-      stmt.run(notification.id, JSON.stringify(notification));
+      stmt.run(
+        notification.id,
+        JSON.stringify(notification),
+        new Date().toISOString()
+      );
     }
   }
 
@@ -59,17 +61,21 @@ export function upsertCompetition(competition: Competition): void {
 
   const stmt = db.prepare(`
     INSERT INTO competitions (url, data, updated_at)
-    VALUES (?, ?, CURRENT_TIMESTAMP)
+    VALUES (?, ?, ?)
     ON CONFLICT(url) DO UPDATE SET
-      data = excluded.data,
-      updated_at = CURRENT_TIMESTAMP
+      data = excluded.data
     RETURNING data
   `);
 
-  const result = stmt.get(competition.url, JSON.stringify(competition)) as {
+  const result = stmt.get(
+    competition.url,
+    JSON.stringify(competition),
+    new Date().toISOString()
+  ) as {
     data: string;
   };
   db.close();
+
   return JSON.parse(result.data);
 }
 
@@ -99,17 +105,21 @@ export function upsertNotification(notification: Notification): Notification {
 
   const stmt = db.prepare(`
     INSERT INTO notifications (id, data, updated_at)
-    VALUES (?, ?, CURRENT_TIMESTAMP)
+    VALUES (?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
-      data = excluded.data,
-      updated_at = CURRENT_TIMESTAMP
+      data = excluded.data
     RETURNING data
   `);
 
-  const result = stmt.get(notification.id, JSON.stringify(notification)) as {
+  const result = stmt.get(
+    notification.id,
+    JSON.stringify(notification),
+    new Date().toISOString()
+  ) as {
     data: string;
   };
   db.close();
+
   return JSON.parse(result.data);
 }
 
