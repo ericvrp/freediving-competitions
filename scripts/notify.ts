@@ -6,7 +6,7 @@ const main = async (isDryRun: boolean) => {
   const competitions = await scrapeCompetitions();
 
   for (const competition of competitions) {
-    // TODO: continute if competition has not changed
+    // TODO: continue if competition has not changed
 
     for (const notification of notifications) {
       if (!notification.enabled) continue; // skip disabled accounts

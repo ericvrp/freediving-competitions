@@ -7,6 +7,7 @@ export const notifications: Notification[] = [
     name: "Eric (console)",
     id: "",
     filters: [],
+    notified: {},
   },
   {
     enabled: true,
@@ -14,6 +15,7 @@ export const notifications: Notification[] = [
     name: "Eric (email)",
     id: process.env.MY_EMAIL_ADDRESS || "",
     filters: [],
+    notified: {},
   },
   {
     enabled: true,
@@ -21,6 +23,7 @@ export const notifications: Notification[] = [
     name: "Eric (WhatsApp)",
     id: process.env.MY_WHATSAPP_NUMBER || "",
     filters: [],
+    notified: {},
   },
   {
     enabled: false,
@@ -28,5 +31,6 @@ export const notifications: Notification[] = [
     name: "Eric (console) [disabled]",
     id: "",
     filters: [],
+    notified: {},
   },
 ];
