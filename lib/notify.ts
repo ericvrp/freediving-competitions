@@ -15,6 +15,13 @@ export const notifyAboutThisCompetition = async (
   CompetitionSchema.parse(competition);
   NotificationSchema.parse(notification);
 
+  // for instance
+  // notification.filters: {
+  //   any: [{ key: "location", value: "netherlands" }],
+  //   all: [{ key: "type", value: "POOL" }],
+  //   none: [],
+  // }
+
   // TODO #10 implement filter logic
 
   return true;

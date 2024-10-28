@@ -7,7 +7,11 @@ export const notifications: Notification[] = [
     type: "CONSOLE",
     accountId: "",
     name: "Eric (console)",
-    filters: [{ key: "location", value: "netherlands" }],
+    filters: {
+      any: [{ key: "location", value: "netherlands" }],
+      all: [{ key: "type", value: "POOL" }],
+      none: [],
+    },
   },
   // {
   //   id: crypto.randomUUID(),
