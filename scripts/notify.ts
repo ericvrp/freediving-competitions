@@ -45,7 +45,6 @@ const main = async (isDryRun: boolean) => {
       if (!shouldNotifyAboutThisCompetition) continue;
 
       competitionsToNotifyAbout.push(changedCompetition);
-      notification.notified[changedCompetition.url] = new Date().toISOString();
     } // next changedCompetition
 
     if (competitionsToNotifyAbout.length === 0) continue;
@@ -61,10 +60,6 @@ const main = async (isDryRun: boolean) => {
       );
     } else {
       await Notify(notification, message);
-      console.log(
-        `[upsertNotification] ${notification.type}.${notification.name}`
-      );
-      db.upsertNotification(notification);
     }
   } // next notification
 

@@ -23,36 +23,29 @@ export class DB {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS competitions (
         url TEXT PRIMARY KEY,
-        data TEXT NOT NULL,
-        updated_at TEXT NOT NULL
+        data TEXT NOT NULL
       );
     `);
 
-    // Create notifications table if it doesn't exist
+    // Create notifications table if it doesn't exist and seed when it's empty
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS notifications (
         id TEXT PRIMARY KEY,
-        data TEXT NOT NULL,
-        updated_at TEXT NOT NULL
+        data TEXT NOT NULL
       );
     `);
 
-    // Seed notifications table if empty
     const notificationsCount = this.db
       .prepare("SELECT COUNT(*) as count FROM notifications")
       .get() as { count: number };
     if (notificationsCount.count === 0) {
       const stmt = this.db.prepare(`
-        INSERT INTO notifications (id, data, updated_at)
-        VALUES (?, ?, ?)
+        INSERT INTO notifications (id, data)
+        VALUES (?, ?)
       `);
 
       for (const notification of mockNotifications) {
-        stmt.run(
-          notification.id,
-          JSON.stringify(notification),
-          new Date().toISOString()
-        );
+        stmt.run(notification.id, JSON.stringify(notification));
       }
     }
   }
@@ -63,18 +56,14 @@ export class DB {
 
   public upsertCompetition(competition: Competition): Competition {
     const stmt = this.db.prepare(`
-      INSERT INTO competitions (url, data, updated_at)
-      VALUES (?, ?, ?)
+      INSERT INTO competitions (url, data)
+      VALUES (?, ?)
       ON CONFLICT(url) DO UPDATE SET
         data = excluded.data
       RETURNING data
     `);
 
-    const result = stmt.get(
-      competition.url,
-      JSON.stringify(competition),
-      new Date().toISOString()
-    ) as {
+    const result = stmt.get(competition.url, JSON.stringify(competition)) as {
       data: string;
     };
 
@@ -91,7 +80,7 @@ export class DB {
 
   public getAllCompetitions(): Competition[] {
     const stmt = this.db.prepare(
-      "SELECT data FROM competitions ORDER BY updated_at DESC"
+      "SELECT data FROM competitions ORDER BY url DESC"
     );
     const results = stmt.all() as { data: string }[];
 
@@ -100,18 +89,14 @@ export class DB {
 
   public upsertNotification(notification: Notification): Notification {
     const stmt = this.db.prepare(`
-      INSERT INTO notifications (id, data, updated_at)
-      VALUES (?, ?, ?)
+      INSERT INTO notifications (id, data)
+      VALUES (?, ?)
       ON CONFLICT(id) DO UPDATE SET
         data = excluded.data
       RETURNING data
     `);
 
-    const result = stmt.get(
-      notification.id,
-      JSON.stringify(notification),
-      new Date().toISOString()
-    ) as {
+    const result = stmt.get(notification.id, JSON.stringify(notification)) as {
       data: string;
     };
 
@@ -128,7 +113,7 @@ export class DB {
 
   public getAllNotifications(): Notification[] {
     const stmt = this.db.prepare(
-      "SELECT data FROM notifications ORDER BY updated_at DESC"
+      "SELECT data FROM notifications ORDER BY id DESC"
     );
     const results = stmt.all() as { data: string }[];
 

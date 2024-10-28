@@ -1,4 +1,4 @@
-import { Competition } from "@/types/Competition";
+import { type Competition, CompetitionSchema } from "@/types/Competition";
 import { type Notification, NotificationSchema } from "@/types/Notification";
 
 //
@@ -12,6 +12,9 @@ export const notifyAboutThisCompetition = async (
   competition: Competition,
   notification: Notification
 ) => {
+  CompetitionSchema.parse(competition);
+  NotificationSchema.parse(notification);
+
   // TODO #10 implement filter logic
 
   return true;

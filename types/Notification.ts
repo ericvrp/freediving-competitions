@@ -36,7 +36,6 @@ export const NotificationSchema = z
     name: z.string(),
     accountId: z.string(),
     filters: z.array(NotificationFilterKeyValueSchema),
-    notified: z.record(z.string().url(), z.string().datetime()),
   })
   .strict();
 export type Notification = z.infer<typeof NotificationSchema>;
