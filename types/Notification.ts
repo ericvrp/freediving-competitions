@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 //
-export const NotificationTypeSchema = z.enum(["CONSOLE", "WHATSAPP", "EMAIL"]);
+export const NotificationTypeSchema = z.enum([
+  "EMAIL",
+  // "CONSOLE",
+  // "WHATSAPP",
+]);
 export type NotificationType = z.infer<typeof NotificationTypeSchema>;
 
 //

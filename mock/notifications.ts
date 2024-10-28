@@ -4,8 +4,8 @@ export const notifications: Notification[] = [
   {
     id: crypto.randomUUID(),
     enabled: true,
-    type: "CONSOLE",
-    accountId: "",
+    type: "EMAIL",
+    accountId: process.env.MY_EMAIL_ADDRESS || "",
     name: "Eric (Dutch/Belgium/German MIXED competitions)",
     filters: {
       any: [
@@ -20,8 +20,8 @@ export const notifications: Notification[] = [
   {
     id: crypto.randomUUID(),
     enabled: true,
-    type: "WHATSAPP",
-    accountId: "",
+    type: "EMAIL",
+    accountId: process.env.MY_EMAIL_ADDRESS || "",
     name: "Eric (Dutch/Belgium/German POOL competitions)",
     filters: {
       any: [
@@ -36,8 +36,8 @@ export const notifications: Notification[] = [
   {
     id: crypto.randomUUID(),
     enabled: true,
-    type: "WHATSAPP",
-    accountId: "",
+    type: "EMAIL",
+    accountId: process.env.MY_EMAIL_ADDRESS || "",
     name: "Eric (Egypt/Greece/Cyprus/Turkey DEPTH competitions)",
     filters: {
       any: [
@@ -65,8 +65,8 @@ export const notifications: Notification[] = [
   {
     id: crypto.randomUUID(),
     enabled: false,
-    type: "CONSOLE",
-    accountId: "",
+    type: "EMAIL",
+    accountId: process.env.MY_EMAIL_ADDRESS || "",
     name: "Eric (console) [disabled]",
     filters: { any: [], all: [], none: [] },
   },
