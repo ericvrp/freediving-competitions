@@ -15,49 +15,53 @@ const main = async (isDryRun: boolean) => {
   const competitions = await scrapeCompetitions();
   const notifications = getAllNotifications();
 
-  // TODO #5: send a single notification with all the changed competitions by making notification the outer loop and competitions the inner loop
+  for (const notification of notifications) {
+    if (!notification.enabled) continue; // skip disabled accounts
 
-  for (const competition of competitions) {
-    const existingCompetition = getCompetition(competition.url);
+    let changedCompetitions = [];
 
-    const competitionChanged =
-      !existingCompetition ||
-      JSON.stringify(existingCompetition) !== JSON.stringify(competition);
+    // Collect all changed competitions for this notification
+    for (const competition of competitions) {
+      const existingCompetition = getCompetition(competition.url);
+      const competitionChanged =
+        !existingCompetition ||
+        JSON.stringify(existingCompetition) !== JSON.stringify(competition);
 
-    if (!competitionChanged) continue;
+      if (!competitionChanged) continue;
 
-    if (!isDryRun) {
-      console.log(`upsertCompetition "${competition.name}"`);
-      upsertCompetition(competition);
+      if (!isDryRun) {
+        console.log(`upsertCompetition "${competition.name}"`);
+        upsertCompetition(competition);
+      }
+
+      // TODO #3: skip if this competition does not match the notification's filter
+      changedCompetitions.push(competition);
+
+      // TODO #4: update the notification's notification.notified[] record
+      notification.notified[competition.url] = new Date().toISOString();
     }
 
-    let message = "";
-    for (const notification of notifications) {
-      if (!notification.enabled) continue; // skip disabled accounts
-
-      // TODO #3: continue if this competition does not match the notification's filter
-      // console.log(notification.notified);
-
-      if (message) message += "- - - - - -\n";
-      message += `"${competition.name}" from ${competition.startDate} to ${competition.endDate}`; // \n
+    // If there are any changes, send a single notification with all changes
+    if (changedCompetitions.length > 0) {
+      const message = changedCompetitions
+        .map(
+          (comp) => `"${comp.name}" from ${comp.startDate} to ${comp.endDate}`
+        )
+        .join("\n- - - - - -\n");
 
       if (isDryRun) {
         console.log(
-          `[dry] notify "${message}" to ${JSON.stringify(notification)}`
+          `[dry] notify multiple changes:\n${message}\nto ${JSON.stringify(
+            notification
+          )}`
         );
-        continue;
+      } else {
+        await Notify(notification, message);
+        console.log(`upsertNotification for multiple changes`);
+        upsertNotification(notification);
       }
-
-      await Notify(notification, message);
-
-      // TODO #4: update the notification's notification.notified[] record
-      console.log(`upsertNotification "${competition.url}"`);
-      notification.notified[competition.url] = new Date().toISOString();
-      upsertNotification(notification);
-    } // next notification
-
-    if (!message) continue;
-  } // next competition
+    }
+  }
 };
 
 main(process.argv[2] === "--dry");
