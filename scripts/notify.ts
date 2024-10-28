@@ -2,62 +2,79 @@
  * Script to check for new freediving competitions and send notifications
  */
 
-import { Notify } from "@/lib/notify";
+import { Notify, notifyAboutThisCompetition } from "@/lib/notify";
 import { scrapeCompetitions } from "@/scrapers";
 import { DB } from "@/lib/db";
 
 const main = async (isDryRun: boolean) => {
   const db = new DB();
 
+  //
   const competitions = await scrapeCompetitions();
+  const changedCompetitions = [];
+
+  for (const competition of competitions) {
+    const existingCompetition = db.getCompetition(competition.url);
+
+    const hasCompetitionChanged =
+      !existingCompetition ||
+      JSON.stringify(existingCompetition) !== JSON.stringify(competition);
+
+    if (!hasCompetitionChanged) continue;
+
+    changedCompetitions.push(competition);
+  }
+
+  if (changedCompetitions.length === 0) {
+    db.close();
+    return;
+  }
+
+  //
   const notifications = await db.getAllNotifications();
 
   for (const notification of notifications) {
-    if (!notification.enabled) continue; // skip disabled accounts
+    if (!notification.enabled) continue; // skip disabled notifications
 
-    const changedCompetitions = [];
+    const competitionsToNotifyAbout = [];
+    for (const changedCompetition of changedCompetitions) {
+      const shouldNotifyAboutThisCompetition = await notifyAboutThisCompetition(
+        changedCompetition,
+        notification
+      );
+      if (!shouldNotifyAboutThisCompetition) continue;
 
-    // Collect all changed competitions for this notification
-    for (const competition of competitions) {
-      const existingCompetition = db.getCompetition(competition.url);
-      const competitionChanged =
-        !existingCompetition ||
-        JSON.stringify(existingCompetition) !== JSON.stringify(competition);
+      competitionsToNotifyAbout.push(changedCompetition);
+      notification.notified[changedCompetition.url] = new Date().toISOString();
+    } // next changedCompetition
 
-      if (!competitionChanged) continue;
-
-      // TODO #3: skip if this competition does not match the notification's filter
-      changedCompetitions.push(competition);
-
-      notification.notified[competition.url] = new Date().toISOString();
-    } // next competition
+    if (competitionsToNotifyAbout.length === 0) continue;
 
     // If there are any changes, send a single notification with all changes
-    if (changedCompetitions.length > 0) {
-      const message = changedCompetitions
-        .map((comp) => `"${comp.name}" at ${comp.url}`)
-        .join("\n");
+    const message = competitionsToNotifyAbout
+      .map((comp) => `"${comp.name}" at ${comp.url}`)
+      .join("\n");
 
-      if (isDryRun) {
-        console.log(
-          `[dry] notify multiple changes:\n${message}\nto ${JSON.stringify(
-            notification
-          )}`
-        );
-      } else {
-        await Notify(notification, message);
-        // console.log(`upsertNotification for multiple changes`);
-        db.upsertNotification(notification);
-      }
-
-      if (!isDryRun) {
-        for (const changedCompetition of changedCompetitions) {
-          // console.log(`upsertCompetition "${changedCompetition.name}"`);
-          db.upsertCompetition(changedCompetition);
-        }
-      }
+    if (isDryRun) {
+      console.log(
+        `> [dry] ${notification.type}.${notification.name}: '${message}'`
+      );
+    } else {
+      await Notify(notification, message);
+      console.log(
+        `[upsertNotification] ${notification.type}.${notification.name}`
+      );
+      db.upsertNotification(notification);
     }
   } // next notification
+
+  //
+  if (!isDryRun) {
+    for (const changedCompetition of changedCompetitions) {
+      console.log(`[upsertCompetition] "${changedCompetition.name}"`);
+      db.upsertCompetition(changedCompetition);
+    }
+  }
 
   db.close();
 }; // end of main()
