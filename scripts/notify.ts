@@ -4,50 +4,39 @@
 
 import { Notify } from "@/lib/notify";
 import { scrapeCompetitions } from "@/scrapers";
-import {
-  getCompetition,
-  upsertCompetition,
-  upsertNotification,
-  getAllNotifications,
-} from "@/lib/db";
+import { DB } from "@/lib/db";
 
 const main = async (isDryRun: boolean) => {
+  const db = new DB();
+
   const competitions = await scrapeCompetitions();
-  const notifications = getAllNotifications();
+  const notifications = await db.getAllNotifications();
 
   for (const notification of notifications) {
     if (!notification.enabled) continue; // skip disabled accounts
 
-    let changedCompetitions = [];
+    const changedCompetitions = [];
 
     // Collect all changed competitions for this notification
     for (const competition of competitions) {
-      const existingCompetition = getCompetition(competition.url);
+      const existingCompetition = db.getCompetition(competition.url);
       const competitionChanged =
         !existingCompetition ||
         JSON.stringify(existingCompetition) !== JSON.stringify(competition);
 
       if (!competitionChanged) continue;
 
-      if (!isDryRun) {
-        console.log(`upsertCompetition "${competition.name}"`);
-        upsertCompetition(competition);
-      }
-
       // TODO #3: skip if this competition does not match the notification's filter
       changedCompetitions.push(competition);
 
-      // TODO #4: update the notification's notification.notified[] record
       notification.notified[competition.url] = new Date().toISOString();
-    }
+    } // next competition
 
     // If there are any changes, send a single notification with all changes
     if (changedCompetitions.length > 0) {
       const message = changedCompetitions
-        .map(
-          (comp) => `"${comp.name}" from ${comp.startDate} to ${comp.endDate}`
-        )
-        .join("\n- - - - - -\n");
+        .map((comp) => `"${comp.name}" at ${comp.url}`)
+        .join("\n");
 
       if (isDryRun) {
         console.log(
@@ -57,11 +46,20 @@ const main = async (isDryRun: boolean) => {
         );
       } else {
         await Notify(notification, message);
-        console.log(`upsertNotification for multiple changes`);
-        upsertNotification(notification);
+        // console.log(`upsertNotification for multiple changes`);
+        db.upsertNotification(notification);
+      }
+
+      if (!isDryRun) {
+        for (const changedCompetition of changedCompetitions) {
+          // console.log(`upsertCompetition "${changedCompetition.name}"`);
+          db.upsertCompetition(changedCompetition);
+        }
       }
     }
-  }
-};
+  } // next notification
+
+  db.close();
+}; // end of main()
 
 main(process.argv[2] === "--dry");
