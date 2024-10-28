@@ -27,6 +27,14 @@ export type NotificationFilterKeyValue = z.infer<
   typeof NotificationFilterKeyValueSchema
 >;
 
+// competition key strings should contain/include these values
+export const NotificationFilterSchema = z.object({
+  any: z.array(NotificationFilterKeyValueSchema), // and...
+  all: z.array(NotificationFilterKeyValueSchema), // and...
+  none: z.array(NotificationFilterKeyValueSchema),
+});
+export type NotificationFilter = z.infer<typeof NotificationFilterSchema>;
+
 // a competition matches when the array is empty or at least one of the key-values match
 export const NotificationSchema = z
   .object({
@@ -35,11 +43,7 @@ export const NotificationSchema = z
     type: NotificationTypeSchema,
     name: z.string(),
     accountId: z.string(),
-    filters: z.object({
-      any: z.array(NotificationFilterKeyValueSchema), // and...
-      all: z.array(NotificationFilterKeyValueSchema), // and...
-      none: z.array(NotificationFilterKeyValueSchema),
-    }),
+    filters: NotificationFilterSchema,
   })
   .strict();
 export type Notification = z.infer<typeof NotificationSchema>;

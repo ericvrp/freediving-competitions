@@ -66,7 +66,7 @@ const main = async (isDryRun: boolean) => {
   //
   if (!isDryRun) {
     for (const changedCompetition of changedCompetitions) {
-      console.log(`[upsertCompetition] "${changedCompetition.name}"`);
+      // console.log(`[upsertCompetition] "${changedCompetition.name}"`);
       db.upsertCompetition(changedCompetition);
     }
   }
