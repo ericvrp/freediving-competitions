@@ -30,10 +30,11 @@ export type NotificationFilterKeyValue = z.infer<
 // a competition matches when the array is empty or at least one of the key-values match
 export const NotificationSchema = z
   .object({
+    id: z.string().uuid(),
     enabled: z.boolean(),
     type: NotificationTypeSchema,
     name: z.string(),
-    id: z.string(),
+    accountId: z.string(),
     filters: z.array(NotificationFilterKeyValueSchema),
     notified: z.record(z.string().url(), z.string().datetime()),
   })

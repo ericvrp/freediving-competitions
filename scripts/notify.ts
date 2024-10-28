@@ -3,23 +3,26 @@
  */
 
 import { Notify } from "@/lib/notify";
-import { notifications } from "@/mock/notifications";
 import { scrapeCompetitions } from "@/scrapers";
-import { getCompetition, upsertCompetition } from "@/lib/db";
+import {
+  getCompetition,
+  upsertCompetition,
+  upsertNotification,
+  getAllNotifications,
+} from "@/lib/db";
 
 const main = async (isDryRun: boolean) => {
   const competitions = await scrapeCompetitions();
-  const now = new Date();
+  const notifications = getAllNotifications();
+  // const now = new Date();
 
   for (const competition of competitions) {
-    // TODO #1: retreive competition from database
     const existingCompetition = getCompetition(competition.url);
 
     const competitionChanged =
       !existingCompetition ||
       JSON.stringify(existingCompetition) !== JSON.stringify(competition);
     if (competitionChanged && !isDryRun) {
-      // TODO #2: upsert competition in database
       upsertCompetition(competition);
     }
 
@@ -27,8 +30,9 @@ const main = async (isDryRun: boolean) => {
       if (!notification.enabled) continue; // skip disabled accounts
 
       // TODO #3: continue if this competition does not match the notification's filter
+      // console.log(notification.notified);
 
-      const message = `Competition "${competition.name}" from ${competition.startDate}-${competition.endDate}`;
+      const message = `"${competition.name}" from ${competition.startDate} to ${competition.endDate}`;
 
       if (isDryRun) {
         console.log(
@@ -38,6 +42,10 @@ const main = async (isDryRun: boolean) => {
       }
 
       await Notify(notification, message);
+
+      // TODO #4: update the notification's notification.notified[] record
+      notification.notified[competition.url] = new Date().toISOString();
+      upsertNotification(notification);
     } // next notification
   } // next competition
 };
