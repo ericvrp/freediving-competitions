@@ -1,5 +1,11 @@
-import puppeteer from "puppeteer";
+/**
+ * CMAS Competition Scraper
+ *
+ * This module scrapes competition data from the CMAS website using cheerio.
+ * It extracts competition details including name, date, location, and discipline.
+ */
 
+import * as cheerio from "cheerio";
 import {
   Competition,
   CompetitionType,
@@ -10,75 +16,85 @@ const CMAS_URL = "https://www.cmas.org";
 const EVENT_CALENDAR_URL = `${CMAS_URL}/freediving/calendar.html`;
 
 export const scrapeCmasCompetitions = async (competitions: Competition[]) => {
-  const browser = await puppeteer.launch({ headless: true });
+  try {
+    // Fetch the HTML content
+    const response = await fetch(EVENT_CALENDAR_URL);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch CMAS calendar: ${response.statusText}`);
+    }
+    const html = await response.text();
 
-  const page = await browser.newPage();
-  await page.goto(EVENT_CALENDAR_URL);
+    // Load HTML content into cheerio
+    const $ = cheerio.load(html);
 
-  const events = await page.$$(".eb-event-wrapper");
+    // Select all event wrappers
+    $(".eb-event-wrapper").each((_, element) => {
+      const $event = $(element);
 
-  for (const event of events) {
-    // console.log(event);
+      // Extract name
+      const name = $event.find(".eb-event-title").text().trim() || "<no name>";
 
-    const name =
-      (await (
-        await event.$(".eb-event-title")
-      )?.evaluate((el) => el.textContent)) || "<no name>";
+      // Determine competition type
+      let type: CompetitionType = "POOL_AND_DEPTH";
+      if (
+        name.toUpperCase().includes("POOL") ||
+        name.toUpperCase().includes("INDOOR")
+      ) {
+        type = CompetitionTypeSchema.enum.POOL;
+      }
+      if (name.toUpperCase().includes("DEPTH")) {
+        type = CompetitionTypeSchema.enum.DEPTH;
+      }
 
-    let type: CompetitionType = "POOL_AND_DEPTH";
-    if (
-      name.toUpperCase().includes("POOL") ||
-      name.toUpperCase().includes("INDOOR")
-    )
-      type = CompetitionTypeSchema.enum.POOL;
-    if (name.toUpperCase().includes("DEPTH"))
-      type = CompetitionTypeSchema.enum.DEPTH;
+      // Extract and format dates
+      const formatDate = (date: string) => {
+        const [day, month, year] = date.split("-");
+        return `${year}-${month}-${day}`;
+      };
 
-    const formatDate = (date: string) => {
-      const [day, month, year] = date.split("-");
-      return `${year}-${month}-${day}`;
-    };
+      const eventDateTime = $event
+        .find(".eb-event-date-time")
+        .text()
+        .replace(/\n/g, "")
+        .replace(/\t/g, "")
+        .split(" - ");
 
-    const eventDateTime = await event.$(".eb-event-date-time");
-    const eventDateTimeText = (
-      await eventDateTime?.evaluate((el) => el.textContent)
-    )
-      ?.replaceAll("\n", "")
-      ?.replaceAll("\t", "")
-      .split(" - ") || ["<no event startDate>", "<no event endDate>"];
+      const startDate = formatDate(eventDateTime[0] || "<no event startDate>");
+      const endDate = formatDate(eventDateTime[1] || "<no event endDate>");
 
-    const startDate = formatDate(eventDateTimeText[0]);
-    const endDate = formatDate(eventDateTimeText[1]);
+      // Extract URL
+      const url = `${CMAS_URL}${
+        $event.find(".btn.btn-secondary").attr("href") || ""
+      }`;
 
-    const a = await event.$(".btn.btn-secondary");
-    const url = `${CMAS_URL}${await a?.evaluate((el) =>
-      el.getAttribute("href")
-    )}`;
+      // Extract location
+      const venue = ""; // no venue given on the CMAS calendar
+      const location =
+        $event
+          .find(".eb-event-location")
+          .text()
+          .replace(/\n/g, "")
+          .replace(/\t/g, "")
+          .trim() || "<no location>";
 
-    const venue = ""; // no venue given on the CMAS caleandar
-    const location =
-      (
-        await (
-          await event.$(".eb-event-location")
-        )?.evaluate((el) => el.textContent)
-      )
-        ?.replaceAll("\n", "")
-        ?.replaceAll("\t", "") || "<no location>";
+      // Create competition object
+      const competition: Competition = {
+        name,
+        type,
+        organization: "CMAS",
+        startDate,
+        endDate,
+        url,
+        venue,
+        location,
+      };
 
-    const competition: Competition = {
-      name,
-      type,
-      organization: "CMAS", // hardcoded
+      competitions.push(competition);
+    });
 
-      startDate,
-      endDate,
-
-      url,
-      venue,
-      location,
-    };
-    competitions.push(competition);
-  } // next event
-
-  await browser.close();
+    return competitions;
+  } catch (error) {
+    console.error("Error scraping CMAS competitions:", error);
+    return competitions;
+  }
 };

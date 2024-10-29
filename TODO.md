@@ -1,3 +1,4 @@
+10 Do we really need Puppeteer or can we simply fetch the pages and use cheerio during scraping? This would allow us to do it in the cloud.
 20 Choosing a database in the cloud (for the deployed vesion)
 30 Rewrite @/lib/db.ts to use the new database
 40 Add authentication to the frontend
