@@ -92,7 +92,7 @@ const FilterInput = memo(
 
     if (filterKey === "type") {
       return (
-        <div className="flex-1 relative">
+        <div className="flex-1">
           <Select value={value} onValueChange={onChange}>
             <SelectTrigger
               className={`w-full ${!isValid ? "border-red-500" : ""}`}
@@ -107,18 +107,13 @@ const FilterInput = memo(
               ))}
             </SelectContent>
           </Select>
-          {!isValid && !value.trim() && (
-            <p className="text-sm text-red-500 absolute mt-1">
-              This field is required
-            </p>
-          )}
         </div>
       );
     }
 
     if (filterKey === "organization") {
       return (
-        <div className="flex-1 relative">
+        <div className="flex-1">
           <Select value={value} onValueChange={onChange}>
             <SelectTrigger
               className={`w-full ${!isValid ? "border-red-500" : ""}`}
@@ -133,18 +128,13 @@ const FilterInput = memo(
               ))}
             </SelectContent>
           </Select>
-          {!isValid && !value.trim() && (
-            <p className="text-sm text-red-500 absolute mt-1">
-              This field is required
-            </p>
-          )}
         </div>
       );
     }
 
     if (filterKey === "startDate" || filterKey === "endDate") {
       return (
-        <div className="flex-1 relative">
+        <div className="flex-1">
           <div className="flex gap-2">
             <Input
               value={value}
@@ -171,28 +161,18 @@ const FilterInput = memo(
               </PopoverContent>
             </Popover>
           </div>
-          {!isValid && !value.trim() && (
-            <p className="text-sm text-red-500 absolute mt-1">
-              This field is required
-            </p>
-          )}
         </div>
       );
     }
 
     return (
-      <div className="flex-1 relative">
+      <div className="flex-1">
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           className={`w-full ${!isValid ? "border-red-500" : ""}`}
         />
-        {!isValid && !value.trim() && (
-          <p className="text-sm text-red-500 absolute mt-1">
-            This field is required
-          </p>
-        )}
       </div>
     );
   }
@@ -271,9 +251,6 @@ const FilterSection = memo(
                   <X className="h-4 w-4" />
                 </Button>
               </div>
-              {fieldError && (
-                <p className="text-sm text-red-500 pl-[180px]">{fieldError}</p>
-              )}
             </div>
           );
         })}
@@ -457,6 +434,13 @@ export function NotificationFilterDialog({
     onOpenChange(newOpen);
   };
 
+  const hasInvalidFields = Object.entries(filters).some(
+    ([_, categoryFilters]) =>
+      categoryFilters.some(
+        (filter) => !validateFilterValue(filter.value, filter.key)
+      )
+  );
+
   return (
     <Dialog modal open={open} onOpenChange={handleOpenChange}>
       <DialogContent
@@ -503,32 +487,36 @@ export function NotificationFilterDialog({
             getPlaceholder={getPlaceholder}
           />
         </div>
-        <DialogFooter className="flex justify-between">
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handleRemoveAll}>
-              Remove All
-            </Button>
-            <Button variant="outline" onClick={handleReset}>
-              Reset
-            </Button>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSave}
-              disabled={
-                !isValid ||
-                Object.entries(filters).some(([_, categoryFilters]) =>
-                  categoryFilters.some(
-                    (filter) => !validateFilterValue(filter.value, filter.key)
-                  )
-                )
-              }
-            >
-              Save
-            </Button>
+        <DialogFooter>
+          <div className="flex justify-between items-center w-full">
+            <div className="flex items-center">
+              {hasInvalidFields && (
+                <p className="text-sm text-red-500">
+                  * These fields are required
+                </p>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={handleRemoveAll}>
+                  Remove All
+                </Button>
+                <Button variant="outline" onClick={handleReset}>
+                  Reset
+                </Button>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => onOpenChange(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  disabled={!isValid || hasInvalidFields}
+                >
+                  Save
+                </Button>
+              </div>
+            </div>
           </div>
         </DialogFooter>
       </DialogContent>
