@@ -13,8 +13,10 @@ export const revalidate = 300;
 
 export async function GET() {
   try {
-    const competitions = await scrapeCompetitions();
-    return NextResponse.json(competitions);
+    return NextResponse.json({ serverTimestamp: new Date().toISOString() });
+
+    // const competitions = await scrapeCompetitions();
+    // return NextResponse.json(competitions);
   } catch (error) {
     console.error("Error scraping competitions:", error);
     return NextResponse.json(
