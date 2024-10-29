@@ -88,9 +88,11 @@ const FilterInput = memo(
     isValid: boolean;
     filterKey: NotificationFilterKey;
   }) => {
+    const [calendarOpen, setCalendarOpen] = useState(false);
+
     if (filterKey === "type") {
       return (
-        <div className="flex-1">
+        <div className="flex-1 relative">
           <Select value={value} onValueChange={onChange}>
             <SelectTrigger
               className={`w-full ${!isValid ? "border-red-500" : ""}`}
@@ -106,7 +108,9 @@ const FilterInput = memo(
             </SelectContent>
           </Select>
           {!isValid && !value.trim() && (
-            <p className="text-sm text-red-500 mt-1">This field is required</p>
+            <p className="text-sm text-red-500 absolute mt-1">
+              This field is required
+            </p>
           )}
         </div>
       );
@@ -114,7 +118,7 @@ const FilterInput = memo(
 
     if (filterKey === "organization") {
       return (
-        <div className="flex-1">
+        <div className="flex-1 relative">
           <Select value={value} onValueChange={onChange}>
             <SelectTrigger
               className={`w-full ${!isValid ? "border-red-500" : ""}`}
@@ -130,7 +134,9 @@ const FilterInput = memo(
             </SelectContent>
           </Select>
           {!isValid && !value.trim() && (
-            <p className="text-sm text-red-500 mt-1">This field is required</p>
+            <p className="text-sm text-red-500 absolute mt-1">
+              This field is required
+            </p>
           )}
         </div>
       );
@@ -138,7 +144,7 @@ const FilterInput = memo(
 
     if (filterKey === "startDate" || filterKey === "endDate") {
       return (
-        <div className="flex-1">
+        <div className="flex-1 relative">
           <div className="flex gap-2">
             <Input
               value={value}
@@ -146,7 +152,7 @@ const FilterInput = memo(
               placeholder="Enter date..."
               className={`flex-1 ${!isValid ? "border-red-500" : ""}`}
             />
-            <Popover>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="icon">
                   <CalendarIcon className="h-4 w-4" />
@@ -156,23 +162,26 @@ const FilterInput = memo(
                 <Calendar
                   mode="single"
                   selected={value ? new Date(value) : undefined}
-                  onSelect={(date) =>
-                    onChange(date ? format(date, "yyyy-MM-dd") : "")
-                  }
+                  onSelect={(date) => {
+                    onChange(date ? format(date, "yyyy-MM-dd") : "");
+                    setCalendarOpen(false);
+                  }}
                   initialFocus
                 />
               </PopoverContent>
             </Popover>
           </div>
           {!isValid && !value.trim() && (
-            <p className="text-sm text-red-500 mt-1">This field is required</p>
+            <p className="text-sm text-red-500 absolute mt-1">
+              This field is required
+            </p>
           )}
         </div>
       );
     }
 
     return (
-      <div className="flex-1">
+      <div className="flex-1 relative">
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -180,7 +189,9 @@ const FilterInput = memo(
           className={`w-full ${!isValid ? "border-red-500" : ""}`}
         />
         {!isValid && !value.trim() && (
-          <p className="text-sm text-red-500 mt-1">This field is required</p>
+          <p className="text-sm text-red-500 absolute mt-1">
+            This field is required
+          </p>
         )}
       </div>
     );
@@ -309,9 +320,7 @@ export function NotificationFilterDialog({
             filter.key === "type" &&
             !VALID_TYPE_VALUES.includes(filter.value)
           ) {
-            newFieldErrors[
-              key
-            ] = `Invalid type. Must be one of: ${VALID_TYPE_VALUES.join(", ")}`;
+            newFieldErrors[key] = "This field is required";
             hasEnumError = true;
           }
 
@@ -319,11 +328,7 @@ export function NotificationFilterDialog({
             filter.key === "organization" &&
             !VALID_ORGANIZATION_VALUES.includes(filter.value)
           ) {
-            newFieldErrors[
-              key
-            ] = `Invalid organization. Must be one of: ${VALID_ORGANIZATION_VALUES.join(
-              ", "
-            )}`;
+            newFieldErrors[key] = "This field is required";
             hasEnumError = true;
           }
         });
@@ -356,9 +361,9 @@ export function NotificationFilterDialog({
   const getPlaceholder = (key: NotificationFilterKey): string => {
     switch (key) {
       case "type":
-        return VALID_TYPE_VALUES.join(" | ");
+        return "Select type...";
       case "organization":
-        return VALID_ORGANIZATION_VALUES.join(" | ");
+        return "Select organization...";
       case "startDate":
       case "endDate":
         return "Enter date...";
