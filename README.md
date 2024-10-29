@@ -8,6 +8,18 @@ Install depenencies:
 bun install
 ```
 
+## Getting Started with the notifier
+
+Scrape the calendars and notify users:
+
+```bash
+bun notify:dry
+  or
+bun notify
+```
+
+## Getting Started with the frontend
+
 Run the development server:
 
 ```bash
