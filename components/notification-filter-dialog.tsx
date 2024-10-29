@@ -73,24 +73,76 @@ const FilterInput = memo(
     onChange,
     placeholder,
     isValid,
+    filterKey,
   }: {
     value: string;
     onChange: (value: string) => void;
     placeholder: string;
     isValid: boolean;
-  }) => (
-    <div className="flex-1">
-      <Input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={`w-full ${!isValid ? "border-red-500" : ""}`}
-      />
-      {!isValid && !value.trim() && (
-        <p className="text-sm text-red-500 mt-1">This field is required</p>
-      )}
-    </div>
-  )
+    filterKey: NotificationFilterKey;
+  }) => {
+    if (filterKey === "type") {
+      return (
+        <div className="flex-1">
+          <Select value={value} onValueChange={onChange}>
+            <SelectTrigger
+              className={`w-full ${!isValid ? "border-red-500" : ""}`}
+            >
+              <SelectValue placeholder="Select type..." />
+            </SelectTrigger>
+            <SelectContent>
+              {VALID_TYPE_VALUES.map((type) => (
+                <SelectItem key={type} value={type}>
+                  {type}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {!isValid && !value.trim() && (
+            <p className="text-sm text-red-500 mt-1">This field is required</p>
+          )}
+        </div>
+      );
+    }
+
+    if (filterKey === "organization") {
+      return (
+        <div className="flex-1">
+          <Select value={value} onValueChange={onChange}>
+            <SelectTrigger
+              className={`w-full ${!isValid ? "border-red-500" : ""}`}
+            >
+              <SelectValue placeholder="Select organization..." />
+            </SelectTrigger>
+            <SelectContent>
+              {VALID_ORGANIZATION_VALUES.map((org) => (
+                <SelectItem key={org} value={org}>
+                  {org}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {!isValid && !value.trim() && (
+            <p className="text-sm text-red-500 mt-1">This field is required</p>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex-1">
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`w-full ${!isValid ? "border-red-500" : ""}`}
+        />
+        {!isValid && !value.trim() && (
+          <p className="text-sm text-red-500 mt-1">This field is required</p>
+        )}
+      </div>
+    );
+  }
 );
 
 FilterInput.displayName = "FilterInput";
@@ -166,6 +218,7 @@ const FilterSection = memo(
                   }
                   placeholder={getPlaceholder(filter.key)}
                   isValid={validateFilterValue(filter.value, filter.key)}
+                  filterKey={filter.key}
                 />
                 <Button
                   variant="ghost"
