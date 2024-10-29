@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 //
+export const NotifyIncludeSchema = z.enum(["NOTHING", "ALL", "UPDATED"]);
+export type NotifyInclude = z.infer<typeof NotifyIncludeSchema>;
+
+//
 export const NotificationTypeSchema = z.enum([
   "EMAIL",
   // "CONSOLE",
@@ -43,10 +47,10 @@ export type NotificationFilter = z.infer<typeof NotificationFilterSchema>;
 export const NotificationSchema = z
   .object({
     id: z.string().uuid(),
-    enabled: z.boolean(),
+    include: NotifyIncludeSchema,
     type: NotificationTypeSchema,
-    name: z.string(),
-    accountId: z.string(),
+    name: z.string().min(1),
+    accountId: z.string().min(1),
     filters: NotificationFilterSchema,
   })
   .strict();

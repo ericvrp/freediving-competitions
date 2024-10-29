@@ -2,27 +2,11 @@ import { type Notification } from "@/types/Notification";
 
 export const notifications: Notification[] = [
   {
-    id: crypto.randomUUID(),
-    enabled: true,
-    type: "EMAIL",
-    accountId: process.env.MY_EMAIL_ADDRESS || "",
-    name: "Eric (Dutch/Belgium/German MIXED competitions)",
-    filters: {
-      any: [
-        { key: "location", value: "Netherlands" },
-        { key: "location", value: "Belgium" },
-        { key: "location", value: "Germany" },
-      ],
-      all: [{ key: "type", value: "MIXED" }],
-      none: [],
-    },
-  },
-  {
-    id: crypto.randomUUID(),
-    enabled: true,
-    type: "EMAIL",
-    accountId: process.env.MY_EMAIL_ADDRESS || "",
     name: "Eric (Dutch/Belgium/German POOL competitions)",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    type: "EMAIL",
+    accountId: process.env.MY_EMAIL_ADDRESS || "",
     filters: {
       any: [
         { key: "location", value: "Netherlands" },
@@ -34,11 +18,11 @@ export const notifications: Notification[] = [
     },
   },
   {
+    name: "Eric (Egypt/Greece/Cyprus/Turkey DEPTH competitions)",
     id: crypto.randomUUID(),
-    enabled: true,
+    include: "UPDATED",
     type: "EMAIL",
     accountId: process.env.MY_EMAIL_ADDRESS || "",
-    name: "Eric (Egypt/Greece/Cyprus/Turkey DEPTH competitions)",
     filters: {
       any: [
         { key: "location", value: "Egypt" },
@@ -51,23 +35,19 @@ export const notifications: Notification[] = [
     },
   },
   {
+    name: "Eric (all pool and depth competitions)",
     id: crypto.randomUUID(),
-    enabled: true,
+    include: "UPDATED",
     type: "EMAIL",
     accountId: process.env.MY_EMAIL_ADDRESS || "",
-    name: "Eric (no POOL competitions)",
-    filters: {
-      any: [],
-      all: [],
-      none: [{ key: "type", value: "POOL" }],
-    },
+    filters: { any: [], all: [], none: [] },
   },
   {
+    name: "Eric (all pool and depth competitions) [disabled]",
     id: crypto.randomUUID(),
-    enabled: false,
+    include: "NOTHING",
     type: "EMAIL",
     accountId: process.env.MY_EMAIL_ADDRESS || "",
-    name: "Eric (console) [disabled]",
     filters: { any: [], all: [], none: [] },
   },
 ];

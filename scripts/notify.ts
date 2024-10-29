@@ -25,6 +25,8 @@ const main = async (isDryRun: boolean) => {
     changedCompetitions.push(competition);
   }
 
+  // TODO #10: Handle notification.include === "ALL" (early exit here maybe not possible in that case)
+
   if (changedCompetitions.length === 0) {
     db.close();
     return;
@@ -34,7 +36,13 @@ const main = async (isDryRun: boolean) => {
   const notifications = await db.getAllNotifications();
 
   for (const notification of notifications) {
-    if (!notification.enabled) continue; // skip disabled notifications
+    if (notification.include === "NOTHING") continue; // skip disabled notifications
+    if (notification.include === "ALL") {
+      console.error(
+        `error: notification.include === "ALL" not implemented yet for ${notification.type}.${notification.name}`
+      );
+      continue;
+    }
 
     const competitionsToNotifyAbout = [];
     for (const changedCompetition of changedCompetitions) {

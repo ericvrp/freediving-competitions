@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const CompetitionTypeSchema = z.enum(["POOL", "DEPTH", "MIXED"]);
+export const CompetitionTypeSchema = z.enum([
+  "POOL",
+  "DEPTH",
+  "POOL_AND_DEPTH",
+]);
 export type CompetitionType = z.infer<typeof CompetitionTypeSchema>;
 
 //

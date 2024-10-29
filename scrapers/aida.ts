@@ -36,7 +36,7 @@ export const scrapeAidaCompetitions = async (competitions: Competition[]) => {
     const event_type = await event.$(".eventcalendar__events__single__type");
     const typeText =
       (await event_type?.evaluate((el) => el.textContent)) || "<no type>";
-    let type: CompetitionType = CompetitionTypeSchema.enum.MIXED;
+    let type: CompetitionType = CompetitionTypeSchema.enum.POOL_AND_DEPTH;
     if (typeText.toUpperCase().includes("POOL"))
       type = CompetitionTypeSchema.enum.POOL;
     if (typeText.toUpperCase().includes("DEPTH"))
