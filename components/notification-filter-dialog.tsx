@@ -14,7 +14,7 @@
 "use client";
 
 import { useEffect, useState, memo } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X, CalendarIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +31,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { format } from "date-fns";
 import {
   NotificationFilter,
   NotificationFilterKey,
@@ -129,6 +136,41 @@ const FilterInput = memo(
       );
     }
 
+    if (filterKey === "startDate" || filterKey === "endDate") {
+      return (
+        <div className="flex-1">
+          <div className="flex gap-2">
+            <Input
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              placeholder="Enter date..."
+              className={`flex-1 ${!isValid ? "border-red-500" : ""}`}
+            />
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <CalendarIcon className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  mode="single"
+                  selected={value ? new Date(value) : undefined}
+                  onSelect={(date) =>
+                    onChange(date ? format(date, "yyyy-MM-dd") : "")
+                  }
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+          {!isValid && !value.trim() && (
+            <p className="text-sm text-red-500 mt-1">This field is required</p>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="flex-1">
         <Input
@@ -175,17 +217,7 @@ const FilterSection = memo(
     getPlaceholder: (key: NotificationFilterKey) => string;
   }) => (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium">{title}</h3>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onAddFilter(category)}
-        >
-          <Plus className="h-4 w-4" />
-          Add Filter
-        </Button>
-      </div>
+      <h3 className="text-sm font-medium">{title}</h3>
       <div className="space-y-2">
         {filters.map((filter, index) => {
           const fieldKey = `${category}-${index}`;
@@ -234,6 +266,15 @@ const FilterSection = memo(
             </div>
           );
         })}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onAddFilter(category)}
+          className="mt-2"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Add Filter
+        </Button>
       </div>
     </div>
   )
@@ -285,14 +326,6 @@ export function NotificationFilterDialog({
             )}`;
             hasEnumError = true;
           }
-
-          if (filter.key === "startDate" || filter.key === "endDate") {
-            const date = new Date(filter.value);
-            if (isNaN(date.getTime())) {
-              newFieldErrors[key] = "Invalid date format. Use YYYY-MM-DD";
-              hasEnumError = true;
-            }
-          }
         });
       });
 
@@ -317,11 +350,6 @@ export function NotificationFilterDialog({
       return VALID_ORGANIZATION_VALUES.includes(value);
     }
 
-    if (key === "startDate" || key === "endDate") {
-      const date = new Date(value);
-      return !isNaN(date.getTime());
-    }
-
     return true;
   };
 
@@ -333,7 +361,7 @@ export function NotificationFilterDialog({
         return VALID_ORGANIZATION_VALUES.join(" | ");
       case "startDate":
       case "endDate":
-        return "YYYY-MM-DD";
+        return "Enter date...";
       default:
         return "Filter value...";
     }
