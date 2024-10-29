@@ -32,5 +32,5 @@ export const scrapeCompetitions = async (
   if (!organization || organization === "CMAS")
     await scrapeCmasCompetitions(competitions);
 
-  return competitions;
+  return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
 };

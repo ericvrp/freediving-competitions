@@ -77,7 +77,7 @@ export const notifyAboutThisCompetition = async (
   const matchesFilter = (filter: { key: string; value: string }) => {
     const competitionValue = competition[filter.key as keyof Competition];
     return competitionValue
-      ?.toString()
+      .toString()
       .toLowerCase()
       .includes(filter.value.toLowerCase());
   };
