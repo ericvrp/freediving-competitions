@@ -72,7 +72,7 @@ export const scrapeAidaCompetitions = async (competitions: Competition[]) => {
       location,
     };
     competitions.push(competition);
-  }
+  } // next event
 
   await browser.close();
 };
