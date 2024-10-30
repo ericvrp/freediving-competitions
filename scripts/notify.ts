@@ -4,17 +4,19 @@
 
 import { Notify, notifyAboutThisCompetition } from "@/lib/notify";
 import { scrapeCompetitions } from "@/scrapers";
-import { DB } from "@/lib/db";
+// import { DB } from "@/lib/db/sqlite";
+import { DB } from "@/lib/db/vercel-postgres";
 
 const main = async (isDryRun: boolean) => {
   const db = new DB();
+  await db.init(); // create tables and seed
 
   //
   const competitions = await scrapeCompetitions();
   const changedCompetitions = [];
 
   for (const competition of competitions) {
-    const existingCompetition = db.getCompetition(competition.url);
+    const existingCompetition = await db.getCompetition(competition.url);
 
     const hasCompetitionChanged =
       !existingCompetition ||
@@ -28,7 +30,7 @@ const main = async (isDryRun: boolean) => {
   // TODO #10: Handle notification.include === "ALL" (early exit here maybe not possible in that case)
 
   if (changedCompetitions.length === 0) {
-    db.close();
+    await db.close();
     return;
   }
 
@@ -75,11 +77,11 @@ const main = async (isDryRun: boolean) => {
   if (!isDryRun) {
     for (const changedCompetition of changedCompetitions) {
       // console.log(`[upsertCompetition] "${changedCompetition.name}"`);
-      db.upsertCompetition(changedCompetition);
+      await db.upsertCompetition(changedCompetition);
     }
   }
 
-  db.close();
+  await db.close();
 }; // end of main()
 
 main(process.argv[2] === "--dry");

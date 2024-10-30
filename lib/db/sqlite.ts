@@ -15,7 +15,9 @@ export class DB {
 
   constructor() {
     this.db = new Database(DB_PATH);
+  }
 
+  public async init() {
     // Enable foreign keys
     this.db.exec("PRAGMA foreign_keys = ON;");
 
@@ -50,11 +52,14 @@ export class DB {
     }
   }
 
-  public close(): void {
+  public async close() {
     this.db.close();
   }
 
-  public upsertCompetition(competition: Competition): Competition {
+  //
+  public async upsertCompetition(
+    competition: Competition
+  ): Promise<Competition> {
     const stmt = this.db.prepare(`
       INSERT INTO competitions (url, data)
       VALUES (?, ?)
@@ -70,7 +75,7 @@ export class DB {
     return JSON.parse(result.data);
   }
 
-  public getCompetition(url: string): Competition | null {
+  public async getCompetition(url: string): Promise<Competition | null> {
     const stmt = this.db.prepare("SELECT data FROM competitions WHERE url = ?");
     const result = stmt.get(url) as { data: string } | null;
 
@@ -78,7 +83,7 @@ export class DB {
     return JSON.parse(result.data);
   }
 
-  public getAllCompetitions(): Competition[] {
+  public async getAllCompetitions(): Promise<Competition[]> {
     const stmt = this.db.prepare(
       "SELECT data FROM competitions ORDER BY url DESC"
     );
@@ -87,7 +92,10 @@ export class DB {
     return results.map((row) => JSON.parse(row.data));
   }
 
-  public upsertNotification(notification: Notification): Notification {
+  //
+  public async upsertNotification(
+    notification: Notification
+  ): Promise<Notification> {
     const stmt = this.db.prepare(`
       INSERT INTO notifications (id, data)
       VALUES (?, ?)
@@ -103,7 +111,7 @@ export class DB {
     return JSON.parse(result.data);
   }
 
-  public getNotification(id: string): Notification | null {
+  public async getNotification(id: string): Promise<Notification | null> {
     const stmt = this.db.prepare("SELECT data FROM notifications WHERE id = ?");
     const result = stmt.get(id) as { data: string } | null;
 
@@ -111,7 +119,7 @@ export class DB {
     return JSON.parse(result.data);
   }
 
-  public getAllNotifications(): Notification[] {
+  public async getAllNotifications(): Promise<Notification[]> {
     const stmt = this.db.prepare(
       "SELECT data FROM notifications ORDER BY id DESC"
     );
