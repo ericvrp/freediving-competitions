@@ -1,3 +1,5 @@
+5 disable Git Fork Protection to see if we can now deploy with vercel.json
+
 10 use vercel.json for the /api/cron job
 
 12 AIDA competitions need to be fetches per month (now only the current month is fetched)
