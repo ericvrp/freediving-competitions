@@ -1,6 +1,4 @@
-5 disable Git Fork Protection to see if we can now deploy with vercel.json
-
-10 use vercel.json for the /api/cron job
+10 find other way to call our cron job every minute (uptime Kuma?) vercel.json only allows for daily calls
 
 12 AIDA competitions need to be fetches per month (now only the current month is fetched)
 
@@ -14,6 +12,8 @@ search_button:
 But this gives a 302 not found status code. Is it done to set cookies in PHPSESSID? Followed by a GET?
 
 15 UI should handle a list of notification triggers (that we currently store in the notifications db table). A filter is part of such a notification trigger.
+
+18 UI for a calendar view of the competitions
 
 20 Choosing a database in the cloud (for the deployed vesion)
 
