@@ -31,7 +31,7 @@ export async function GET() {
         start: startDate,
         end: endDate,
         summary: competition.name,
-        description: `${competition.name}\n${competition.location}\n${competition.organization}`,
+        description: `${competition.name}\n${competition.location}\n${competition.organization}\n${competition.url}`,
         location: competition.location,
         url: competition.url,
       });
