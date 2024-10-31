@@ -38,7 +38,7 @@ export default function Home() {
           </p>
         </div> */}
 
-        <div className="space-y-4 space-x-2">
+        <div className="flex justify-center space-x-2">
           <Button onClick={() => setIsOpen(true)}>
             Set Competition Filters
           </Button>
