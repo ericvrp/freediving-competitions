@@ -441,14 +441,13 @@ export function NotificationFilterDialog({
       )
   );
 
+  // modal
+  // onEscapeKeyDown={(e) => e.preventDefault()}
+  // onPointerDownOutside={(e) => e.preventDefault()}
+
   return (
-    <Dialog modal open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        key="notification-filter-dialog"
-        className="max-w-2xl"
-        onEscapeKeyDown={(e) => e.preventDefault()}
-        onPointerDownOutside={(e) => e.preventDefault()}
-      >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent key="notification-filter-dialog" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Notification Filters</DialogTitle>
         </DialogHeader>

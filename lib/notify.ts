@@ -1,5 +1,10 @@
 import { type Competition, CompetitionSchema } from "@/types/Competition";
-import { type Notification, NotificationSchema } from "@/types/Notification";
+import {
+  type Notification,
+  NotificationFilter,
+  NotificationFilterSchema,
+  NotificationSchema,
+} from "@/types/Notification";
 import nodemailer from "nodemailer";
 
 // Create reusable transporter object using SMTP transport
@@ -68,10 +73,10 @@ export const Notify = async (notification: Notification, message: string) => {
 //
 export const notifyAboutThisCompetition = async (
   competition: Competition,
-  notification: Notification
+  filters: NotificationFilter
 ) => {
   CompetitionSchema.parse(competition);
-  NotificationSchema.parse(notification);
+  NotificationFilterSchema.parse(filters);
 
   // Helper function to check if a single filter matches
   const matchesFilter = (filter: { key: string; value: string }) => {
@@ -83,23 +88,19 @@ export const notifyAboutThisCompetition = async (
   };
 
   // Check 'none' filters - if any match, return false
-  const noneMatches = notification.filters.none.some(matchesFilter);
+  const noneMatches = filters.none.some(matchesFilter);
   if (noneMatches) {
     return false;
   }
 
   // Check 'all' filters - all must match
-  const allMatch =
-    notification.filters.all.length === 0 ||
-    notification.filters.all.every(matchesFilter);
+  const allMatch = filters.all.length === 0 || filters.all.every(matchesFilter);
   if (!allMatch) {
     return false;
   }
 
   // Check 'any' filters - at least one must match if array is not empty
-  const anyMatch =
-    notification.filters.any.length === 0 ||
-    notification.filters.any.some(matchesFilter);
+  const anyMatch = filters.any.length === 0 || filters.any.some(matchesFilter);
   if (!anyMatch) {
     return false;
   }

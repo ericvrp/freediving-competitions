@@ -50,7 +50,7 @@ const main = async (isDryRun: boolean) => {
     for (const changedCompetition of changedCompetitions) {
       const shouldNotifyAboutThisCompetition = await notifyAboutThisCompetition(
         changedCompetition,
-        notification
+        notification.filters
       );
       if (!shouldNotifyAboutThisCompetition) continue;
 
