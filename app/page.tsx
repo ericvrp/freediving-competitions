@@ -39,32 +39,32 @@ export default function Home() {
         </div> */}
 
         <div className="space-y-4 space-x-2">
-          <>
-            <Button onClick={() => setIsOpen(true)}>Open Filter Dialog</Button>
-            <Link
-              href={`/api/competitions/${encodeURIComponent(
-                JSON.stringify(currentFilters)
-              )}`}
-            >
-              <Button>See matching competitions</Button>
-            </Link>
-            <Link
-              href={`/api/competitions.ics/${encodeURIComponent(
-                JSON.stringify(currentFilters)
-              )}`}
-            >
-              <Button>Calendar with matching competitions</Button>
-            </Link>
-          </>
+          <Button onClick={() => setIsOpen(true)}>
+            Set Competition Filters
+          </Button>
+          <Link
+            href={`/api/competitions/${encodeURIComponent(
+              JSON.stringify(currentFilters)
+            )}`}
+          >
+            <Button>See Competitions</Button>
+          </Link>
+          <Link
+            href={`/api/competitions.ics/${encodeURIComponent(
+              JSON.stringify(currentFilters)
+            )}`}
+          >
+            <Button>Calendar Link</Button>
+          </Link>
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <h2 className="text-lg font-semibold">
               Current Filter Configuration:
             </h2>
             <pre className="p-4 bg-muted rounded-lg overflow-auto">
               {JSON.stringify(currentFilters, null, 2)}
             </pre>
-          </div>
+          </div> */}
         </div>
 
         <NotificationFilterDialog
