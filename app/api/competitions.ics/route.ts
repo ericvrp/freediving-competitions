@@ -27,13 +27,21 @@ export async function GET() {
 
     // Validate dates before creating event
     if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+      const venue = competition.venue ? competition.venue + "\n" : "";
+      const type = {
+        POOL: "Pool competition",
+        DEPTH: "Depth competition",
+        POOL_AND_DEPTH: "Pool and depth competition",
+      }[competition.type];
+
       calendar.createEvent({
+        allDay: true,
+
         start: startDate,
         end: endDate,
         summary: competition.name,
-        description: `${competition.name}\n${competition.location}\n${competition.organization}\n${competition.url}`,
+        description: `${competition.name}\n${type}\n${venue}${competition.location}\n${competition.organization}\n${competition.url}`,
         location: competition.location,
-        url: competition.url,
       });
     }
   });
