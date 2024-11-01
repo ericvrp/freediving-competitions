@@ -12,7 +12,8 @@ export async function GET(request: NextRequest) {
   const performDryRun = true;
   await sendAllNotificationsAboutCompetitionChanges(performDryRun);
 
-  return NextResponse.json({
-    message: `Cronjob took ${Date.now() - startTime}ms to run.`,
-  });
+  const message = `Cronjob took ${Date.now() - startTime}ms to run.`;
+  console.log(message);
+
+  return NextResponse.json({ message });
 }
