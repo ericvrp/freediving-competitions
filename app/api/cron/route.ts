@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
 
   const startTime = Date.now();
 
-  const performDryRun = true;
+  const performDryRun = false;
   await sendAllNotificationsAboutCompetitionChanges(performDryRun);
 
   const message = `Cronjob took ${Date.now() - startTime}ms to run.`;
