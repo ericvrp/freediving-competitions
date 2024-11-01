@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sendAllNotificationsAboutCompetitionChanges } from "@/lib/notify";
 
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
@@ -6,7 +7,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const startTime = Date.now();
+
+  const performDryRun = true;
+  await sendAllNotificationsAboutCompetitionChanges(performDryRun);
+
   return NextResponse.json({
-    message: `Authorized at ${new Date().toISOString()}`,
+    message: `Cronjob took ${Date.now() - startTime}ms to run.`,
   });
 }
