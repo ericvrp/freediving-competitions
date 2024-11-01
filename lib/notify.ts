@@ -6,7 +6,6 @@ import {
   NotificationSchema,
 } from "@/types/Notification";
 import nodemailer from "nodemailer";
-// import { DB } from "@/lib/db/sqlite";
 import { DB } from "@/lib/db/vercel-postgres";
 import { scrapeCompetitions } from "@/scrapers";
 
@@ -16,17 +15,10 @@ const transporter = nodemailer.createTransport({
   port: Number(process.env.EMAIL_SMTP_PORT), // 465 for SSL, 587 for TLS
   secure: Number(process.env.EMAIL_SMTP_PORT) === 465, // true for 465, false for other ports
   auth: {
-    user: process.env.EMAIL_SENDER_ADDRESS,
-    pass: process.env.EMAIL_PASSWORD,
+    user: process.env.EMAIL_FROM,
+    pass: process.env.EMAIL_SERVER_PASSWORD,
   },
 });
-// console.log(
-//   process.env.EMAIL_SMTP_SERVER,
-//   Number(process.env.EMAIL_SMTP_PORT),
-//   Number(process.env.EMAIL_SMTP_PORT) === 465,
-//   process.env.EMAIL_SENDER,
-//   process.env.EMAIL_PASSWORD
-// );
 
 //
 export const sendNotification = async (
@@ -39,7 +31,7 @@ export const sendNotification = async (
     case "EMAIL":
       try {
         const mailOptions = {
-          from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
+          from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
           to: notification.accountId,
           subject: `Updates for ${notification.name}`,
           text: message,

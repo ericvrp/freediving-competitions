@@ -9,15 +9,13 @@ import type { Notification } from "@/types/Notification";
 import { notifications as mockNotifications } from "@/mock/notifications";
 
 export class DB {
-  // constructor() {}
-
   public async init(): Promise<void> {
     // Create competitions table if it doesn't exist
     await sql`
       CREATE TABLE IF NOT EXISTS competitions (
         url TEXT PRIMARY KEY,
         data TEXT NOT NULL
-      );
+      )
     `;
 
     // Create notifications table if it doesn't exist
@@ -25,8 +23,25 @@ export class DB {
       CREATE TABLE IF NOT EXISTS notifications (
         id TEXT PRIMARY KEY,
         data TEXT NOT NULL
-      );
+      )
     `;
+
+    // // Create users table if it doesn't exist
+    // await sql`
+    //   CREATE TABLE IF NOT EXISTS users (
+    //     id SERIAL PRIMARY KEY,
+    //     name VARCHAR(255) NOT NULL,
+    //     email VARCHAR(255) UNIQUE NOT NULL,
+    //     password VARCHAR(255) NOT NULL,
+    //     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    //     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    //   )
+    // `;
+
+    // // Create email index
+    // await sql`
+    //   CREATE INDEX IF NOT EXISTS users_email_idx ON users(email)
+    // `;
 
     // Seed notifications if empty
     const notificationsCount = await sql`
@@ -76,7 +91,8 @@ export class DB {
       SELECT data FROM competitions ORDER BY url DESC
     `;
 
-    return result.rows.map((row) => JSON.parse(row.data));
+    const competitions = result.rows.map((row) => JSON.parse(row.data));
+    return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
   }
 
   //
@@ -110,4 +126,21 @@ export class DB {
 
     return result.rows.map((row) => JSON.parse(row.data));
   }
+
+  // User methods
+  // public async createUser(name: string, email: string, hashedPassword: string) {
+  //   const result = await sql`
+  //     INSERT INTO users (name, email, password)
+  //     VALUES (${name}, ${email}, ${hashedPassword})
+  //     RETURNING id, name, email
+  //   `;
+  //   return result.rows[0];
+  // }
+
+  // public async getUserByEmail(email: string) {
+  //   const result = await sql`
+  //     SELECT * FROM users WHERE email = ${email}
+  //   `;
+  //   return result.rows[0] || null;
+  // }
 }

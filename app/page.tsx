@@ -8,16 +8,21 @@
  * - Manage dialog open state
  * - Handle filter changes
  * - Display current filter state
+ * - Handle authentication state and user information
  */
 
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { NotificationFilterDialog } from "@/components/notification-filter-dialog";
 import { notifications } from "@/mock/notifications";
 import { Button } from "@/components/ui/button";
 import { type NotificationFilter } from "@/types/Notification";
+import { SignInButton } from "@/components/sign-in-button";
+import { SignOutButton } from "@/components/sign-out-button";
 import Link from "next/link";
 
 export default function Home() {
+  const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<NotificationFilter>(
     notifications[0].filters // Using the Dutch/Belgium/German POOL competitions filter for demonstration purposes
@@ -30,15 +35,7 @@ export default function Home() {
   return (
     <main className="p-8">
       <div className="max-w-2xl mx-auto space-y-8">
-        {/* <div className="space-y-4">
-          <h1 className="text-2xl font-bold">Notification Filter Demo</h1>
-          <p className="text-muted-foreground">
-            This demo uses the complex filter for Dutch/Belgium/German POOL
-            competitions
-          </p>
-        </div> */}
-
-        <div className="flex justify-center space-x-2">
+        <div className="flex justify-center items-center space-x-2">
           <Button onClick={() => setIsOpen(true)}>
             Set Competition Filters
           </Button>
@@ -56,15 +53,7 @@ export default function Home() {
           >
             <Button>Calendar Link</Button>
           </Link>
-
-          {/* <div className="space-y-2">
-            <h2 className="text-lg font-semibold">
-              Current Filter Configuration:
-            </h2>
-            <pre className="p-4 bg-muted rounded-lg overflow-auto">
-              {JSON.stringify(currentFilters, null, 2)}
-            </pre>
-          </div> */}
+          {/* {session ? <SignOutButton session={session} /> : <SignInButton />} */}
         </div>
 
         <NotificationFilterDialog
