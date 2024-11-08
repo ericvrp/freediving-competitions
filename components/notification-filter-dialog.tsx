@@ -21,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -428,9 +429,9 @@ export function NotificationFilterDialog({
 
   const handleOpenChange = (newOpen: boolean) => {
     // Only allow closing through the Cancel or Save buttons
-    if (newOpen === false) {
-      return;
-    }
+    // if (newOpen === false) {
+    //   return
+    // }
     onOpenChange(newOpen);
   };
 
@@ -441,15 +442,15 @@ export function NotificationFilterDialog({
       )
   );
 
-  // modal
-  // onEscapeKeyDown={(e) => e.preventDefault()}
-  // onPointerDownOutside={(e) => e.preventDefault()}
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent key="notification-filter-dialog" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Notification Filters</DialogTitle>
+          <DialogDescription>
+            Configure notification filters by adding conditions to match any,
+            all, or none of the specified criteria.
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-6 py-4">
           <FilterSection

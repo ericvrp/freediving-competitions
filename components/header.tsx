@@ -30,7 +30,7 @@ export function Header() {
   }, [supabase.auth]);
 
   return (
-    <header className="flex justify-between items-center p-4 bg-background">
+    <header className="flex justify-between items-center p-4 bg-background shadow-md">
       <Link href="/" className="text-xl font-bold">
         Freediving Competitions
       </Link>
