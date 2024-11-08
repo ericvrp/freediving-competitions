@@ -113,11 +113,24 @@ export default function RegisterPage() {
               {isLoading ? "Registering..." : "Register"}
             </Button>
           </form>
-          <div className="mt-4 text-center text-sm">
-            Already have an account?{" "}
-            <Link href="/auth/login" className="text-blue-600 hover:underline">
-              Sign in here
-            </Link>
+          <div className="mt-4 text-center text-sm space-y-2">
+            <div>
+              Already have an account?{" "}
+              <Link
+                href="/auth/login"
+                className="text-blue-600 hover:underline"
+              >
+                Sign in here
+              </Link>
+            </div>
+            <div>
+              <Link
+                href="/auth/lost-password"
+                className="text-blue-600 hover:underline"
+              >
+                Forgot your password?
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>

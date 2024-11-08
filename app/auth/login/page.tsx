@@ -85,14 +85,24 @@ export default function LoginPage() {
               {isLoading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-          <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/auth/register"
-              className="text-blue-600 hover:underline"
-            >
-              Register here
-            </Link>
+          <div className="mt-4 text-center text-sm space-y-2">
+            <div>
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/auth/register"
+                className="text-blue-600 hover:underline"
+              >
+                Register here
+              </Link>
+            </div>
+            <div>
+              <Link
+                href="/auth/lost-password"
+                className="text-blue-600 hover:underline"
+              >
+                Forgot your password?
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>
