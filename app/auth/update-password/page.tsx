@@ -57,7 +57,7 @@ export default function UpdatePasswordPage() {
           </CardHeader>
           <CardContent>
             <Button onClick={() => router.push("/")} className="w-full">
-              Return to Login
+              Return to Home
             </Button>
           </CardContent>
         </Card>
