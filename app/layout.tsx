@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -31,10 +31,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
-        <AuthProvider>
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </AuthProvider>
+        <Header />
+        <div className="flex-1">{children}</div>
+        <Footer />
       </body>
     </html>
   );

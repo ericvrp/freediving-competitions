@@ -12,17 +12,14 @@
  */
 
 import { useState } from "react";
-import { useSession } from "next-auth/react";
 import { NotificationFilterDialog } from "@/components/notification-filter-dialog";
 import { notifications } from "@/mock/notifications";
 import { Button } from "@/components/ui/button";
 import { type NotificationFilter } from "@/types/Notification";
-import { SignInButton } from "@/components/sign-in-button";
-import { SignOutButton } from "@/components/sign-out-button";
+
 import Link from "next/link";
 
 export default function Home() {
-  const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<NotificationFilter>(
     notifications[0].filters // Using the Dutch/Belgium/German POOL competitions filter for demonstration purposes
@@ -33,7 +30,7 @@ export default function Home() {
   };
 
   return (
-    <main className="p-8">
+    <main className="p-8 flex-1 flex items-center">
       <div className="max-w-2xl mx-auto space-y-8">
         <div className="flex justify-center items-center space-x-2">
           <Button onClick={() => setIsOpen(true)}>
@@ -53,7 +50,6 @@ export default function Home() {
           >
             <Button>Calendar Link</Button>
           </Link>
-          {/* {session ? <SignOutButton session={session} /> : <SignInButton />} */}
         </div>
 
         <NotificationFilterDialog
