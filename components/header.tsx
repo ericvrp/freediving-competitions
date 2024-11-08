@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "./ui/button";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 import { Session } from "@supabase/auth-helpers-nextjs";
+import { useTheme } from "next-themes";
+import { Moon, Sun } from "lucide-react";
 
 export function Header() {
   const [session, setSession] = useState<Session | null>(null);
+  const { theme, setTheme } = useTheme();
   const supabase = createClientComponentClient();
 
   useEffect(() => {
@@ -37,7 +40,7 @@ export function Header() {
       <div className="flex space-x-2 items-center">
         {session ? (
           <>
-            <span className="mr-4 text-sm text-muted-foreground">
+            <span className="--mr-4 text-sm text-muted-foreground">
               {session.user.email}
             </span>
             <form action="/auth/signout" method="post">
@@ -51,6 +54,17 @@ export function Header() {
             <Link href="/auth/login">Sign In / Register</Link>
           </Button>
         )}
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          aria-label="Toggle theme"
+          className="relative"
+        >
+          <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+        </Button>
       </div>
     </header>
   );
