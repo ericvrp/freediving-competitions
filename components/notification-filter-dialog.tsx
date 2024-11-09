@@ -40,11 +40,11 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import {
-  NotificationFilter,
-  NotificationFilterKey,
-  NotificationFilterKeyValue,
-  NotificationFilterSchema,
-} from "@/types/Notification";
+  type Filter,
+  type FilterKey,
+  type FilterKeyValue,
+  FilterSchema,
+} from "@/types/FilterSubscription";
 import {
   CompetitionTypeSchema,
   CompetitionOrganizationSchema,
@@ -53,11 +53,11 @@ import {
 interface NotificationFilterDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialFilters: NotificationFilter;
-  saveFilters: (filters: NotificationFilter) => void;
+  initialFilters: Filter;
+  saveFilters: (filters: Filter) => void;
 }
 
-const FILTER_KEYS: NotificationFilterKey[] = [
+const FILTER_KEYS: FilterKey[] = [
   "name",
   "type",
   "organization",
@@ -87,7 +87,7 @@ const FilterInput = memo(
     onChange: (value: string) => void;
     placeholder: string;
     isValid: boolean;
-    filterKey: NotificationFilterKey;
+    filterKey: FilterKey;
   }) => {
     const [calendarOpen, setCalendarOpen] = useState(false);
 
@@ -194,19 +194,19 @@ const FilterSection = memo(
     getPlaceholder,
   }: {
     title: string;
-    category: keyof NotificationFilter;
-    filters: NotificationFilterKeyValue[];
+    category: keyof Filter;
+    filters: FilterKeyValue[];
     fieldErrors: Record<string, string>;
-    onAddFilter: (category: keyof NotificationFilter) => void;
-    onRemoveFilter: (category: keyof NotificationFilter, index: number) => void;
+    onAddFilter: (category: keyof Filter) => void;
+    onRemoveFilter: (category: keyof Filter, index: number) => void;
     onUpdateFilter: (
-      category: keyof NotificationFilter,
+      category: keyof Filter,
       index: number,
-      key: NotificationFilterKey | undefined,
+      key: FilterKey | undefined,
       value: string | undefined
     ) => void;
-    validateFilterValue: (value: string, key: NotificationFilterKey) => boolean;
-    getPlaceholder: (key: NotificationFilterKey) => string;
+    validateFilterValue: (value: string, key: FilterKey) => boolean;
+    getPlaceholder: (key: FilterKey) => string;
   }) => (
     <div className="space-y-4">
       <h3 className="text-sm font-medium">{title}</h3>
@@ -220,7 +220,7 @@ const FilterSection = memo(
               <div className="flex items-center gap-2">
                 <Select
                   value={filter.key}
-                  onValueChange={(value: NotificationFilterKey) =>
+                  onValueChange={(value: FilterKey) =>
                     onUpdateFilter(category, index, value, undefined)
                   }
                 >
@@ -277,14 +277,14 @@ export function NotificationFilterDialog({
   initialFilters,
   saveFilters,
 }: NotificationFilterDialogProps) {
-  const [filters, setFilters] = useState<NotificationFilter>(initialFilters);
+  const [filters, setFilters] = useState<Filter>(initialFilters);
   const [isValid, setIsValid] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Validate filters on every change
   useEffect(() => {
     try {
-      NotificationFilterSchema.parse(filters);
+      FilterSchema.parse(filters);
 
       // Additional validation for enum values
       const newFieldErrors: Record<string, string> = {};
@@ -319,10 +319,7 @@ export function NotificationFilterDialog({
     }
   }, [filters]);
 
-  const validateFilterValue = (
-    value: string,
-    key: NotificationFilterKey
-  ): boolean => {
+  const validateFilterValue = (value: string, key: FilterKey): boolean => {
     if (!value.trim()) return false;
 
     if (key === "type") {
@@ -336,7 +333,7 @@ export function NotificationFilterDialog({
     return true;
   };
 
-  const getPlaceholder = (key: NotificationFilterKey): string => {
+  const getPlaceholder = (key: FilterKey): string => {
     switch (key) {
       case "type":
         return "Select type...";
@@ -350,17 +347,14 @@ export function NotificationFilterDialog({
     }
   };
 
-  const handleAddFilter = (category: keyof NotificationFilter) => {
+  const handleAddFilter = (category: keyof Filter) => {
     setFilters((prev) => ({
       ...prev,
       [category]: [...prev[category], { key: FILTER_KEYS[0], value: "" }],
     }));
   };
 
-  const handleRemoveFilter = (
-    category: keyof NotificationFilter,
-    index: number
-  ) => {
+  const handleRemoveFilter = (category: keyof Filter, index: number) => {
     setFilters((prev) => ({
       ...prev,
       [category]: prev[category].filter((_, i) => i !== index),
@@ -368,9 +362,9 @@ export function NotificationFilterDialog({
   };
 
   const handleUpdateFilter = (
-    category: keyof NotificationFilter,
+    category: keyof Filter,
     index: number,
-    key: NotificationFilterKey | undefined,
+    key: FilterKey | undefined,
     value: string | undefined
   ) => {
     setFilters((prev) => {
@@ -393,7 +387,7 @@ export function NotificationFilterDialog({
 
   const handleSave = () => {
     try {
-      const validatedFilters = NotificationFilterSchema.parse(filters);
+      const validatedFilters = FilterSchema.parse(filters);
 
       // Additional validation to ensure no empty or invalid values
       const hasInvalidValues = Object.entries(validatedFilters).some(

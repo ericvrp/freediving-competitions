@@ -1,12 +1,11 @@
-import { type Notification } from "@/types/Notification";
+import { type FilterSubscription } from "@/types/FilterSubscription";
 
-export const notifications: Notification[] = [
+export const mockedFilterSubscriptions: FilterSubscription[] = [
   {
-    name: "Eric (Dutch/Belgium/German POOL competitions)",
+    name: "Dutch/Belgium/German POOL competitions",
     id: crypto.randomUUID(),
     include: "UPDATED",
-    type: "EMAIL",
-    accountId: process.env.MY_EMAIL_ADDRESS || "",
+    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
     filters: {
       any: [
         { key: "location", value: "Netherlands" },
@@ -18,36 +17,41 @@ export const notifications: Notification[] = [
     },
   },
   {
-    name: "Eric (Egypt/Greece/Cyprus/Turkey DEPTH competitions)",
+    name: "Egypt/Greece/Cyprus/Turkey/France DEPTH competitions",
     id: crypto.randomUUID(),
     include: "UPDATED",
-    type: "EMAIL",
-    accountId: process.env.MY_EMAIL_ADDRESS || "",
+    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
     filters: {
       any: [
         { key: "location", value: "Egypt" },
         { key: "location", value: "Greece" },
         { key: "location", value: "Cyprus" },
         { key: "location", value: "Turkey" },
+        { key: "location", value: "France" },
       ],
       all: [{ key: "type", value: "DEPTH" }],
       none: [],
     },
   },
   {
-    name: "Eric (all pool and depth competitions)",
+    name: "All competitions",
     id: crypto.randomUUID(),
     include: "UPDATED",
-    type: "EMAIL",
-    accountId: process.env.MY_EMAIL_ADDRESS || "",
+    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
     filters: { any: [], all: [], none: [] },
   },
   {
-    name: "Eric (all pool and depth competitions) [disabled]",
+    name: "[disabled] All competitions",
     id: crypto.randomUUID(),
     include: "NOTHING",
-    type: "EMAIL",
-    accountId: process.env.MY_EMAIL_ADDRESS || "",
+    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
+    filters: { any: [], all: [], none: [] },
+  },
+  {
+    name: "[disabled] Another account",
+    id: crypto.randomUUID(),
+    include: "NOTHING",
+    ownerEmail: "anotheraccount@somewhere.else",
     filters: { any: [], all: [], none: [] },
   },
 ];

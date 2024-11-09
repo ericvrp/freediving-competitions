@@ -9,8 +9,7 @@
 
 import { DB } from "@/lib/db/vercel-postgres";
 import { notifyAboutThisCompetition } from "@/lib/notify";
-import { scrapeCompetitions } from "@/scrapers";
-import { NotificationFilterSchema } from "@/types/Notification";
+import { FilterSchema } from "@/types/FilterSubscription";
 import { NextResponse } from "next/server";
 
 // Force Next.js to revalidate this route every 1 minutes
@@ -22,9 +21,7 @@ export async function GET(
 ) {
   try {
     const filters = params.filters?.length
-      ? NotificationFilterSchema.parse(
-          JSON.parse(decodeURIComponent(params.filters[0]))
-        )
+      ? FilterSchema.parse(JSON.parse(decodeURIComponent(params.filters[0])))
       : null;
 
     // console.log(

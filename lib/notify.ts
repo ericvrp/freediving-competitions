@@ -1,10 +1,10 @@
 import { type Competition, CompetitionSchema } from "@/types/Competition";
 import {
-  type Notification,
-  NotificationFilter,
-  NotificationFilterSchema,
-  NotificationSchema,
-} from "@/types/Notification";
+  type FilterSubscription,
+  type Filter,
+  FilterSchema,
+  FilterSubscriptionSchema,
+} from "@/types/FilterSubscription";
 import nodemailer from "nodemailer";
 import { DB } from "@/lib/db/vercel-postgres";
 import { scrapeCompetitions } from "@/scrapers";
@@ -22,59 +22,37 @@ const transporter = nodemailer.createTransport({
 
 //
 export const sendNotification = async (
-  notification: Notification,
+  filterSubscription: FilterSubscription,
   message: string
 ) => {
-  NotificationSchema.parse(notification);
+  FilterSubscriptionSchema.parse(filterSubscription);
 
-  switch (notification.type) {
-    case "EMAIL":
-      try {
-        const mailOptions = {
-          from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-          to: notification.accountId,
-          subject: `Updates for ${notification.name}`,
-          text: message,
-          html: `<pre>${message}</pre>`,
-        };
-        // console.log(mailOptions);
+  try {
+    const mailOptions = {
+      from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
+      to: filterSubscription.ownerEmail,
+      subject: `Updates for ${filterSubscription.name}`,
+      text: message,
+      html: `<pre>${message}</pre>`,
+    };
+    // console.log(mailOptions);
 
-        await transporter.sendMail(mailOptions);
-        console.log(
-          `> (${notification.type} ${notification.accountId}) ${notification.name}: '${message}'`
-        );
-      } catch (error) {
-        console.error("Error sending email:", error);
-      }
-      break;
-
-    // case "CONSOLE":
-    //   console.log(
-    //     `> (${notification.type}) ${notification.name}: '${message}'`
-    //   );
-    //   break;
-
-    // case "WHATSAPP":
-    //   console.log(
-    //     `> (${notification.type}) ${notification.name}: '${message}'`
-    //   );
-    //   break;
-
-    default:
-      console.error(
-        `error: unknown notification type ${notification.type} for ${notification.name} (${notification.id})`
-      );
-      break;
+    await transporter.sendMail(mailOptions);
+    console.log(
+      `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
+    );
+  } catch (error) {
+    console.error("Error sending email:", error);
   }
 };
 
 //
 export const notifyAboutThisCompetition = async (
   competition: Competition,
-  filters: NotificationFilter
+  filters: Filter
 ) => {
   CompetitionSchema.parse(competition);
-  NotificationFilterSchema.parse(filters);
+  FilterSchema.parse(filters);
 
   // Helper function to check if a single filter matches
   const matchesFilter = (filter: { key: string; value: string }) => {
@@ -137,13 +115,13 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
   }
 
   //
-  const notifications = await db.getAllNotifications();
+  const filterSubscriptions = await db.getAllFilterSubscriptions();
 
-  for (const notification of notifications) {
-    if (notification.include === "NOTHING") continue; // skip disabled notifications
-    if (notification.include === "ALL") {
+  for (const filterSubscription of filterSubscriptions) {
+    if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
+    if (filterSubscription.include === "ALL") {
       console.error(
-        `error: notification.include === "ALL" not implemented yet for ${notification.type}.${notification.name}`
+        `error: notification.include === "ALL" not implemented yet for ${filterSubscription.name}`
       );
       continue;
     }
@@ -152,7 +130,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     for (const changedCompetition of changedCompetitions) {
       const shouldNotifyAboutThisCompetition = await notifyAboutThisCompetition(
         changedCompetition,
-        notification.filters
+        filterSubscription.filters
       );
       if (!shouldNotifyAboutThisCompetition) continue;
 
@@ -168,10 +146,10 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 
     if (isDryRun) {
       console.log(
-        `> [dry] ${notification.type}.${notification.name}: '${message}'`
+        `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
       );
     } else {
-      await sendNotification(notification, message);
+      await sendNotification(filterSubscription, message);
     }
   } // next notification
 

@@ -5,8 +5,8 @@
 
 import { sql } from "@vercel/postgres";
 import type { Competition } from "@/types/Competition";
-import type { Notification } from "@/types/Notification";
-import { notifications as mockNotifications } from "@/mock/notifications";
+import type { FilterSubscription } from "@/types/FilterSubscription";
+import { mockedFilterSubscriptions } from "@/mock/filtersubscriptions";
 
 export class DB {
   public async init(): Promise<void> {
@@ -18,43 +18,28 @@ export class DB {
       )
     `;
 
-    // Create notifications table if it doesn't exist
+    // Create filtersubscriptions table if it doesn't exist
     await sql`
-      CREATE TABLE IF NOT EXISTS notifications (
+      CREATE TABLE IF NOT EXISTS filtersubscriptions (
         id TEXT PRIMARY KEY,
         data TEXT NOT NULL
       )
     `;
 
-    // // Create users table if it doesn't exist
-    // await sql`
-    //   CREATE TABLE IF NOT EXISTS users (
-    //     id SERIAL PRIMARY KEY,
-    //     name VARCHAR(255) NOT NULL,
-    //     email VARCHAR(255) UNIQUE NOT NULL,
-    //     password VARCHAR(255) NOT NULL,
-    //     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    //     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    //   )
-    // `;
-
-    // // Create email index
-    // await sql`
-    //   CREATE INDEX IF NOT EXISTS users_email_idx ON users(email)
-    // `;
-
-    // Seed notifications if empty
-    const notificationsCount = await sql`
-      SELECT COUNT(*) FROM notifications
+    // Seed filtersubscriptions if empty
+    const filtersubscriptionsCount = await sql`
+      SELECT COUNT(*) FROM filtersubscriptions
     `;
 
-    if (notificationsCount.rows[0].count === "0") {
-      for (const notification of mockNotifications) {
-        console.log(`[seed] "${notification.name}"`);
+    if (filtersubscriptionsCount.rows[0].count === "0") {
+      for (const filtersubscription of mockedFilterSubscriptions) {
+        console.log(`[seed] "${filtersubscription.name}"`);
 
         await sql`
-          INSERT INTO notifications (id, data)
-          VALUES (${notification.id}, ${JSON.stringify(notification)})
+          INSERT INTO filtersubscriptions (id, data)
+          VALUES (${filtersubscription.id}, ${JSON.stringify(
+          filtersubscription
+        )})
         `;
       }
     }
@@ -96,12 +81,12 @@ export class DB {
   }
 
   //
-  public async upsertNotification(
-    notification: Notification
-  ): Promise<Notification> {
+  public async upsertFilterSubscription(
+    filtersubscription: FilterSubscription
+  ): Promise<FilterSubscription> {
     const result = await sql`
-      INSERT INTO notifications (id, data)
-      VALUES (${notification.id}, ${JSON.stringify(notification)})
+      INSERT INTO filtersubscriptions (id, data)
+      VALUES (${filtersubscription.id}, ${JSON.stringify(filtersubscription)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data
       RETURNING data
@@ -110,37 +95,22 @@ export class DB {
     return JSON.parse(result.rows[0].data);
   }
 
-  public async getNotification(id: string): Promise<Notification | null> {
+  public async getFilterSubscription(
+    id: string
+  ): Promise<FilterSubscription | null> {
     const result = await sql`
-      SELECT data FROM notifications WHERE id = ${id}
+      SELECT data FROM filtersubscriptions WHERE id = ${id}
     `;
 
     if (result.rows.length === 0) return null;
     return JSON.parse(result.rows[0].data);
   }
 
-  public async getAllNotifications(): Promise<Notification[]> {
+  public async getAllFilterSubscriptions(): Promise<FilterSubscription[]> {
     const result = await sql`
-      SELECT data FROM notifications ORDER BY id DESC
+      SELECT data FROM filtersubscriptions ORDER BY id DESC
     `;
 
     return result.rows.map((row) => JSON.parse(row.data));
   }
-
-  // User methods
-  // public async createUser(name: string, email: string, hashedPassword: string) {
-  //   const result = await sql`
-  //     INSERT INTO users (name, email, password)
-  //     VALUES (${name}, ${email}, ${hashedPassword})
-  //     RETURNING id, name, email
-  //   `;
-  //   return result.rows[0];
-  // }
-
-  // public async getUserByEmail(email: string) {
-  //   const result = await sql`
-  //     SELECT * FROM users WHERE email = ${email}
-  //   `;
-  //   return result.rows[0] || null;
-  // }
 }

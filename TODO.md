@@ -1,5 +1,3 @@
-20 Add authentication (next-auth.js @vercel/postgres)
-
 30 AIDA competitions need to be fetches per month (now only the current month is fetched)
 
 or POST to https://www.aidainternational.org/Events/EventCalendar with this payload?
@@ -11,7 +9,7 @@ search_button:
 
 But this gives a 302 not found status code. Is it done to set cookies in PHPSESSID? Followed by a GET?
 
-40 UI should handle a list of notification triggers (that we currently store in the notifications db table). A filter is part of such a notification trigger.
+40 UI should handle a list of filtersubscription triggers (by owner) (that we currently store in the filtersubscriptions db table)
 
 50 UI for a calendar view of the competitions
 

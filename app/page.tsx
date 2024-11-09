@@ -4,7 +4,7 @@
  * Home Page Component
  *
  * Demonstrates the NotificationFilterDialog component using a complex filter example
- * from our mock notifications data. The page shows how to:
+ * from our mock filtersubscriptions. The page shows how to:
  * - Manage dialog open state
  * - Handle filter changes
  * - Display current filter state
@@ -13,19 +13,19 @@
 
 import { useState } from "react";
 import { NotificationFilterDialog } from "@/components/notification-filter-dialog";
-import { notifications } from "@/mock/notifications";
+import { mockedFilterSubscriptions } from "@/mock/filtersubscriptions";
 import { Button } from "@/components/ui/button";
-import { type NotificationFilter } from "@/types/Notification";
+import { type Filter } from "@/types/FilterSubscription";
 
 import Link from "next/link";
 
 export default function Home() {
   const [isOpen, setIsOpen] = useState(false);
-  const [currentFilters, setCurrentFilters] = useState<NotificationFilter>(
-    notifications[0].filters // Using the Dutch/Belgium/German POOL competitions filter for demonstration purposes
+  const [currentFilters, setCurrentFilters] = useState<Filter>(
+    mockedFilterSubscriptions[0].filters // Using the Dutch/Belgium/German POOL competitions filter for demonstration purposes
   );
 
-  const handleSaveFilters = (filters: NotificationFilter) => {
+  const handleSaveFilters = (filters: Filter) => {
     setCurrentFilters(filters);
   };
 
