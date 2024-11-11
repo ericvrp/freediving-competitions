@@ -117,6 +117,9 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
   //
   const filterSubscriptions = await db.getAllFilterSubscriptions();
 
+  // TODO: get all verified email addresses from Supabasea auth
+  // TODO: filter filterSubscriptions to include own when ownerEmail is Supabase verified
+
   for (const filterSubscription of filterSubscriptions) {
     if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
     if (filterSubscription.include === "ALL") {

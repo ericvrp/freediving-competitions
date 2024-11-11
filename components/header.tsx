@@ -2,35 +2,42 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-import { Session } from "@supabase/auth-helpers-nextjs";
+// import { useEffect, useState } from "react";
+// import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+// import { createClient } from "@/lib/supabase/client";
+// import { Session } from "@supabase/auth-helpers-nextjs";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
+import { getUser } from "@/lib/supabase/supabase";
 
-export function Header() {
-  const [session, setSession] = useState<Session | null>(null);
+export async function Header() {
   const { theme, setTheme } = useTheme();
-  const supabase = createClientComponentClient();
 
-  useEffect(() => {
-    const getSession = async () => {
-      const {
-        data: { session: currentSession },
-      } = await supabase.auth.getSession();
-      setSession(currentSession);
-    };
+  // const supabase = createClient();
+  // const session = { user: await getUser() };
+  const session = { user: { email: null } };
 
-    getSession();
+  // const supabase = createClientComponentClient();
+  // const [session, setSession] = useState<Session | null>(null);
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
+  // useEffect(() => {
+  //   const getSession = async () => {
+  //     const {
+  //       data: { session: currentSession },
+  //     } = await supabase.auth.getSession();
+  //     setSession(currentSession);
+  //   };
 
-    return () => subscription.unsubscribe();
-  }, [supabase.auth]);
+  //   getSession();
+
+  //   const {
+  //     data: { subscription },
+  //   } = supabase.auth.onAuthStateChange((_event, session) => {
+  //     setSession(session);
+  //   });
+
+  //   return () => subscription.unsubscribe();
+  // }, [supabase.auth]);
 
   return (
     <header className="flex justify-between items-center p-4 bg-background shadow-md">
@@ -38,7 +45,7 @@ export function Header() {
         Freediving Competitions
       </Link>
       <div className="flex space-x-2 items-center">
-        {session ? (
+        {session?.user ? (
           <>
             <span className="--mr-4 text-sm text-muted-foreground">
               {session.user.email}

@@ -95,7 +95,7 @@ export class DB {
     return JSON.parse(result.rows[0].data);
   }
 
-  public async getFilterSubscription(
+  public async getFilterSubscriptionById(
     id: string
   ): Promise<FilterSubscription | null> {
     const result = await sql`
