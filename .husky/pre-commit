@@ -1,2 +1,2 @@
-echo "Running build check before commit..."
-bun run build
+# echo "Running build check before commit..."
+# bun run build

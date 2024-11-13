@@ -1,4 +1,4 @@
-// "server-only";
+"server-only";
 
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -19,4 +19,5 @@ async function getUserUncached() {
   }
 }
 
-export const getUser = cache(getUserUncached);
+export const getUser = getUserUncached;
+// export const getUser = cache(getUserUncached);

@@ -2,42 +2,24 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-// import { useEffect, useState } from "react";
-// import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-// import { createClient } from "@/lib/supabase/client";
-// import { Session } from "@supabase/auth-helpers-nextjs";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { getUser } from "@/lib/supabase/supabase";
+import { User } from "@supabase/supabase-js";
 
-export async function Header() {
+export function Header() {
   const { theme, setTheme } = useTheme();
+  const [session, setSession] = useState<{ user: User | null } | null>(null);
 
-  // const supabase = createClient();
-  // const session = { user: await getUser() };
-  const session = { user: { email: null } };
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await getUser();
+      setSession({ user });
+    };
 
-  // const supabase = createClientComponentClient();
-  // const [session, setSession] = useState<Session | null>(null);
-
-  // useEffect(() => {
-  //   const getSession = async () => {
-  //     const {
-  //       data: { session: currentSession },
-  //     } = await supabase.auth.getSession();
-  //     setSession(currentSession);
-  //   };
-
-  //   getSession();
-
-  //   const {
-  //     data: { subscription },
-  //   } = supabase.auth.onAuthStateChange((_event, session) => {
-  //     setSession(session);
-  //   });
-
-  //   return () => subscription.unsubscribe();
-  // }, [supabase.auth]);
+    fetchUser();
+  }, []);
 
   return (
     <header className="flex justify-between items-center p-4 bg-background shadow-md">
