@@ -6,7 +6,7 @@ import {
   FilterSubscriptionSchema,
 } from "@/types/FilterSubscription";
 import nodemailer from "nodemailer";
-import { DB } from "@/lib/db/vercel-postgres";
+import { createDatabaseClient } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
 
 // Create reusable transporter object using SMTP transport
@@ -88,8 +88,7 @@ export const notifyAboutThisCompetition = async (
 export const sendAllNotificationsAboutCompetitionChanges = async (
   isDryRun: boolean
 ) => {
-  const db = new DB();
-  await db.init(); // create tables and seed
+  const db = await createDatabaseClient();
 
   //
   const competitions = await scrapeCompetitions();

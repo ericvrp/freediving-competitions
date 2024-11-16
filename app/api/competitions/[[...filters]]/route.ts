@@ -7,7 +7,7 @@
  * Uses Next.js route segment config for 1-minute revalidation
  */
 
-import { DB } from "@/lib/db/vercel-postgres";
+import { createDatabaseClient } from "@/lib/db";
 import { notifyAboutThisCompetition } from "@/lib/notify";
 import { FilterSchema } from "@/types/FilterSubscription";
 import { NextResponse } from "next/server";
@@ -30,7 +30,7 @@ export async function GET(
     //   )}`
     // );
 
-    const db = new DB();
+    const db = await createDatabaseClient();
     const allCompetitions = await db.getAllCompetitions();
     let competitions = [];
     if (filters) {
@@ -44,7 +44,10 @@ export async function GET(
 
     return NextResponse.json(competitions);
   } catch (error) {
-    console.error("Error scraping competitions:", (error as Error).message);
+    console.error(
+      "Error scraping competitions for json:",
+      (error as Error).message
+    );
     return NextResponse.json(
       { error: "Failed to scrape competition data" },
       { status: 500 }

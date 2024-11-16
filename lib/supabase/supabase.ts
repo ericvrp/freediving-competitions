@@ -1,6 +1,6 @@
-"server-only";
+"use server";
 
-import { cache } from "react";
+// import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 // React Cache: https://react.dev/reference/react/cache

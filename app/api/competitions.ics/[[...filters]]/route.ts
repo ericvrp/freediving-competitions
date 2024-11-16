@@ -4,7 +4,7 @@
  */
 import ical from "ical-generator";
 import { NextResponse } from "next/server";
-import { DB } from "@/lib/db/vercel-postgres";
+import { createDatabaseClient } from "@/lib/db";
 import { FilterSchema } from "@/types/FilterSubscription";
 import { notifyAboutThisCompetition } from "@/lib/notify";
 
@@ -26,7 +26,7 @@ export async function GET(
     //   )}`
     // );
 
-    const db = new DB();
+    const db = await createDatabaseClient();
     const allCompetitions = await db.getAllCompetitions();
     let competitions = [];
     if (filters) {
@@ -79,7 +79,10 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Error scraping competitions:", (error as Error).message);
+    console.error(
+      "Error scraping competitions for calendar:",
+      (error as Error).message
+    );
     return NextResponse.json(
       { error: "Failed to scrape competition data" },
       { status: 500 }

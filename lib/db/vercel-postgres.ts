@@ -7,8 +7,15 @@ import { sql } from "@vercel/postgres";
 import type { Competition } from "@/types/Competition";
 import type { FilterSubscription } from "@/types/FilterSubscription";
 import { mockedFilterSubscriptions } from "@/mock/filtersubscriptions";
+import { BaseDB } from "@/lib/db/base-db";
 
-export class DB {
+export const createDatabaseClient = async (): Promise<BaseDB> => {
+  const db = new DB();
+  await db.init();
+  return db;
+};
+
+class DB extends BaseDB {
   public async init(): Promise<void> {
     // Create competitions table if it doesn't exist
     await sql`
@@ -45,9 +52,8 @@ export class DB {
     }
   }
 
-  public async close() {} // No need to close connection in Vercel Postgres
+  public async close(): Promise<void> {} // No need to close connection in Vercel Postgres
 
-  //
   public async upsertCompetition(
     competition: Competition
   ): Promise<Competition> {
@@ -80,7 +86,6 @@ export class DB {
     return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
   }
 
-  //
   public async upsertFilterSubscription(
     filtersubscription: FilterSubscription
   ): Promise<FilterSubscription> {

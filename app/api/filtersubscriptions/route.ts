@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
-import { DB } from "@/lib/db/vercel-postgres";
+import { createDatabaseClient } from "@/lib/db";
 import { FilterSubscriptionSchema } from "@/types/FilterSubscription";
-// import { getUser } from "@/lib/supabase/supabase";
-
-const db = new DB();
-// await db.init();
+import { getUser } from "@/lib/supabase/supabase";
 
 export async function GET() {
   try {
-    const user = { email: null };
-    // const user = await getUser();
+    const db = await createDatabaseClient();
+
+    // const user = { email: null };
+    const user = await getUser();
     console.dir(user);
 
     // TODO: email address should be verified.
