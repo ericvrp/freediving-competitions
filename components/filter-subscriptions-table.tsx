@@ -22,6 +22,7 @@ import {
   type OutputInclude,
 } from "@/types/FilterSubscription";
 import { NotificationFilterDialog } from "./notification-filter-dialog";
+import { useSWRConfig } from "swr";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -43,7 +44,7 @@ import { NotificationFilterDialog } from "./notification-filter-dialog";
  * - Allows editing subscription filters via a dialog
  * - Supports changing the output inclusion setting (NOTHING, ALL, UPDATED)
  * - Provides quick actions to view competitions and calendar links
- * - Placeholder for future delete and add subscription functionality
+ * - Supports deleting subscriptions
  *
  * Table columns:
  * 1. Name: Identifies the filter subscription
@@ -61,6 +62,7 @@ export function FilterSubscriptionsTable({
   });
   const [editingSubscription, setEditingSubscription] =
     useState<FilterSubscription | null>(null);
+  const { mutate } = useSWRConfig();
 
   const handleSaveFilters = (filters: Filter) => {
     if (!editingSubscription) {
@@ -80,7 +82,6 @@ export function FilterSubscriptionsTable({
   };
 
   const handleEditClick = (subscription: FilterSubscription) => {
-    // console.log(`Editing subscription "${subscription.name}"`);
     setEditingSubscription(subscription);
     setCurrentFilters(subscription.filters);
     setIsOpen(true);
@@ -95,6 +96,34 @@ export function FilterSubscriptionsTable({
       include: newInclude,
     };
     upsertEditingSubscription(updatedSubscription);
+  };
+
+  const handleDeleteSubscription = async (subscription: FilterSubscription) => {
+    try {
+      const response = await fetch("/api/filtersubscriptions", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: subscription.id }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // alert(
+        //   "Subscription Deleted: The filter subscription was successfully removed."
+        // );
+
+        // Revalidate the filter subscriptions
+        mutate("/api/filtersubscriptions");
+      } else {
+        alert(`Error: ${result.error || "Failed to delete subscription"}`);
+      }
+    } catch (error) {
+      alert("An unexpected error occurred while deleting the subscription");
+      console.error("Delete subscription error:", error);
+    }
   };
 
   const openCalendarLink = (filters: string) => {
@@ -169,9 +198,7 @@ export function FilterSubscriptionsTable({
                   <Button
                     variant="destructive"
                     size="icon"
-                    onClick={() => {
-                      alert("TODO: delete");
-                    }}
+                    onClick={() => handleDeleteSubscription(subscription)}
                   >
                     <Trash2 className="size-4" />
                   </Button>
