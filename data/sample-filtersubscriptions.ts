@@ -2,10 +2,17 @@ import { type FilterSubscription } from "@/types/FilterSubscription";
 
 export const sampleFilterSubscriptions: FilterSubscription[] = [
   {
+    name: "All competitions",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    ownerEmail: "",
+    filters: { any: [], all: [], none: [] },
+  },
+  {
     name: "Dutch/Belgium/German POOL competitions",
     id: crypto.randomUUID(),
     include: "UPDATED",
-    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
+    ownerEmail: "",
     filters: {
       any: [
         { key: "location", value: "Netherlands" },
@@ -20,7 +27,7 @@ export const sampleFilterSubscriptions: FilterSubscription[] = [
     name: "Egypt/Greece/Cyprus/Turkey/France DEPTH competitions",
     id: crypto.randomUUID(),
     include: "UPDATED",
-    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
+    ownerEmail: "",
     filters: {
       any: [
         { key: "location", value: "Egypt" },
@@ -32,12 +39,5 @@ export const sampleFilterSubscriptions: FilterSubscription[] = [
       all: [{ key: "type", value: "DEPTH" }],
       none: [],
     },
-  },
-  {
-    name: "All competitions",
-    id: crypto.randomUUID(),
-    include: "UPDATED",
-    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
-    filters: { any: [], all: [], none: [] },
   },
 ];

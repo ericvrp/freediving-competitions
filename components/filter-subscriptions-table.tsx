@@ -21,6 +21,7 @@ import {
   type Filter,
   type OutputInclude,
 } from "@/types/FilterSubscription";
+import { sampleFilterSubscriptions } from "@/data/sample-filtersubscriptions";
 import { NotificationFilterDialog } from "./notification-filter-dialog";
 import { useSWRConfig } from "swr";
 
@@ -62,6 +63,8 @@ export function FilterSubscriptionsTable({
   });
   const [editingSubscription, setEditingSubscription] =
     useState<FilterSubscription | null>(null);
+  const [selectedSampleSubscription, setSelectedSampleSubscription] =
+    useState<string>("");
   const { mutate } = useSWRConfig();
 
   const handleSaveFilters = (filters: Filter) => {
@@ -139,19 +142,23 @@ export function FilterSubscriptionsTable({
 
   const handleAddSubscription = async () => {
     try {
+      // Find the selected sample subscription
+      const sampleSubscription = sampleFilterSubscriptions.find(
+        (sample) => sample.id === selectedSampleSubscription
+      );
+
+      if (!sampleSubscription) {
+        alert("Please select a sample subscription");
+        return;
+      }
+
       const response = await fetch("/api/filtersubscriptions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          name: new Date().toLocaleString(),
-          include: "NOTHING",
-          filters: {
-            any: [],
-            all: [],
-            none: [],
-          },
+          ...sampleSubscription,
         }),
       });
 
@@ -160,6 +167,8 @@ export function FilterSubscriptionsTable({
       if (response.ok) {
         // Revalidate the filter subscriptions
         mutate("/api/filtersubscriptions");
+        // Reset the selected sample subscription
+        setSelectedSampleSubscription("");
       } else {
         alert(`Error: ${result.error || "Failed to add subscription"}`);
       }
@@ -209,7 +218,7 @@ export function FilterSubscriptionsTable({
                     size="icon"
                     onClick={() => handleEditClick(subscription)}
                   >
-                    <Edit className="size-4" />
+                    <Edit />
                   </Button>
                   <Button
                     variant="outline"
@@ -218,7 +227,7 @@ export function FilterSubscriptionsTable({
                       openCompetitionsList(JSON.stringify(subscription.filters))
                     }
                   >
-                    <List className="size-4" />
+                    <List />
                   </Button>
                   <Button
                     variant="outline"
@@ -227,14 +236,14 @@ export function FilterSubscriptionsTable({
                       openCalendarLink(JSON.stringify(subscription.filters))
                     }
                   >
-                    <Calendar className="size-4" />
+                    <Calendar />
                   </Button>
                   <Button
                     variant="destructive"
                     size="icon"
                     onClick={() => handleDeleteSubscription(subscription)}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 />
                   </Button>
                 </TableCell>
               </TableRow>
@@ -243,15 +252,32 @@ export function FilterSubscriptionsTable({
         </Table>
       )}
 
-      <Button
-        variant="outline"
-        size="sm"
-        className="mt-2"
-        onClick={handleAddSubscription}
-      >
-        <Plus className="h-4 w-4 mr-2" />
-        Add Subscription
-      </Button>
+      <div className="flex gap-2 mt-2">
+        <Select
+          value={selectedSampleSubscription}
+          onValueChange={setSelectedSampleSubscription}
+        >
+          <SelectTrigger className="w-[300px]">
+            <SelectValue placeholder="Select a sample subscription" />
+          </SelectTrigger>
+          <SelectContent>
+            {sampleFilterSubscriptions.map((sample) => (
+              <SelectItem key={sample.id} value={sample.id}>
+                {sample.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleAddSubscription}
+          disabled={!selectedSampleSubscription}
+        >
+          <Plus />
+          Add Subscription
+        </Button>
+      </div>
 
       <NotificationFilterDialog
         open={isOpen}
