@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 
 export function Header() {
   const { theme, setTheme } = useTheme();
+  const [userStateFetched, setUserStateFetched] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const supabase = createClient();
 
@@ -18,6 +19,7 @@ export function Header() {
       (event, session) => {
         // console.log("onAuthStateChange");
         setUser(session?.user ?? null);
+        setUserStateFetched(true);
       }
     );
 
@@ -32,22 +34,25 @@ export function Header() {
         Freediving Competitions
       </Link>
       <div className="flex space-x-2 items-center">
-        {user ? (
-          <>
-            <span className="text-sm text-muted-foreground">{user.email}</span>
-            <Button
-              type="submit"
-              variant="destructive"
-              onClick={async () => await supabase.auth.signOut()}
-            >
-              Sign Out
+        {userStateFetched &&
+          (user ? (
+            <>
+              <span className="text-sm text-muted-foreground">
+                {user.email}
+              </span>
+              <Button
+                type="submit"
+                variant="destructive"
+                onClick={async () => await supabase.auth.signOut()}
+              >
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <Button asChild variant="outline">
+              <Link href="/auth/login">Sign In / Register</Link>
             </Button>
-          </>
-        ) : (
-          <Button asChild variant="outline">
-            <Link href="/auth/login">Sign In / Register</Link>
-          </Button>
-        )}
+          ))}
 
         <Button
           variant="ghost"
