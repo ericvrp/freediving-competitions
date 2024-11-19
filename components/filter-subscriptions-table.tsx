@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Trash2, Edit } from "lucide-react";
+import { Trash2, Edit, Calendar, List, Plus } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -10,19 +10,27 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   type FilterSubscription,
   type Filter,
+  type OutputInclude,
 } from "@/types/FilterSubscription";
 import { NotificationFilterDialog } from "./notification-filter-dialog";
 
 /**
- * Renders a table of filter subscriptions with edit and delete actions.
+ * Renders a table of filter subscriptions with comprehensive management capabilities.
  *
  * @component
  * @param {Object} props - The component properties
  * @param {FilterSubscription[]} props.filterSubscriptions - Array of filter subscriptions to display
  *
- * @returns {React.ReactElement} A table displaying filter subscriptions with action buttons
+ * @returns {React.ReactElement} A dynamic table displaying filter subscriptions with interactive actions
  *
  * @example
  * <FilterSubscriptionsTable
@@ -30,9 +38,17 @@ import { NotificationFilterDialog } from "./notification-filter-dialog";
  * />
  *
  * @description
- * This component creates a table with two columns:
- * 1. Name: The name of the filter subscription
- * 2. Actions: Edit and Delete icon buttons
+ * This component provides a comprehensive interface for managing filter subscriptions:
+ * - Displays existing filter subscriptions in a tabular format
+ * - Allows editing subscription filters via a dialog
+ * - Supports changing the output inclusion setting (NOTHING, ALL, UPDATED)
+ * - Provides quick actions to view competitions and calendar links
+ * - Placeholder for future delete and add subscription functionality
+ *
+ * Table columns:
+ * 1. Name: Identifies the filter subscription
+ * 2. Include: Configures output inclusion preferences
+ * 3. Actions: Provides interactive buttons for editing and viewing
  */
 export function FilterSubscriptionsTable({
   filterSubscriptions,
@@ -47,13 +63,19 @@ export function FilterSubscriptionsTable({
     useState<FilterSubscription | null>(null);
 
   const handleSaveFilters = (filters: Filter) => {
-    // console.log(
-    //   `Saving filters for "${editingSubscription?.name}" -> ${JSON.stringify(
-    //     filters,
-    //     null,
-    //     2
-    //   )}`
-    // );
+    if (!editingSubscription) {
+      console.error("error: not editing a subscription");
+      return;
+    }
+    const updatedSubscription = {
+      ...editingSubscription,
+      filters,
+    };
+    upsertEditingSubscription(updatedSubscription);
+  };
+
+  const upsertEditingSubscription = (subscription: FilterSubscription) => {
+    console.log(`TODO: upsert ${JSON.stringify(subscription, null, 2)}`);
     // TODO: Implement actual save logic for filter subscription
   };
 
@@ -64,37 +86,113 @@ export function FilterSubscriptionsTable({
     setIsOpen(true);
   };
 
-  if (filterSubscriptions.length === 0) return null; // note: don't show the table. Later: show the add subscription button
+  const handleIncludeChange = (
+    subscription: FilterSubscription,
+    newInclude: OutputInclude
+  ) => {
+    const updatedSubscription = {
+      ...subscription,
+      include: newInclude,
+    };
+    upsertEditingSubscription(updatedSubscription);
+  };
+
+  const openCalendarLink = (filters: string) => {
+    window.open(
+      `/api/competitions.ics/${encodeURIComponent(filters)}`,
+      "_blank"
+    );
+  };
+
+  const openCompetitionsList = (filters: string) => {
+    window.open(`/api/competitions/${encodeURIComponent(filters)}`, "_blank");
+  };
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {filterSubscriptions.map((subscription) => (
-            <TableRow key={subscription.id}>
-              <TableCell>{subscription.name}</TableCell>
-              <TableCell className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => handleEditClick(subscription)}
-                >
-                  <Edit className="size-4" />
-                </Button>
-                <Button variant="destructive" size="icon" disabled>
-                  <Trash2 className="size-4" />
-                </Button>
-              </TableCell>
+      {filterSubscriptions.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Include</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {filterSubscriptions.map((subscription) => (
+              <TableRow key={subscription.id}>
+                <TableCell>{subscription.name}</TableCell>
+                <TableCell>
+                  <Select
+                    value={subscription.include}
+                    onValueChange={(value: OutputInclude) =>
+                      handleIncludeChange(subscription, value)
+                    }
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Select include" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="NOTHING">Nothing</SelectItem>
+                      <SelectItem value="ALL">All</SelectItem>
+                      <SelectItem value="UPDATED">Updated</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </TableCell>
+                <TableCell className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handleEditClick(subscription)}
+                  >
+                    <Edit className="size-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() =>
+                      openCompetitionsList(JSON.stringify(subscription.filters))
+                    }
+                  >
+                    <List className="size-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() =>
+                      openCalendarLink(JSON.stringify(subscription.filters))
+                    }
+                  >
+                    <Calendar className="size-4" />
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    onClick={() => {
+                      alert("TODO: delete");
+                    }}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="mt-2"
+        onClick={() => {
+          alert("TODO: add subscription");
+        }}
+      >
+        <Plus className="h-4 w-4 mr-2" />
+        Add Subscription
+      </Button>
 
       <NotificationFilterDialog
         open={isOpen}

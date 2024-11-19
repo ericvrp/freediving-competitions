@@ -31,7 +31,11 @@ export default function Home() {
   const myFilterSubscriptions =
     isLoading || error || (data as unknown as ErrorResponse).error
       ? []
-      : data || [];
+      : data
+      ? data.sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        )
+      : [];
 
   if (!userStateFetched) return null;
 
@@ -39,32 +43,14 @@ export default function Home() {
 
   return (
     <main className="p-8 flex-1 flex items-center">
-      <div className="max-w-2xl mx-auto space-y-8">
-        <FilterSubscriptionsTable filterSubscriptions={myFilterSubscriptions} />
-        {!user &&
-          "Sign In / Register to access you competition filter subscriptions"}
-        {/* <div className="flex justify-center items-center space-x-2">
-          {!user ? (
-            "Sign In / Register to access you competition filter subscriptions"
-          ) : (
-            <>
-              <Link
-                href={`/api/competitions/${encodeURIComponent(
-                  JSON.stringify(currentFilters)
-                )}`}
-              >
-                <Button>See Competitions</Button>
-              </Link>
-              <Link
-                href={`/api/competitions.ics/${encodeURIComponent(
-                  JSON.stringify(currentFilters)
-                )}`}
-              >
-                <Button>Calendar Link</Button>
-              </Link>
-            </>
-          )}
-        </div> */}
+      <div className="max-w-2xl mx-auto --space-y-8">
+        {!user ? (
+          "Sign In / Register to access you competition filter subscriptions"
+        ) : (
+          <FilterSubscriptionsTable
+            filterSubscriptions={myFilterSubscriptions}
+          />
+        )}
       </div>
     </main>
   );
