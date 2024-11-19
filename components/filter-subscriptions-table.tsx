@@ -79,9 +79,30 @@ export function FilterSubscriptionsTable({
     upsertEditingSubscription(updatedSubscription);
   };
 
-  const upsertEditingSubscription = (subscription: FilterSubscription) => {
-    console.log(`TODO: upsert ${JSON.stringify(subscription, null, 2)}`);
-    // TODO: Implement actual save logic for filter subscription
+  const upsertEditingSubscription = async (
+    subscription: FilterSubscription
+  ) => {
+    try {
+      const response = await fetch("/api/filtersubscriptions", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(subscription),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // Revalidate the filter subscriptions
+        mutate("/api/filtersubscriptions");
+      } else {
+        alert(`Error: ${result.error || "Failed to update subscription"}`);
+      }
+    } catch (error) {
+      alert("An unexpected error occurred while updating the subscription");
+      console.error("Update subscription error:", error);
+    }
   };
 
   const handleEditClick = (subscription: FilterSubscription) => {
@@ -114,10 +135,6 @@ export function FilterSubscriptionsTable({
       const result = await response.json();
 
       if (response.ok) {
-        // alert(
-        //   "Subscription Deleted: The filter subscription was successfully removed."
-        // );
-
         // Revalidate the filter subscriptions
         mutate("/api/filtersubscriptions");
       } else {

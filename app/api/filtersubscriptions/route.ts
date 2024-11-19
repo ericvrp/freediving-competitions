@@ -126,6 +126,107 @@ export async function POST(request: Request) {
 }
 
 /**
+ * API route handler for updating a specific filter subscription.
+ *
+ * This route performs the following key operations:
+ * 1. Authenticates the current user
+ * 2. Validates the user's email is confirmed
+ * 3. Validates the incoming filter subscription update data
+ * 4. Ensures the subscription belongs to the current user
+ * 5. Updates the specific filter subscription
+ *
+ * @route PATCH /api/filtersubscriptions
+ *
+ * @returns {NextResponse}
+ * - 200 OK: Subscription successfully updated
+ * - 400 Bad Request: Invalid subscription data
+ * - 401 Unauthorized: If no user is authenticated or email is not confirmed
+ * - 403 Forbidden: If the subscription does not belong to the current user
+ * - 404 Not Found: If the subscription does not exist
+ * - 500 Internal Server Error: If there's an issue updating the subscription
+ *
+ * @throws {Error} Catches and handles any errors during the subscription update process
+ */
+export async function PATCH(request: Request) {
+  try {
+    const user = await getUser();
+
+    if (!user?.email || !user?.email_confirmed_at) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Parse the incoming subscription update data
+    const rawData = await request.json();
+
+    // Validate that an ID is provided
+    if (!rawData.id) {
+      return NextResponse.json(
+        { error: "Subscription ID is required" },
+        { status: 400 }
+      );
+    }
+
+    // Get database client
+    const db = await createDatabaseClient();
+
+    // First, verify the subscription exists and belongs to the current user
+    const existingSubscription = await db.getFilterSubscription(rawData.id);
+
+    if (!existingSubscription) {
+      return NextResponse.json(
+        { error: "Subscription not found" },
+        { status: 404 }
+      );
+    }
+
+    if (existingSubscription.ownerEmail !== user.email) {
+      return NextResponse.json(
+        { error: "Not authorized to update this subscription" },
+        { status: 403 }
+      );
+    }
+
+    // Prepare updated subscription data
+    const updatedSubscriptionData = {
+      ...existingSubscription,
+      ...rawData,
+      ownerEmail: user.email, // Ensure owner email remains unchanged
+    };
+
+    // Validate the updated subscription data against the schema
+    const validatedSubscription = FilterSubscriptionSchema.parse(
+      updatedSubscriptionData
+    );
+
+    // Update the filter subscription in the database
+    const updatedSubscription = await db.upsertFilterSubscription(
+      validatedSubscription
+    );
+
+    if (!updatedSubscription) {
+      return NextResponse.json(
+        { error: "Failed to update filter subscription" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(updatedSubscription, { status: 200 });
+  } catch (error) {
+    console.error("Error updating filter subscription:", error);
+
+    // Handle validation errors specifically
+    if (error instanceof Error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json(
+      { error: "Failed to update filter subscription" },
+      { status: 500 }
+    );
+  }
+}
+
+/**
  * API route handler for deleting a specific filter subscription.
  *
  * This route performs the following key operations:

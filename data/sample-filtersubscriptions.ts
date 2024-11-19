@@ -9,6 +9,57 @@ export const sampleFilterSubscriptions: FilterSubscription[] = [
     filters: { any: [], all: [], none: [] },
   },
   {
+    name: "All competitions (AIDA)",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    ownerEmail: "",
+    filters: {
+      any: [],
+      all: [{ key: "organization", value: "AIDA" }],
+      none: [],
+    },
+  },
+  {
+    name: "All competitions (CMAS)",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    ownerEmail: "",
+    filters: {
+      any: [],
+      all: [{ key: "organization", value: "CMAS" }],
+      none: [],
+    },
+  },
+  {
+    name: "All competitions (POOL)",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    ownerEmail: "",
+    filters: {
+      any: [],
+      all: [{ key: "type", value: "POOL" }],
+      none: [],
+    },
+  },
+  {
+    name: "All competitions (DEPTH)",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    ownerEmail: "",
+    filters: {
+      any: [],
+      all: [{ key: "type", value: "DEPTH" }],
+      none: [],
+    },
+  },
+  {
+    name: "All competitions",
+    id: crypto.randomUUID(),
+    include: "UPDATED",
+    ownerEmail: "",
+    filters: { any: [], all: [], none: [] },
+  },
+  {
     name: "Dutch/Belgium/German POOL competitions",
     id: crypto.randomUUID(),
     include: "UPDATED",
