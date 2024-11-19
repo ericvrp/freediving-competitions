@@ -12,14 +12,32 @@
  */
 
 import { useState } from "react";
+import useSWR from "swr";
+
 import { NotificationFilterDialog } from "@/components/notification-filter-dialog";
 import { mockedFilterSubscriptions } from "@/mock/filtersubscriptions";
 import { Button } from "@/components/ui/button";
-import { type Filter } from "@/types/FilterSubscription";
+import { FilterSubscription, type Filter } from "@/types/FilterSubscription";
 
 import Link from "next/link";
+import { useAuth } from "@/hooks/use-auth";
+import { ErrorResponse } from "@/types/ErrorResponse";
+import { FilterSubscriptionsTable } from "@/components/filter-subscriptions-table";
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function Home() {
+  const { user, userStateFetched } = useAuth();
+
+  const { data, error, isLoading } = useSWR<FilterSubscription[]>(
+    "/api/filtersubscriptions",
+    fetcher
+  );
+  const myFilterSubscriptions =
+    isLoading || error || (data as unknown as ErrorResponse).error
+      ? []
+      : data || [];
+
   const [isOpen, setIsOpen] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<Filter>(
     mockedFilterSubscriptions[0].filters // Using the Dutch/Belgium/German POOL competitions filter for demonstration purposes
@@ -29,29 +47,39 @@ export default function Home() {
     setCurrentFilters(filters);
   };
 
+  if (!userStateFetched) return null;
+
+  // console.log(myFilterSubscriptions);
+
   return (
     <main className="p-8 flex-1 flex items-center">
       <div className="max-w-2xl mx-auto space-y-8">
+        <FilterSubscriptionsTable filterSubscriptions={myFilterSubscriptions} />
         <div className="flex justify-center items-center space-x-2">
-          <Button onClick={() => setIsOpen(true)}>
-            Set Competition Filters
-          </Button>
-          <Link
-            href={`/api/competitions/${encodeURIComponent(
-              JSON.stringify(currentFilters)
-            )}`}
-          >
-            <Button>See Competitions</Button>
-          </Link>
-          <Link
-            href={`/api/competitions.ics/${encodeURIComponent(
-              JSON.stringify(currentFilters)
-            )}`}
-          >
-            <Button>Calendar Link</Button>
-          </Link>
+          {!user ? (
+            "Sign In / Register to access you competition filter subscriptions"
+          ) : (
+            <>
+              <Button onClick={() => setIsOpen(true)}>
+                Set Competition Filters
+              </Button>
+              <Link
+                href={`/api/competitions/${encodeURIComponent(
+                  JSON.stringify(currentFilters)
+                )}`}
+              >
+                <Button>See Competitions</Button>
+              </Link>
+              <Link
+                href={`/api/competitions.ics/${encodeURIComponent(
+                  JSON.stringify(currentFilters)
+                )}`}
+              >
+                <Button>Calendar Link</Button>
+              </Link>
+            </>
+          )}{" "}
         </div>
-
         <NotificationFilterDialog
           open={isOpen}
           onOpenChange={setIsOpen}
