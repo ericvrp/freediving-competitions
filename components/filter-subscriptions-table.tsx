@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Trash2, Edit, Calendar, List, Plus } from "lucide-react";
+import { Trash2, Edit, Calendar, List, Plus, Check, X } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -48,7 +48,7 @@ import { useSWRConfig } from "swr";
  * - Supports deleting subscriptions
  *
  * Table columns:
- * 1. Name: Identifies the filter subscription
+ * 1. Name: Identifies the filter subscription (now supports inline editing)
  * 2. Include: Configures output inclusion preferences
  * 3. Actions: Provides interactive buttons for editing and viewing
  */
@@ -65,6 +65,7 @@ export function FilterSubscriptionsTable({
     useState<FilterSubscription | null>(null);
   const [selectedSampleSubscription, setSelectedSampleSubscription] =
     useState<string>("");
+  const [editingNameValue, setEditingNameValue] = useState<string>("");
   const { mutate } = useSWRConfig();
 
   const handleSaveFilters = (filters: Filter) => {
@@ -96,12 +97,53 @@ export function FilterSubscriptionsTable({
       if (response.ok) {
         // Revalidate the filter subscriptions
         mutate("/api/filtersubscriptions");
+        // Reset editing states
+        setEditingSubscription(null);
+        setEditingNameValue("");
       } else {
         alert(`Error: ${result.error || "Failed to update subscription"}`);
       }
     } catch (error) {
       alert("An unexpected error occurred while updating the subscription");
       console.error("Update subscription error:", error);
+    }
+  };
+
+  const handleNameEditStart = (subscription: FilterSubscription) => {
+    setEditingSubscription(subscription);
+    setEditingNameValue(subscription.name);
+  };
+
+  const handleNameEditCancel = () => {
+    setEditingSubscription(null);
+    setEditingNameValue("");
+  };
+
+  const handleNameEditSave = () => {
+    if (!editingSubscription) {
+      return;
+    }
+
+    if (!editingNameValue.trim()) {
+      alert("Name cannot be empty");
+      return;
+    }
+
+    const updatedSubscription = {
+      ...editingSubscription,
+      name: editingNameValue.trim(),
+    };
+
+    upsertEditingSubscription(updatedSubscription);
+  };
+
+  const handleNameEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleNameEditSave();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      handleNameEditCancel();
     }
   };
 
@@ -209,7 +251,43 @@ export function FilterSubscriptionsTable({
           <TableBody>
             {filterSubscriptions.map((subscription) => (
               <TableRow key={subscription.id}>
-                <TableCell>{subscription.name}</TableCell>
+                <TableCell>
+                  {editingSubscription?.id === subscription.id ? (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={editingNameValue}
+                        onChange={(e) => setEditingNameValue(e.target.value)}
+                        onKeyDown={handleNameEditKeyDown}
+                        className="border rounded px-2 py-1 w-full"
+                        autoFocus
+                      />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleNameEditSave}
+                        className="text-green-600 hover:text-green-700 border-green-600 hover:border-green-700"
+                      >
+                        <Check />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleNameEditCancel}
+                        className="text-red-600 hover:text-red-700 border-red-600 hover:border-red-700"
+                      >
+                        <X />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={() => handleNameEditStart(subscription)}
+                      className="cursor-pointer rounded px-2 py-1"
+                    >
+                      {subscription.name}
+                    </div>
+                  )}
+                </TableCell>
                 <TableCell>
                   <Select
                     value={subscription.include}
