@@ -2,7 +2,7 @@ import type { Competition } from "@/types/Competition";
 import type { FilterSubscription } from "@/types/FilterSubscription";
 
 export abstract class BaseDB {
-  // abstract init(): Promise<void>;
+  abstract init(): Promise<void>;
   // abstract close(): Promise<void>;
 
   // Competition methods

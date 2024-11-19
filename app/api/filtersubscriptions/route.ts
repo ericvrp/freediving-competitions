@@ -46,6 +46,7 @@ export async function GET() {
 
     return NextResponse.json(validatedSubscriptions);
   } catch (error) {
+    console.error(error);
     return NextResponse.json(
       { error: "Failed to fetch filtersubscriptions" },
       { status: 500 }

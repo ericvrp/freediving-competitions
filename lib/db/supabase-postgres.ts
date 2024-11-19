@@ -8,39 +8,39 @@ import type { Competition } from "@/types/Competition";
 import type { FilterSubscription } from "@/types/FilterSubscription";
 // import { sampleFilterSubscriptions } from "@/mock/sample-filtersubscriptions";
 import { BaseDB } from "@/lib/db/base-db";
-// import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { Database } from "@/lib/db/database.types";
 
 let supabase: SupabaseClient<Database>;
 
 export const createDatabaseClient = async (): Promise<BaseDB> => {
   const db = new DB();
-  // await db.init();
+  await db.init();
   return db;
 };
 
 class DB extends BaseDB {
-  // public async init(): Promise<void> {
-  //   supabase = await createClient();
+  public async init(): Promise<void> {
+    supabase = await createClient();
 
-  //   // Seed filtersubscriptions if empty
-  //   // const { count } = supabase
-  //   //   .from("filtersubscriptions")
-  //   //   .select("*", { count: "exact", head: true });
+    //   // Seed filtersubscriptions if empty
+    //   // const { count } = supabase
+    //   //   .from("filtersubscriptions")
+    //   //   .select("*", { count: "exact", head: true });
 
-  //   const count = (await this.getAllFilterSubscriptions()).length;
+    //   const count = (await this.getAllFilterSubscriptions()).length;
 
-  //   if (count === 0) {
-  //     for (const filtersubscription of mockedFilterSubscriptions) {
-  //       console.log(`[seed] "${filtersubscription.name}"`);
+    //   if (count === 0) {
+    //     for (const filtersubscription of mockedFilterSubscriptions) {
+    //       console.log(`[seed] "${filtersubscription.name}"`);
 
-  //       await supabase.from("filtersubscriptions").insert({
-  //         id: filtersubscription.id,
-  //         data: JSON.stringify(filtersubscription),
-  //       });
-  //     }
-  //   }
-  // }
+    //       await supabase.from("filtersubscriptions").insert({
+    //         id: filtersubscription.id,
+    //         data: JSON.stringify(filtersubscription),
+    //       });
+    //     }
+    //   }
+  }
 
   // public async close(): Promise<void> {} // No need to close connection in Supabase
 
