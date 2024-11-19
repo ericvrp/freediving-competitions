@@ -52,7 +52,7 @@ export default function Home() {
     <main className="p-8 flex-1 flex items-center">
       <div className="max-w-2xl mx-auto --space-y-8">
         {!user ? (
-          "Sign In / Register to access you competition filter subscriptions"
+          "Sign In / Register to access your subscriptions to competition updates"
         ) : (
           <FilterSubscriptionsTable
             filterSubscriptions={myFilterSubscriptions}
