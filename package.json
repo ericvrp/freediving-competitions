@@ -48,7 +48,6 @@
     "@supabase/supabase-js": "^2.46.1",
     "@types/bcrypt": "^5.0.2",
     "@types/nodemailer": "^6.4.16",
-    "@vercel/postgres": "^0.10.0",
     "bcrypt": "^5.1.1",
     "cheerio": "^1.0.0",
     "class-variance-authority": "^0.7.0",
