@@ -1,32 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
-import { User } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
 
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { createClient } from "@/lib/supabase/client";
+import { useSWRConfig } from "swr";
+
+/**
+ * Header component for the Freediving Competitions application.
+ *
+ * This component renders the top navigation bar with the following key features:
+ * - Application title/logo linking to the home page
+ * - Dynamic authentication state rendering
+ *   - Shows user's email when logged in
+ *   - Provides sign-out functionality for authenticated users
+ *   - Offers sign-in/register button for unauthenticated users
+ * - Theme toggle button to switch between light and dark modes
+ *
+ * @component
+ * @returns {JSX.Element} Rendered header with navigation and theme controls
+ *
+ * @uses useTheme - For managing light/dark theme switching
+ * @uses useAuth - For retrieving current user authentication state
+ * @uses createClient - For initiating Supabase authentication sign-out
+ */
 export function Header() {
   const { theme, setTheme } = useTheme();
-  const [userStateFetched, setUserStateFetched] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const supabase = createClient();
-
-  useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        // console.log("onAuthStateChange");
-        setUser(session?.user ?? null);
-        setUserStateFetched(true);
-      }
-    );
-
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
-  }, [supabase.auth]);
+  const { user, userStateFetched } = useAuth();
+  const { mutate } = useSWRConfig();
 
   return (
     <header className="flex justify-between items-center p-4 bg-background shadow-md">
@@ -43,7 +47,10 @@ export function Header() {
               <Button
                 type="submit"
                 variant="destructive"
-                onClick={async () => await supabase.auth.signOut()}
+                onClick={async () => {
+                  await createClient().auth.signOut();
+                  mutate("/api/filtersubscriptions");
+                }}
               >
                 Sign Out
               </Button>

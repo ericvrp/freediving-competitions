@@ -52,3 +52,153 @@ export async function GET() {
     );
   }
 }
+
+/**
+ * API route handler for creating or updating a filter subscription.
+ *
+ * This route performs the following key operations:
+ * 1. Authenticates the current user
+ * 2. Validates the user's email is confirmed
+ * 3. Validates the incoming filter subscription data
+ * 4. Generates a unique ID (always overriding any provided ID)
+ * 5. Upserts the filter subscription for the authenticated user
+ *
+ * @route POST /api/filtersubscriptions
+ *
+ * @returns {NextResponse}
+ * - 200 OK: Subscription successfully upserted
+ * - 400 Bad Request: Invalid subscription data
+ * - 401 Unauthorized: If no user is authenticated or email is not confirmed
+ * - 500 Internal Server Error: If there's an issue upserting the subscription
+ *
+ * @throws {Error} Catches and handles any errors during the subscription upsert process
+ */
+export async function POST(request: Request) {
+  try {
+    const user = await getUser();
+
+    if (!user?.email || !user?.email_confirmed_at) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Parse the incoming subscription data
+    const rawData = await request.json();
+
+    // Always generate a new ID and associate with current user
+    const subscriptionData = {
+      ...rawData,
+      id: crypto.randomUUID(), // Always generate a new ID, ignoring any provided
+      ownerEmail: user.email,
+    };
+
+    // Validate the subscription data against the schema
+    const validatedSubscription =
+      FilterSubscriptionSchema.parse(subscriptionData);
+
+    // Upsert the filter subscription in the database
+    const db = await createDatabaseClient();
+    const upsertedSubscription = await db.upsertFilterSubscription(
+      validatedSubscription
+    );
+
+    if (!upsertedSubscription) {
+      return NextResponse.json(
+        { error: "Failed to upsert filter subscription" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(upsertedSubscription, { status: 200 });
+  } catch (error) {
+    console.error("Error upserting filter subscription:", error);
+
+    // Handle validation errors specifically
+    if (error instanceof Error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json(
+      { error: "Failed to upsert filter subscription" },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * API route handler for deleting a specific filter subscription.
+ *
+ * This route performs the following key operations:
+ * 1. Authenticates the current user
+ * 2. Validates the user's email is confirmed
+ * 3. Deletes a specific filter subscription for the authenticated user
+ *
+ * @route DELETE /api/filtersubscriptions
+ *
+ * @returns {NextResponse}
+ * - 200 OK: Subscription successfully deleted
+ * - 400 Bad Request: Missing or invalid subscription ID
+ * - 401 Unauthorized: If no user is authenticated or email is not confirmed
+ * - 403 Forbidden: If the subscription does not belong to the current user
+ * - 500 Internal Server Error: If there's an issue deleting the subscription
+ *
+ * @throws {Error} Catches and handles any errors during the subscription deletion process
+ */
+export async function DELETE(request: Request) {
+  try {
+    const user = await getUser();
+
+    if (!user?.email || !user?.email_confirmed_at) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await request.json();
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Subscription ID is required" },
+        { status: 400 }
+      );
+    }
+
+    // Get filtersubscriptions from Vercel Postgres
+    const db = await createDatabaseClient();
+
+    // First, verify the subscription belongs to the current user
+    const subscription = await db.getFilterSubscription(id);
+
+    if (!subscription) {
+      return NextResponse.json(
+        { error: "Subscription not found" },
+        { status: 404 }
+      );
+    }
+
+    if (subscription.ownerEmail !== user.email) {
+      return NextResponse.json(
+        { error: "Not authorized to delete this subscription" },
+        { status: 403 }
+      );
+    }
+
+    // Delete the subscription
+    const deleteResult = await db.deleteFilterSubscription(id);
+
+    if (!deleteResult) {
+      return NextResponse.json(
+        { error: "Failed to delete subscription" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(
+      { message: "Subscription successfully deleted" },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error deleting filter subscription:", error);
+    return NextResponse.json(
+      { error: "Failed to delete filter subscription" },
+      { status: 500 }
+    );
+  }
+}

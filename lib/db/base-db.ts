@@ -14,8 +14,11 @@ export abstract class BaseDB {
   abstract upsertFilterSubscription(
     filterSubscription: FilterSubscription
   ): Promise<FilterSubscription>;
-  abstract getFilterSubscriptionById(
+  abstract getFilterSubscription(
     id: string
   ): Promise<FilterSubscription | null>;
   abstract getAllFilterSubscriptions(): Promise<FilterSubscription[]>;
+
+  // New delete method for FilterSubscription
+  abstract deleteFilterSubscription(id: string): Promise<boolean>;
 }

@@ -103,7 +103,7 @@ class DB extends BaseDB {
     return JSON.parse(data.data);
   }
 
-  public async getFilterSubscriptionById(
+  public async getFilterSubscription(
     id: string
   ): Promise<FilterSubscription | null> {
     const { data, error } = await supabase
@@ -128,5 +128,20 @@ class DB extends BaseDB {
 
     if (error) throw error;
     return data.map((row) => JSON.parse(row.data));
+  }
+
+  // New method to delete a filter subscription
+  public async deleteFilterSubscription(id: string): Promise<boolean> {
+    const { error } = await supabase
+      .from("filtersubscriptions")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("Error deleting filter subscription:", error);
+      return false;
+    }
+
+    return true;
   }
 }
