@@ -17,6 +17,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   type FilterSubscription,
   type Filter,
   type OutputInclude,
@@ -66,6 +71,7 @@ export function FilterSubscriptionsTable({
   const [selectedSampleSubscription, setSelectedSampleSubscription] =
     useState<string>("");
   const [editingNameValue, setEditingNameValue] = useState<string>("");
+  const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const { mutate } = useSWRConfig();
 
   const handleSaveFilters = (filters: Filter) => {
@@ -100,6 +106,7 @@ export function FilterSubscriptionsTable({
         // Reset editing states
         setEditingSubscription(null);
         setEditingNameValue("");
+        setIsEditingName(false);
       } else {
         alert(`Error: ${result.error || "Failed to update subscription"}`);
       }
@@ -112,11 +119,13 @@ export function FilterSubscriptionsTable({
   const handleNameEditStart = (subscription: FilterSubscription) => {
     setEditingSubscription(subscription);
     setEditingNameValue(subscription.name);
+    setIsEditingName(true);
   };
 
   const handleNameEditCancel = () => {
     setEditingSubscription(null);
     setEditingNameValue("");
+    setIsEditingName(false);
   };
 
   const handleNameEditSave = () => {
@@ -252,7 +261,8 @@ export function FilterSubscriptionsTable({
             {filterSubscriptions.map((subscription) => (
               <TableRow key={subscription.id}>
                 <TableCell>
-                  {editingSubscription?.id === subscription.id ? (
+                  {isEditingName &&
+                  editingSubscription?.id === subscription.id ? (
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
@@ -262,22 +272,32 @@ export function FilterSubscriptionsTable({
                         className="border rounded px-2 py-1 w-full"
                         autoFocus
                       />
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleNameEditSave}
-                        className="text-green-600 hover:text-green-700 border-green-600 hover:border-green-700"
-                      >
-                        <Check />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleNameEditCancel}
-                        className="text-red-600 hover:text-red-700 border-red-600 hover:border-red-700"
-                      >
-                        <X />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={handleNameEditSave}
+                            className="text-green-600 hover:text-green-700 border-green-600 hover:border-green-700"
+                          >
+                            <Check />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Save Name</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={handleNameEditCancel}
+                            className="text-red-600 hover:text-red-700 border-red-600 hover:border-red-700"
+                          >
+                            <X />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Cancel Edit</TooltipContent>
+                      </Tooltip>
                     </div>
                   ) : (
                     <div
@@ -308,38 +328,60 @@ export function FilterSubscriptionsTable({
                   </Select>
                 </TableCell>
                 <TableCell className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => handleEditClick(subscription)}
-                  >
-                    <Edit />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() =>
-                      openCompetitionsList(JSON.stringify(subscription.filters))
-                    }
-                  >
-                    <List />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() =>
-                      openCalendarLink(JSON.stringify(subscription.filters))
-                    }
-                  >
-                    <Calendar />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => handleDeleteSubscription(subscription)}
-                  >
-                    <Trash2 />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleEditClick(subscription)}
+                      >
+                        <Edit />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Edit Filters</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() =>
+                          openCompetitionsList(
+                            JSON.stringify(subscription.filters)
+                          )
+                        }
+                      >
+                        <List />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>View Competitions</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() =>
+                          openCalendarLink(JSON.stringify(subscription.filters))
+                        }
+                      >
+                        <Calendar />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>View Calendar</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        onClick={() => handleDeleteSubscription(subscription)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Delete Subscription</TooltipContent>
+                  </Tooltip>
                 </TableCell>
               </TableRow>
             ))}

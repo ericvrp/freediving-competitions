@@ -5,6 +5,11 @@ import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
 import { useSWRConfig } from "swr";
@@ -61,16 +66,23 @@ export function Header() {
             </Button>
           ))}
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          aria-label="Toggle theme"
-          className="relative"
-        >
-          <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label="Toggle theme"
+              className="relative"
+            >
+              <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          </TooltipContent>
+        </Tooltip>
       </div>
     </header>
   );
