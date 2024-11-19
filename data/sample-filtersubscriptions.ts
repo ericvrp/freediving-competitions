@@ -1,6 +1,6 @@
 import { type FilterSubscription } from "@/types/FilterSubscription";
 
-export const mockedFilterSubscriptions: FilterSubscription[] = [
+export const sampleFilterSubscriptions: FilterSubscription[] = [
   {
     name: "Dutch/Belgium/German POOL competitions",
     id: crypto.randomUUID(),
@@ -38,20 +38,6 @@ export const mockedFilterSubscriptions: FilterSubscription[] = [
     id: crypto.randomUUID(),
     include: "UPDATED",
     ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
-    filters: { any: [], all: [], none: [] },
-  },
-  {
-    name: "[disabled] All competitions",
-    id: crypto.randomUUID(),
-    include: "NOTHING",
-    ownerEmail: process.env.MY_EMAIL_ADDRESS || "",
-    filters: { any: [], all: [], none: [] },
-  },
-  {
-    name: "[disabled] Another account",
-    id: crypto.randomUUID(),
-    include: "NOTHING",
-    ownerEmail: "anotheraccount@somewhere.else",
     filters: { any: [], all: [], none: [] },
   },
 ];

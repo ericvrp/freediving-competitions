@@ -3,12 +3,19 @@
 /**
  * Home Page Component
  *
- * Demonstrates the NotificationFilterDialog component using a complex filter example
- * from our mock filtersubscriptions. The page shows how to:
- * - Manage dialog open state
- * - Handle filter changes
- * - Display current filter state
- * - Handle authentication state and user information
+ * Central dashboard for managing competition filter subscriptions. This page serves as the main
+ * entry point for authenticated users to view and interact with their personalized competition filters.
+ *
+ * Key Functionalities:
+ * - Authenticates and validates user session
+ * - Fetches user's filter subscriptions via API
+ * - Displays FilterSubscriptionsTable with sorted filter subscriptions
+ * - Handles loading and error states for filter subscription data
+ *
+ * User Experience Flow:
+ * - Unauthenticated users see a sign-in/register prompt
+ * - Authenticated users can view their filter subscriptions
+ * - Filters are sorted alphabetically for easy navigation
  */
 
 import useSWR from "swr";

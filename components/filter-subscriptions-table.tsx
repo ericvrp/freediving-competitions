@@ -137,6 +137,38 @@ export function FilterSubscriptionsTable({
     window.open(`/api/competitions/${encodeURIComponent(filters)}`, "_blank");
   };
 
+  const handleAddSubscription = async () => {
+    try {
+      const response = await fetch("/api/filtersubscriptions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: new Date().toLocaleString(),
+          include: "NOTHING",
+          filters: {
+            any: [],
+            all: [],
+            none: [],
+          },
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // Revalidate the filter subscriptions
+        mutate("/api/filtersubscriptions");
+      } else {
+        alert(`Error: ${result.error || "Failed to add subscription"}`);
+      }
+    } catch (error) {
+      alert("An unexpected error occurred while adding the subscription");
+      console.error("Add subscription error:", error);
+    }
+  };
+
   return (
     <>
       {filterSubscriptions.length > 0 && (
@@ -144,7 +176,7 @@ export function FilterSubscriptionsTable({
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Include</TableHead>
+              <TableHead>Notify</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -164,8 +196,10 @@ export function FilterSubscriptionsTable({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="NOTHING">Nothing</SelectItem>
-                      <SelectItem value="ALL">All</SelectItem>
-                      <SelectItem value="UPDATED">Updated</SelectItem>
+                      <SelectItem value="ALL" disabled>
+                        Everything
+                      </SelectItem>
+                      <SelectItem value="UPDATED">Updates</SelectItem>
                     </SelectContent>
                   </Select>
                 </TableCell>
@@ -213,9 +247,7 @@ export function FilterSubscriptionsTable({
         variant="outline"
         size="sm"
         className="mt-2"
-        onClick={() => {
-          alert("TODO: add subscription");
-        }}
+        onClick={handleAddSubscription}
       >
         <Plus className="h-4 w-4 mr-2" />
         Add Subscription

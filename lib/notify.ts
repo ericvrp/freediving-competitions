@@ -113,7 +113,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 
   // console.log("changedCompetitions.length", changedCompetitions.length);
   if (changedCompetitions.length === 0) {
-    await db.close();
+    // await db.close();
     return;
   }
 
@@ -174,5 +174,5 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     }
   }
 
-  await db.close();
+  // await db.close();
 }; // end of sendAllNotificationsAboutCompetitionChanges(...)
