@@ -5,9 +5,6 @@ import { getUser } from "@/lib/supabase/supabase";
 
 export async function GET() {
   try {
-    const db = await createDatabaseClient();
-
-    // const user = { email: null };
     const user = await getUser();
     console.dir(user);
 
@@ -18,6 +15,7 @@ export async function GET() {
     }
 
     // Get filtersubscriptions from Vercel Postgres
+    const db = await createDatabaseClient();
     const filterSubscriptions = await db.getAllFilterSubscriptions();
 
     // Filter subscriptions for current user

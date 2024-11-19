@@ -1,6 +1,6 @@
 "use server";
 
-// import { cache } from "react";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 // React Cache: https://react.dev/reference/react/cache
@@ -19,5 +19,5 @@ async function getUserUncached() {
   }
 }
 
-export const getUser = getUserUncached;
-// export const getUser = cache(getUserUncached);
+// export const getUser = getUserUncached;
+export const getUser = cache(getUserUncached);
