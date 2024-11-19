@@ -281,6 +281,11 @@ export function NotificationFilterDialog({
   const [isValid, setIsValid] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  // reset the filter whenever the initialFilter change
+  useEffect(() => {
+    setFilters(initialFilters);
+  }, [initialFilters]);
+
   // Validate filters on every change
   useEffect(() => {
     try {

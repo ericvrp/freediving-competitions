@@ -11,15 +11,10 @@
  * - Handle authentication state and user information
  */
 
-import { useState } from "react";
 import useSWR from "swr";
 
-import { NotificationFilterDialog } from "@/components/notification-filter-dialog";
-import { mockedFilterSubscriptions } from "@/mock/filtersubscriptions";
-import { Button } from "@/components/ui/button";
-import { FilterSubscription, type Filter } from "@/types/FilterSubscription";
+import { FilterSubscription } from "@/types/FilterSubscription";
 
-import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { ErrorResponse } from "@/types/ErrorResponse";
 import { FilterSubscriptionsTable } from "@/components/filter-subscriptions-table";
@@ -38,15 +33,6 @@ export default function Home() {
       ? []
       : data || [];
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [currentFilters, setCurrentFilters] = useState<Filter>(
-    mockedFilterSubscriptions[0].filters // Using the Dutch/Belgium/German POOL competitions filter for demonstration purposes
-  );
-
-  const handleSaveFilters = (filters: Filter) => {
-    setCurrentFilters(filters);
-  };
-
   if (!userStateFetched) return null;
 
   // console.log(myFilterSubscriptions);
@@ -55,14 +41,13 @@ export default function Home() {
     <main className="p-8 flex-1 flex items-center">
       <div className="max-w-2xl mx-auto space-y-8">
         <FilterSubscriptionsTable filterSubscriptions={myFilterSubscriptions} />
-        <div className="flex justify-center items-center space-x-2">
+        {!user &&
+          "Sign In / Register to access you competition filter subscriptions"}
+        {/* <div className="flex justify-center items-center space-x-2">
           {!user ? (
             "Sign In / Register to access you competition filter subscriptions"
           ) : (
             <>
-              <Button onClick={() => setIsOpen(true)}>
-                Set Competition Filters
-              </Button>
               <Link
                 href={`/api/competitions/${encodeURIComponent(
                   JSON.stringify(currentFilters)
@@ -78,14 +63,8 @@ export default function Home() {
                 <Button>Calendar Link</Button>
               </Link>
             </>
-          )}{" "}
-        </div>
-        <NotificationFilterDialog
-          open={isOpen}
-          onOpenChange={setIsOpen}
-          initialFilters={currentFilters}
-          saveFilters={handleSaveFilters}
-        />
+          )}
+        </div> */}
       </div>
     </main>
   );
