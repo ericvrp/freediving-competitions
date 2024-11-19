@@ -6,7 +6,7 @@ import {
   FilterSubscriptionSchema,
 } from "@/types/FilterSubscription";
 import nodemailer from "nodemailer";
-import { DB } from "@/lib/db/vercel-postgres";
+import { createDatabaseClient } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
 
 // Create reusable transporter object using SMTP transport
@@ -86,10 +86,12 @@ export const notifyAboutThisCompetition = async (
 
 //
 export const sendAllNotificationsAboutCompetitionChanges = async (
-  isDryRun: boolean
+  isDryRun: boolean,
+  limitToOwnerEmails: string[]
 ) => {
-  const db = new DB();
-  await db.init(); // create tables and seed
+  // console.log(isDryRun, limitToOwnerEmails);
+
+  const db = await createDatabaseClient();
 
   //
   const competitions = await scrapeCompetitions();
@@ -109,13 +111,23 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 
   // TODO #10: Handle notification.include === "ALL" (early exit here maybe not possible in that case)
 
+  // console.log("changedCompetitions.length", changedCompetitions.length);
   if (changedCompetitions.length === 0) {
     await db.close();
     return;
   }
 
   //
-  const filterSubscriptions = await db.getAllFilterSubscriptions();
+  let filterSubscriptions = await db.getAllFilterSubscriptions();
+
+  if (limitToOwnerEmails.length > 0) {
+    filterSubscriptions = filterSubscriptions.filter((filterSubscription) =>
+      limitToOwnerEmails.includes(filterSubscription.ownerEmail)
+    );
+  }
+
+  // TODO: get all verified email addresses from Supabasea auth
+  // TODO: filter filterSubscriptions to include own when ownerEmail is Supabase verified
 
   for (const filterSubscription of filterSubscriptions) {
     if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
@@ -149,6 +161,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
         `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
       );
     } else {
+      // noteL sending an email and awaiting takes a long time. fix later!
       await sendNotification(filterSubscription, message);
     }
   } // next notification

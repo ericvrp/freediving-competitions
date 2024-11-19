@@ -3,33 +3,29 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-import { Session } from "@supabase/auth-helpers-nextjs";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
+import { User } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
 
 export function Header() {
-  const [session, setSession] = useState<Session | null>(null);
   const { theme, setTheme } = useTheme();
-  const supabase = createClientComponentClient();
+  const [userStateFetched, setUserStateFetched] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const supabase = createClient();
 
   useEffect(() => {
-    const getSession = async () => {
-      const {
-        data: { session: currentSession },
-      } = await supabase.auth.getSession();
-      setSession(currentSession);
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        // console.log("onAuthStateChange");
+        setUser(session?.user ?? null);
+        setUserStateFetched(true);
+      }
+    );
+
+    return () => {
+      authListener.subscription.unsubscribe();
     };
-
-    getSession();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-
-    return () => subscription.unsubscribe();
   }, [supabase.auth]);
 
   return (
@@ -38,22 +34,25 @@ export function Header() {
         Freediving Competitions
       </Link>
       <div className="flex space-x-2 items-center">
-        {session ? (
-          <>
-            <span className="--mr-4 text-sm text-muted-foreground">
-              {session.user.email}
-            </span>
-            <form action="/auth/signout" method="post">
-              <Button type="submit" variant="destructive">
+        {userStateFetched &&
+          (user ? (
+            <>
+              <span className="text-sm text-muted-foreground">
+                {user.email}
+              </span>
+              <Button
+                type="submit"
+                variant="destructive"
+                onClick={async () => await supabase.auth.signOut()}
+              >
                 Sign Out
               </Button>
-            </form>
-          </>
-        ) : (
-          <Button asChild variant="outline">
-            <Link href="/auth/login">Sign In / Register</Link>
-          </Button>
-        )}
+            </>
+          ) : (
+            <Button asChild variant="outline">
+              <Link href="/auth/login">Sign In / Register</Link>
+            </Button>
+          ))}
 
         <Button
           variant="ghost"
