@@ -1,4 +1,5 @@
-"use client";
+import FilterSubscriptionsClient from "@/components/filter-subscriptions-client";
+import { createDatabaseClient } from "@/lib/db";
 
 /**
  * Home Page Component
@@ -18,47 +19,19 @@
  * - Filters are sorted alphabetically for easy navigation
  */
 
-import useSWR from "swr";
+export const revalidate = 3600; // 1 hour in seconds
 
-import { FilterSubscription } from "@/types/FilterSubscription";
+export default async function Home() {
+  "use server";
 
-import { useAuth } from "@/hooks/use-auth";
-import { ErrorResponse } from "@/types/ErrorResponse";
-import { FilterSubscriptionsTable } from "@/components/filter-subscriptions-table";
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
-
-export default function Home() {
-  const { user, userStateFetched } = useAuth();
-
-  const { data, error, isLoading } = useSWR<FilterSubscription[]>(
-    "/api/filtersubscriptions",
-    fetcher
-  );
-  const myFilterSubscriptions =
-    isLoading || error || (data as unknown as ErrorResponse).error
-      ? []
-      : data
-      ? data.sort((a, b) =>
-          a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
-        )
-      : [];
-
-  if (!userStateFetched) return null;
-
-  // console.log(myFilterSubscriptions);
+  const db = await createDatabaseClient();
+  const competitions = await db.getAllCompetitions();
+  console.log(competitions.length, "comps (server-side)");
 
   return (
-    <main className="p-8 flex-1 flex items-center">
-      <div className="max-w-2xl mx-auto --space-y-8">
-        {!user ? (
-          "Sign In / Register to access your subscriptions to competition updates"
-        ) : (
-          <FilterSubscriptionsTable
-            filterSubscriptions={myFilterSubscriptions}
-          />
-        )}
-      </div>
-    </main>
+    <FilterSubscriptionsClient
+      competitions={competitions}
+      fetchtime={new Date().toISOString()}
+    />
   );
 }

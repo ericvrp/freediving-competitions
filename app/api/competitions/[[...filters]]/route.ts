@@ -45,11 +45,11 @@ export async function GET(
     return NextResponse.json(competitions);
   } catch (error) {
     console.error(
-      "Error scraping competitions for json:",
+      "Error fetching competitions for json:",
       (error as Error).message
     );
     return NextResponse.json(
-      { error: "Failed to scrape competition data" },
+      { error: "Failed to fetch competition data" },
       { status: 500 }
     );
   }

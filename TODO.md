@@ -1,11 +1,10 @@
-10 CRUD API for filtersubscriptions.
+10 server component should provide competitions to the client
 
-- CREATE new filtersubscription (ownerEmail should be come from the Supabase auth. id should be set on the serer side)
-- GET all filtersubscriptions
-- DELETE
-- UPDATE
+20 client should hsow a badge with the number of competitions over the icon
 
-20 UI should handle a list of filtersubscription triggers (by owner)
+30 client should show a list/table of competitions instead of opening a page to the /api/competitions
+
+40 remove /api/competitions
 
 30 AIDA competitions need to be fetches per month (now only the current month is fetched)
 

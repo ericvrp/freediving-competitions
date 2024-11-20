@@ -38,7 +38,7 @@ export function Header() {
   const { mutate } = useSWRConfig();
 
   return (
-    <header className="flex justify-between items-center p-4 bg-background shadow-md">
+    <header className="flex justify-between items-center p-2 bg-background shadow-md">
       <Link href="/" className="text-xl font-bold">
         Freediving Competitions
       </Link>
