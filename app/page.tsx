@@ -25,35 +25,21 @@ import { Competition } from "@/types/Competition";
  */
 
 const cache = new LRUCache({
-  max: 1, // Maximum 1 item in the cache
+  max: 10, // Maximum 10 item in the cache
   ttl: 5 * 60 * 1000, // 5 minutes
 });
 
-type CachedData = {
-  competitions: Competition[];
-  fetchtime: string;
-};
-
 export default async function Home() {
-  let cached = cache.get("info") as CachedData;
+  let competitions = cache.get("competitions") as Competition[];
 
-  if (!cached) {
+  if (!competitions) {
     const db = await createDatabaseClient();
-    cached = {
-      competitions: await db.getAllCompetitions(),
-      fetchtime: new Date().toISOString(),
-    };
-
-    cache.set("info", cached);
-    // console.log("Fetched new data at", cached.fetchtime);
+    competitions = await db.getAllCompetitions();
+    cache.set("competitions", competitions);
+    // console.log("Fetched new competition-data");
   } else {
-    // console.log("Using cached data from", cached.fetchtime);
+    // console.log("Using cached competition-data");
   }
 
-  return (
-    <FilterSubscriptionsClient
-      competitions={cached.competitions}
-      fetchtime={cached.fetchtime}
-    />
-  );
+  return <FilterSubscriptionsClient competitions={competitions} />;
 }

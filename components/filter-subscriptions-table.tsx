@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Trash2, Edit, Calendar, List, Plus, Check, X } from "lucide-react";
 import {
   Table,
@@ -42,6 +42,9 @@ import {
 import { sampleFilterSubscriptions } from "@/data/sample-filtersubscriptions";
 import { NotificationFilterDialog } from "./notification-filter-dialog";
 import { useSWRConfig } from "swr";
+import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
+import { Competition } from "@/types/Competition";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -51,11 +54,6 @@ import { useSWRConfig } from "swr";
  * @param {FilterSubscription[]} props.filterSubscriptions - Array of filter subscriptions to display
  *
  * @returns {React.ReactElement} A dynamic table displaying filter subscriptions with interactive actions
- *
- * @example
- * <FilterSubscriptionsTable
- *   filterSubscriptions={subscriptions}
- * />
  *
  * @description
  * This component provides a comprehensive interface for managing filter subscriptions:
@@ -72,6 +70,7 @@ import { useSWRConfig } from "swr";
  */
 export function FilterSubscriptionsTable({
   filterSubscriptions,
+  competitions,
 }: FilterSubscriptionsTableProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<Filter>({
@@ -85,7 +84,28 @@ export function FilterSubscriptionsTable({
     useState<string>("");
   const [editingNameValue, setEditingNameValue] = useState<string>("");
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
+  const [matchingCompetitionCounts, setMatchingCompetitionCounts] = useState<
+    Record<string, number>
+  >({});
   const { mutate } = useSWRConfig();
+
+  useEffect(() => {
+    const updateCounts = async () => {
+      const counts: Record<string, number> = {};
+      await Promise.all(
+        filterSubscriptions.map(async (subscription) => {
+          const matchingCompetitions = await Promise.all(
+            competitions.map((competition) =>
+              notifyAboutThisCompetition(competition, subscription.filters)
+            )
+          );
+          counts[subscription.id] = matchingCompetitions.filter(Boolean).length;
+        })
+      );
+      setMatchingCompetitionCounts(counts);
+    };
+    updateCounts();
+  }, [competitions, filterSubscriptions]);
 
   const handleSaveFilters = (filters: Filter) => {
     if (!editingSubscription) {
@@ -210,15 +230,15 @@ export function FilterSubscriptionsTable({
     }
   };
 
+  const openCompetitionsList = (filters: string) => {
+    window.open(`/api/competitions/${encodeURIComponent(filters)}`, "_blank");
+  };
+
   const openCalendarLink = (filters: string) => {
     window.open(
       `/api/competitions.ics/${encodeURIComponent(filters)}`,
       "_blank"
     );
-  };
-
-  const openCompetitionsList = (filters: string) => {
-    window.open(`/api/competitions/${encodeURIComponent(filters)}`, "_blank");
   };
 
   const handleAddSubscription = async () => {
@@ -363,8 +383,20 @@ export function FilterSubscriptionsTable({
                             JSON.stringify(subscription.filters)
                           )
                         }
+                        className="relative"
+                        disabled={
+                          matchingCompetitionCounts[subscription.id] === 0
+                        }
                       >
                         <List />
+                        {matchingCompetitionCounts[subscription.id] > 0 && (
+                          <Badge
+                            variant="secondary"
+                            className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 px-1 py-1 rounded-full"
+                          >
+                            {matchingCompetitionCounts[subscription.id]}
+                          </Badge>
+                        )}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>View Competitions</TooltipContent>
@@ -462,4 +494,5 @@ export function FilterSubscriptionsTable({
 
 interface FilterSubscriptionsTableProps {
   filterSubscriptions: FilterSubscription[];
+  competitions: Competition[];
 }

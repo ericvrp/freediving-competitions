@@ -1,7 +1,3 @@
-10 server component should provide competitions to the client
-
-20 client should hsow a badge with the number of competitions over the icon
-
 30 client should show a list/table of competitions instead of opening a page to the /api/competitions
 
 40 remove /api/competitions

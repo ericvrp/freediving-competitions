@@ -31,10 +31,7 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function FilterSubscriptionsClient({
   competitions,
-  fetchtime,
 }: FilterSubscriptionsClientProps) {
-  console.log(competitions.length, "competitions (client-side) at", fetchtime);
-
   const { user, userStateFetched } = useAuth();
 
   const { data, error, isLoading } = useSWR<FilterSubscription[]>(
@@ -62,6 +59,7 @@ export default function FilterSubscriptionsClient({
         ) : (
           <FilterSubscriptionsTable
             filterSubscriptions={myFilterSubscriptions}
+            competitions={competitions}
           />
         )}
       </div>
@@ -71,5 +69,4 @@ export default function FilterSubscriptionsClient({
 
 interface FilterSubscriptionsClientProps {
   competitions: Competition[];
-  fetchtime: string;
 }

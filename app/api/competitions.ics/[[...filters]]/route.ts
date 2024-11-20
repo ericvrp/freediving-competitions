@@ -6,7 +6,7 @@ import ical from "ical-generator";
 import { NextResponse } from "next/server";
 import { createDatabaseClient } from "@/lib/db";
 import { FilterSchema } from "@/types/FilterSubscription";
-import { notifyAboutThisCompetition } from "@/lib/notify";
+import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 
 // Force Next.js to revalidate this route every 1 minutes
 export const revalidate = 1 * 60;

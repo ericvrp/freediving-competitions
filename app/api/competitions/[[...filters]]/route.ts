@@ -8,7 +8,7 @@
  */
 
 import { createDatabaseClient } from "@/lib/db";
-import { notifyAboutThisCompetition } from "@/lib/notify";
+import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { FilterSchema } from "@/types/FilterSubscription";
 import { NextResponse } from "next/server";
 
