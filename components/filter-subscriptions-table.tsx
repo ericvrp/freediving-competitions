@@ -45,6 +45,7 @@ import { useSWRConfig } from "swr";
 import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { Competition } from "@/types/Competition";
 import { Badge } from "@/components/ui/badge";
+import { CompetitionsDialog } from "./competitions-dialog";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -72,7 +73,12 @@ export function FilterSubscriptionsTable({
   filterSubscriptions,
   competitions,
 }: FilterSubscriptionsTableProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isNotificationFilterDialogOpen, setIsNotificationFilterDialogOpen] =
+    useState(false);
+  const [isCompetitionsDialogOpen, setIsCompetitionsDialogOpen] =
+    useState(false);
+  const [selectedSubscription, setSelectedSubscription] =
+    useState<FilterSubscription | null>(null);
   const [currentFilters, setCurrentFilters] = useState<Filter>({
     any: [],
     all: [],
@@ -84,27 +90,37 @@ export function FilterSubscriptionsTable({
     useState<string>("");
   const [editingNameValue, setEditingNameValue] = useState<string>("");
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
-  const [matchingCompetitionCounts, setMatchingCompetitionCounts] = useState<
-    Record<string, number>
+  const [matchingCompetitions, setMatchingCompetitions] = useState<
+    Record<string, Competition[]>
   >({});
   const { mutate } = useSWRConfig();
 
   useEffect(() => {
-    const updateCounts = async () => {
-      const counts: Record<string, number> = {};
+    const updateMatchingCompetitions = async () => {
+      const newMatchingCompetitions: Record<string, Competition[]> = {};
+
       await Promise.all(
         filterSubscriptions.map(async (subscription) => {
-          const matchingCompetitions = await Promise.all(
-            competitions.map((competition) =>
-              notifyAboutThisCompetition(competition, subscription.filters)
+          const matchingResults = await Promise.all(
+            competitions.map(async (competition) =>
+              (await notifyAboutThisCompetition(
+                competition,
+                subscription.filters
+              ))
+                ? competition
+                : null
             )
           );
-          counts[subscription.id] = matchingCompetitions.filter(Boolean).length;
+          newMatchingCompetitions[subscription.id] = matchingResults.filter(
+            (result): result is Competition => result !== null
+          );
         })
       );
-      setMatchingCompetitionCounts(counts);
+
+      setMatchingCompetitions(newMatchingCompetitions);
     };
-    updateCounts();
+
+    updateMatchingCompetitions();
   }, [competitions, filterSubscriptions]);
 
   const handleSaveFilters = (filters: Filter) => {
@@ -192,7 +208,7 @@ export function FilterSubscriptionsTable({
   const handleEditClick = (subscription: FilterSubscription) => {
     setEditingSubscription(subscription);
     setCurrentFilters(subscription.filters);
-    setIsOpen(true);
+    setIsNotificationFilterDialogOpen(true);
   };
 
   const handleIncludeChange = (
@@ -230,8 +246,10 @@ export function FilterSubscriptionsTable({
     }
   };
 
-  const openCompetitionsList = (filters: string) => {
-    window.open(`/api/competitions/${encodeURIComponent(filters)}`, "_blank");
+  const openCompetitionsList = (subscription: FilterSubscription) => {
+    // window.open(`/api/competitions/${encodeURIComponent(JSON.stringify(subscription.filters))}`, "_blank");
+    setSelectedSubscription(subscription);
+    setIsCompetitionsDialogOpen(true);
   };
 
   const openCalendarLink = (filters: string) => {
@@ -378,23 +396,19 @@ export function FilterSubscriptionsTable({
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() =>
-                          openCompetitionsList(
-                            JSON.stringify(subscription.filters)
-                          )
-                        }
+                        onClick={() => openCompetitionsList(subscription)}
                         className="relative"
                         disabled={
-                          matchingCompetitionCounts[subscription.id] === 0
+                          !matchingCompetitions[subscription.id]?.length
                         }
                       >
                         <List />
-                        {matchingCompetitionCounts[subscription.id] > 0 && (
+                        {matchingCompetitions[subscription.id]?.length > 0 && (
                           <Badge
                             variant="secondary"
                             className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 px-1 py-1 rounded-full"
                           >
-                            {matchingCompetitionCounts[subscription.id]}
+                            {matchingCompetitions[subscription.id].length}
                           </Badge>
                         )}
                       </Button>
@@ -483,11 +497,21 @@ export function FilterSubscriptionsTable({
       </div>
 
       <NotificationFilterDialog
-        open={isOpen}
-        onOpenChange={setIsOpen}
+        open={isNotificationFilterDialogOpen}
+        onOpenChange={setIsNotificationFilterDialogOpen}
         initialFilters={currentFilters}
         saveFilters={handleSaveFilters}
       />
+
+      {selectedSubscription &&
+        matchingCompetitions[selectedSubscription.id] && (
+          <CompetitionsDialog
+            open={isCompetitionsDialogOpen}
+            onOpenChange={setIsCompetitionsDialogOpen}
+            competitions={matchingCompetitions[selectedSubscription.id]}
+            subscription={selectedSubscription}
+          />
+        )}
     </>
   );
 }
