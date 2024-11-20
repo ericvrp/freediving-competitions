@@ -1,5 +1,10 @@
+"use server";
+
+import { LRUCache } from "lru-cache";
+
 import FilterSubscriptionsClient from "@/components/filter-subscriptions-client";
 import { createDatabaseClient } from "@/lib/db";
+import { Competition } from "@/types/Competition";
 
 /**
  * Home Page Component
@@ -19,19 +24,36 @@ import { createDatabaseClient } from "@/lib/db";
  * - Filters are sorted alphabetically for easy navigation
  */
 
-export const revalidate = 3600; // 1 hour in seconds
+const cache = new LRUCache({
+  max: 1, // Maximum 1 item in the cache
+  ttl: 5 * 60 * 1000, // 5 minutes
+});
+
+type CachedData = {
+  competitions: Competition[];
+  fetchtime: string;
+};
 
 export default async function Home() {
-  "use server";
+  let cached = cache.get("info") as CachedData;
 
-  const db = await createDatabaseClient();
-  const competitions = await db.getAllCompetitions();
-  console.log(competitions.length, "comps (server-side)");
+  if (!cached) {
+    const db = await createDatabaseClient();
+    cached = {
+      competitions: await db.getAllCompetitions(),
+      fetchtime: new Date().toISOString(),
+    };
+
+    cache.set("info", cached);
+    // console.log("Fetched new data at", cached.fetchtime);
+  } else {
+    // console.log("Using cached data from", cached.fetchtime);
+  }
 
   return (
     <FilterSubscriptionsClient
-      competitions={competitions}
-      fetchtime={new Date().toISOString()}
+      competitions={cached.competitions}
+      fetchtime={cached.fetchtime}
     />
   );
 }
