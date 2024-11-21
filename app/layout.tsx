@@ -34,7 +34,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="antialiased min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -43,8 +43,8 @@ export default function RootLayout({
         >
           <TooltipProvider>
             <Header />
-            <main className="p-2 flex-1 flex items-center">
-              <div className="max-w-full mx-auto">{children}</div>
+            <main className="p-2 flex-1 flex items-center max-w-full mx-auto">
+              {children}
             </main>
             <Footer />
           </TooltipProvider>

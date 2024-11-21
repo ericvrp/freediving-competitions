@@ -41,5 +41,9 @@ export default async function SubscriptionsPage() {
     // console.log("Using cached competition-data");
   }
 
-  return <FilterSubscriptionsClient competitions={competitions} />;
+  return (
+    <div>
+      <FilterSubscriptionsClient competitions={competitions} />
+    </div>
+  );
 }

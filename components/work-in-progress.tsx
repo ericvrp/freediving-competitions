@@ -1,8 +1,8 @@
 export const WorkInProgress = () => {
   return (
-    <>
-      <span className="text-4xl">🛠️</span>
-      <span>Work in Progress</span>
-    </>
+    <div className="text-6xl text-center space-y-6">
+      <div>🛠️</div>
+      <div></div>Work in Progress
+    </div>
   );
 };
