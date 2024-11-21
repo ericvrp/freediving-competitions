@@ -43,7 +43,9 @@ export default function RootLayout({
         >
           <TooltipProvider>
             <Header />
-            <div className="flex-1">{children}</div>
+            <main className="p-2 flex-1 flex items-center">
+              <div className="max-w-full mx-auto">{children}</div>
+            </main>
             <Footer />
           </TooltipProvider>
         </ThemeProvider>

@@ -43,63 +43,59 @@ export default function LostPasswordPage() {
 
   if (isSuccess) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Password Reset Link Sent</CardTitle>
-            <CardDescription>
-              We have sent a password reset link to your email. Please check
-              your inbox and follow the instructions to reset your password.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-sm text-muted-foreground mb-4 text-center">
-              Note: You will only receive a password reset link if you are a
-              registered user.
-            </div>
-            <Button onClick={() => router.push("/")} className="w-full">
-              Return to Home
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Password Reset Link Sent</CardTitle>
+          <CardDescription>
+            We have sent a password reset link to your email. Please check your
+            inbox and follow the instructions to reset your password.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="text-sm text-muted-foreground mb-4 text-center">
+            Note: You will only receive a password reset link if you are a
+            registered user.
+          </div>
+          <Button onClick={() => router.push("/")} className="w-full">
+            Return to Home
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Lost Password</CardTitle>
-          <CardDescription>
-            Enter your email to receive a password reset link
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            {error && <div className="text-sm text-red-500">{error}</div>}
-            <Button type="submit" className="w-full">
-              Send Reset Link
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm">
-            <a href="/auth/login" className="text-blue-600 hover:underline">
-              Back to Login
-            </a>
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>Lost Password</CardTitle>
+        <CardDescription>
+          Enter your email to receive a password reset link
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
-        </CardContent>
-      </Card>
-    </div>
+          {error && <div className="text-sm text-red-500">{error}</div>}
+          <Button type="submit" className="w-full">
+            Send Reset Link
+          </Button>
+        </form>
+        <div className="mt-4 text-center text-sm">
+          <a href="/auth/login" className="text-blue-600 hover:underline">
+            Back to Login
+          </a>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -8,10 +8,9 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto py-6 text-center text-sm text-muted-foreground">
-      <div className="mb-2">© {currentYear} Eric van Riet Paap</div>
+    <footer className="mt-auto p-2 text-center text-sm text-muted-foreground">
       <div className="space-x-2">
-        <span className="text-xs">Related Sites:</span>
+        <span>Related Sites:</span>
         <a
           href="https://freedivingrecords.be-water.nl"
           target="_blank"
@@ -19,6 +18,24 @@ export function Footer() {
           className="underline hover:text-foreground"
         >
           National Freediving Records (NL)
+        </a>
+        <span>|</span>
+        <a
+          href="https://freedivingranking.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-foreground"
+        >
+          Freediving Ranking
+        </a>
+      </div>
+      <div className="--mb-2">
+        © {currentYear}{" "}
+        <a
+          href="mailto:info@be-water.nl"
+          className="underline hover:text-foreground"
+        >
+          Eric van Riet Paap
         </a>
       </div>
     </footer>

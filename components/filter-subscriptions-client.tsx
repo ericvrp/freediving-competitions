@@ -26,6 +26,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ErrorResponse } from "@/types/ErrorResponse";
 import { FilterSubscriptionsTable } from "@/components/filter-subscriptions-table";
 import { Competition } from "@/types/Competition";
+import Link from "next/link";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -52,18 +53,21 @@ export default function FilterSubscriptionsClient({
   // console.log(myFilterSubscriptions);
 
   return (
-    <main className="p-2 flex-1 flex items-center">
-      <div className="max-w-full mx-auto">
-        {!user ? (
-          "Sign In / Register to access your subscriptions to competition updates"
-        ) : (
-          <FilterSubscriptionsTable
-            filterSubscriptions={myFilterSubscriptions}
-            competitions={competitions}
-          />
-        )}
-      </div>
-    </main>
+    <>
+      {!user ? (
+        <>
+          <Link href="/auth/login" className="hover:underline">
+            Sign In / Register
+          </Link>{" "}
+          to access your subscriptions to competition updates
+        </>
+      ) : (
+        <FilterSubscriptionsTable
+          filterSubscriptions={myFilterSubscriptions}
+          competitions={competitions}
+        />
+      )}
+    </>
   );
 }
 

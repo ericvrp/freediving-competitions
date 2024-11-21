@@ -55,85 +55,78 @@ export default function RegisterPage() {
 
   if (isSuccess) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Registration Successful</CardTitle>
-            <CardDescription>
-              Please check your email to confirm your account. You will receive
-              an email with a confirmation link that you need to click to
-              activate your account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => router.push("/")} className="w-full">
-              Return to Home
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Registration Successful</CardTitle>
+          <CardDescription>
+            Please check your email to confirm your account. You will receive an
+            email with a confirmation link that you need to click to activate
+            your account.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={() => router.push("/")} className="w-full">
+            Return to Home
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Register</CardTitle>
-          <CardDescription>
-            Create a new account. After registration, you will receive a
-            confirmation email that you must verify to activate your account.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                required
-                disabled={isLoading}
-              />
-            </div>
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                name="password"
-                required
-                disabled={isLoading}
-              />
-            </div>
-            {error && <div className="text-sm text-red-500">{error}</div>}
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Registering..." : "Register"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm space-y-2">
-            <div>
-              Already have an account?{" "}
-              <Link
-                href="/auth/login"
-                className="text-blue-600 hover:underline"
-              >
-                Sign in here
-              </Link>
-            </div>
-            <div>
-              <Link
-                href="/auth/lost-password"
-                className="text-blue-600 hover:underline"
-              >
-                Forgot your password?
-              </Link>
-            </div>
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>Register</CardTitle>
+        <CardDescription>
+          Create a new account. After registration, you will receive a
+          confirmation email that you must verify to activate your account.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              required
+              disabled={isLoading}
+            />
           </div>
-        </CardContent>
-      </Card>
-    </div>
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              name="password"
+              required
+              disabled={isLoading}
+            />
+          </div>
+          {error && <div className="text-sm text-red-500">{error}</div>}
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? "Registering..." : "Register"}
+          </Button>
+        </form>
+        <div className="mt-4 text-center text-sm space-y-2">
+          <div>
+            Already have an account?{" "}
+            <Link href="/auth/login" className="text-blue-600 hover:underline">
+              Sign in here
+            </Link>
+          </div>
+          <div>
+            <Link
+              href="/auth/lost-password"
+              className="text-blue-600 hover:underline"
+            >
+              Forgot your password?
+            </Link>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

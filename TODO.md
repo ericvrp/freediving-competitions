@@ -1,6 +1,8 @@
-30 client should show a list/table of competitions instead of opening a page to the /api/competitions
+12 Page: Points/Meter/Distance/Depth conversion tool
+13 Page: CompDay schedule (+notifications) to Official Top
+14 Page: Help/Info for every page, especially for homepage
 
-40 remove /api/competitions
+20 enable RLS in Supabase
 
 30 AIDA competitions need to be fetches per month (now only the current month is fetched)
 

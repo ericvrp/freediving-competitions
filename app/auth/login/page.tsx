@@ -41,7 +41,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      router.push("/subscriptions");
       router.refresh();
     } catch (err) {
       setError("An unexpected error occurred");
@@ -51,61 +51,59 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign In</CardTitle>
-          <CardDescription>Enter your email and password</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                required
-                disabled={isLoading}
-              />
-            </div>
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                name="password"
-                required
-                disabled={isLoading}
-              />
-            </div>
-            {error && <div className="text-sm text-red-500">{error}</div>}
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Signing in..." : "Sign In"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm space-y-2">
-            <div>
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/auth/register"
-                className="text-blue-600 hover:underline"
-              >
-                Register here
-              </Link>
-            </div>
-            <div>
-              <Link
-                href="/auth/lost-password"
-                className="text-blue-600 hover:underline"
-              >
-                Forgot your password?
-              </Link>
-            </div>
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>Sign In</CardTitle>
+        <CardDescription>Enter your email and password</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              required
+              disabled={isLoading}
+            />
           </div>
-        </CardContent>
-      </Card>
-    </div>
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              name="password"
+              required
+              disabled={isLoading}
+            />
+          </div>
+          {error && <div className="text-sm text-red-500">{error}</div>}
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? "Signing in..." : "Sign In"}
+          </Button>
+        </form>
+        <div className="mt-4 text-center text-sm space-y-2">
+          <div>
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/auth/register"
+              className="text-blue-600 hover:underline"
+            >
+              Register here
+            </Link>
+          </div>
+          <div>
+            <Link
+              href="/auth/lost-password"
+              className="text-blue-600 hover:underline"
+            >
+              Forgot your password?
+            </Link>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

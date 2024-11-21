@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
+import { Home, Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
 import { useSWRConfig } from "swr";
+import { ActiveLink } from "./active-link";
 
 /**
  * Header component for the Freediving Competitions application.
@@ -39,9 +40,24 @@ export function Header() {
 
   return (
     <header className="flex justify-between items-center p-2 bg-background shadow-md">
-      <Link href="/" className="text-xl font-bold">
-        Freediving Competitions
-      </Link>
+      <div className="flex items-center">
+        <Button variant="ghost" size="icon" aria-label="Home">
+          <ActiveLink href="/">
+            <Home />
+          </ActiveLink>
+        </Button>
+        <ActiveLink href="/subscriptions" className="hover:underline">
+          subscriptions
+        </ActiveLink>
+        &nbsp;|&nbsp;
+        <ActiveLink href="/compday" className="hover:underline">
+          compday
+        </ActiveLink>
+        &nbsp;|&nbsp;
+        <ActiveLink href="/calculator" className="hover:underline">
+          calculator
+        </ActiveLink>
+      </div>
       <div className="flex space-x-2 items-center">
         {userStateFetched &&
           (user ? (
