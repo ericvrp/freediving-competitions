@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Trash2, Edit, Calendar, List, Plus, Check, X } from "lucide-react";
+import { Trash2, Edit, Calendar, List, Check, X } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -39,13 +39,13 @@ import {
   type Filter,
   type OutputInclude,
 } from "@/types/FilterSubscription";
-import { sampleFilterSubscriptions } from "@/data/sample-filtersubscriptions";
 import { NotificationFilterDialog } from "./notification-filter-dialog";
 import { useSWRConfig } from "swr";
 import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { Competition } from "@/types/Competition";
 import { Badge } from "@/components/ui/badge";
 import { CompetitionsDialog } from "./competitions-dialog";
+import { SelectSampleSubscription } from "./select-sample-subscription";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -86,8 +86,6 @@ export function FilterSubscriptionsTable({
   });
   const [editingSubscription, setEditingSubscription] =
     useState<FilterSubscription | null>(null);
-  const [selectedSampleSubscription, setSelectedSampleSubscription] =
-    useState<string>("");
   const [editingNameValue, setEditingNameValue] = useState<string>("");
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [matchingCompetitions, setMatchingCompetitions] = useState<
@@ -259,25 +257,15 @@ export function FilterSubscriptionsTable({
     );
   };
 
-  const handleAddSubscription = async () => {
+  const handleAddSubscription = async (subscription: FilterSubscription) => {
     try {
-      // Find the selected sample subscription
-      const sampleSubscription = sampleFilterSubscriptions.find(
-        (sample) => sample.id === selectedSampleSubscription
-      );
-
-      if (!sampleSubscription) {
-        alert("Please select a sample subscription");
-        return;
-      }
-
       const response = await fetch("/api/filtersubscriptions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          ...sampleSubscription,
+          ...subscription,
         }),
       });
 
@@ -286,8 +274,6 @@ export function FilterSubscriptionsTable({
       if (response.ok) {
         // Revalidate the filter subscriptions
         mutate("/api/filtersubscriptions");
-        // Reset the selected sample subscription
-        setSelectedSampleSubscription("");
       } else {
         alert(`Error: ${result.error || "Failed to add subscription"}`);
       }
@@ -299,6 +285,12 @@ export function FilterSubscriptionsTable({
 
   return (
     <>
+      <div className="pb-2">
+        <SelectSampleSubscription
+          onSelectSampleSubscription={handleAddSubscription}
+        />
+      </div>
+
       {filterSubscriptions.length > 0 && (
         <Table>
           <TableHeader>
@@ -469,31 +461,10 @@ export function FilterSubscriptionsTable({
         </Table>
       )}
 
-      <div className="flex gap-2 mt-2">
-        <Select
-          value={selectedSampleSubscription}
-          onValueChange={setSelectedSampleSubscription}
-        >
-          <SelectTrigger className="w-[300px]">
-            <SelectValue placeholder="Select a sample subscription" />
-          </SelectTrigger>
-          <SelectContent>
-            {sampleFilterSubscriptions.map((sample) => (
-              <SelectItem key={sample.id} value={sample.id}>
-                {sample.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleAddSubscription}
-          disabled={!selectedSampleSubscription}
-        >
-          <Plus />
-          Add Subscription
-        </Button>
+      <div className="pt-2 text-sm text-muted-foreground">
+        * You will receive an email for each subscription that contains new
+        competition updates unless you set the &quot;Notify&quot; field to
+        &quot;Nothing&quot;.
       </div>
 
       <NotificationFilterDialog

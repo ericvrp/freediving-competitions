@@ -53,14 +53,14 @@ export function Header() {
         <ActiveLink href="/subscriptions" className="hover:underline">
           subscriptions
         </ActiveLink>
-        {/* <MySeparator />
+        <MySeparator />
         <ActiveLink href="/compday" className="hover:underline">
           compday
         </ActiveLink>
         <MySeparator />
         <ActiveLink href="/calculator" className="hover:underline">
           calculator
-        </ActiveLink> */}
+        </ActiveLink>
       </div>
       <div className="flex space-x-2 items-center">
         {userStateFetched &&
