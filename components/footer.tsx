@@ -15,7 +15,7 @@ export function Footer() {
           href="https://freedivingrecords.be-water.nl"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-foreground"
+          className="hover:underline hover:text-foreground"
         >
           National Freediving Records (NL)
         </a>
@@ -24,7 +24,7 @@ export function Footer() {
           href="https://freedivingranking.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-foreground"
+          className="hover:underline hover:text-foreground"
         >
           Freediving Ranking
         </a>
@@ -33,7 +33,7 @@ export function Footer() {
         © {currentYear}{" "}
         <a
           href="mailto:info@be-water.nl"
-          className="underline hover:text-foreground"
+          className="hover:underline hover:text-foreground"
         >
           Eric van Riet Paap
         </a>

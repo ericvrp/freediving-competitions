@@ -39,7 +39,7 @@ export function Header() {
   const { mutate } = useSWRConfig();
 
   return (
-    <header className="flex justify-between items-center p-2 bg-background shadow-md">
+    <header className="flex justify-between items-center p-2 shadow-md">
       <div className="flex items-center">
         <Button variant="ghost" size="icon" aria-label="Home">
           <ActiveLink href="/">
@@ -49,11 +49,11 @@ export function Header() {
         <ActiveLink href="/subscriptions" className="hover:underline">
           subscriptions
         </ActiveLink>
-        &nbsp;|&nbsp;
+        <span className="opacity-60">&nbsp;|&nbsp;</span>
         <ActiveLink href="/compday" className="hover:underline">
           compday
         </ActiveLink>
-        &nbsp;|&nbsp;
+        <span className="opacity-60">&nbsp;|&nbsp;</span>
         <ActiveLink href="/calculator" className="hover:underline">
           calculator
         </ActiveLink>
