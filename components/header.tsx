@@ -45,11 +45,16 @@ export function Header() {
   return (
     <header className="flex justify-between items-center p-2 shadow-md">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" aria-label="Home">
-          <ActiveLink href="/">
-            <Home />
-          </ActiveLink>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Home">
+              <ActiveLink href="/">
+                <Home />
+              </ActiveLink>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Home</TooltipContent>
+        </Tooltip>
         <ActiveLink href="/subscriptions" className="hover:underline">
           subscriptions
         </ActiveLink>

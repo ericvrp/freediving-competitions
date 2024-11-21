@@ -31,7 +31,7 @@ export const SelectSampleSubscription = ({
       }}
     >
       <SelectTrigger className="w-[300px]">
-        <SelectValue placeholder="Add Subscription" />
+        <SelectValue placeholder="Add Sample Subscription" />
       </SelectTrigger>
       <SelectContent>
         {sampleFilterSubscriptions.map((sample) => (
