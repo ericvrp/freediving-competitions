@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { ThemeProvider } from "next-themes";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import "../globals.css";
+
+const geistSans = localFont({
+  src: "../fonts/GeistVF.woff",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+});
+const geistMono = localFont({
+  src: "../fonts/GeistMonoVF.woff",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+});
+
+export const metadata: Metadata = {
+  title: "Freediving Competitions",
+  description:
+    "Get notification for selected freediving competitions of any organization",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <TooltipProvider>
+            {/* <Header /> */}
+            <main className="p-2 flex-1 flex items-center max-w-full mx-auto">
+              {children}
+            </main>
+            {/* <Footer /> */}
+          </TooltipProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
