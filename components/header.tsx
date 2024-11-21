@@ -38,9 +38,13 @@ export function Header() {
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
 
+  const MySeparator = () => (
+    <span className="opacity-60 hidden md:inline">|</span>
+  );
+
   return (
     <header className="flex justify-between items-center p-2 shadow-md">
-      <div className="flex items-center">
+      <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" aria-label="Home">
           <ActiveLink href="/">
             <Home />
@@ -49,11 +53,11 @@ export function Header() {
         <ActiveLink href="/subscriptions" className="hover:underline">
           subscriptions
         </ActiveLink>
-        <span className="opacity-60">&nbsp;|&nbsp;</span>
+        <MySeparator />
         <ActiveLink href="/compday" className="hover:underline">
           compday
         </ActiveLink>
-        <span className="opacity-60">&nbsp;|&nbsp;</span>
+        <MySeparator />
         <ActiveLink href="/calculator" className="hover:underline">
           calculator
         </ActiveLink>
@@ -62,7 +66,7 @@ export function Header() {
         {userStateFetched &&
           (user ? (
             <>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-muted-foreground hidden md:inline">
                 {user.email}
               </span>
               <Button
