@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 import { ThemeProvider } from "next-themes";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import "../globals.css";
 
 const geistSans = localFont({
@@ -16,12 +12,6 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
   weight: "100 900",
 });
-
-export const metadata: Metadata = {
-  title: "Freediving Competitions",
-  description:
-    "Get notification for selected freediving competitions of any organization",
-};
 
 export default function RootLayout({
   children,
@@ -41,13 +31,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            {/* <Header /> */}
-            <main className="p-2 flex-1 flex items-center max-w-full mx-auto">
-              {children}
-            </main>
-            {/* <Footer /> */}
-          </TooltipProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>
