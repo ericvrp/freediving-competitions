@@ -48,7 +48,6 @@ export default function RootLayout({
               <AppSidebar />
               <SidebarInset>
                 <Header />
-                {/* className="p-2 flex-1 flex items-center max-w-full mx-auto" */}
                 <main className="p-4">{children}</main>
                 <Footer />
               </SidebarInset>

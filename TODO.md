@@ -1,8 +1,9 @@
-1 Add tool for coach training
+1 Add tool for couch training
+2 on Mobile. Close sidebar when option is selected
 
-2 start supabase locally for development
-3 copy production database to local supabase
-4 create migrations locally and apply to production
+7 start supabase locally for development
+8 copy production database to local supabase
+9 create migrations locally and apply to production
 
 10 add user_id to filtersubscriptions
 12 enable RLS in Supabase competitions table

@@ -69,7 +69,7 @@ const data = {
     {
       icon: Trophy,
       title: "Training Tools",
-      url: "#",
+      url: "/training",
 
       items: [
         {
@@ -220,26 +220,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   return (
-    <Sidebar variant="inset" {...props}>
-      <SidebarHeader>
+    <Sidebar collapsible="icon" variant="inset" {...props}>
+      {/* <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/">
-                {/* <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <Home />
-                </div> */}
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">
-                    Freediving Competitions
-                  </span>
-                  {/* <span className="truncate text-xs">...</span> */}
-                </div>
+                <Home />
+                <span className="truncate font-semibold">
+                  Freediving Competitions
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-      </SidebarHeader>
+      </SidebarHeader> */}
 
       <SidebarContent>
         <NavMain items={data.navMain} />
