@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
 import { useSWRConfig } from "swr";
 import { ActiveLink } from "./active-link";
+import { Separator } from "./ui/separator";
 
 /**
  * Header component for the Freediving Competitions application.
@@ -39,7 +40,7 @@ export function Header() {
   const { mutate } = useSWRConfig();
 
   const MySeparator = () => (
-    <span className="opacity-60 hidden md:inline">|</span>
+    <Separator orientation="vertical" className="h-6" />
   );
 
   return (

@@ -11,7 +11,8 @@
     "scrape:aida": "bun run scripts/scrape.ts aida",
     "scrape:cmas": "bun run scripts/scrape.ts cmas",
     "scrape": "bun run scripts/scrape.ts",
-    "generate:supabase:types": "bunx supabase gen types typescript --schema public > lib/db/database.types.ts"
+    "supabase:start": "bunx supabase start",
+    "supabase:generate:types": "bunx supabase gen types typescript --schema public > lib/db/database.types.ts"
   },
   "dependencies": {
     "@auth/pg-adapter": "^1.7.3",
