@@ -5,5 +5,5 @@ export default function WorkInProgressPage({
 }: {
   params: { description: string };
 }) {
-  return <WorkInProgress text={decodeURIComponent(params.description)} />;
+  return <WorkInProgress /*text={decodeURIComponent(params.description)}*/ />;
 }

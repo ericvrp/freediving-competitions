@@ -2,14 +2,14 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <div className="text-2xl text-center space-y-4">
-      <div>
+    <div className="--text-2xl --text-center space-y-4">
+      {/* <div>
         <Link href="/" className="hover:underline">
           All the freediving tools you love in one place!
         </Link>
       </div>
 
-      <div>💧</div>
+      <div>💧</div> */}
 
       <div>
         <Link href="/subscriptions" className="hover:underline">

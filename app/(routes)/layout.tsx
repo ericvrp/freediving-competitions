@@ -5,6 +5,8 @@ import { Footer } from "@/components/footer";
 import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "../globals.css";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
@@ -42,11 +44,15 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TooltipProvider>
-            <Header />
-            <main className="p-2 flex-1 flex items-center max-w-full mx-auto">
-              {children}
-            </main>
-            <Footer />
+            <SidebarProvider>
+              <AppSidebar />
+              <SidebarInset>
+                <Header />
+                {/* className="p-2 flex-1 flex items-center max-w-full mx-auto" */}
+                <main className="p-4">{children}</main>
+                <Footer />
+              </SidebarInset>
+            </SidebarProvider>
           </TooltipProvider>
         </ThemeProvider>
       </body>

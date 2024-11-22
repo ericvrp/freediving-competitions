@@ -346,6 +346,7 @@ export function FilterSubscriptionsTable({
                     <div
                       onClick={() => handleNameEditStart(subscription)}
                       className="cursor-pointer rounded px-2 py-1"
+                      title={subscription.name}
                     >
                       {subscription.name}
                     </div>

@@ -73,12 +73,12 @@ const data = {
 
       items: [
         {
-          title: "Couche",
-          url: "/work-in-progress/Couche Training Page",
+          title: "Interval",
+          url: "/training/interval",
         },
         {
-          title: "Interval",
-          url: "/work-in-progress/Interval Training Page",
+          title: "Couch",
+          url: "/training/couch",
         },
       ],
     },
