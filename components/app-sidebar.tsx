@@ -10,28 +10,31 @@ import {
   Sun,
   Moon,
   UserIcon,
+  PieChart,
+  Frame,
+  Send,
+  MapIcon,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 
 import { NavMain } from "@/components/nav-main";
-// import { NavProjects } from "@/components/nav-projects";
-// import { NavSecondary } from "@/components/nav-secondary";
-import { NavUser } from "@/components/nav-user";
+import { NavProjects } from "@/components/nav-projects";
+import { NavSecondary } from "@/components/nav-secondary";
+// import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  // SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
-// import { PaperPlaneIcon } from "@radix-ui/react-icons";
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "./ui/button";
 import { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
 
@@ -82,124 +85,38 @@ const data = {
         },
       ],
     },
+  ],
 
-    //   icon: SquareTerminal,
-
+  navSecondary: [
     // {
-    //   title: "Playground",
+    //   icon: LifeBuoy,
+    //   title: "Support",
     //   url: "#",
-    //   icon: SquareTerminal,
-    //   isActive: true,
-    //   items: [
-    //     {
-    //       title: "History",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Starred",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Settings",
-    //       url: "#",
-    //     },
-    //   ],
     // },
     // {
-    //   title: "Models",
+    //   icon: Send,
+    //   title: "Feedback",
     //   url: "#",
-    //   icon: Bot,
-    //   items: [
-    //     {
-    //       title: "Genesis",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Explorer",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Quantum",
-    //       url: "#",
-    //     },
-    //   ],
-    // },
-    // {
-    //   title: "Documentation",
-    //   url: "#",
-    //   icon: BookOpen,
-    //   items: [
-    //     {
-    //       title: "Introduction",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Get Started",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Tutorials",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Changelog",
-    //       url: "#",
-    //     },
-    //   ],
-    // },
-    // {
-    //   title: "Settings",
-    //   url: "#",
-    //   icon: Settings2,
-    //   items: [
-    //     {
-    //       title: "General",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Team",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Billing",
-    //       url: "#",
-    //     },
-    //     {
-    //       title: "Limits",
-    //       url: "#",
-    //     },
-    //   ],
     // },
   ],
-  // navSecondary: [
-  //   {
-  //     title: "Support",
-  //     url: "#",
-  //     icon: LifeBuoy,
-  //   },
-  //   {
-  //     title: "Feedback",
-  //     url: "#",
-  //     icon: Send,
-  //   },
-  // ],
-  // projects: [
-  //   {
-  //     name: "Design Engineering",
-  //     url: "#",
-  //     icon: Frame,
-  //   },
-  //   {
-  //     name: "Sales & Marketing",
-  //     url: "#",
-  //     icon: PieChart,
-  //   },
-  //   {
-  //     name: "Travel",
-  //     url: "#",
-  //     icon: Map,
-  //   },
-  // ],
+
+  projects: [
+    // {
+    //   icon: Frame,
+    //   name: "Design Engineering",
+    //   url: "/work-in-progress/design",
+    // },
+    // {
+    //   icon: PieChart,
+    //   name: "Sales & Marketing",
+    //   url: "/work-in-progress/sales",
+    // },
+    // {
+    //   icon: MapIcon,
+    //   name: "Travel",
+    //   url: "/work-in-progress/travel",
+    // },
+  ],
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -207,9 +124,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
   const router = useRouter();
+  const { setOpenMobile } = useSidebar();
 
   const onClickUser = async () => {
     if (!userStateFetched) return; // if user state is not fetched yet, do nothing
+
+    setOpenMobile(false);
 
     if (user) {
       await createClient().auth.signOut();
@@ -221,34 +141,31 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
-      {/* <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/">
-                <Home />
-                <span className="truncate font-semibold">
-                  Freediving Competitions
-                </span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader> */}
+      {/* <SidebarHeader /> */}
 
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        {/* <NavProjects projects={data.projects} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
+        {data.navMain.length > 0 && <NavMain items={data.navMain} />}
+
+        {data.projects.length > 0 && <NavProjects projects={data.projects} />}
+
+        {/* {data.navSecondary.length > 0 && (
+          <NavMain items={data.navSecondary} className="mt-auto" />
+        )} */}
+        {data.navSecondary.length > 0 && (
+          <NavSecondary items={data.navSecondary} className="mt-auto" />
+        )}
       </SidebarContent>
 
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              size="lg"
               asChild
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={() => {
+                setOpenMobile(false);
+                setTheme(theme === "dark" ? "light" : "dark");
+              }}
+              tooltip="Toggle theme"
             >
               <div className="cursor-pointer">
                 <span className="relative">
@@ -262,7 +179,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenuItem>
 
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild onClick={onClickUser}>
+            <SidebarMenuButton
+              asChild
+              onClick={onClickUser}
+              tooltip={
+                userStateFetched
+                  ? user
+                    ? "Sign Out"
+                    : "Sign In / Register"
+                  : ""
+              }
+            >
               <div className="cursor-pointer">
                 <span>
                   <UserIcon />
@@ -275,8 +202,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-
-        {/* <NavUser user={data.user} /> */}
       </SidebarFooter>
     </Sidebar>
   );

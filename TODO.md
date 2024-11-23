@@ -1,5 +1,7 @@
-1 Add tool for couch training
-2 on Mobile. Close sidebar when option is selected
+1 no horizontal scrolling! make the filter table compact compact on mobile
+
+4 add tool for couch training
+5 on mobile the sidebar footer is below the screen
 
 7 start supabase locally for development
 8 copy production database to local supabase

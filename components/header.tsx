@@ -31,6 +31,11 @@ import {
 } from "@/components/ui/breadcrumb";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 /**
  * Header component for the Freediving Competitions application.
@@ -101,7 +106,13 @@ export function Header() {
   return (
     <header className="flex h-10 shrink-0 items-center gap-2 shadow-md">
       <div className="flex items-center gap-2 px-4">
-        <SidebarTrigger className="-ml-1" title="Toggle Sidebar Menu" />
+        <SidebarTrigger className="-ml-1" title="Menu" />
+        {/* <Tooltip>
+          <TooltipTrigger>
+            <SidebarTrigger className="-ml-1" />
+          </TooltipTrigger>
+          <TooltipContent>Menu</TooltipContent>
+        </Tooltip> */}
 
         <Separator orientation="vertical" className="mr-1 h-4" />
 

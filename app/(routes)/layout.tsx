@@ -36,7 +36,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col">
+      <body>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

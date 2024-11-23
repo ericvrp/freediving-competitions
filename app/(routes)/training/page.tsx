@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const SUBPAGES = [
-  { path: "/training/couch", title: "Couch Training" },
   { path: "/training/interval", title: "Interval Training" },
+  { path: "/training/couch", title: "Couch Training" },
 ];
 
 export default function CouchTrainingPage() {
