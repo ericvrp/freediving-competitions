@@ -375,11 +375,11 @@ export function FilterSubscriptionsTable({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="icon"
                         onClick={() => handleEditClick(subscription)}
                       >
-                        <Edit />
+                        <Edit size={80} />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>Edit Filters</TooltipContent>
@@ -387,7 +387,7 @@ export function FilterSubscriptionsTable({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="icon"
                         onClick={() => openCompetitionsList(subscription)}
                         className="relative"
@@ -411,7 +411,7 @@ export function FilterSubscriptionsTable({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="icon"
                         onClick={() =>
                           openCalendarLink(JSON.stringify(subscription.filters))
