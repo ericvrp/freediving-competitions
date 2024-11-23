@@ -1,6 +1,6 @@
 1 no horizontal scrolling! make the filter table compact compact on mobile
 
-4 add tool for couch training
+4 improve couch training page
 5 on mobile the sidebar footer is below the screen
 
 7 start supabase locally for development

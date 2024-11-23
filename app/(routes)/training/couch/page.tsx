@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { RotateCcw, Pause, Play } from "lucide-react";
 import {
   Tooltip,
@@ -13,6 +12,20 @@ import {
 
 type TimerMode = "stopped" | "countUp" | "countDown";
 
+const SECOND = 1000;
+const TIMER_INTERVAL = SECOND / 10;
+const TIMER_INCREMENT = TIMER_INTERVAL / SECOND;
+
+/*
+  add features:
+  - countdown to max 0:00 (clearly indicate (red?) that it's time for a hold)
+  - audio feedback, especially coutning down near zero
+  - audio feedback relative to previous hold
+  - clearly indicate if we are counting down or up
+  - keep list of hold-times
+  - show hold-time statistics (average, min, max)
+  - store results in database
+*/
 export default function CouchTrainingPage() {
   const [time, setTime] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
@@ -27,16 +40,16 @@ export default function CouchTrainingPage() {
       interval = setInterval(() => {
         setTime((prevTime) => {
           if (mode === "countUp") {
-            return prevTime + 1;
+            return prevTime + TIMER_INCREMENT;
           } else if (mode === "countDown") {
-            return prevTime - 1;
+            return prevTime - TIMER_INCREMENT;
           }
           return prevTime;
         });
 
         // Only increment total running time when timer is running
-        setTotalRunningTime((prevTotal) => prevTotal + 1);
-      }, 1000);
+        setTotalRunningTime((prevTotal) => prevTotal + TIMER_INCREMENT);
+      }, TIMER_INTERVAL);
     }
 
     return () => {
@@ -48,7 +61,7 @@ export default function CouchTrainingPage() {
     const isNegative = totalSeconds < 0;
     const absSeconds = Math.abs(totalSeconds);
     const minutes = Math.floor(absSeconds / 60);
-    const seconds = absSeconds % 60;
+    const seconds = Math.floor(absSeconds % 60);
     return `${isNegative ? "-" : ""}${minutes}:${seconds
       .toString()
       .padStart(2, "0")}`;
@@ -136,9 +149,17 @@ export default function CouchTrainingPage() {
           onClick={handleTimeClick}
           className={`text-9xl font-mono cursor-pointer select-none ${
             !isRunning ? "opacity-40" : "opacity-100"
-          }`}
+          }
+             ${
+               isRunning && mode === "countDown"
+                 ? time >= 1
+                   ? "text-green-500"
+                   : "text-red-500 animate-ping"
+                 : ""
+             }
+          `}
         >
-          {formatTime(time)}
+          {formatTime(Math.max(0, time))}
         </div>
         <div className="text-sm text-muted-foreground pt-12">
           Breath Hold Number: {breathHoldNumber}

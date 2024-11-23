@@ -19,23 +19,26 @@ import {
   // SidebarInset,
   // SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 // import { AppSidebar } from "@/components/app-sidebar";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
+  // BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { PanelLeft, PanelLeftClose } from "lucide-react";
+import { Button } from "./ui/button";
+// import {
+//   Tooltip,
+//   TooltipContent,
+//   TooltipTrigger,
+// } from "@/components/ui/tooltip";
 
 /**
  * Header component for the Freediving Competitions application.
@@ -66,6 +69,8 @@ const PAGENAMES: Record<string, string> = {
 };
 
 export function Header() {
+  const { open, isMobile, toggleSidebar } = useSidebar();
+
   const pathname = usePathname()
     .split("/")
     .filter((p) => !!p);
@@ -88,14 +93,12 @@ export function Header() {
     return (
       <>
         <BreadcrumbItem>
-          {/* <BreadcrumbLink> */}
           <Link
             href={`/${initialPathnames.slice(0, index + 1).join("/")}`}
             className="hidden md:block"
           >
             {PAGENAMES[pathname] || pathname}
           </Link>
-          {/* </BreadcrumbLink> */}
         </BreadcrumbItem>
 
         <BreadcrumbSeparator className="hidden md:block" />
@@ -106,15 +109,18 @@ export function Header() {
   return (
     <header className="flex h-10 shrink-0 items-center gap-2 shadow-md">
       <div className="flex items-center gap-2 px-4">
-        <SidebarTrigger className="-ml-1" title="Menu" />
-        {/* <Tooltip>
-          <TooltipTrigger>
-            <SidebarTrigger className="-ml-1" />
-          </TooltipTrigger>
-          <TooltipContent>Menu</TooltipContent>
-        </Tooltip> */}
+        {/* <SidebarTrigger className="-ml-1" title="Menu" /> */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleSidebar}
+          className="-mx-2"
+        >
+          {(!open || isMobile) && <PanelLeft />}
+          {open && !isMobile && <PanelLeftClose />}
+        </Button>
 
-        <Separator orientation="vertical" className="mr-1 h-4" />
+        {/* <Separator orientation="vertical" className="mr-1 h-4" /> */}
 
         <Breadcrumb>
           <BreadcrumbList>
