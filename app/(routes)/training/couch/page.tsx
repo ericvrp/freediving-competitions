@@ -56,13 +56,28 @@ export default function CouchTrainingPage() {
 
   const handleStart = () => {
     if (!isRunning) {
-      // Always reset to 0 and increment breath hold number when starting from stopped
+      // First time starting or after reset
       if (mode === "stopped") {
         setTime(0);
         setBreathHoldNumber((prev) => prev + 1);
+        setMode("countUp");
       }
       setIsRunning(true);
-      setMode("countUp");
+    }
+  };
+
+  const handleTimeClick = () => {
+    if (!isRunning) {
+      handleStart();
+    } else {
+      // If already running, toggle direction
+
+      if (mode === "countDown") {
+        setTime(0);
+        setBreathHoldNumber((prev) => prev + 1);
+      }
+
+      setMode(mode === "countUp" ? "countDown" : "countUp");
     }
   };
 
@@ -104,6 +119,7 @@ export default function CouchTrainingPage() {
             </TooltipContent>
           </Tooltip>
         )}
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" onClick={handleReset}>
@@ -117,7 +133,7 @@ export default function CouchTrainingPage() {
       </div>
       <div className="flex flex-col items-center justify-center pt-16">
         <div
-          onClick={handleStart}
+          onClick={handleTimeClick}
           className={`text-9xl font-mono cursor-pointer select-none ${
             !isRunning ? "opacity-40" : "opacity-100"
           }`}
