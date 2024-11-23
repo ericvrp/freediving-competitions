@@ -131,7 +131,7 @@ export default function CouchTrainingPage() {
           </TooltipContent>
         </Tooltip>
       </div>
-      <div className="flex flex-col items-center justify-center pt-16">
+      <div className="flex flex-col items-center justify-center pt-48">
         <div
           onClick={handleTimeClick}
           className={`text-9xl font-mono cursor-pointer select-none ${
@@ -140,7 +140,7 @@ export default function CouchTrainingPage() {
         >
           {formatTime(time)}
         </div>
-        <div className="text-sm text-muted-foreground pt-16">
+        <div className="text-sm text-muted-foreground pt-12">
           Breath Hold Number: {breathHoldNumber}
         </div>
         <div className="text-sm text-muted-foreground">
