@@ -49,8 +49,8 @@ export default function RootLayout({
             <SidebarProvider>
               <Toaster richColors closeButton />
               <AppSidebar />
-              <Header />
               <SidebarInset>
+                <Header />
                 <main className="p-4">{children}</main>
                 <Footer />
                 <UpdateNotifier />
