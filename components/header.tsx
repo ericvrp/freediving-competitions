@@ -64,7 +64,7 @@ const PAGENAMES: Record<string, string> = {
   calculator: "Points Calculator",
   training: "Training",
   interval: "Interval",
-  couch: "Coach",
+  couch: "Couch",
   "work-in-progress": "Work In Progress",
 };
 

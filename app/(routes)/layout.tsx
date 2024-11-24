@@ -7,6 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "../globals.css";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
+import { UpdateNotifier } from "@/components/UpdateNotifier";
+import { Toaster } from "sonner";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
@@ -45,11 +47,13 @@ export default function RootLayout({
         >
           <TooltipProvider>
             <SidebarProvider>
+              <Toaster richColors closeButton />
               <AppSidebar />
+              <Header />
               <SidebarInset>
-                <Header />
                 <main className="p-4">{children}</main>
                 <Footer />
+                <UpdateNotifier />
               </SidebarInset>
             </SidebarProvider>
           </TooltipProvider>
