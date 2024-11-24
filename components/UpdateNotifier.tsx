@@ -1,0 +1,42 @@
+"use client";
+
+import useSWR from "swr";
+import { ToastAction } from "@/components/ui/toast";
+import packageJson from "../package.json";
+import { useState } from "react";
+import { toast } from "sonner";
+
+export const UpdateNotifier = () => {
+  const [myVersion, setMyVersion] = useState(packageJson.version);
+
+  const { data } = useSWR(
+    "/api/version",
+    async (url) => {
+      const response = await fetch(url);
+      const data = await response.json();
+      return data;
+    },
+    {
+      refreshInterval: 60 * 1000, // Check every minute
+    }
+  );
+
+  const deployedVersion = data?.version;
+  // console.log("UpdateNotifier myVersion", myVersion);
+  // console.log("UpdateNotifier deployedVersion", deployedVersion);
+
+  if (deployedVersion && deployedVersion !== myVersion) {
+    setMyVersion(deployedVersion); // only display the toast one per newly deployed version
+
+    toast.info("Update available", {
+      // description: "A new version of the application is available.",
+      duration: Infinity,
+      action: {
+        label: "Refresh now",
+        onClick: () => window.location.reload(),
+      },
+    });
+  }
+
+  return null;
+};

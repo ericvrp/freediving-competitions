@@ -104,12 +104,18 @@ export default function CouchTrainingPage() {
   }, [isRunning, mode, time, automaticNextBreathHold, handleTimeClick]);
 
   const BreathholdStats = () => {
-    if (!isRunning && mode === "stopped") {
-      return null;
-      // return <>Click the timer to start and finish a hold</>;
-    }
+    // if (!isRunning && mode === "stopped") {
+    //   return (
+    //     <>
+    //       <div>a</div>
+    //       <div>b</div>
+    //       <div>c</div>
+    //     </>
+    //   );
+    //   // return <>Click the timer to start and finish a hold</>;
+    // }
 
-    let min = 99999999;
+    let min = breathholdInfo.length ? 999999 : 0;
     let max = 0;
     let total = 0;
 
@@ -119,20 +125,19 @@ export default function CouchTrainingPage() {
       total += info.duration;
     });
 
-    const avg = total / breathholdInfo.length;
+    const avg = breathholdInfo.length ? total / breathholdInfo.length : 0;
 
     return (
       <div className="text-center text-sm text-muted-foreground select-none">
         <div>
-          Breath Hold: {breathholdInfo.length + (mode === "countUp" ? 1 : 0)}
+          Breathhold: {breathholdInfo.length + (mode === "countUp" ? 1 : 0)}
         </div>
         <div>Total: {formatTime(totalRunningTime)}</div>
-        {breathholdInfo.length > 0 && (
-          <div>
-            min {formatTime(min)} | avg {formatTime(avg)} | max{" "}
-            {formatTime(max)}
-          </div>
-        )}
+        {/* {breathholdInfo.length > 0 && ( */}
+        <div>
+          min {formatTime(min)} | avg {formatTime(avg)} | max {formatTime(max)}
+        </div>
+        {/* )} */}
       </div>
     );
   };
