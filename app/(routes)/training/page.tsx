@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const SUBPAGES = [
-  { path: "/training/interval", title: "Interval Training" },
+  // { path: "/training/interval", title: "Interval Training" },
   { path: "/training/couch", title: "Couch Training" },
 ];
 

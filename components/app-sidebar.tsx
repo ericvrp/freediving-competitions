@@ -14,6 +14,7 @@ import {
   Frame,
   Send,
   MapIcon,
+  Hammer,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -70,17 +71,17 @@ const data = {
     },
 
     {
-      icon: Trophy,
-      title: "Training Tools",
+      icon: Hammer,
+      title: "Tools",
       url: "/training",
 
       items: [
+        // {
+        //   title: "Interval Training",
+        //   url: "/training/interval",
+        // },
         {
-          title: "Interval",
-          url: "/training/interval",
-        },
-        {
-          title: "Couch",
+          title: "Couch Training",
           url: "/training/couch",
         },
       ],

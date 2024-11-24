@@ -11,10 +11,8 @@ import {
 } from "@/components/ui/tooltip";
 import { CouchTimerControls } from "@/components/CouchTimerControls";
 import { CouchTimer, formatTime, TimerMode } from "@/components/CouchTimer";
-
-type BreathholdInfo = {
-  duration: number;
-};
+import { Card } from "@/components/ui/card";
+import { BreathholdInfo, BreathholdStats } from "@/components/BreathholdStats";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
@@ -58,7 +56,10 @@ export default function CouchTrainingPage() {
         if (!triggeredByCode && automaticNextBreathHold) return; // in autopilot mode, we don't want the user to stop the timer manually
         setTime(0);
       } else {
-        setBreathholdInfo([...breathholdInfo, { duration: time }]);
+        setBreathholdInfo([
+          ...breathholdInfo,
+          { duration: time, timestamp: new Date().toISOString() },
+        ]);
       }
 
       setMode(mode === "countUp" ? "countDown" : "countUp");
@@ -108,64 +109,29 @@ export default function CouchTrainingPage() {
     };
   }, [isRunning, mode, time, automaticNextBreathHold, handleTimeClick]);
 
-  const BreathholdStats = () => {
-    // if (!isRunning && mode === "stopped") {
-    //   return (
-    //     <>
-    //       <div>a</div>
-    //       <div>b</div>
-    //       <div>c</div>
-    //     </>
-    //   );
-    //   // return <>Click the timer to start and finish a hold</>;
-    // }
-
-    let min = breathholdInfo.length ? 999999 : 0;
-    let max = 0;
-    let total = 0;
-
-    breathholdInfo.forEach((info) => {
-      min = Math.min(min, info.duration);
-      max = Math.max(max, info.duration);
-      total += info.duration;
-    });
-
-    const avg = breathholdInfo.length ? total / breathholdInfo.length : 0;
-
-    return (
-      <div className="text-center text-sm text-muted-foreground select-none">
-        <div>
-          Breathhold: {breathholdInfo.length + (mode === "countUp" ? 1 : 0)}
-        </div>
-        <div>Total: {formatTime(totalRunningTime)}</div>
-        {/* {breathholdInfo.length > 0 && ( */}
-        <div>
-          min {formatTime(min)} | avg {formatTime(avg)} | max {formatTime(max)}
-        </div>
-        {/* )} */}
-      </div>
-    );
-  };
-
   return (
-    <TooltipProvider>
-      <div className="flex flex-col items-center justify-center gap-20">
-        <CouchTimer
-          isRunning={isRunning}
-          time={time}
+    <div className="space-y-20  select-none">
+      <Card
+        className="w-full pt-4 pb-6 text-center flex flex-col items-center justify-center space-y-12 cursor-pointer"
+        onClick={handleTimeClick}
+      >
+        <CouchTimer isRunning={isRunning} time={time} mode={mode} />
+
+        <BreathholdStats
+          breathholdInfo={breathholdInfo}
+          totalRunningTime={totalRunningTime}
           mode={mode}
-          handleTimeClick={handleTimeClick}
         />
-        <BreathholdStats />
-        <CouchTimerControls
-          isRunning={isRunning}
-          automaticNextBreathHold={automaticNextBreathHold}
-          setAutomaticNextBreathHold={setAutomaticNextBreathHold}
-          handlePause={handlePause}
-          handleStart={handleStart}
-          handleReset={handleReset}
-        />
-      </div>
-    </TooltipProvider>
+      </Card>
+
+      <CouchTimerControls
+        isRunning={isRunning}
+        automaticNextBreathHold={automaticNextBreathHold}
+        setAutomaticNextBreathHold={setAutomaticNextBreathHold}
+        handlePause={handlePause}
+        handleStart={handleStart}
+        handleReset={handleReset}
+      />
+    </div>
   );
 }
