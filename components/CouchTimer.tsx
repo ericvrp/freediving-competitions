@@ -36,7 +36,6 @@ export const CouchTimer = ({
       return "Breathe";
     }
   };
-  // {isRunning.toString()} - {mode}
 
   return (
     <div

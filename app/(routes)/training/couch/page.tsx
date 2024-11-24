@@ -48,13 +48,14 @@ export default function CouchTrainingPage() {
     }
   };
 
-  const handleTimeClick = () => {
+  const handleTimeToZero = (triggeredByCode: boolean) => {
     if (!isRunning) {
       handleStart();
     } else {
       // If already running, toggle direction
 
       if (mode === "countDown") {
+        if (!triggeredByCode && automaticNextBreathHold) return; // in autopilot mode, we don't want the user to stop the timer manually
         setTime(0);
       } else {
         setBreathholdInfo([...breathholdInfo, { duration: time }]);
@@ -62,6 +63,10 @@ export default function CouchTrainingPage() {
 
       setMode(mode === "countUp" ? "countDown" : "countUp");
     }
+  };
+
+  const handleTimeClick = () => {
+    handleTimeToZero(false); // manual
   };
 
   const handlePause = () => {
@@ -89,7 +94,7 @@ export default function CouchTrainingPage() {
 
           // user wants to press as few buttons as possible
           if (automaticNextBreathHold && newTime < 0) {
-            handleTimeClick();
+            handleTimeToZero(true); // automatic
           }
         }
 
