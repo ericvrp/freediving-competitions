@@ -3,6 +3,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export const CouchTimerControls = ({
   isRunning,
@@ -29,7 +40,7 @@ export const CouchTimerControls = ({
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>Pause Breath Hold Timer</p>
+            <p>Pause Breathhold Timer</p>
           </TooltipContent>
         </Tooltip>
       ) : (
@@ -39,7 +50,7 @@ export const CouchTimerControls = ({
               <Play />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Start Breath Hold Timer</TooltipContent>
+          <TooltipContent>Start Breathhold Timer</TooltipContent>
         </Tooltip>
       )}
 
@@ -71,11 +82,30 @@ export const CouchTimerControls = ({
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="ghost" onClick={handleReset}>
-            <RotateCcw />
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost">
+                <RotateCcw />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Reset Breathhold Timer</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to reset the breathhold timer? This
+                  action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleReset}>
+                  Reset
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </TooltipTrigger>
-        <TooltipContent>Reset Breath Hold Timer</TooltipContent>
+        <TooltipContent>Reset Breathhold Timer</TooltipContent>
       </Tooltip>
     </div>
   );

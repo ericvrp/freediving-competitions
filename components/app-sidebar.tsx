@@ -72,7 +72,7 @@ const data = {
 
     {
       icon: Hammer,
-      title: "Tools",
+      title: "Training Tools",
       url: "/training",
 
       items: [
