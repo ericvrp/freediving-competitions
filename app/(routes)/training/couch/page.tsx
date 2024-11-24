@@ -26,6 +26,7 @@ const TIMER_INCREMENT = TIMER_INTERVAL / SECOND;
     200 audio feedback, especially counting down near zero
     300 audio feedback relative to previous hold
     400 store results in database
+    500 store settings (autopilot, ...) somewhere
 */
 export default function CouchTrainingPage() {
   const [time, setTime] = useState(0);
@@ -33,7 +34,7 @@ export default function CouchTrainingPage() {
   const [mode, setMode] = useState<TimerMode>("stopped");
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
-  const [automaticNextBreathHold, setAutomaticNextBreathHold] = useState(false);
+  const [automaticNextBreathHold, setAutomaticNextBreathHold] = useState(true);
 
   const handleStart = () => {
     if (!isRunning) {
@@ -104,7 +105,8 @@ export default function CouchTrainingPage() {
 
   const BreathholdStats = () => {
     if (!isRunning && mode === "stopped") {
-      return <>Click the timer to start and finish a hold</>;
+      return null;
+      // return <>Click the timer to start and finish a hold</>;
     }
 
     let min = 99999999;
@@ -120,15 +122,14 @@ export default function CouchTrainingPage() {
     const avg = total / breathholdInfo.length;
 
     return (
-      <div className="text-sm text-muted-foreground select-none">
-        <div>Total Running Time: {formatTime(totalRunningTime)}</div>
+      <div className="text-center text-sm text-muted-foreground select-none">
         <div>
-          Breath Hold Number:{" "}
-          {breathholdInfo.length + (mode === "countUp" ? 1 : 0)}
+          Breath Hold: {breathholdInfo.length + (mode === "countUp" ? 1 : 0)}
         </div>
+        <div>Total: {formatTime(totalRunningTime)}</div>
         {breathholdInfo.length > 0 && (
           <div>
-            min: {formatTime(min)} / avg: {formatTime(avg)} / max:{" "}
+            min {formatTime(min)} | avg {formatTime(avg)} | max{" "}
             {formatTime(max)}
           </div>
         )}
@@ -148,6 +149,8 @@ export default function CouchTrainingPage() {
         <BreathholdStats />
         <CouchTimerControls
           isRunning={isRunning}
+          automaticNextBreathHold={automaticNextBreathHold}
+          setAutomaticNextBreathHold={setAutomaticNextBreathHold}
           handlePause={handlePause}
           handleStart={handleStart}
           handleReset={handleReset}

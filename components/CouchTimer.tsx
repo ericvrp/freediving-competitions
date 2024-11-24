@@ -21,12 +21,32 @@ export const CouchTimer = ({
   mode: TimerMode;
   handleTimeClick: () => void;
 }) => {
+  const getExplaination = () => {
+    if (mode === "stopped") {
+      return "Click to start";
+    }
+    if (!isRunning) {
+      return "Click to resume";
+    }
+    if (mode === "countUp") {
+      return "Hold your breath";
+    }
+    if (mode === "countDown") {
+      if (time < 1) return "Prepare breathhold";
+      return "Breathe";
+    }
+  };
+  // {isRunning.toString()} - {mode}
+
   return (
     <div
+      className="text-center cursor-pointer select-none w-full"
       onClick={handleTimeClick}
-      className={`text-9xl font-mono cursor-pointer select-none ${
-        !isRunning ? "opacity-40" : "opacity-100"
-      }
+    >
+      <div
+        className={`text-9xl font-mono ${
+          !isRunning ? "opacity-40" : "opacity-100"
+        }
        ${
          isRunning && mode === "countDown"
            ? time >= 1
@@ -35,8 +55,10 @@ export const CouchTimer = ({
            : ""
        }
     `}
-    >
-      {formatTime(Math.max(0, time))}
+      >
+        {formatTime(Math.max(0, time))}
+      </div>
+      <div>{getExplaination()}</div>
     </div>
   );
 };
