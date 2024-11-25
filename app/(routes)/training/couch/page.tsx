@@ -13,7 +13,7 @@ import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
 import settings from "@/lib/settings";
-import { LONG, SHORT, trainingFeedback } from "@/lib/training-feedback";
+import { trainingFeedback } from "@/lib/training-feedback";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
@@ -44,7 +44,7 @@ export default function CouchTrainingPage() {
     if (!isRunning) {
       // First time starting or after reset
       if (mode === "stopped") {
-        trainingFeedback({ haptic: LONG });
+        trainingFeedback("breathhold-start");
         setMode("countUp");
       }
       setIsRunning(true);
@@ -121,7 +121,7 @@ export default function CouchTrainingPage() {
 
         if (mode === "countUp") {
           if (!triggeredByCode) {
-            trainingFeedback({ haptic: SHORT });
+            trainingFeedback("breathhold-finish");
           }
 
           setTime(
@@ -132,7 +132,7 @@ export default function CouchTrainingPage() {
         if (mode === "countDown") {
           if (!triggeredByCode && settings.AUTOPILOT_DURING_TRAINING) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
-          trainingFeedback({ haptic: LONG });
+          trainingFeedback("breathhold-start");
         } else if (
           time >= settings.MINIMUM_BREATHHOLD_IN_SECONDS_BEFORE_STORING
         ) {

@@ -1,19 +1,30 @@
+import { TrainingFeedbackEvent } from "@/types/Training";
 import settings from "./settings";
+import { toast } from "sonner";
 
-export const SHORT = [100];
-export const LONG = [500];
+export const trainingFeedback = (trainingEvent: TrainingFeedbackEvent) => {
+  const trainingFeedback = settings.TRAINING_FEEDBACK[trainingEvent];
+  if (!trainingFeedback) {
+    const msg = `No feedback configured for training event: ${trainingEvent}`;
+    console.error(msg);
+    toast.error(msg);
+    return;
+  }
 
-export const trainingFeedback = ({
-  audio,
-  haptic,
-}: {
-  audio?: string[];
-  haptic?: number[];
-}) => {
-  // TODO: audio feedback
+  if (trainingFeedback.samplePath) {
+    const playSample = async () => {
+      console.log(`playSample: ${JSON.stringify(trainingFeedback.samplePath)}`);
+      const audio = new Audio(trainingFeedback.samplePath);
+      audio.play();
+    };
+    playSample(); // do not await so we don't block/delay on this
+  }
 
-  if (settings.HAPTIC_FEEDBACK_DURING_TRAINING && haptic?.length) {
-    console.log(`HAPTIC_FEEDBACK_DURING_TRAINING: ${JSON.stringify(haptic)}`);
-    navigator.vibrate(haptic);
+  if (trainingFeedback.haptic?.length) {
+    const vibrate = async () => {
+      console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
+      navigator.vibrate(trainingFeedback.haptic);
+    };
+    vibrate(); // do not await so we don't block/delay on this
   }
 };
