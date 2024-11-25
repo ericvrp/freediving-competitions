@@ -16,7 +16,7 @@ export const UpdateNotifier = () => {
       return data;
     },
     {
-      refreshInterval: 60 * 1000, // Check every minute
+      refreshInterval: 60 * 60 * 1000, // Check at least once per hour. (moving to another app/tab and switching back also refreshes so this can be long)
     }
   );
 
