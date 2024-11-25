@@ -117,6 +117,12 @@ export default function CouchTrainingPage() {
       } else {
         // If already running, toggle direction
 
+        if (mode === "countUp") {
+          setTime(
+            time * settings.RECOVERY_DURATION_RELATIVE_TO_BREATHHOLD_DURATION
+          );
+        }
+
         if (mode === "countDown") {
           if (!triggeredByCode && settings.AUTOPILOT_DURING_TRAINING) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
