@@ -11,20 +11,25 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Input } from "./ui/input";
 
 export const CouchTimerControls = ({
   isRunning,
+  comments,
+  setComments,
   handleStart,
   handlePause,
   handleReset,
 }: {
   isRunning: boolean;
+  comments: string;
+  setComments: (comments: string) => void;
   handleStart: () => void;
   handlePause: () => void;
   handleReset: () => void;
 }) => {
   return (
-    <div className="flex justify-center gap-48">
+    <div className="flex justify-center gap-32">
       {isRunning ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -50,6 +55,13 @@ export const CouchTimerControls = ({
           <TooltipContent>Start Breathhold Timer</TooltipContent>
         </Tooltip>
       )}
+
+      {/* <Input
+        placeholder="Comment"
+        value={comments}
+        onChange={(e) => setComments(e.target.value)}
+        className="w-48"
+      /> */}
 
       <Tooltip>
         <TooltipTrigger asChild>

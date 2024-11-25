@@ -39,6 +39,7 @@ export default function CouchTrainingPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [trainingId, setTrainingId] = useState(0);
+  const [comments, setComments] = useState("");
 
   const handleStart = useCallback(() => {
     if (!isRunning) {
@@ -57,7 +58,7 @@ export default function CouchTrainingPage() {
         const couchTraining: CoachTraining = {
           type: "couch",
           version: COUCH_TRAINING_VERSION,
-          comments: "",
+          comments,
           breathholdInfo: newBreathholdInfo,
         };
 
@@ -160,6 +161,7 @@ export default function CouchTrainingPage() {
     },
     [
       isRunning,
+      comments,
       mode,
       breathholdInfo,
       time,
@@ -246,6 +248,8 @@ export default function CouchTrainingPage() {
 
       <CouchTimerControls
         isRunning={isRunning}
+        comments={comments}
+        setComments={setComments}
         handlePause={handlePause}
         handleStart={handleStart}
         handleReset={handleReset}

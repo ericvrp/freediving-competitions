@@ -1,7 +1,12 @@
-1 no horizontal scrolling! make the filter table compact compact on mobile
-
 4 improve couch training page
+
+- name it "Adaptive Training" or similar because we can also use it for apnea walk etc.
+- add feature to set a quick initial comment for a training
+- detect physical buttons on mobile (+desktop) and use them to finish a breathhold
+
 5 on mobile the sidebar footer is below the screen
+
+6 no horizontal scrolling! make the filter table compact compact on mobile
 
 7 start supabase locally for development
 8 copy production database to local supabase
