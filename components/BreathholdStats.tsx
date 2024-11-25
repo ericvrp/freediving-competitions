@@ -1,9 +1,5 @@
-import { formatTime, TimerMode } from "./CouchTimer";
-
-export type BreathholdInfo = {
-  duration: number;
-  timestamp: string;
-};
+import { type BreathholdInfo } from "@/types/BreathholdInfo";
+import { formatTime, type TimerMode } from "./CouchTimer";
 
 export const BreathholdStats = ({
   breathholdInfo,

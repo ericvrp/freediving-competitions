@@ -1,30 +1,29 @@
 "use client";
 
 import { useState, useEffect } from "react";
-// import { Button } from "@/components/ui/button";
-// import { RotateCcw, Pause, Play } from "lucide-react";
-import {
-  // Tooltip,
-  // TooltipContent,
-  TooltipProvider,
-  // TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { CouchTimerControls } from "@/components/CouchTimerControls";
-import { CouchTimer, formatTime, TimerMode } from "@/components/CouchTimer";
+import { CouchTimer, TimerMode } from "@/components/CouchTimer";
 import { Card } from "@/components/ui/card";
-import { BreathholdInfo, BreathholdStats } from "@/components/BreathholdStats";
+import { BreathholdStats } from "@/components/BreathholdStats";
+import { createClient } from "@/lib/supabase/client";
+import { CoachTraining, type Training } from "@/types/Training";
+import { type BreathholdInfo } from "@/types/BreathholdInfo";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
 const TIMER_INCREMENT = TIMER_INTERVAL / SECOND;
 
+const COUCH_TRAINING_VERSION = 1;
+
+const supabase = createClient();
+
 /*
   TODO:
-    100 create a component for BreathholdStats(...) to avoid constant rerendering
     200 audio feedback, especially counting down near zero
     300 audio feedback relative to previous hold
-    400 store results in database
-    500 store settings (autopilot, ...) somewhere
+    400 display results from database
+    400 make results from database editable (comments, delete, ...)
+    500 store settings (autopilot, ...) in database or localStorage
 */
 export default function CouchTrainingPage() {
   const [time, setTime] = useState(0);
@@ -33,6 +32,7 @@ export default function CouchTrainingPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [automaticNextBreathHold, setAutomaticNextBreathHold] = useState(true);
+  const [trainingId, setTrainingId] = useState(0);
 
   const handleStart = () => {
     if (!isRunning) {
@@ -46,7 +46,7 @@ export default function CouchTrainingPage() {
     }
   };
 
-  const handleTimeToZero = (triggeredByCode: boolean) => {
+  const handleTimeToZero = async (triggeredByCode: boolean) => {
     if (!isRunning) {
       handleStart();
     } else {
@@ -56,10 +56,60 @@ export default function CouchTrainingPage() {
         if (!triggeredByCode && automaticNextBreathHold) return; // in autopilot mode, we don't want the user to stop the timer manually
         setTime(0);
       } else {
-        setBreathholdInfo([
+        const newBreathholdInfo = [
           ...breathholdInfo,
-          { duration: time, timestamp: new Date().toISOString() },
-        ]);
+          { duration: time, timestamp: new Date().toISOString(), comments: "" },
+        ];
+        // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
+        setBreathholdInfo(newBreathholdInfo);
+
+        const couchTraining: CoachTraining = {
+          type: "couch",
+          version: COUCH_TRAINING_VERSION,
+          comments: "",
+          breathholdInfo: newBreathholdInfo,
+        };
+
+        const training: Training = {
+          type: "couch",
+          version: COUCH_TRAINING_VERSION,
+          data: JSON.stringify(couchTraining),
+        };
+
+        if (newBreathholdInfo.length === 1) {
+          // console.log(`insert training: ${JSON.stringify(training)}`);
+
+          const { data, error } = await supabase
+            .from("training")
+            .insert([training])
+            .select()
+            .single();
+          // console.log(
+          //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+          //     error
+          //   )}`
+          // );
+          setTrainingId(data.id); // store this the generated id for subsequent updates (below)
+        } else {
+          if (!trainingId) {
+            console.error("trainingId is not set");
+          } else {
+            // console.log(
+            //   `update training ${trainingId}: ${JSON.stringify(training)}`
+            // );
+            const { data, error } = await supabase
+              .from("training")
+              .update([training])
+              .eq("id", trainingId);
+            //   .select()
+            //   .single();
+            // console.log(
+            //   `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+            //     error
+            //   )}`
+            // );
+          }
+        }
       }
 
       setMode(mode === "countUp" ? "countDown" : "countUp");
@@ -80,6 +130,7 @@ export default function CouchTrainingPage() {
     setMode("stopped");
     setIsRunning(false);
     setBreathholdInfo([]);
+    setTrainingId(0);
   };
 
   useEffect(() => {

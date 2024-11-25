@@ -98,7 +98,10 @@ export const CouchTimerControls = ({
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleReset}>
+                <AlertDialogAction
+                  onClick={handleReset}
+                  className="bg-red-600 hover:bg-red-700"
+                >
                   Reset
                 </AlertDialogAction>
               </AlertDialogFooter>

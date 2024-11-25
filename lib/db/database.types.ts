@@ -39,6 +39,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      training: {
+        Row: {
+          created_at: string;
+          data: Json;
+          id: number;
+          type: string;
+          user_id: string;
+          version: number;
+        };
+        Insert: {
+          created_at?: string;
+          data: Json;
+          id?: number;
+          type: string;
+          user_id?: string;
+          version: number;
+        };
+        Update: {
+          created_at?: string;
+          data?: Json;
+          id?: number;
+          type?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
