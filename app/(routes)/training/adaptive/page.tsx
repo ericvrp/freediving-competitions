@@ -40,29 +40,29 @@ export default function AdaptiveTrainingPage() {
   const [trainingId, setTrainingId] = useState(0);
   const [comments, setComments] = useState("");
 
-  useEffect(() => {
-    if ("mediaSession" in navigator) {
-      const msg1 = "found mediaSession";
-      console.log(msg1);
-      toast.info(msg1);
+  // useEffect(() => {
+  //   if ("mediaSession" in navigator) {
+  //     const msg1 = "found mediaSession";
+  //     console.log(msg1);
+  //     toast.info(msg1);
 
-      navigator.mediaSession.setActionHandler("seekbackward", () => {
-        const msg2 = "Volume Down via Media Session";
-        console.log(msg2);
-        toast.info(msg2);
-      });
+  //     navigator.mediaSession.setActionHandler("seekbackward", () => {
+  //       const msg2 = "Volume Down via Media Session";
+  //       console.log(msg2);
+  //       toast.info(msg2);
+  //     });
 
-      navigator.mediaSession.setActionHandler("seekforward", () => {
-        const msg3 = "Volume Up via Media Session";
-        console.log(msg3);
-        toast.info(msg3);
-      });
-    } else {
-      const msg4 = "no mediaSession";
-      console.log(msg4);
-      toast.info(msg4);
-    }
-  }, []);
+  //     navigator.mediaSession.setActionHandler("seekforward", () => {
+  //       const msg3 = "Volume Up via Media Session";
+  //       console.log(msg3);
+  //       toast.info(msg3);
+  //     });
+  //   } else {
+  //     const msg4 = "no mediaSession";
+  //     console.log(msg4);
+  //     toast.info(msg4);
+  //   }
+  // }, []);
 
   // useEventListener("keypress", (e: KeyboardEvent) => {
   //   const msg = `keypress: ${e.code} (${e.key})`;
@@ -154,9 +154,7 @@ export default function AdaptiveTrainingPage() {
             trainingFeedback("breathhold-finish");
           }
 
-          setTime(
-            time * settings.RECOVERY_DURATION_RELATIVE_TO_BREATHHOLD_DURATION
-          );
+          setTime(time * settings.ADAPTIVE_RECOVERY_FACTOR);
         }
 
         if (mode === "countDown") {
