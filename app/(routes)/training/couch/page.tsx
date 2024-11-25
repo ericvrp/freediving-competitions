@@ -124,9 +124,9 @@ export default function CouchTrainingPage() {
           // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
 
           await saveTraining(newBreathholdInfo);
-
-          setMode(mode === "countUp" ? "countDown" : "countUp");
         }
+
+        setMode(mode === "countUp" ? "countDown" : "countUp");
       }
     },
     [
