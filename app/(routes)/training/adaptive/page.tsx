@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Key } from "react";
 import { toast } from "sonner";
+import useEventListener from "@use-it/event-listener";
 
 import { TimerControls } from "@/components/TimerControls";
 import { Timer, TimerMode } from "@/components/Timer";
@@ -39,6 +40,11 @@ export default function AdaptiveTrainingPage() {
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [trainingId, setTrainingId] = useState(0);
   const [comments, setComments] = useState("");
+
+  useEventListener("keydown", (e: KeyboardEvent) => {
+    console.log(e.code, e.key);
+    toast.info(`keydown: ${e.code} ${e.key}`);
+  });
 
   const handleStart = useCallback(() => {
     if (!isRunning) {
