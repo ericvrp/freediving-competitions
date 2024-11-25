@@ -14,11 +14,11 @@ const SETTINGS = {
   TRAINING_FEEDBACK: {
     "breathhold-start": {
       haptic: [1000],
-      samplePath: "/audio/breathhold-start.wav",
+      samplePath: "/audio/breathhold-start.mp3",
     },
     "breathhold-finish": {
       haptic: [50],
-      samplePath: "/audio/breathhold-finish.wav",
+      samplePath: "/audio/breathhold-finish.mp3",
     },
   } as Record<TrainingFeedbackEvent, TrainingFeedback>,
 };
