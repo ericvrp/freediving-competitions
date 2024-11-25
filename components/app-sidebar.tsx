@@ -73,6 +73,7 @@ const data = {
       icon: Hammer,
       title: "Training Tools",
       url: "/training",
+      isActive: true,
 
       items: [
         // {

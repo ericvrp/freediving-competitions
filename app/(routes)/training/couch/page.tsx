@@ -12,6 +12,7 @@ import { CoachTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
+import settings from "@/lib/settings";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
@@ -36,7 +37,6 @@ export default function CouchTrainingPage() {
   const [mode, setMode] = useState<TimerMode>("stopped");
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
-  const [automaticNextBreathHold, setAutomaticNextBreathHold] = useState(true);
   const [trainingId, setTrainingId] = useState(0);
 
   const handleStart = useCallback(() => {
@@ -65,7 +65,7 @@ export default function CouchTrainingPage() {
           data: JSON.stringify(couchTraining),
         };
 
-        if (newBreathholdInfo.length === 1) {
+        if (!trainingId) {
           // console.log(`insert training: ${JSON.stringify(training)}`);
 
           const { data, error } = await supabase
@@ -73,16 +73,20 @@ export default function CouchTrainingPage() {
             .insert([training])
             .select()
             .single();
-          if (error) toast.error("Error saving training");
-          else setTrainingId(data.id); // store this the generated id for subsequent updates (below)
-          // console.log(
-          //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-          //     error
-          //   )}`
-          // );
+          if (error) {
+            toast.error("Error saving training");
+            console.error(error);
+          } else {
+            setTrainingId(data.id); // store this the generated id for subsequent updates (below)
+            // console.log(
+            //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+            //     error
+            //   )}`
+            // );
+          }
         } else {
           if (!trainingId) {
-            toast.error("Error saving training");
+            toast.error("Error saving training (no trainingId)");
           } else {
             // console.log(
             //   `update training ${trainingId}: ${JSON.stringify(training)}`
@@ -93,12 +97,17 @@ export default function CouchTrainingPage() {
               .eq("id", trainingId)
               .select()
               .single();
-            if (error) toast.error("Error saving training");
-            // console.log(
-            //   `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-            //     error
-            //   )}`
-            // );
+            if (error) {
+              toast.error("Error updating training");
+              console.error(error);
+            }
+            // else {
+            //   console.log(
+            //     `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+            //       error
+            //     )}`
+            //   );
+            // }
           }
         }
       };
@@ -109,9 +118,11 @@ export default function CouchTrainingPage() {
         // If already running, toggle direction
 
         if (mode === "countDown") {
-          if (!triggeredByCode && automaticNextBreathHold) return; // in autopilot mode, we don't want the user to stop the timer manually
+          if (!triggeredByCode && settings.AUTOPILOT_DURING_TRAINING) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
-        } else {
+        } else if (
+          time >= settings.MINIMUM_BREATHHOLD_IN_SECONDS_BEFORE_STORING
+        ) {
           const newBreathholdInfo = [
             ...breathholdInfo,
             {
@@ -123,7 +134,12 @@ export default function CouchTrainingPage() {
           setBreathholdInfo(newBreathholdInfo);
           // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
 
-          await saveTraining(newBreathholdInfo);
+          if (
+            totalRunningTime >=
+            settings.MINIMUM_TOTAL_BREATHHOLD_IN_SECONDS_BEFORE_SAVING
+          ) {
+            await saveTraining(newBreathholdInfo);
+          }
         }
 
         setMode(mode === "countUp" ? "countDown" : "countUp");
@@ -132,9 +148,9 @@ export default function CouchTrainingPage() {
     [
       isRunning,
       mode,
-      automaticNextBreathHold,
       breathholdInfo,
       time,
+      totalRunningTime,
       trainingId,
       handleStart,
     ]
@@ -169,7 +185,7 @@ export default function CouchTrainingPage() {
           setTime(newTime);
 
           // user wants to press as few buttons as possible
-          if (automaticNextBreathHold && newTime < 0) {
+          if (settings.AUTOPILOT_DURING_TRAINING && newTime < 0) {
             handleTimeToZero(true); // automatic
           }
         }
@@ -182,7 +198,7 @@ export default function CouchTrainingPage() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, mode, time, automaticNextBreathHold, handleTimeToZero]);
+  }, [isRunning, mode, time, handleTimeToZero]);
 
   if (!userStateFetched) return null;
 
@@ -217,8 +233,6 @@ export default function CouchTrainingPage() {
 
       <CouchTimerControls
         isRunning={isRunning}
-        automaticNextBreathHold={automaticNextBreathHold}
-        setAutomaticNextBreathHold={setAutomaticNextBreathHold}
         handlePause={handlePause}
         handleStart={handleStart}
         handleReset={handleReset}
