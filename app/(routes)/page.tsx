@@ -1,16 +1,20 @@
+"use client";
+
 import Link from "next/link";
 
+import { useSidebar } from "@/components/ui/sidebar";
+import { useState } from "react";
+
 export default function HomePage() {
+  const [sidebarOpened, setSidebarOpened] = useState(false);
+  const { isMobile, setOpenMobile } = useSidebar();
+  if (isMobile && !sidebarOpened) {
+    setSidebarOpened(true);
+    setOpenMobile(true);
+  }
+
   return (
     <div className="--text-2xl --text-center space-y-4">
-      {/* <div>
-        <Link href="/" className="hover:underline">
-          All the freediving tools you love in one place!
-        </Link>
-      </div>
-
-      <div>💧</div> */}
-
       <div>
         <Link href="/subscriptions" className="hover:underline">
           Be the first to know about upcoming freedive competitions.
@@ -30,8 +34,8 @@ export default function HomePage() {
       </div>
 
       <div>
-        <Link href="/training/couch" className="hover:underline">
-          Train hard on your couch and compete with ease.
+        <Link href="/training/adaptive" className="hover:underline">
+          Train hard with drywalk or on your couch and see 📈 improvements.
         </Link>
       </div>
     </div>

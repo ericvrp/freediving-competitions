@@ -16,7 +16,7 @@ export const formatTime = (totalSeconds: number) => {
     .padStart(2, "0")}`;
 };
 
-export const CouchTimer = ({
+export const Timer = ({
   isRunning,
   time,
   mode,

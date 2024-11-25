@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "./ui/input";
 
-export const CouchTimerControls = ({
+export const TimerControls = ({
   isRunning,
   comments,
   setComments,

@@ -3,12 +3,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 
-import { CouchTimerControls } from "@/components/CouchTimerControls";
-import { CouchTimer, TimerMode } from "@/components/CouchTimer";
+import { TimerControls } from "@/components/TimerControls";
+import { Timer, TimerMode } from "@/components/Timer";
 import { Card } from "@/components/ui/card";
 import { BreathholdStats } from "@/components/BreathholdStats";
 import { createClient } from "@/lib/supabase/client";
-import { CoachTraining, type Training } from "@/types/Training";
+import { AdaptiveRecoveryTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
@@ -29,9 +29,8 @@ const supabase = createClient();
     300 audio feedback relative to previous hold
     400 display results from database
     400 make results from database editable (comments, delete, ...)
-    500 store settings (autopilot, ...) in database or localStorage
 */
-export default function CouchTrainingPage() {
+export default function AdaptiveTrainingPage() {
   const { user, userStateFetched } = useAuth();
   const [time, setTime] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
@@ -55,15 +54,15 @@ export default function CouchTrainingPage() {
   const handleTimeToZero = useCallback(
     async (triggeredByCode: boolean) => {
       const saveTraining = async (newBreathholdInfo: BreathholdInfo[]) => {
-        const couchTraining: CoachTraining = {
-          type: "couch",
+        const couchTraining: AdaptiveRecoveryTraining = {
+          type: "adaptive recovery",
           version: COUCH_TRAINING_VERSION,
           comments,
           breathholdInfo: newBreathholdInfo,
         };
 
         const training: Training = {
-          type: "couch",
+          type: "adaptive recovery",
           version: COUCH_TRAINING_VERSION,
           data: JSON.stringify(couchTraining),
         };
@@ -237,7 +236,7 @@ export default function CouchTrainingPage() {
         className="w-full pt-4 pb-6 text-center flex flex-col items-center justify-center space-y-12 cursor-pointer"
         onClick={handleTimeClick}
       >
-        <CouchTimer isRunning={isRunning} time={time} mode={mode} />
+        <Timer isRunning={isRunning} time={time} mode={mode} />
 
         <BreathholdStats
           breathholdInfo={breathholdInfo}
@@ -246,7 +245,7 @@ export default function CouchTrainingPage() {
         />
       </Card>
 
-      <CouchTimerControls
+      <TimerControls
         isRunning={isRunning}
         comments={comments}
         setComments={setComments}

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { BreathholdInfoSchema } from "./BreathholdInfo";
 
 //
-export const TrainingTypeSchema = z.enum(["couch"]);
+export const TrainingTypeSchema = z.enum(["adaptive recovery"]);
 export type TrainingType = z.infer<typeof TrainingTypeSchema>;
 
 //
@@ -29,7 +29,7 @@ export const TrainingSchema = z
 export type Training = z.infer<typeof TrainingSchema>;
 
 //
-export const CoachTrainingSchema = z
+export const AdaptiveRecoveryTrainingSchema = z
   .object({
     type: TrainingTypeSchema,
     version: z.number().min(1),
@@ -37,4 +37,6 @@ export const CoachTrainingSchema = z
     breathholdInfo: z.array(BreathholdInfoSchema),
   })
   .strict();
-export type CoachTraining = z.infer<typeof CoachTrainingSchema>;
+export type AdaptiveRecoveryTraining = z.infer<
+  typeof AdaptiveRecoveryTrainingSchema
+>;

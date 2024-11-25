@@ -1,7 +1,5 @@
-4 improve couch training page
+4 improve adaptive recovery training page
 
-- name it "Adaptive Training" or similar because we can also use it for apnea walk etc.
-- add feature to set a quick initial comment for a training
 - detect physical buttons on mobile (+desktop) and use them to finish a breathhold
 
 5 on mobile the sidebar footer is below the screen

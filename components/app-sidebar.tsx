@@ -81,8 +81,8 @@ const data = {
         //   url: "/training/interval",
         // },
         {
-          title: "Couch Training",
-          url: "/training/couch",
+          title: "Adaptive Recovery",
+          url: "/training/adaptive",
         },
       ],
     },

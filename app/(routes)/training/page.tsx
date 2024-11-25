@@ -2,10 +2,14 @@ import Link from "next/link";
 
 const SUBPAGES = [
   // { path: "/training/interval", title: "Interval Training" },
-  { path: "/training/couch", title: "🛋️ Couch Training" },
+  {
+    path: "/training/adaptive",
+    title:
+      "Adaptive Recovery Training - perfect for drywalks and breathholds on your couch!",
+  },
 ];
 
-export default function CouchTrainingPage() {
+export default function TrainingPage() {
   return (
     <ul>
       {SUBPAGES.map((page) => (
