@@ -41,9 +41,10 @@ export default function AdaptiveTrainingPage() {
   const [trainingId, setTrainingId] = useState(0);
   const [comments, setComments] = useState("");
 
-  useEventListener("keydown", (e: KeyboardEvent) => {
-    console.log(e.code, e.key);
-    toast.info(`keydown: ${e.code} ${e.key}`);
+  useEventListener("keypress", (e: KeyboardEvent) => {
+    const msg = `keypress: ${e.code} (${e.key})`;
+    console.log(msg);
+    toast.info(msg);
   });
 
   const handleStart = useCallback(() => {
