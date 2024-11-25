@@ -1,6 +1,6 @@
 import { WorkInProgress } from "@/components/work-in-progress";
 
-export default function PointsPage() {
+export default function CalculatorPage() {
   return (
     <>
       <WorkInProgress />

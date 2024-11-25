@@ -52,7 +52,7 @@ export default function RootLayout({
               <SidebarInset>
                 <Header />
                 <main className="p-4">{children}</main>
-                <Footer />
+                {/* <Footer /> */}
                 <UpdateNotifier />
               </SidebarInset>
             </SidebarProvider>

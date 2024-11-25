@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { toast } from "sonner";
+
 import { CouchTimerControls } from "@/components/CouchTimerControls";
 import { CouchTimer, TimerMode } from "@/components/CouchTimer";
 import { Card } from "@/components/ui/card";
@@ -8,6 +10,8 @@ import { BreathholdStats } from "@/components/BreathholdStats";
 import { createClient } from "@/lib/supabase/client";
 import { CoachTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
+import { useAuth } from "@/hooks/use-auth";
+import Link from "next/link";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
@@ -26,6 +30,7 @@ const supabase = createClient();
     500 store settings (autopilot, ...) in database or localStorage
 */
 export default function CouchTrainingPage() {
+  const { user, userStateFetched } = useAuth();
   const [time, setTime] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");
@@ -46,6 +51,58 @@ export default function CouchTrainingPage() {
 
   const handleTimeToZero = useCallback(
     async (triggeredByCode: boolean) => {
+      const saveTraining = async (newBreathholdInfo: BreathholdInfo[]) => {
+        const couchTraining: CoachTraining = {
+          type: "couch",
+          version: COUCH_TRAINING_VERSION,
+          comments: "",
+          breathholdInfo: newBreathholdInfo,
+        };
+
+        const training: Training = {
+          type: "couch",
+          version: COUCH_TRAINING_VERSION,
+          data: JSON.stringify(couchTraining),
+        };
+
+        if (newBreathholdInfo.length === 1) {
+          // console.log(`insert training: ${JSON.stringify(training)}`);
+
+          const { data, error } = await supabase
+            .from("training")
+            .insert([training])
+            .select()
+            .single();
+          if (error) toast.error("Error saving training");
+          else setTrainingId(data.id); // store this the generated id for subsequent updates (below)
+          // console.log(
+          //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+          //     error
+          //   )}`
+          // );
+        } else {
+          if (!trainingId) {
+            toast.error("Error saving training");
+          } else {
+            // console.log(
+            //   `update training ${trainingId}: ${JSON.stringify(training)}`
+            // );
+            const { data, error } = await supabase
+              .from("training")
+              .update([training])
+              .eq("id", trainingId)
+              .select()
+              .single();
+            if (error) toast.error("Error saving training");
+            // console.log(
+            //   `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+            //     error
+            //   )}`
+            // );
+          }
+        }
+      };
+
       if (!isRunning) {
         handleStart();
       } else {
@@ -63,59 +120,13 @@ export default function CouchTrainingPage() {
               comments: "",
             },
           ];
-          // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
           setBreathholdInfo(newBreathholdInfo);
+          // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
 
-          const couchTraining: CoachTraining = {
-            type: "couch",
-            version: COUCH_TRAINING_VERSION,
-            comments: "",
-            breathholdInfo: newBreathholdInfo,
-          };
+          await saveTraining(newBreathholdInfo);
 
-          const training: Training = {
-            type: "couch",
-            version: COUCH_TRAINING_VERSION,
-            data: JSON.stringify(couchTraining),
-          };
-
-          if (newBreathholdInfo.length === 1) {
-            // console.log(`insert training: ${JSON.stringify(training)}`);
-
-            const { data, error } = await supabase
-              .from("training")
-              .insert([training])
-              .select()
-              .single();
-            // console.log(
-            //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-            //     error
-            //   )}`
-            // );
-            setTrainingId(data.id); // store this the generated id for subsequent updates (below)
-          } else {
-            if (!trainingId) {
-              console.error("trainingId is not set");
-            } else {
-              // console.log(
-              //   `update training ${trainingId}: ${JSON.stringify(training)}`
-              // );
-              const { data, error } = await supabase
-                .from("training")
-                .update([training])
-                .eq("id", trainingId);
-              //   .select()
-              //   .single();
-              // console.log(
-              //   `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-              //     error
-              //   )}`
-              // );
-            }
-          }
+          setMode(mode === "countUp" ? "countDown" : "countUp");
         }
-
-        setMode(mode === "countUp" ? "countDown" : "countUp");
       }
     },
     [
@@ -172,6 +183,22 @@ export default function CouchTrainingPage() {
       if (interval) clearInterval(interval);
     };
   }, [isRunning, mode, time, automaticNextBreathHold, handleTimeToZero]);
+
+  if (!userStateFetched) return null;
+
+  if (!user) {
+    return (
+      <>
+        To save your training you will need an account.
+        <br />
+        Please{" "}
+        <Link href="/auth/login" className="hover:underline">
+          Sign In / Register
+        </Link>{" "}
+        and re-visit this page.
+      </>
+    );
+  }
 
   return (
     <div className="space-y-20  select-none">

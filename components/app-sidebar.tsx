@@ -3,18 +3,17 @@
 import * as React from "react";
 import {
   Home,
-  Trophy,
   LifeBuoy,
   Calendar,
   Calculator,
   Sun,
   Moon,
   UserIcon,
-  PieChart,
-  Frame,
-  Send,
-  MapIcon,
+  UserCheck,
   Hammer,
+  Settings,
+  Contact,
+  ExternalLink,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -89,16 +88,21 @@ const data = {
   ],
 
   navSecondary: [
-    // {
-    //   icon: LifeBuoy,
-    //   title: "Support",
-    //   url: "#",
-    // },
-    // {
-    //   icon: Send,
-    //   title: "Feedback",
-    //   url: "#",
-    // },
+    {
+      icon: ExternalLink,
+      title: "Related Sites",
+      url: "/related",
+    },
+    {
+      icon: Contact,
+      title: "Contact",
+      url: "/contact",
+    },
+    {
+      icon: Settings,
+      title: "Settings",
+      url: "/settings",
+    },
   ],
 
   projects: [
@@ -140,6 +144,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   };
 
+  const ThemeIcons = () => {
+    return (
+      <>
+        <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+        <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+      </>
+    );
+  };
+
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
       {/* <SidebarHeader /> */}
@@ -149,9 +162,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
         {data.projects.length > 0 && <NavProjects projects={data.projects} />}
 
-        {/* {data.navSecondary.length > 0 && (
-          <NavMain items={data.navSecondary} className="mt-auto" />
-        )} */}
         {data.navSecondary.length > 0 && (
           <NavSecondary items={data.navSecondary} className="mt-auto" />
         )}
@@ -168,11 +178,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               }}
               tooltip="Toggle theme"
             >
-              <div className="cursor-pointer">
-                <span className="relative">
+              <div className="cursor-pointer relative">
+                <>
                   <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                   <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                </span>
+                </>
                 <span className="dark:hidden">Switch to Dark Mode</span>
                 <span className="hidden dark:inline">Switch to Light Mode</span>
               </div>
@@ -192,9 +202,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               }
             >
               <div className="cursor-pointer">
-                <span>
-                  <UserIcon />
-                </span>
+                {user ? <UserCheck /> : <UserIcon />}
                 <span>
                   {userStateFetched &&
                     (user ? "Sign Out" : "Sign In / Register")}

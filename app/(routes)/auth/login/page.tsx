@@ -41,7 +41,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/subscriptions");
+      router.push("/");
       router.refresh();
     } catch (err) {
       setError("An unexpected error occurred");

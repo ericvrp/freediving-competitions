@@ -65,6 +65,10 @@ const PAGENAMES: Record<string, string> = {
   training: "Training",
   interval: "Interval",
   couch: "Couch",
+  related: "Related Sites",
+  credits: "Credits",
+  contact: "Contact",
+  settings: "Settings",
   "work-in-progress": "Work In Progress",
 };
 

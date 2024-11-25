@@ -1,7 +1,6 @@
 "use client";
 
 import useSWR from "swr";
-import { ToastAction } from "@/components/ui/toast";
 import packageJson from "../package.json";
 import { useState } from "react";
 import { toast } from "sonner";

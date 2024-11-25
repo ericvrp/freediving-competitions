@@ -56,10 +56,13 @@ export default function FilterSubscriptionsClient({
     <>
       {!user ? (
         <>
+          To save your subscriptions you will need an account.
+          <br />
+          Please{" "}
           <Link href="/auth/login" className="hover:underline">
             Sign In / Register
           </Link>{" "}
-          to access your subscriptions to competition updates
+          and re-visit this page.
         </>
       ) : (
         <FilterSubscriptionsTable

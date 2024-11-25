@@ -28,6 +28,12 @@ export default function HomePage() {
           What do you need to win this competition?
         </Link>
       </div>
+
+      <div>
+        <Link href="/training/couch" className="hover:underline">
+          Train hard on your couch and compete with ease.
+        </Link>
+      </div>
     </div>
   );
 }

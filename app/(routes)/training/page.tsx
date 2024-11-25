@@ -8,11 +8,9 @@ const SUBPAGES = [
 export default function CouchTrainingPage() {
   return (
     <ul>
-      {SUBPAGES.map((subpage) => (
-        <li key={subpage.path} className="hover:underline">
-          <Link key="subpage" href={subpage.path}>
-            {subpage.title}
-          </Link>
+      {SUBPAGES.map((page) => (
+        <li key={page.path} className="hover:underline">
+          <Link href={page.path}>{page.title}</Link>
         </li>
       ))}
     </ul>
