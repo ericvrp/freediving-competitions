@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, Key } from "react";
 import { toast } from "sonner";
-import useEventListener from "@use-it/event-listener";
 
 import { TimerControls } from "@/components/TimerControls";
 import { Timer, TimerMode } from "@/components/Timer";
@@ -41,11 +40,35 @@ export default function AdaptiveTrainingPage() {
   const [trainingId, setTrainingId] = useState(0);
   const [comments, setComments] = useState("");
 
-  useEventListener("keypress", (e: KeyboardEvent) => {
-    const msg = `keypress: ${e.code} (${e.key})`;
-    console.log(msg);
-    toast.info(msg);
-  });
+  useEffect(() => {
+    if ("mediaSession" in navigator) {
+      const msg1 = "found mediaSession";
+      console.log(msg1);
+      toast.info(msg1);
+
+      navigator.mediaSession.setActionHandler("seekbackward", () => {
+        const msg2 = "Volume Down via Media Session";
+        console.log(msg2);
+        toast.info(msg2);
+      });
+
+      navigator.mediaSession.setActionHandler("seekforward", () => {
+        const msg3 = "Volume Up via Media Session";
+        console.log(msg3);
+        toast.info(msg3);
+      });
+    } else {
+      const msg4 = "no mediaSession";
+      console.log(msg4);
+      toast.info(msg4);
+    }
+  }, []);
+
+  // useEventListener("keypress", (e: KeyboardEvent) => {
+  //   const msg = `keypress: ${e.code} (${e.key})`;
+  //   console.log(msg);
+  //   toast.info(msg);
+  // });
 
   const handleStart = useCallback(() => {
     if (!isRunning) {

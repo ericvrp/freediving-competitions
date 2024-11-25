@@ -1,6 +1,6 @@
 {
   "name": "freediving-competitions",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -51,7 +51,6 @@
     "@supabase/supabase-js": "^2.46.1",
     "@types/bcrypt": "^5.0.2",
     "@types/nodemailer": "^6.4.17",
-    "@use-it/event-listener": "^0.1.7",
     "bcrypt": "^5.1.1",
     "cheerio": "^1.0.0",
     "class-variance-authority": "^0.7.0",
