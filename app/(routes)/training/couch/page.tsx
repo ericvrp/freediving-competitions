@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { CouchTimerControls } from "@/components/CouchTimerControls";
 import { CouchTimer, TimerMode } from "@/components/CouchTimer";
 import { Card } from "@/components/ui/card";
@@ -34,87 +34,100 @@ export default function CouchTrainingPage() {
   const [automaticNextBreathHold, setAutomaticNextBreathHold] = useState(true);
   const [trainingId, setTrainingId] = useState(0);
 
-  const handleStart = () => {
+  const handleStart = useCallback(() => {
     if (!isRunning) {
       // First time starting or after reset
       if (mode === "stopped") {
-        // setBreathholdInfo([...breathholdInfo, { duration: time }]);
-        // setTime(0);
         setMode("countUp");
       }
       setIsRunning(true);
     }
-  };
+  }, [isRunning, mode]);
 
-  const handleTimeToZero = async (triggeredByCode: boolean) => {
-    if (!isRunning) {
-      handleStart();
-    } else {
-      // If already running, toggle direction
-
-      if (mode === "countDown") {
-        if (!triggeredByCode && automaticNextBreathHold) return; // in autopilot mode, we don't want the user to stop the timer manually
-        setTime(0);
+  const handleTimeToZero = useCallback(
+    async (triggeredByCode: boolean) => {
+      if (!isRunning) {
+        handleStart();
       } else {
-        const newBreathholdInfo = [
-          ...breathholdInfo,
-          { duration: time, timestamp: new Date().toISOString(), comments: "" },
-        ];
-        // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
-        setBreathholdInfo(newBreathholdInfo);
+        // If already running, toggle direction
 
-        const couchTraining: CoachTraining = {
-          type: "couch",
-          version: COUCH_TRAINING_VERSION,
-          comments: "",
-          breathholdInfo: newBreathholdInfo,
-        };
-
-        const training: Training = {
-          type: "couch",
-          version: COUCH_TRAINING_VERSION,
-          data: JSON.stringify(couchTraining),
-        };
-
-        if (newBreathholdInfo.length === 1) {
-          // console.log(`insert training: ${JSON.stringify(training)}`);
-
-          const { data, error } = await supabase
-            .from("training")
-            .insert([training])
-            .select()
-            .single();
-          // console.log(
-          //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-          //     error
-          //   )}`
-          // );
-          setTrainingId(data.id); // store this the generated id for subsequent updates (below)
+        if (mode === "countDown") {
+          if (!triggeredByCode && automaticNextBreathHold) return; // in autopilot mode, we don't want the user to stop the timer manually
+          setTime(0);
         } else {
-          if (!trainingId) {
-            console.error("trainingId is not set");
-          } else {
-            // console.log(
-            //   `update training ${trainingId}: ${JSON.stringify(training)}`
-            // );
+          const newBreathholdInfo = [
+            ...breathholdInfo,
+            {
+              duration: time,
+              timestamp: new Date().toISOString(),
+              comments: "",
+            },
+          ];
+          // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
+          setBreathholdInfo(newBreathholdInfo);
+
+          const couchTraining: CoachTraining = {
+            type: "couch",
+            version: COUCH_TRAINING_VERSION,
+            comments: "",
+            breathholdInfo: newBreathholdInfo,
+          };
+
+          const training: Training = {
+            type: "couch",
+            version: COUCH_TRAINING_VERSION,
+            data: JSON.stringify(couchTraining),
+          };
+
+          if (newBreathholdInfo.length === 1) {
+            // console.log(`insert training: ${JSON.stringify(training)}`);
+
             const { data, error } = await supabase
               .from("training")
-              .update([training])
-              .eq("id", trainingId);
-            //   .select()
-            //   .single();
+              .insert([training])
+              .select()
+              .single();
             // console.log(
-            //   `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+            //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
             //     error
             //   )}`
             // );
+            setTrainingId(data.id); // store this the generated id for subsequent updates (below)
+          } else {
+            if (!trainingId) {
+              console.error("trainingId is not set");
+            } else {
+              // console.log(
+              //   `update training ${trainingId}: ${JSON.stringify(training)}`
+              // );
+              const { data, error } = await supabase
+                .from("training")
+                .update([training])
+                .eq("id", trainingId);
+              //   .select()
+              //   .single();
+              // console.log(
+              //   `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
+              //     error
+              //   )}`
+              // );
+            }
           }
         }
-      }
 
-      setMode(mode === "countUp" ? "countDown" : "countUp");
-    }
-  };
+        setMode(mode === "countUp" ? "countDown" : "countUp");
+      }
+    },
+    [
+      isRunning,
+      mode,
+      automaticNextBreathHold,
+      breathholdInfo,
+      time,
+      trainingId,
+      handleStart,
+    ]
+  );
 
   const handleTimeClick = () => {
     handleTimeToZero(false); // manual
@@ -158,7 +171,7 @@ export default function CouchTrainingPage() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, mode, time, automaticNextBreathHold, handleTimeClick]);
+  }, [isRunning, mode, time, automaticNextBreathHold, handleTimeToZero]);
 
   return (
     <div className="space-y-20  select-none">
