@@ -80,10 +80,10 @@ const data = {
         //   title: "Interval Training",
         //   url: "/training/interval",
         // },
-        {
-          title: "Adaptive Recovery",
-          url: "/training/adaptive",
-        },
+        // {
+        //   title: "Adaptive Recovery",
+        //   url: "/training/adaptive",
+        // },
       ],
     },
   ],
@@ -168,7 +168,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         )}
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="select-none">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

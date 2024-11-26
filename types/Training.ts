@@ -33,7 +33,8 @@ export const AdaptiveRecoveryTrainingSchema = z
   .object({
     type: TrainingTypeSchema,
     version: z.number().min(1),
-    comments: z.string(),
+    trainingComments: z.string(),
+    totalTrainingDuration: z.number(),
     breathholdInfo: z.array(BreathholdInfoSchema),
   })
   .strict();

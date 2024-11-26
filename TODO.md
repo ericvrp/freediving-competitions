@@ -1,6 +1,6 @@
-4 improve adaptive recovery training page
+1 improve /training (delete/edit)
 
-- detect physical buttons on mobile (+desktop) and use them to finish a breathhold
+4 improve /training/adaptive
 
 5 on mobile the sidebar footer is below the screen
 

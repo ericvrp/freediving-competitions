@@ -42,7 +42,7 @@ export type Database = {
       training: {
         Row: {
           created_at: string;
-          data: Json;
+          data: string;
           id: number;
           type: string;
           user_id: string;
@@ -50,7 +50,7 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
-          data: Json;
+          data: string;
           id?: number;
           type: string;
           user_id?: string;
@@ -58,7 +58,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
-          data?: Json;
+          data?: string;
           id?: number;
           type?: string;
           user_id?: string;

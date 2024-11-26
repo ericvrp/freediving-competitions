@@ -19,7 +19,7 @@ const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
 const TIMER_INCREMENT = TIMER_INTERVAL / SECOND;
 
-const COUCH_TRAINING_VERSION = 1;
+const ADAPTIVE_RECOVERY_TRAINING_VERSION = 1;
 
 const supabase = createClient();
 
@@ -38,7 +38,7 @@ export default function AdaptiveTrainingPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [trainingId, setTrainingId] = useState(0);
-  const [comments, setComments] = useState("");
+  const [trainingComments, setTrainingComments] = useState("");
 
   // useEffect(() => {
   //   if ("mediaSession" in navigator) {
@@ -84,17 +84,18 @@ export default function AdaptiveTrainingPage() {
   const handleTimeToZero = useCallback(
     async (triggeredByCode: boolean) => {
       const saveTraining = async (newBreathholdInfo: BreathholdInfo[]) => {
-        const couchTraining: AdaptiveRecoveryTraining = {
+        const adaptiveRecoveryTraining: AdaptiveRecoveryTraining = {
           type: "adaptive recovery",
-          version: COUCH_TRAINING_VERSION,
-          comments,
+          version: ADAPTIVE_RECOVERY_TRAINING_VERSION,
+          trainingComments,
+          totalTrainingDuration: totalRunningTime,
           breathholdInfo: newBreathholdInfo,
         };
 
         const training: Training = {
           type: "adaptive recovery",
-          version: COUCH_TRAINING_VERSION,
-          data: JSON.stringify(couchTraining),
+          version: ADAPTIVE_RECOVERY_TRAINING_VERSION,
+          data: JSON.stringify(adaptiveRecoveryTraining),
         };
 
         if (!trainingId) {
@@ -169,7 +170,7 @@ export default function AdaptiveTrainingPage() {
             {
               duration: time,
               timestamp: new Date().toISOString(),
-              comments: "",
+              breathholdComments: "",
             },
           ];
           setBreathholdInfo(newBreathholdInfo);
@@ -188,7 +189,7 @@ export default function AdaptiveTrainingPage() {
     },
     [
       isRunning,
-      comments,
+      trainingComments,
       mode,
       breathholdInfo,
       time,
@@ -275,8 +276,8 @@ export default function AdaptiveTrainingPage() {
 
       <TimerControls
         isRunning={isRunning}
-        comments={comments}
-        setComments={setComments}
+        trainingComments={trainingComments}
+        setTrainingComments={setTrainingComments}
         handlePause={handlePause}
         handleStart={handleStart}
         handleReset={handleReset}

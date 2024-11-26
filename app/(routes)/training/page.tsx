@@ -1,22 +1,171 @@
-import Link from "next/link";
+"use client";
 
-const SUBPAGES = [
-  // { path: "/training/interval", title: "Interval Training" },
+import { createClient } from "@/lib/supabase/client";
+import { Training, TrainingType } from "@/types/Training";
+import { formatTime } from "@/components/Timer";
+import { parseTrainingData } from "@/lib/training-stats";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
+
+type TrainingTypeConfig = {
+  type: TrainingType;
+  path: string;
+  title: string;
+};
+
+const TRAINING_TYPES: TrainingTypeConfig[] = [
+  // {
+  //   type: "interval",
+  //   path: "/training/interval",
+  //   title: "Interval Training",
+  // },
   {
+    type: "adaptive recovery",
     path: "/training/adaptive",
-    title:
-      "Adaptive Recovery Training - perfect for drywalks and breathholds on your couch!",
+    title: "Adaptive Recovery",
   },
 ];
 
+const supabase = createClient();
+
+type TrainingWithMeta = Training & {
+  id: string;
+  created_at: string;
+};
+
 export default function TrainingPage() {
+  const { user, userStateFetched } = useAuth();
+
+  const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
+  const [selectedType, setSelectedType] = useState<TrainingType>(
+    TRAINING_TYPES[0].type
+  );
+
+  useEffect(() => {
+    const getTrainingData = async () => {
+      const { data, error } = await supabase.from("training").select("*");
+      if (error) {
+        toast.error("Error loading training data");
+        console.error(error);
+      } else {
+        setTrainingData(data);
+      }
+    };
+    getTrainingData();
+  }, []);
+
+  const filteredData = trainingData.filter((t) => t.type === selectedType);
+  const selectedTrainingType = TRAINING_TYPES.find(
+    (t) => t.type === selectedType
+  );
+
+  const truncate = (
+    text: string,
+    maxCharacters: number = 12,
+    ellipsis: string = "..."
+  ) => {
+    if (text.length <= maxCharacters) {
+      return text;
+    }
+    return text.slice(0, maxCharacters) + ellipsis;
+  };
+
+  if (!userStateFetched) return null;
+
+  if (!user) {
+    return (
+      <>
+        To view your training data you will need an account.
+        <br />
+        Please{" "}
+        <Link href="/auth/login" className="hover:underline">
+          Sign In / Register
+        </Link>{" "}
+        and re-visit this page.
+      </>
+    );
+  }
+
   return (
-    <ul>
-      {SUBPAGES.map((page) => (
-        <li key={page.path} className="hover:underline">
-          <Link href={page.path}>{page.title}</Link>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-2">
+      <div className="flex items-center gap-4">
+        <Select
+          value={selectedType}
+          onValueChange={(value: TrainingType) => setSelectedType(value)}
+        >
+          <SelectTrigger className="w-[280px]">
+            <SelectValue placeholder="Select training type" />
+          </SelectTrigger>
+          <SelectContent>
+            {TRAINING_TYPES.map((training_type) => (
+              <SelectItem key={training_type.path} value={training_type.type}>
+                {training_type.title}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button asChild>
+          <Link href={selectedTrainingType?.path || "#"}>New</Link>
+        </Button>
+      </div>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Created At</TableHead>
+            <TableHead>Comments</TableHead>
+            <TableHead>Breathholds</TableHead>
+            <TableHead>Total Training Duration</TableHead>
+            <TableHead>Total Breathhold Duration</TableHead>
+            <TableHead>Min Time</TableHead>
+            <TableHead>Avg Time</TableHead>
+            <TableHead>Max Time</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {filteredData.map((training) => {
+            const parsed = parseTrainingData(training);
+            if (!parsed) return null;
+
+            return (
+              <TableRow key={training.id}>
+                <TableCell>
+                  {new Date(training.created_at).toLocaleString()}
+                </TableCell>
+                <TableCell>{truncate(parsed.trainingComments)}</TableCell>
+                <TableCell>{parsed.numBreathholds}</TableCell>
+                <TableCell>
+                  {formatTime(parsed.totalTrainingDuration)}
+                </TableCell>
+                <TableCell>
+                  {formatTime(parsed.totalBreathholdDuration)}
+                </TableCell>
+                <TableCell>{formatTime(parsed.minTime)}</TableCell>
+                <TableCell>{formatTime(parsed.avgTime)}</TableCell>
+                <TableCell>{formatTime(parsed.maxTime)}</TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

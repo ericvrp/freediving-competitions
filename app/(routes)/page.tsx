@@ -34,8 +34,8 @@ export default function HomePage() {
       </div>
 
       <div>
-        <Link href="/training/adaptive" className="hover:underline">
-          Train hard with drywalk or on your couch and see 📈 improvements.
+        <Link href="/training" className="hover:underline">
+          Train hard, compete easy.
         </Link>
       </div>
     </div>

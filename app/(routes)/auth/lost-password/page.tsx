@@ -92,7 +92,7 @@ export default function LostPasswordPage() {
         </form>
         <div className="mt-4 text-center text-sm">
           <a href="/auth/login" className="text-blue-600 hover:underline">
-            Back to Login
+            Back to Sign In
           </a>
         </div>
       </CardContent>

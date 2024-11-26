@@ -15,15 +15,15 @@ import { Input } from "./ui/input";
 
 export const TimerControls = ({
   isRunning,
-  comments,
-  setComments,
+  trainingComments,
+  setTrainingComments,
   handleStart,
   handlePause,
   handleReset,
 }: {
   isRunning: boolean;
-  comments: string;
-  setComments: (comments: string) => void;
+  trainingComments: string;
+  setTrainingComments: (trainingComments: string) => void;
   handleStart: () => void;
   handlePause: () => void;
   handleReset: () => void;
