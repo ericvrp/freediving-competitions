@@ -20,6 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { TrainingDetailsDialog } from "@/components/training-details-dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -54,6 +55,10 @@ type TrainingWithMeta = Training & {
 export default function TrainingPage() {
   const { user, userStateFetched } = useAuth();
 
+  const [isTrainingDetailsDialogOpen, setIsTrainingDetailsDialogOpen] =
+    useState(false);
+  const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
+
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
   const [selectedType, setSelectedType] = useState<TrainingType>(
     TRAINING_TYPES[0].type
@@ -71,6 +76,38 @@ export default function TrainingPage() {
     };
     getTrainingData();
   }, []);
+
+  const onSaveEditedTraining = async (editedTraining: TrainingWithMeta) => {
+    try {
+      const { error } = await supabase
+        .from("training")
+        .update({
+          type: editedTraining.type,
+          version: editedTraining.version,
+          data: editedTraining.data,
+        })
+        .eq("id", editedTraining.id);
+
+      if (error) {
+        toast.error("Failed to save training");
+        console.error("Error saving training:", error);
+        return;
+      }
+
+      // Update local state
+      setTrainingData((prevData) =>
+        prevData.map((training) =>
+          training.id === editedTraining.id ? editedTraining : training
+        )
+      );
+
+      toast.success("Training saved successfully");
+      setIsTrainingDetailsDialogOpen(false);
+    } catch (error) {
+      toast.error("An unexpected error occurred");
+      console.error("Unexpected error saving training:", error);
+    }
+  };
 
   const filteredData = trainingData.filter((t) => t.type === selectedType);
   const selectedTrainingType = TRAINING_TYPES.find(
@@ -146,7 +183,14 @@ export default function TrainingPage() {
             if (!parsed) return null;
 
             return (
-              <TableRow key={training.id}>
+              <TableRow
+                key={training.id}
+                onClick={() => {
+                  setSelectedTraining(training);
+                  setIsTrainingDetailsDialogOpen(true);
+                }}
+                className="cursor-pointer"
+              >
                 <TableCell>
                   {new Date(training.created_at).toLocaleString()}
                 </TableCell>
@@ -166,6 +210,13 @@ export default function TrainingPage() {
           })}
         </TableBody>
       </Table>
+
+      <TrainingDetailsDialog
+        initial={selectedTraining}
+        open={isTrainingDetailsDialogOpen}
+        onOpenChange={setIsTrainingDetailsDialogOpen}
+        onSave={onSaveEditedTraining}
+      />
     </div>
   );
 }
