@@ -1,9 +1,12 @@
 import { TrainingFeedbackEvent } from "@/types/Training";
-import settings from "./settings";
 import { toast } from "sonner";
+import { SettingsState } from "@/hooks/use-settings";
 
-export const trainingFeedback = (trainingEvent: TrainingFeedbackEvent) => {
-  const trainingFeedback = settings.TRAINING_FEEDBACK[trainingEvent];
+export const trainingFeedback = (
+  trainingEvent: TrainingFeedbackEvent,
+  settings: SettingsState
+) => {
+  const trainingFeedback = settings.trainingFeedback[trainingEvent];
   if (!trainingFeedback) {
     const msg = `No feedback configured for training event: ${trainingEvent}`;
     console.error(msg);

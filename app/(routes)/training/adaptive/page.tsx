@@ -12,7 +12,7 @@ import { AdaptiveRecoveryTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
-import settings from "@/lib/settings";
+import { useSettings } from "@/hooks/use-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 
 const SECOND = 1000;
@@ -28,10 +28,11 @@ const supabase = createClient();
     200 audio feedback, especially counting down near zero
     300 audio feedback relative to previous hold
     400 display results from database
-    400 make results from database editable (comments, delete, ...)
+    400 create option to delete training results from the database
 */
 export default function AdaptiveTrainingPage() {
   const { user, userStateFetched } = useAuth();
+  const settings = useSettings();
   const [time, setTime] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");
@@ -40,46 +41,16 @@ export default function AdaptiveTrainingPage() {
   const [trainingId, setTrainingId] = useState(0);
   const [trainingComments, setTrainingComments] = useState("");
 
-  // useEffect(() => {
-  //   if ("mediaSession" in navigator) {
-  //     const msg1 = "found mediaSession";
-  //     console.log(msg1);
-  //     toast.info(msg1);
-
-  //     navigator.mediaSession.setActionHandler("seekbackward", () => {
-  //       const msg2 = "Volume Down via Media Session";
-  //       console.log(msg2);
-  //       toast.info(msg2);
-  //     });
-
-  //     navigator.mediaSession.setActionHandler("seekforward", () => {
-  //       const msg3 = "Volume Up via Media Session";
-  //       console.log(msg3);
-  //       toast.info(msg3);
-  //     });
-  //   } else {
-  //     const msg4 = "no mediaSession";
-  //     console.log(msg4);
-  //     toast.info(msg4);
-  //   }
-  // }, []);
-
-  // useEventListener("keypress", (e: KeyboardEvent) => {
-  //   const msg = `keypress: ${e.code} (${e.key})`;
-  //   console.log(msg);
-  //   toast.info(msg);
-  // });
-
   const handleStart = useCallback(() => {
     if (!isRunning) {
       // First time starting or after reset
       if (mode === "stopped") {
-        trainingFeedback("breathhold-start");
+        trainingFeedback("breathhold-start", settings);
         setMode("countUp");
       }
       setIsRunning(true);
     }
-  }, [isRunning, mode]);
+  }, [isRunning, mode, settings]);
 
   const handleTimeToZero = useCallback(
     async (triggeredByCode: boolean) => {
@@ -149,18 +120,18 @@ export default function AdaptiveTrainingPage() {
 
         if (mode === "countUp") {
           if (!triggeredByCode) {
-            trainingFeedback("breathhold-finish");
+            trainingFeedback("breathhold-finish", settings);
           }
 
-          setTime(time * settings.ADAPTIVE_RECOVERY_FACTOR);
+          setTime(time * settings.adaptiveRecoveryFactor);
         }
 
         if (mode === "countDown") {
-          if (!triggeredByCode && settings.AUTOPILOT_DURING_TRAINING) return; // in autopilot mode, we don't want the user to stop the timer manually
+          if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
-          trainingFeedback("breathhold-start");
+          trainingFeedback("breathhold-start", settings);
         } else if (
-          time >= settings.MINIMUM_BREATHHOLD_IN_SECONDS_BEFORE_STORING
+          time >= settings.minimumBreathholdDurationInSecondsBeforeStoring
         ) {
           const newBreathholdInfo = [
             ...breathholdInfo,
@@ -175,7 +146,7 @@ export default function AdaptiveTrainingPage() {
 
           if (
             totalRunningTime >=
-            settings.MINIMUM_TOTAL_BREATHHOLD_IN_SECONDS_BEFORE_SAVING
+            settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
           ) {
             await saveTraining(newBreathholdInfo);
           }
@@ -193,6 +164,7 @@ export default function AdaptiveTrainingPage() {
       totalRunningTime,
       trainingId,
       handleStart,
+      settings,
     ]
   );
 
@@ -225,7 +197,7 @@ export default function AdaptiveTrainingPage() {
           setTime(newTime);
 
           // user wants to press as few buttons as possible
-          if (settings.AUTOPILOT_DURING_TRAINING && newTime < 0) {
+          if (settings.autoPilotDuringTraining && newTime < 0) {
             handleTimeToZero(true); // automatic
           }
         }
@@ -238,7 +210,7 @@ export default function AdaptiveTrainingPage() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, mode, time, handleTimeToZero]);
+  }, [isRunning, mode, time, handleTimeToZero, settings]);
 
   if (!userStateFetched) return null;
 
