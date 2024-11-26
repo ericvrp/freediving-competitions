@@ -85,17 +85,14 @@ export default function AdaptiveTrainingPage() {
     async (triggeredByCode: boolean) => {
       const saveTraining = async (newBreathholdInfo: BreathholdInfo[]) => {
         const adaptiveRecoveryTraining: AdaptiveRecoveryTraining = {
-          type: "adaptive recovery",
-          version: ADAPTIVE_RECOVERY_TRAINING_VERSION,
-          trainingComments,
-          totalTrainingDuration: totalRunningTime,
           breathholdInfo: newBreathholdInfo,
         };
 
         const training: Training = {
           type: "adaptive recovery",
-          version: ADAPTIVE_RECOVERY_TRAINING_VERSION,
-          data: JSON.stringify(adaptiveRecoveryTraining),
+          comments: trainingComments,
+          dataVersion: ADAPTIVE_RECOVERY_TRAINING_VERSION,
+          data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
         };
 
         if (!trainingId) {
@@ -170,7 +167,7 @@ export default function AdaptiveTrainingPage() {
             {
               duration: time,
               timestamp: new Date().toISOString(),
-              breathholdComments: "",
+              comments: "",
             },
           ];
           setBreathholdInfo(newBreathholdInfo);

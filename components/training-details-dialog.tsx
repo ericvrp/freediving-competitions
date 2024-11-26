@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Training } from "@/types/Training";
-import { parseTrainingData } from "@/lib/training-stats";
+import { computeTrainingStats } from "@/lib/training-stats";
 import { formatTime } from "@/components/Timer";
 import {
   ChartContainer,
@@ -48,15 +48,16 @@ export function TrainingDetailsDialog({
   const [editedTraining, setEditedTraining] = useState<
     TrainingWithMeta | undefined
   >(initial);
-  const parsedTraining = editedTraining
-    ? parseTrainingData(editedTraining)
-    : null;
 
   useEffect(() => {
     setEditedTraining(initial);
   }, [initial]);
 
-  if (!editedTraining || !parsedTraining) {
+  const trainingsStats = editedTraining
+    ? computeTrainingStats(editedTraining)
+    : null;
+
+  if (!editedTraining || !trainingsStats) {
     return null;
   }
 
@@ -69,14 +70,9 @@ export function TrainingDetailsDialog({
   const updateTrainingComments = (comments: string) => {
     if (!editedTraining) return;
 
-    const updatedParsedTraining = {
-      ...parsedTraining,
-      trainingComments: comments,
-    };
-
     setEditedTraining({
       ...editedTraining,
-      data: JSON.stringify(updatedParsedTraining),
+      comments,
     });
   };
 
@@ -120,7 +116,7 @@ export function TrainingDetailsDialog({
             </label>
             <Textarea
               id="comments"
-              value={parsedTraining.trainingComments}
+              value={editedTraining.comments}
               onChange={(e) => updateTrainingComments(e.target.value)}
               rows={4}
             />
@@ -143,19 +139,19 @@ export function TrainingDetailsDialog({
                     style={{ transform: "none" }}
                   />
                   <ReferenceLine
-                    y={parsedTraining.minTime}
+                    y={trainingsStats.minTime}
                     stroke="var(--color-min)"
                     strokeDasharray="3 3"
                     label="Min"
                   />
                   <ReferenceLine
-                    y={parsedTraining.avgTime}
+                    y={trainingsStats.avgTime}
                     stroke="var(--color-avg)"
                     strokeDasharray="3 3"
                     label="Avg"
                   />
                   <ReferenceLine
-                    y={parsedTraining.maxTime}
+                    y={trainingsStats.maxTime}
                     stroke="var(--color-max)"
                     strokeDasharray="3 3"
                     label="Max"
@@ -194,19 +190,19 @@ export function TrainingDetailsDialog({
             </div>
             <div>
               <div className="font-medium">Breathholds</div>
-              <div>{parsedTraining.numBreathholds}</div>
+              <div>{trainingsStats.numBreathholds}</div>
             </div>
             <div>
               <div className="font-medium">Minimum</div>
-              <div>{formatTime(parsedTraining.minTime)}</div>
+              <div>{formatTime(trainingsStats.minTime)}</div>
             </div>
             <div>
               <div className="font-medium">Average</div>
-              <div>{formatTime(parsedTraining.avgTime)}</div>
+              <div>{formatTime(trainingsStats.avgTime)}</div>
             </div>
             <div>
               <div className="font-medium">Maximum</div>
-              <div>{formatTime(parsedTraining.maxTime)}</div>
+              <div>{formatTime(trainingsStats.maxTime)}</div>
             </div>
           </div>
         </div>

@@ -2,7 +2,6 @@ import { Training } from "@/types/Training";
 import { AdaptiveRecoveryTraining } from "@/types/Training";
 
 interface TrainingStats {
-  trainingComments: string;
   totalTrainingDuration: number;
   numBreathholds: number;
   totalBreathholdDuration: number;
@@ -19,7 +18,6 @@ export const calculateAdaptiveRecoveryStats = (
 
   if (durations.length === 0) {
     return {
-      trainingComments: "",
       totalTrainingDuration: 0,
       numBreathholds: 0,
       totalBreathholdDuration: 0,
@@ -30,8 +28,11 @@ export const calculateAdaptiveRecoveryStats = (
   }
 
   return {
-    trainingComments: data.trainingComments,
-    totalTrainingDuration: data.totalTrainingDuration,
+    totalTrainingDuration:
+      (new Date(breathholds[breathholds.length - 1].timestamp).getTime() -
+        new Date(breathholds[0].timestamp).getTime()) /
+        1000 +
+      durations[durations.length - 1],
     numBreathholds: breathholds.length,
     totalBreathholdDuration: durations.reduce((a, b) => a + b, 0),
     minTime: Math.min(...durations),
@@ -40,7 +41,9 @@ export const calculateAdaptiveRecoveryStats = (
   };
 };
 
-export const parseTrainingData = (training: Training): TrainingStats | null => {
+export const computeTrainingStats = (
+  training: Training
+): TrainingStats | null => {
   try {
     const data = JSON.parse(training.data);
     if (training.type === "adaptive recovery") {

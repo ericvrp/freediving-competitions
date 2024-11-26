@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { Training, TrainingType } from "@/types/Training";
 import { formatTime } from "@/components/Timer";
-import { parseTrainingData } from "@/lib/training-stats";
+import { computeTrainingStats } from "@/lib/training-stats";
 import {
   Select,
   SelectContent,
@@ -66,7 +66,10 @@ export default function TrainingPage() {
 
   useEffect(() => {
     const getTrainingData = async () => {
-      const { data, error } = await supabase.from("training").select("*");
+      const { data, error } = await supabase
+        .from("training")
+        .select("*")
+        .order("created_at", { ascending: false });
       if (error) {
         toast.error("Error loading training data");
         console.error(error);
@@ -83,7 +86,8 @@ export default function TrainingPage() {
         .from("training")
         .update({
           type: editedTraining.type,
-          version: editedTraining.version,
+          comments: editedTraining.comments,
+          dataVersion: editedTraining.dataVersion,
           data: editedTraining.data,
         })
         .eq("id", editedTraining.id);
@@ -179,8 +183,8 @@ export default function TrainingPage() {
         </TableHeader>
         <TableBody>
           {filteredData.map((training) => {
-            const parsed = parseTrainingData(training);
-            if (!parsed) return null;
+            const trainingStats = computeTrainingStats(training);
+            if (!trainingStats) return null;
 
             return (
               <TableRow
@@ -194,17 +198,17 @@ export default function TrainingPage() {
                 <TableCell>
                   {new Date(training.created_at).toLocaleString()}
                 </TableCell>
-                <TableCell>{truncate(parsed.trainingComments)}</TableCell>
-                <TableCell>{parsed.numBreathholds}</TableCell>
+                <TableCell>{truncate(training.comments)}</TableCell>
+                <TableCell>{trainingStats.numBreathholds}</TableCell>
                 <TableCell>
-                  {formatTime(parsed.totalTrainingDuration)}
+                  {formatTime(trainingStats.totalTrainingDuration)}
                 </TableCell>
                 <TableCell>
-                  {formatTime(parsed.totalBreathholdDuration)}
+                  {formatTime(trainingStats.totalBreathholdDuration)}
                 </TableCell>
-                <TableCell>{formatTime(parsed.minTime)}</TableCell>
-                <TableCell>{formatTime(parsed.avgTime)}</TableCell>
-                <TableCell>{formatTime(parsed.maxTime)}</TableCell>
+                <TableCell>{formatTime(trainingStats.minTime)}</TableCell>
+                <TableCell>{formatTime(trainingStats.avgTime)}</TableCell>
+                <TableCell>{formatTime(trainingStats.maxTime)}</TableCell>
               </TableRow>
             );
           })}

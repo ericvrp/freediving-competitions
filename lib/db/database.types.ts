@@ -41,28 +41,31 @@ export type Database = {
       };
       training: {
         Row: {
+          comments: string;
           created_at: string;
           data: string;
+          dataVersion: number;
           id: number;
           type: string;
           user_id: string;
-          version: number;
         };
         Insert: {
+          comments: string;
           created_at?: string;
           data: string;
+          dataVersion: number;
           id?: number;
           type: string;
           user_id?: string;
-          version: number;
         };
         Update: {
+          comments?: string;
           created_at?: string;
           data?: string;
+          dataVersion?: number;
           id?: number;
           type?: string;
           user_id?: string;
-          version?: number;
         };
         Relationships: [];
       };

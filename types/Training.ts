@@ -22,7 +22,8 @@ export type TrainingFeedback = z.infer<typeof TrainingFeedbackSchema>;
 export const TrainingSchema = z
   .object({
     type: TrainingTypeSchema,
-    version: z.number().min(1),
+    comments: z.string(),
+    dataVersion: z.number().min(1),
     data: z.string(),
   })
   .strict();
@@ -31,10 +32,6 @@ export type Training = z.infer<typeof TrainingSchema>;
 //
 export const AdaptiveRecoveryTrainingSchema = z
   .object({
-    type: TrainingTypeSchema,
-    version: z.number().min(1),
-    trainingComments: z.string(),
-    totalTrainingDuration: z.number(),
     breathholdInfo: z.array(BreathholdInfoSchema),
   })
   .strict();
