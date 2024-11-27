@@ -8,6 +8,17 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Training } from "@/types/Training";
@@ -37,6 +48,7 @@ interface TrainingDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (editedTraining: TrainingWithMeta) => void;
+  onDelete: (id: string) => void;
 }
 
 export function TrainingDetailsDialog({
@@ -44,6 +56,7 @@ export function TrainingDetailsDialog({
   open,
   onOpenChange,
   onSave,
+  onDelete,
 }: TrainingDetailsDialogProps) {
   const [editedTraining, setEditedTraining] = useState<
     TrainingWithMeta | undefined
@@ -64,6 +77,13 @@ export function TrainingDetailsDialog({
   const handleSave = () => {
     if (editedTraining) {
       onSave(editedTraining);
+    }
+  };
+
+  const handleDelete = () => {
+    if (editedTraining) {
+      onDelete(editedTraining.id);
+      onOpenChange(false);
     }
   };
 
@@ -206,11 +226,36 @@ export function TrainingDetailsDialog({
             </div>
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave}>Save changes</Button>
+        <DialogFooter className="flex justify-between sm:justify-between">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Delete</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Training</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete this training? This action
+                  cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>Save changes</Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

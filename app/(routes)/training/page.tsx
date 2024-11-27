@@ -80,7 +80,8 @@ export default function TrainingPage() {
     getTrainingData();
   }, []);
 
-  const onSaveEditedTraining = async (editedTraining: TrainingWithMeta) => {
+  //
+  const onSave = async (editedTraining: TrainingWithMeta) => {
     try {
       const { error } = await supabase
         .from("training")
@@ -113,11 +114,37 @@ export default function TrainingPage() {
     }
   };
 
+  //
+  const onDelete = async (id: string) => {
+    try {
+      const { error } = await supabase.from("training").delete().eq("id", id);
+
+      if (error) {
+        toast.error("Failed to delete training");
+        console.error("Error delting training:", error);
+        return;
+      }
+
+      // Update local state
+      setTrainingData((prevData) =>
+        prevData.filter((training) => training.id !== id)
+      );
+
+      toast.success("Training deleted successfully");
+      setIsTrainingDetailsDialogOpen(false);
+    } catch (error) {
+      toast.error("An unexpected error occurred");
+      console.error("Unexpected error saving training:", error);
+    }
+  };
+
+  //
   const filteredData = trainingData.filter((t) => t.type === selectedType);
   const selectedTrainingType = TRAINING_TYPES.find(
     (t) => t.type === selectedType
   );
 
+  //
   const truncate = (
     text: string,
     maxCharacters: number = 12,
@@ -219,7 +246,8 @@ export default function TrainingPage() {
         initial={selectedTraining}
         open={isTrainingDetailsDialogOpen}
         onOpenChange={setIsTrainingDetailsDialogOpen}
-        onSave={onSaveEditedTraining}
+        onSave={onSave}
+        onDelete={onDelete}
       />
     </div>
   );
