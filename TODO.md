@@ -1,5 +1,3 @@
-1 improve /training (delete/edit)
-
 4 improve /training/adaptive
 
 5 on mobile the sidebar footer is below the screen

@@ -1,53 +1,32 @@
 /**
  * Database utilities for freediving competitions
- * Provides a class to interact with Supabase Postgres database
+ * Provides a class to interact more easily with a Supabase Postgres database
  */
 import { type SupabaseClient } from "@supabase/supabase-js";
 
 import type { Competition } from "@/types/Competition";
 import type { FilterSubscription } from "@/types/FilterSubscription";
-// import { sampleFilterSubscriptions } from "@/mock/sample-filtersubscriptions";
 import { BaseDB } from "@/lib/db/base-db";
-import { createClient } from "@/lib/supabase/server";
 import { Database } from "@/lib/db/database.types";
 
-let supabase: SupabaseClient<Database>;
-
-export const createDatabaseClient = async (): Promise<BaseDB> => {
-  const db = new DB();
-  await db.init();
-  return db;
+export const createDatabaseUtils = async (
+  supabaseInstance: SupabaseClient<Database>
+): Promise<BaseDB> => {
+  return new DB(supabaseInstance);
 };
 
 class DB extends BaseDB {
-  public async init(): Promise<void> {
-    supabase = await createClient();
+  private supabase: SupabaseClient<Database>;
 
-    //   // Seed filtersubscriptions if empty
-    //   // const { count } = supabase
-    //   //   .from("filtersubscriptions")
-    //   //   .select("*", { count: "exact", head: true });
-
-    //   const count = (await this.getAllFilterSubscriptions()).length;
-
-    //   if (count === 0) {
-    //     for (const filtersubscription of mockedFilterSubscriptions) {
-    //       console.log(`[seed] "${filtersubscription.name}"`);
-
-    //       await supabase.from("filtersubscriptions").insert({
-    //         id: filtersubscription.id,
-    //         data: JSON.stringify(filtersubscription),
-    //       });
-    //     }
-    //   }
+  constructor(supabase: SupabaseClient<Database>) {
+    super();
+    this.supabase = supabase;
   }
-
-  // public async close(): Promise<void> {} // No need to close connection in Supabase
 
   public async upsertCompetition(
     competition: Competition
   ): Promise<Competition> {
-    const { data, error } = await supabase
+    const { data, error } = await this.supabase
       .from("competitions")
       .upsert({
         url: competition.url,
@@ -61,7 +40,7 @@ class DB extends BaseDB {
   }
 
   public async getCompetition(url: string): Promise<Competition | null> {
-    const { data, error } = await supabase
+    const { data, error } = await this.supabase
       .from("competitions")
       .select("data")
       .eq("url", url)
@@ -76,7 +55,7 @@ class DB extends BaseDB {
   }
 
   public async getAllCompetitions(): Promise<Competition[]> {
-    const { data, error } = await supabase
+    const { data, error } = await this.supabase
       .from("competitions")
       .select("data")
       .order("url", { ascending: false });
@@ -90,7 +69,7 @@ class DB extends BaseDB {
   public async upsertFilterSubscription(
     filtersubscription: FilterSubscription
   ): Promise<FilterSubscription> {
-    const { data, error } = await supabase
+    const { data, error } = await this.supabase
       .from("filtersubscriptions")
       .upsert({
         id: filtersubscription.id,
@@ -106,7 +85,7 @@ class DB extends BaseDB {
   public async getFilterSubscription(
     id: string
   ): Promise<FilterSubscription | null> {
-    const { data, error } = await supabase
+    const { data, error } = await this.supabase
       .from("filtersubscriptions")
       .select("data")
       .eq("id", id)
@@ -121,7 +100,7 @@ class DB extends BaseDB {
   }
 
   public async getAllFilterSubscriptions(): Promise<FilterSubscription[]> {
-    const { data, error } = await supabase
+    const { data, error } = await this.supabase
       .from("filtersubscriptions")
       .select("data")
       .order("id", { ascending: false });
@@ -132,7 +111,7 @@ class DB extends BaseDB {
 
   // New method to delete a filter subscription
   public async deleteFilterSubscription(id: string): Promise<boolean> {
-    const { error } = await supabase
+    const { error } = await this.supabase
       .from("filtersubscriptions")
       .delete()
       .eq("id", id);

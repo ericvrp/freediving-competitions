@@ -3,8 +3,10 @@
 import { LRUCache } from "lru-cache";
 
 import FilterSubscriptionsClient from "@/components/filter-subscriptions-client";
-import { createDatabaseClient } from "@/lib/db";
 import { Competition } from "@/types/Competition";
+import { createClient } from "@supabase/supabase-js";
+import { Database } from "@/lib/db/database.types";
+import { createDatabaseUtils } from "@/lib/db";
 
 /**
  * Home Page Component
@@ -29,21 +31,29 @@ const cache = new LRUCache({
   ttl: 5 * 60 * 1000, // 5 minutes
 });
 
+//
+const supabaseServiceRole = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
+//
 export default async function SubscriptionsPage() {
   let competitions = cache.get("competitions") as Competition[];
 
   if (!competitions) {
-    const db = await createDatabaseClient();
+    const db = await createDatabaseUtils(supabaseServiceRole);
     competitions = await db.getAllCompetitions();
     cache.set("competitions", competitions);
     // console.log("Fetched new competition-data");
   } else {
     // console.log("Using cached competition-data");
   }
+  // console.dir(competitions);
 
   return (
-    <div>
-      <FilterSubscriptionsClient competitions={competitions} />
-    </div>
+    // <div>
+    <FilterSubscriptionsClient competitions={competitions} />
+    // </div>
   );
 }

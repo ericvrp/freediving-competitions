@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import { TrainingFeedbackEvent } from "@/types/Training";
 
@@ -77,21 +78,22 @@ export default function SettingsPage() {
                 }}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Adaptive Recovery Factor:</Label>
-              <Input
-                type="number"
-                step="0.1"
-                min="0.1"
-                max="10"
-                value={settings.adaptiveRecoveryFactor}
-                onChange={(e) => {
-                  settings.set({
-                    ...settings,
-                    adaptiveRecoveryFactor: Number(e.target.value),
-                  });
-                }}
-              />
+              <div className="pt-2">
+                <Slider
+                  min={0.1}
+                  max={10}
+                  step={0.1}
+                  value={[settings.adaptiveRecoveryFactor]}
+                  onValueChange={(value) => {
+                    settings.set({
+                      ...settings,
+                      adaptiveRecoveryFactor: value[0],
+                    });
+                  }}
+                />
+              </div>
             </div>
           </div>
         </CardContent>

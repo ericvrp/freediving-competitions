@@ -198,14 +198,14 @@ export default function TrainingPage() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Created At</TableHead>
+            <TableHead>When</TableHead>
             <TableHead>Comments</TableHead>
-            <TableHead>Breathholds</TableHead>
-            <TableHead>Total Training Duration</TableHead>
-            <TableHead>Total Breathhold Duration</TableHead>
-            <TableHead>Min Time</TableHead>
-            <TableHead>Avg Time</TableHead>
-            <TableHead>Max Time</TableHead>
+            <TableHead>#</TableHead>
+            <TableHead>Total</TableHead>
+            <TableHead>Breathhold</TableHead>
+            <TableHead>Min</TableHead>
+            <TableHead>Avg</TableHead>
+            <TableHead>Max</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -4,13 +4,22 @@
  */
 import ical from "ical-generator";
 import { NextResponse } from "next/server";
-import { createDatabaseClient } from "@/lib/db";
+import { createDatabaseUtils } from "@/lib/db";
 import { FilterSchema } from "@/types/FilterSubscription";
 import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
+import { Database } from "@/lib/db/database.types";
+import { createClient } from "@supabase/supabase-js";
 
 // Force Next.js to revalidate this route every 1 minutes
 export const revalidate = 1 * 60;
 
+//
+const supabaseServiceRole = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
+//
 export async function GET(
   request: Request,
   { params }: { params: { filters: string[] } }
@@ -26,7 +35,7 @@ export async function GET(
     //   )}`
     // );
 
-    const db = await createDatabaseClient();
+    const db = await createDatabaseUtils(supabaseServiceRole);
     const allCompetitions = await db.getAllCompetitions();
     let competitions = [];
     if (filters) {

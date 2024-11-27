@@ -1,2 +1,2 @@
-// export { createDatabaseClient } from "./vercel-postgres";
-export { createDatabaseClient } from "./supabase-postgres";
+// export { createDatabaseUtils } from "./vercel-postgres";
+export { createDatabaseUtils } from "./supabase-postgres";

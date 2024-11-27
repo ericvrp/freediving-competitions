@@ -3,9 +3,17 @@ import {
   FilterSubscriptionSchema,
 } from "@/types/FilterSubscription";
 import nodemailer from "nodemailer";
-import { createDatabaseClient } from "@/lib/db";
+import { createDatabaseUtils } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
 import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
+import { Database } from "./db/database.types";
+import { createClient } from "@supabase/supabase-js";
+
+//
+const supabaseServiceRole = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
@@ -51,7 +59,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 ) => {
   // console.log(isDryRun, limitToOwnerEmails);
 
-  const db = await createDatabaseClient();
+  const db = await createDatabaseUtils(supabaseServiceRole);
 
   //
   const competitions = await scrapeCompetitions();

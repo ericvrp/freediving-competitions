@@ -1,7 +1,7 @@
 "use server";
 
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server-user-role";
 
 // React Cache: https://react.dev/reference/react/cache
 // Caches the session retrieval operation. This helps in minimizing redundant calls
