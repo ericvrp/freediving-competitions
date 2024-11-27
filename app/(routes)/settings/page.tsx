@@ -1,167 +1,182 @@
 "use client";
 
-import { useState } from "react";
-import { toast } from "sonner";
-import { useSettings } from "@/hooks/use-settings";
+import { useSettingsStore } from "@/hooks/use-settings-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { TrainingFeedbackEvent } from "@/types/Training";
 
 export default function SettingsPage() {
-  const {
-    minimumBreathholdDurationInSecondsBeforeStoring,
-    minimumTotalBreathholdDurationInSecondsBeforeSaving,
-    autoPilotDuringTraining,
-    adaptiveRecoveryFactor,
-    trainingFeedback,
-  } = useSettings();
+  const settings = useSettingsStore();
+  // console.log("settings", JSON.stringify(settings, null, 2));
 
-  const [settings, setSettings] = useState({
-    minimumBreathholdDurationInSecondsBeforeStoring,
-    minimumTotalBreathholdDurationInSecondsBeforeSaving,
-    autoPilotDuringTraining,
-    adaptiveRecoveryFactor,
-    trainingFeedback: { ...trainingFeedback },
-  });
-
-  const handleSave = () => {
-    setSettings(settings);
-    toast.success("Settings saved successfully");
+  const handleReset = () => {
+    settings.resetToDefaults();
+    toast.success("Settings reset to defaults");
   };
 
   return (
     <>
-      <div className="space-y-4 p-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Training Settings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Minimum Breathhold Duration (Before Storing):</Label>
-                <Input
-                  type="number"
-                  value={
-                    settings.minimumBreathholdDurationInSecondsBeforeStoring
-                  }
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      minimumBreathholdDurationInSecondsBeforeStoring: Number(
-                        e.target.value
-                      ),
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <Label>
-                  Minimum Total Breathhold Duration (Before Saving):
-                </Label>
-                <Input
-                  type="number"
-                  value={
-                    settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
-                  }
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      minimumTotalBreathholdDurationInSecondsBeforeSaving:
-                        Number(e.target.value),
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <Label>Autopilot During Training:</Label>
-                <Switch
-                  checked={settings.autoPilotDuringTraining}
-                  onCheckedChange={(checked) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      autoPilotDuringTraining: checked,
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <Label>Adaptive Recovery Factor:</Label>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={settings.adaptiveRecoveryFactor}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      adaptiveRecoveryFactor: Number(e.target.value),
-                    }))
-                  }
-                />
-              </div>
+      <div className="flex --justify-end mb-4">
+        <Button variant="outline" onClick={handleReset}>
+          Reset to Defaults
+        </Button>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Training Settings</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Minimum Breathhold Duration (Before Storing):</Label>
+              <Input
+                type="number"
+                min="0"
+                value={settings.minimumBreathholdDurationInSecondsBeforeStoring}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    minimumBreathholdDurationInSecondsBeforeStoring: Number(
+                      e.target.value
+                    ),
+                  });
+                }}
+              />
             </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Training Feedback</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {Object.entries(settings.trainingFeedback).map(
-                ([event, feedback]) => (
-                  <div key={event} className="flex flex-col space-y-2">
-                    <Label>{event}</Label>
-                    <div className="flex space-x-2">
-                      <div className="flex-1">
-                        <Label>Haptic</Label>
-                        <Input
-                          value={feedback.haptic.join(", ")}
-                          onChange={(e) =>
-                            setSettings((prev) => ({
-                              ...prev,
-                              trainingFeedback: {
-                                ...prev.trainingFeedback,
-                                [event]: {
-                                  ...feedback,
-                                  haptic: e.target.value
-                                    .split(",")
-                                    .map((v) => Number(v.trim())),
-                                },
-                              },
-                            }))
-                          }
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <Label>Sample Path</Label>
-                        <Input
-                          value={feedback.samplePath}
-                          onChange={(e) =>
-                            setSettings((prev) => ({
-                              ...prev,
-                              trainingFeedback: {
-                                ...prev.trainingFeedback,
-                                [event]: {
-                                  ...feedback,
-                                  samplePath: e.target.value,
-                                },
-                              },
-                            }))
-                          }
-                        />
-                      </div>
+            <div>
+              <Label>Minimum Total Breathhold Duration (Before Saving):</Label>
+              <Input
+                type="number"
+                min="0"
+                value={
+                  settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
+                }
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    minimumTotalBreathholdDurationInSecondsBeforeSaving: Number(
+                      e.target.value
+                    ),
+                  });
+                }}
+              />
+            </div>
+            <div className="space-x-2">
+              <Label>Autopilot During Training:</Label>
+              <Switch
+                checked={settings.autoPilotDuringTraining}
+                onCheckedChange={(checked) => {
+                  settings.set({
+                    ...settings,
+                    autoPilotDuringTraining: checked,
+                  });
+                }}
+              />
+            </div>
+            <div>
+              <Label>Adaptive Recovery Factor:</Label>
+              <Input
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="10"
+                value={settings.adaptiveRecoveryFactor}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    adaptiveRecoveryFactor: Number(e.target.value),
+                  });
+                }}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/*
+      <Card>
+        <CardHeader>
+          <CardTitle>Training Feedback</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            {Object.entries(settings.trainingFeedback).map(
+              ([event, feedback]) => (
+                <div key={event} className="flex flex-col space-y-2">
+                  <Label>{event}</Label>
+                  <div className="flex space-x-2">
+                    <div className="flex-1">
+                      <Label>Haptic</Label>
+                      <Input
+                        value={feedback.haptic.join(", ")}
+                        onChange={(e) => {
+                          console.log(
+                            JSON.stringify(settings.trainingFeedback, null, 2)
+                          );
+                          // const trainingFeedback = {
+                          //   ...settings.trainingFeedback,
+                          //   [event as TrainingFeedbackEvent]: {
+                          //     ...settings.trainingFeedback[
+                          //       event as TrainingFeedbackEvent
+                          //     ],
+                          //     haptic: e.target.value
+                          //       .split(",")
+                          //       .map((v) => Number(v.trim())),
+                          //   },
+                          // };
+                          // settings.set({
+                          //   ...settings,
+                          //   trainingFeedback,
+                          // });
+                          // useSettings.setState((state: SettingsState) => ({
+                          //   ...state,
+                          //   trainingFeedback: {
+                          //     ...state.trainingFeedback,
+                          //     [event as TrainingFeedbackEvent]: {
+                          //       ...state.trainingFeedback[
+                          //         event as TrainingFeedbackEvent
+                          //       ],
+                          //       haptic: e.target.value
+                          //         .split(",")
+                          //         .map((v) => Number(v.trim())),
+                          //     },
+                          //   },
+                          // }));
+                        }}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <Label>Sample Path</Label>
+                      <Input
+                        value={feedback.samplePath}
+                        onChange={(e) => {
+                          // useSettings.setState((state: SettingsState) => ({
+                          //   ...state,
+                          //   trainingFeedback: {
+                          //     ...state.trainingFeedback,
+                          //     [event as TrainingFeedbackEvent]: {
+                          //       ...state.trainingFeedback[
+                          //         event as TrainingFeedbackEvent
+                          //       ],
+                          //       samplePath: e.target.value,
+                          //     },
+                          //   },
+                          // }));
+                        }}
+                      />
                     </div>
                   </div>
-                )
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        <Button onClick={handleSave}>Save Settings</Button>
-      </div>
+                </div>
+              )
+            )}
+          </div>
+        </CardContent>
+      </Card>
+      */}
     </>
   );
 }

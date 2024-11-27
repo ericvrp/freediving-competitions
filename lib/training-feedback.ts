@@ -1,6 +1,6 @@
 import { TrainingFeedbackEvent } from "@/types/Training";
 import { toast } from "sonner";
-import { SettingsState } from "@/hooks/use-settings";
+import { SettingsState } from "./default-settings";
 
 export const trainingFeedback = (
   trainingEvent: TrainingFeedbackEvent,

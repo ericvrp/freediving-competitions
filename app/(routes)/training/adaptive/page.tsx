@@ -12,7 +12,7 @@ import { AdaptiveRecoveryTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
-import { useSettings } from "@/hooks/use-settings";
+import { useSettingsStore } from "@/hooks/use-settings-store";
 import { trainingFeedback } from "@/lib/training-feedback";
 
 const SECOND = 1000;
@@ -32,7 +32,7 @@ const supabase = createClient();
 */
 export default function AdaptiveTrainingPage() {
   const { user, userStateFetched } = useAuth();
-  const settings = useSettings();
+  const settings = useSettingsStore();
   const [time, setTime] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");
