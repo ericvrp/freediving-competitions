@@ -33,6 +33,7 @@ import { BreathholdInfo } from "@/types/BreathholdInfo";
 import {
   BarChart,
   YAxis,
+  XAxis,
   Bar,
   ReferenceLine,
   ResponsiveContainer,
@@ -99,7 +100,8 @@ export function TrainingDetailsDialog({
   // Parse breathhold data for the chart
   const breathholdData = JSON.parse(editedTraining.data).breathholdInfo.map(
     (bh: BreathholdInfo, index: number) => ({
-      name: `#${index + 1}`,
+      // name: formatTime(bh.duration),
+      name: `${index + 1}`,
       duration: bh.duration,
     })
   );
@@ -145,6 +147,13 @@ export function TrainingDetailsDialog({
             <ChartContainer config={chartConfig}>
               <ResponsiveContainer>
                 <BarChart data={breathholdData}>
+                  <XAxis
+                    dataKey="name"
+                    label={{
+                      value: "Breathhold Number",
+                      position: "bottom",
+                    }}
+                  />
                   <YAxis
                     label={{
                       value: "Duration",
@@ -157,6 +166,8 @@ export function TrainingDetailsDialog({
                     dataKey="duration"
                     fill="var(--color-duration)"
                     style={{ transform: "none" }}
+                    isAnimationActive={false}
+                    activeBar={false}
                   />
                   <ReferenceLine
                     y={trainingsStats.minTime}
