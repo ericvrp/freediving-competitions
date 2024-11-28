@@ -3,8 +3,14 @@ import { TrainingFeedback, TrainingFeedbackEvent } from "@/types/Training";
 export interface SettingsState {
   minimumBreathholdDurationInSecondsBeforeStoring: number;
   minimumTotalBreathholdDurationInSecondsBeforeSaving: number;
-  autoPilotDuringTraining: boolean;
   adaptiveRecoveryFactor: number;
+
+  adaptiveAnnouncedPerformance: boolean;
+  adaptiveAnnouncedPerformanceForInitialBreathhold: string;
+  adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: number;
+
+  autoPilotDuringTraining: boolean;
+
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 }
 
@@ -16,8 +22,13 @@ export interface SettingsStateWithActions extends SettingsState {
 export const DEFAULT_SETTINGS: SettingsState = {
   minimumBreathholdDurationInSecondsBeforeStoring: 15,
   minimumTotalBreathholdDurationInSecondsBeforeSaving: 60,
-  autoPilotDuringTraining: true,
   adaptiveRecoveryFactor: 1.0,
+
+  adaptiveAnnouncedPerformance: true,
+  adaptiveAnnouncedPerformanceForInitialBreathhold: "1:30",
+  adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: -30,
+
+  autoPilotDuringTraining: true,
 
   trainingFeedback: {
     "breathhold-countdown": {

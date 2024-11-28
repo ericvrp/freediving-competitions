@@ -4,6 +4,8 @@ import { useSettingsStore } from "@/hooks/use-settings-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -64,6 +66,64 @@ export function TrainingFeedbackSettings() {
         <CardTitle>Training Feedback</CardTitle>
       </CardHeader>
       <CardContent>
+        <div className="grid grid-cols-1 gap-2 pb-2">
+          <div className="flex items-center justify-between">
+            <Label>Adaptive Announced Performance</Label>
+            <Switch
+              checked={settings.adaptiveAnnouncedPerformance}
+              onCheckedChange={(checked) => {
+                settings.set({
+                  ...settings,
+                  adaptiveAnnouncedPerformance: checked,
+                });
+              }}
+            />
+          </div>
+
+          {settings.adaptiveAnnouncedPerformance && (
+            <>
+              <div className="flex items-center justify-between">
+                <Label>Announced Performance Initial Breathhold</Label>
+                <Input
+                  className="w-24"
+                  value={
+                    settings.adaptiveAnnouncedPerformanceForInitialBreathhold
+                  }
+                  onChange={(e) => {
+                    settings.set({
+                      ...settings,
+                      adaptiveAnnouncedPerformanceForInitialBreathhold:
+                        e.target.value,
+                    });
+                  }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Label>
+                  Announced Performance Relative To Previous Breathhold
+                </Label>
+                <Input
+                  type="number"
+                  min="-120"
+                  max="120"
+                  className="w-24"
+                  value={
+                    settings.adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold
+                  }
+                  onChange={(e) => {
+                    settings.set({
+                      ...settings,
+                      adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold:
+                        Number(e.target.value),
+                    });
+                  }}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
         <Table>
           <TableHeader>
             <TableRow>

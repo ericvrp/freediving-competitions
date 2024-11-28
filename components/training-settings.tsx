@@ -79,13 +79,10 @@ export function TrainingSettings() {
                 className="w-24"
                 value={settings.adaptiveRecoveryFactor.toFixed(1)}
                 onChange={(e) => {
-                  const newValue = parseFloat(e.target.value);
-                  if (!isNaN(newValue) && newValue >= 0.1 && newValue <= 10) {
-                    settings.set({
-                      ...settings,
-                      adaptiveRecoveryFactor: newValue,
-                    });
-                  }
+                  settings.set({
+                    ...settings,
+                    adaptiveRecoveryFactor: parseFloat(e.target.value),
+                  });
                 }}
               />
             </div>

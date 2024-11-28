@@ -18,9 +18,7 @@ export default function SettingsPage() {
     <>
       <div className="flex flex-col space-y-4">
         <div className="flex justify-between w-full">
-          <Button variant="outline" onClick={handleReset}>
-            Reset to Defaults
-          </Button>
+          <Button onClick={handleReset}>Reset to Defaults</Button>
         </div>
 
         <TrainingSettings />
