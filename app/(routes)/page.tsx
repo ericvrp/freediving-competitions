@@ -14,7 +14,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="--text-2xl --text-center space-y-4">
+    <div className="space-y-2">
       <div>
         <Link href="/subscriptions" className="hover:underline">
           Be the first to know about upcoming freedive competitions.

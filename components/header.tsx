@@ -62,16 +62,10 @@ const PAGENAMES: Record<string, string> = {
   subscriptions: "Competition Notifications",
   compday: "Competition Day Planning",
   calculator: "Points Calculator",
-  training: "Training",
-  interval: "Interval",
   adaptive: "Adaptive Recovery",
   related: "Related Sites",
-  credits: "Credits",
-  contact: "Contact",
-  settings: "Settings",
   auth: "Authentication",
   login: "Sign In",
-  register: "Register",
   "lost-password": "Lost Password",
   "update-password": "Update Password",
   "work-in-progress": "Work In Progress",
@@ -92,6 +86,13 @@ export function Header() {
 
   // console.log(initialPathnames, finalPathname);
 
+  const getPageName = (pathname: string) => {
+    return (
+      PAGENAMES[pathname] ||
+      pathname.slice(0, 1).toUpperCase() + pathname.slice(1)
+    );
+  };
+
   const MyBreadcrumbItem = ({
     pathname,
     index,
@@ -106,7 +107,7 @@ export function Header() {
             href={`/${initialPathnames.slice(0, index + 1).join("/")}`}
             className="hidden md:block"
           >
-            {PAGENAMES[pathname] || pathname}
+            {getPageName(pathname)}
           </Link>
         </BreadcrumbItem>
 
@@ -138,9 +139,7 @@ export function Header() {
             ))}
 
             <BreadcrumbItem>
-              <BreadcrumbPage>
-                {PAGENAMES[finalPathname] || finalPathname}
-              </BreadcrumbPage>
+              <BreadcrumbPage>{getPageName(finalPathname)}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>

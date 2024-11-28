@@ -14,6 +14,7 @@ import {
   Settings,
   Contact,
   ExternalLink,
+  BookOpen,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -93,6 +94,11 @@ const data = {
       icon: ExternalLink,
       title: "Related Sites",
       url: "/related",
+    },
+    {
+      icon: BookOpen, // Changed to a more relevant icon for changelog
+      title: "Changelog",
+      url: "/changelog",
     },
     {
       icon: Contact,

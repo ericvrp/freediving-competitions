@@ -5,7 +5,7 @@ export default function ContactPage() {
 
   return (
     <>
-      You can contact me via email on{" "}
+      You can contact me at{" "}
       <a href="mailto:info@be-water.nl" className="hover:underline">
         info@be-water.nl
       </a>

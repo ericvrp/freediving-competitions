@@ -51,9 +51,5 @@ export default async function SubscriptionsPage() {
   }
   // console.dir(competitions);
 
-  return (
-    // <div>
-    <FilterSubscriptionsClient competitions={competitions} />
-    // </div>
-  );
+  return <FilterSubscriptionsClient competitions={competitions} />;
 }

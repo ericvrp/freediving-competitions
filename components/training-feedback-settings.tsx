@@ -3,6 +3,7 @@
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -14,7 +15,7 @@ import {
 import { TrainingFeedbackEvent } from "@/types/Training";
 import { useEffect } from "react";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
-// import { TrainingFeedbackEvent } from "@/types/Training";
+import { trainingFeedback } from "@/lib/training-feedback";
 
 export function TrainingFeedbackSettings() {
   const settings = useSettingsStore();
@@ -75,7 +76,22 @@ export function TrainingFeedbackSettings() {
             {Object.entries(settings.trainingFeedback).map(
               ([event, feedback]) => (
                 <TableRow key={event}>
-                  <TableCell>{event}</TableCell>
+                  <TableCell className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() =>
+                        trainingFeedback(
+                          event as TrainingFeedbackEvent,
+                          settings
+                        )
+                      }
+                      className="mr-2"
+                    >
+                      ▶️
+                    </Button>
+                    {event}
+                  </TableCell>
                   <TableCell>
                     <Input
                       value={feedback.haptic.join(", ")}
@@ -123,6 +139,10 @@ export function TrainingFeedbackSettings() {
             )}
           </TableBody>
         </Table>
+
+        <div className="pt-2 text-sm text-muted-foreground">
+          * Set haptic to 0 and/or remove the audio text to disable.
+        </div>
       </CardContent>
     </Card>
   );
