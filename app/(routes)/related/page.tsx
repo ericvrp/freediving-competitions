@@ -15,7 +15,7 @@ const EXTERNALPAGES = [
 
 export default function RelatedSitesPage() {
   return (
-    <ul>
+    <ul className="space-y-2">
       {EXTERNALPAGES.map((page) => (
         <li key={page.path} className="hover:underline">
           <a href={page.path} target="_blank" rel="noopener noreferrer">

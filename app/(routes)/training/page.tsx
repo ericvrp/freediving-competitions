@@ -184,30 +184,28 @@ export default function TrainingPage() {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-col sm:flex-row">
-        <div className="flex items-center gap-4 mb-2 sm:mb-0">
-          <Select
-            value={selectedType}
-            onValueChange={(value: TrainingType) => setSelectedType(value)}
-          >
-            <SelectTrigger className="w-fit">
-              <SelectValue placeholder="Select training type" />
-            </SelectTrigger>
-            <SelectContent>
-              {TRAINING_TYPES.map((training_type) => (
-                <SelectItem key={training_type.path} value={training_type.type}>
-                  {training_type.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button asChild className="w-fit">
-            <Link href={selectedTrainingType?.path || "#"}>
-              Start New Training
-            </Link>
-          </Button>
-        </div>
-        <div className="relative flex-grow w-full sm:w-auto">
+      <div className="flex flex-wrap items-center gap-4">
+        <Select
+          value={selectedType}
+          onValueChange={(value: TrainingType) => setSelectedType(value)}
+        >
+          <SelectTrigger className="w-fit">
+            <SelectValue placeholder="Select training type" />
+          </SelectTrigger>
+          <SelectContent>
+            {TRAINING_TYPES.map((training_type) => (
+              <SelectItem key={training_type.path} value={training_type.type}>
+                {training_type.title}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button asChild className="w-fit">
+          <Link href={selectedTrainingType?.path || "#"}>
+            Start New Training
+          </Link>
+        </Button>
+        <div className="relative flex-grow min-w-[200px]">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search Comments..."

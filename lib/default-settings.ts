@@ -18,14 +18,23 @@ export const DEFAULT_SETTINGS: SettingsState = {
   minimumTotalBreathholdDurationInSecondsBeforeSaving: 60,
   autoPilotDuringTraining: true,
   adaptiveRecoveryFactor: 1.0,
+
   trainingFeedback: {
-    "breathhold-start": {
-      haptic: [1000],
-      samplePath: "/audio/breathhold-start.mp3",
+    "breathhold-countdown": {
+      haptic: [100],
+      audio: "/audio/breathhold-countdown.mp3",
     },
     "breathhold-finish": {
       haptic: [50],
-      samplePath: "/audio/breathhold-finish.mp3",
+      audio: "/audio/breathhold-finish.mp3",
+    },
+    "breathhold-start": {
+      haptic: [1000],
+      audio: "/audio/breathhold-start.mp3",
+    },
+    "breathhold-tap": {
+      haptic: [200],
+      audio: "/audio/breathhold-tap.mp3",
     },
   },
 };

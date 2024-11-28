@@ -7,13 +7,17 @@ export const TrainingTypeSchema = z.enum(["adaptive recovery"]);
 export type TrainingType = z.infer<typeof TrainingTypeSchema>;
 
 //
-export type TrainingFeedbackEvent = "breathhold-start" | "breathhold-finish";
+export type TrainingFeedbackEvent =
+  | "breathhold-countdown"
+  | "breathhold-start"
+  | "breathhold-finish"
+  | "breathhold-tap";
 
 //
 export const TrainingFeedbackSchema = z
   .object({
     haptic: z.array(z.number()),
-    samplePath: z.string(),
+    audio: z.string(),
   })
   .strict();
 export type TrainingFeedback = z.infer<typeof TrainingFeedbackSchema>;

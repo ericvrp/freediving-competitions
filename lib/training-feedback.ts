@@ -14,10 +14,10 @@ export const trainingFeedback = (
     return;
   }
 
-  if (trainingFeedback.samplePath) {
+  if (trainingFeedback.audio) {
     const playSample = async () => {
-      // console.log(`playSample: ${JSON.stringify(trainingFeedback.samplePath)}`);
-      const audio = new Audio(trainingFeedback.samplePath);
+      // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
+      const audio = new Audio(trainingFeedback.audio);
       audio.play();
     };
     playSample(); // do not await so we don't block/delay on this
