@@ -289,6 +289,7 @@ export default function AdaptiveTrainingPage() {
         handlePause={handlePause}
         handleStart={handleStart}
         handleReset={handleReset}
+        handleTimeClick={handleTimeClick}
       />
     </div>
   );

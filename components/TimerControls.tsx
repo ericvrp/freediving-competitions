@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Input } from "./ui/input";
+import { LockButton } from "./ui/lock-button";
 
 export const TimerControls = ({
   isRunning,
@@ -20,6 +21,7 @@ export const TimerControls = ({
   handleStart,
   handlePause,
   handleReset,
+  handleTimeClick,
 }: {
   isRunning: boolean;
   trainingComments: string;
@@ -27,16 +29,17 @@ export const TimerControls = ({
   handleStart: () => void;
   handlePause: () => void;
   handleReset: () => void;
+  handleTimeClick: () => void;
 }) => {
   return (
-    <div className="flex justify-center gap-32">
+    <div className="flex justify-center gap-16">
       {isRunning ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <Pause
               onClick={handlePause}
               size={64}
-              className="hover:bg-accent p-2 rounded"
+              className="hover:bg-accent p-2 rounded cursor-pointer"
             />
           </TooltipTrigger>
           <TooltipContent>
@@ -49,7 +52,7 @@ export const TimerControls = ({
             <Play
               onClick={handleStart}
               size={64}
-              className="hover:bg-accent p-2 rounded"
+              className="hover:bg-accent p-2 rounded cursor-pointer"
             />
           </TooltipTrigger>
           <TooltipContent>Start Breathhold Timer</TooltipContent>
@@ -63,11 +66,16 @@ export const TimerControls = ({
         className="w-48"
       /> */}
 
+      <LockButton onLockedScreenClick={handleTimeClick} />
+
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <RotateCcw size={64} className="hover:bg-accent p-2 rounded" />
+              <RotateCcw
+                size={64}
+                className="hover:bg-accent p-2 rounded cursor-pointer"
+              />
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
