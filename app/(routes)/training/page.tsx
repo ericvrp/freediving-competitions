@@ -20,11 +20,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { TrainingDetailsDialog } from "@/components/training-details-dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
+import { Search } from "lucide-react";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -63,6 +65,7 @@ export default function TrainingPage() {
   const [selectedType, setSelectedType] = useState<TrainingType>(
     TRAINING_TYPES[0].type
   );
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   useEffect(() => {
     const getTrainingData = async () => {
@@ -139,7 +142,14 @@ export default function TrainingPage() {
   };
 
   //
-  const filteredData = trainingData.filter((t) => t.type === selectedType);
+  const filteredData = trainingData
+    .filter((t) => t.type === selectedType)
+    .filter(
+      (t) =>
+        searchQuery === "" ||
+        t.comments.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
   const selectedTrainingType = TRAINING_TYPES.find(
     (t) => t.type === selectedType
   );
@@ -174,27 +184,38 @@ export default function TrainingPage() {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-4">
-        <Select
-          value={selectedType}
-          onValueChange={(value: TrainingType) => setSelectedType(value)}
-        >
-          <SelectTrigger className="w-[280px]">
-            <SelectValue placeholder="Select training type" />
-          </SelectTrigger>
-          <SelectContent>
-            {TRAINING_TYPES.map((training_type) => (
-              <SelectItem key={training_type.path} value={training_type.type}>
-                {training_type.title}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button asChild>
-          <Link href={selectedTrainingType?.path || "#"}>
-            Start New Training
-          </Link>
-        </Button>
+      <div className="flex flex-col sm:flex-row">
+        <div className="flex items-center gap-4 mb-2 sm:mb-0">
+          <Select
+            value={selectedType}
+            onValueChange={(value: TrainingType) => setSelectedType(value)}
+          >
+            <SelectTrigger className="w-fit">
+              <SelectValue placeholder="Select training type" />
+            </SelectTrigger>
+            <SelectContent>
+              {TRAINING_TYPES.map((training_type) => (
+                <SelectItem key={training_type.path} value={training_type.type}>
+                  {training_type.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button asChild className="w-fit">
+            <Link href={selectedTrainingType?.path || "#"}>
+              Start New Training
+            </Link>
+          </Button>
+        </div>
+        <div className="relative flex-grow w-full sm:w-auto">
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search Comments..."
+            className="pl-10 w-full"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
       </div>
 
       <Table>
