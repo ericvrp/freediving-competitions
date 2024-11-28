@@ -6,6 +6,7 @@ import { useState } from "react";
 
 export type TimerMode = "stopped" | "countUp" | "countDown";
 
+//
 export const formatTime = (totalSeconds: number) => {
   const isNegative = totalSeconds < 0;
   const absSeconds = Math.abs(totalSeconds);
@@ -16,6 +17,15 @@ export const formatTime = (totalSeconds: number) => {
     .padStart(2, "0")}`;
 };
 
+//
+export const timeToSeconds = (time: string) => {
+  const [minutes, seconds] = time.split(":").map(Number);
+  const t = minutes * 60 + seconds;
+  const DEFAULT_TIME = 90;
+  return isNaN(t) ? DEFAULT_TIME : t;
+};
+
+//
 export const Timer = ({
   isRunning,
   time,

@@ -1,7 +1,8 @@
 /*
-    4.2.9 The following countdown is conducted in English by the speaker and where possible for World
-    Championships by an automated system (i.e. AIDA countdown App). The countdown shall consist of:
-    2 minutes to official top, 1'30, 1 minute, 30 seconds, 20, 10, 5, 4, 3, 2, 1, official top, plus 1, 2, 3, 4, 5, 6, 7,
-    8, 9, 10, 20, 25, 26, 27, 28, 29, 30, start cancelled.
+    https://drive.google.com/drive/folders/1sV2D66MwuMOvZ-sco2DASuvQVbIQLhJT
+        4.2.9 The following countdown is conducted in English by the speaker and where possible for World
+        Championships by an automated system (i.e. AIDA countdown App). The countdown shall consist of:
+        2 minutes to official top, 1'30, 1 minute, 30 seconds, 20, 10, 5, 4, 3, 2, 1, official top, plus 1, 2, 3, 4, 5, 6, 7,
+        8, 9, 10, 20, 25, 26, 27, 28, 29, 30, start cancelled.
 */
 export const AIDA_COUNTDOWN_PROTOCOL = [120, 90, 60, 30, 20, 10, 5, 4, 3, 2, 1];

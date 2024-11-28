@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, Key } from "react";
 import { toast } from "sonner";
 
 import { TimerControls } from "@/components/TimerControls";
-import { Timer, TimerMode } from "@/components/Timer";
+import { Timer, TimerMode, timeToSeconds } from "@/components/Timer";
 import { Card } from "@/components/ui/card";
 import { BreathholdStats } from "@/components/BreathholdStats";
 import { createClient } from "@/lib/supabase/client";
@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
+import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
@@ -192,7 +193,38 @@ export default function AdaptiveTrainingPage() {
     if (isRunning) {
       interval = setInterval(() => {
         if (mode === "countUp") {
-          setTime(time + TIMER_INCREMENT);
+          const newTime = time + TIMER_INCREMENT;
+          const t = Math.floor(newTime);
+
+          if (settings.adaptiveAnnouncedPerformance && t !== Math.floor(time)) {
+            const announcedPerformance =
+              breathholdInfo.length === 0
+                ? timeToSeconds(
+                    settings.adaptiveAnnouncedPerformanceForInitialBreathhold
+                  )
+                : Math.floor(
+                    breathholdInfo[breathholdInfo.length - 1].duration +
+                      settings.adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold
+                  );
+
+            for (const tapBeforeAP of AIDA_TAP_BEFORE_AP) {
+              if (
+                (t <= announcedPerformance &&
+                  t === announcedPerformance - tapBeforeAP) ||
+                (t > announcedPerformance &&
+                  (t - announcedPerformance) %
+                    AIDA_TAP_BEFORE_AP[AIDA_TAP_BEFORE_AP.length - 1]) === 0
+              ) {
+                // console.log(
+                //   `t: ${t}, AP: ${announcedPerformance}, Protocol: ${AIDA_TAP_BEFORE_AP}`
+                // );
+                trainingFeedback("breathhold-tap", settings);
+                break;
+              }
+            }
+          }
+
+          setTime(newTime);
         } else if (mode === "countDown") {
           const newTime = time - TIMER_INCREMENT;
           const t = Math.floor(newTime);
@@ -217,7 +249,7 @@ export default function AdaptiveTrainingPage() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, mode, time, handleTimeToZero, settings]);
+  }, [isRunning, mode, time, handleTimeToZero, settings, breathholdInfo]);
 
   if (!userStateFetched) return null;
 
