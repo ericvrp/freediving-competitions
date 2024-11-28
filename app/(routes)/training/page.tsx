@@ -191,7 +191,9 @@ export default function TrainingPage() {
           </SelectContent>
         </Select>
         <Button asChild>
-          <Link href={selectedTrainingType?.path || "#"}>New</Link>
+          <Link href={selectedTrainingType?.path || "#"}>
+            Start New Training
+          </Link>
         </Button>
       </div>
 

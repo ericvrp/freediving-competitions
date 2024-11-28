@@ -12,7 +12,6 @@ import { TrainingFeedbackEvent } from "@/types/Training";
 
 export default function SettingsPage() {
   const settings = useSettingsStore();
-  // console.log("settings", JSON.stringify(settings, null, 2));
 
   const handleReset = () => {
     settings.resetToDefaults();
@@ -31,12 +30,13 @@ export default function SettingsPage() {
           <CardTitle>Training Settings</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Minimum Breathhold Duration (Before Storing):</Label>
+          <div className="grid grid-cols-1 gap-4">
+            <div className="flex items-center justify-between">
+              <Label>Minimum Breathhold Duration (Before Storing)</Label>
               <Input
                 type="number"
                 min="0"
+                className="w-24"
                 value={settings.minimumBreathholdDurationInSecondsBeforeStoring}
                 onChange={(e) => {
                   settings.set({
@@ -48,11 +48,12 @@ export default function SettingsPage() {
                 }}
               />
             </div>
-            <div>
-              <Label>Minimum Total Breathhold Duration (Before Saving):</Label>
+            <div className="flex items-center justify-between">
+              <Label>Minimum Total Breathhold Duration (Before Saving)</Label>
               <Input
                 type="number"
                 min="0"
+                className="w-24"
                 value={
                   settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
                 }
@@ -66,8 +67,8 @@ export default function SettingsPage() {
                 }}
               />
             </div>
-            <div className="space-x-2">
-              <Label>Autopilot During Training:</Label>
+            <div className="flex items-center justify-between">
+              <Label>Autopilot During Training</Label>
               <Switch
                 checked={settings.autoPilotDuringTraining}
                 onCheckedChange={(checked) => {
@@ -78,19 +79,37 @@ export default function SettingsPage() {
                 }}
               />
             </div>
-            <div className="space-y-2">
-              <Label>Adaptive Recovery Factor:</Label>
-              <div className="pt-2">
+            <div className="flex items-center justify-between">
+              <Label>Adaptive Recovery Factor</Label>
+              <div className="flex items-center space-x-2">
                 <Slider
                   min={0.1}
                   max={10}
                   step={0.1}
+                  className="w-40"
                   value={[settings.adaptiveRecoveryFactor]}
                   onValueChange={(value) => {
                     settings.set({
                       ...settings,
                       adaptiveRecoveryFactor: value[0],
                     });
+                  }}
+                />
+                <Input
+                  type="number"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  className="w-24"
+                  value={settings.adaptiveRecoveryFactor.toFixed(1)}
+                  onChange={(e) => {
+                    const newValue = parseFloat(e.target.value);
+                    if (!isNaN(newValue) && newValue >= 0.1 && newValue <= 10) {
+                      settings.set({
+                        ...settings,
+                        adaptiveRecoveryFactor: newValue,
+                      });
+                    }
                   }}
                 />
               </div>
