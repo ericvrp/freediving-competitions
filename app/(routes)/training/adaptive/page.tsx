@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { trainingFeedback } from "@/lib/training-feedback";
+import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
@@ -194,10 +195,16 @@ export default function AdaptiveTrainingPage() {
           setTime(time + TIMER_INCREMENT);
         } else if (mode === "countDown") {
           const newTime = time - TIMER_INCREMENT;
+          const t = Math.floor(newTime);
+          if (t !== Math.floor(time) && AIDA_COUNTDOWN_PROTOCOL.includes(t)) {
+            // console.log(`t: ${t}`);
+            trainingFeedback("breathhold-countdown", settings);
+          }
+
           setTime(newTime);
 
           // user wants to press as few buttons as possible
-          if (settings.autoPilotDuringTraining && newTime < 0) {
+          if (settings.autoPilotDuringTraining && t <= 0) {
             handleTimeToZero(true); // automatic
           }
         }

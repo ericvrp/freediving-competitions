@@ -34,6 +34,7 @@ export function TrainingSettings() {
               }}
             />
           </div>
+
           <div className="flex items-center justify-between">
             <Label>Minimum Total Breathhold Duration (Before Saving)</Label>
             <Input
@@ -53,18 +54,7 @@ export function TrainingSettings() {
               }}
             />
           </div>
-          <div className="flex items-center justify-between">
-            <Label>Autopilot During Training</Label>
-            <Switch
-              checked={settings.autoPilotDuringTraining}
-              onCheckedChange={(checked) => {
-                settings.set({
-                  ...settings,
-                  autoPilotDuringTraining: checked,
-                });
-              }}
-            />
-          </div>
+
           <div className="flex items-center justify-between">
             <Label>Adaptive Recovery Factor</Label>
             <div className="flex items-center space-x-2">
@@ -99,6 +89,19 @@ export function TrainingSettings() {
                 }}
               />
             </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Label>Autopilot During Training</Label>
+            <Switch
+              checked={settings.autoPilotDuringTraining}
+              onCheckedChange={(checked) => {
+                settings.set({
+                  ...settings,
+                  autoPilotDuringTraining: checked,
+                });
+              }}
+            />
           </div>
         </div>
       </CardContent>

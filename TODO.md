@@ -1,6 +1,8 @@
+1 use seperate details pages instead of dialogs.
+
 4 improve /training/adaptive
 
-5 on mobile the sidebar footer is below the screen
+5 on mobile the sidebar footer is below the screen (scaling/zoom issue? check shadcn issue tracker)
 
 6 no horizontal scrolling! make the filter table compact compact on mobile
 

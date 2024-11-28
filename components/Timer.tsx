@@ -51,7 +51,7 @@ export const Timer = ({
       return "Hold your breath";
     }
     if (mode === "countDown") {
-      if (time < 1) return "Prepare breathhold";
+      if (time < 6) return "Prepare breathhold";
       return "Breathe";
     }
   };
@@ -64,7 +64,7 @@ export const Timer = ({
         }
        ${
          isRunning && mode === "countDown"
-           ? time >= 1
+           ? time >= 6
              ? "text-green-500"
              : "text-red-500 --animate-ping"
            : ""
