@@ -58,6 +58,8 @@ import { Button } from "./ui/button";
  * @uses useAuth - For retrieving current user authentication state
  * @uses createClient - For initiating Supabase authentication sign-out
  */
+const SITETITLE = "Freediving Competitions Home";
+
 const PAGENAMES: Record<string, string> = {
   subscriptions: "Competition Notifications",
   compday: "Competition Day Planning",
@@ -82,7 +84,7 @@ export function Header() {
 
   const finalPathname = pathname.length
     ? decodeURIComponent(pathname[pathname.length - 1])
-    : "Home";
+    : SITETITLE;
 
   // console.log(initialPathnames, finalPathname);
 
@@ -105,26 +107,25 @@ export function Header() {
         <BreadcrumbItem>
           <Link
             href={`/${initialPathnames.slice(0, index + 1).join("/")}`}
-            className="hidden md:block"
+            className="--hidden --md:block"
           >
             {getPageName(pathname)}
           </Link>
         </BreadcrumbItem>
 
-        <BreadcrumbSeparator className="hidden md:block" />
+        <BreadcrumbSeparator className="--hidden --md:block" />
       </>
     );
   };
 
   return (
-    <header className="flex h-10 shrink-0 items-center gap-2 shadow-md">
+    <header className="flex h-10 shrink-0 items-center gap-2 shadow-md fixed w-screen backdrop-blur z-20 border-b">
       <div className="flex items-center gap-2 px-4">
-        {/* <SidebarTrigger className="-ml-1" title="Menu" /> */}
         <Button
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
-          className="-mx-2"
+          className="-ml-2"
         >
           {(!open || isMobile) && <PanelLeft />}
           {open && !isMobile && <PanelLeftClose />}

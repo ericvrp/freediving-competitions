@@ -22,7 +22,7 @@ export function TrainingSettings() {
             <Input
               type="number"
               min="0"
-              className="w-24"
+              className="w-16"
               value={settings.minimumBreathholdDurationInSecondsBeforeStoring}
               onChange={(e) => {
                 settings.set({
@@ -40,7 +40,7 @@ export function TrainingSettings() {
             <Input
               type="number"
               min="0"
-              className="w-24"
+              className="w-16"
               value={
                 settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
               }
@@ -62,7 +62,7 @@ export function TrainingSettings() {
                 min={0.1}
                 max={10}
                 step={0.1}
-                className="w-40"
+                className="w-32"
                 value={[settings.adaptiveRecoveryFactor]}
                 onValueChange={(value) => {
                   settings.set({
@@ -76,7 +76,7 @@ export function TrainingSettings() {
                 min="0.1"
                 max="10"
                 step="0.1"
-                className="w-24"
+                className="w-16"
                 value={settings.adaptiveRecoveryFactor.toFixed(1)}
                 onChange={(e) => {
                   settings.set({

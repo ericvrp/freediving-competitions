@@ -85,7 +85,7 @@ export function TrainingFeedbackSettings() {
               <div className="flex items-center justify-between">
                 <Label>Announced Performance Initial Breathhold</Label>
                 <Input
-                  className="w-24"
+                  className="w-16"
                   value={
                     settings.adaptiveAnnouncedPerformanceForInitialBreathhold
                   }
@@ -107,7 +107,7 @@ export function TrainingFeedbackSettings() {
                   type="number"
                   min="-120"
                   max="120"
-                  className="w-24"
+                  className="w-16"
                   value={
                     settings.adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold
                   }

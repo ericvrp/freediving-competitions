@@ -42,7 +42,7 @@ export function NavMain({
     <>
       <SidebarMenu>
         <SidebarGroup>
-          <SidebarGroupLabel>Freediving Competitions</SidebarGroupLabel>
+          {/* <SidebarGroupLabel>Freediving Competitions</SidebarGroupLabel> */}
           {items.map((item) => (
             <Collapsible key={item.title} asChild defaultOpen={item.isActive}>
               <SidebarMenuItem>
