@@ -1,5 +1,9 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,26 +15,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Input } from "./ui/input";
-import { LockButton } from "./ui/lock-button";
+import { LockButton } from "@/components/ui/lock-button";
+import { useState } from "react";
 
 export const TimerControls = ({
   isRunning,
-  trainingComments,
-  setTrainingComments,
   handleStart,
   handlePause,
   handleReset,
   handleTimeClick,
 }: {
   isRunning: boolean;
-  trainingComments: string;
-  setTrainingComments: (trainingComments: string) => void;
   handleStart: () => void;
   handlePause: () => void;
   handleReset: () => void;
   handleTimeClick: () => void;
 }) => {
+  const [isLocked, onSetIsLocked] = useState(false);
+
   return (
     <div className="flex justify-center gap-16">
       {isRunning ? (
@@ -59,14 +61,11 @@ export const TimerControls = ({
         </Tooltip>
       )}
 
-      {/* <Input
-        placeholder="Comment"
-        value={comments}
-        onChange={(e) => setComments(e.target.value)}
-        className="w-48"
-      /> */}
-
-      <LockButton onLockedScreenClick={handleTimeClick} />
+      <LockButton
+        isLocked={isLocked}
+        onSetIsLocked={onSetIsLocked}
+        onLockedScreenClick={handleTimeClick}
+      />
 
       <Tooltip>
         <TooltipTrigger asChild>
@@ -89,7 +88,7 @@ export const TimerControls = ({
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleReset}
-                  className="bg-red-600 hover:bg-red-700"
+                  className="bg-destructive"
                 >
                   Reset
                 </AlertDialogAction>

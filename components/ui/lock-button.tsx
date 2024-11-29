@@ -15,6 +15,7 @@ interface LockButtonProps {
   onSetIsLocked?: (locked: boolean) => void;
   onLockedScreenClick?: () => void;
   unlockDuration?: number;
+  overlayClassName?: string;
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function LockButton({
   onSetIsLocked,
   onLockedScreenClick,
   unlockDuration = 1000,
+  overlayClassName = "bg-black/30",
   className,
   ...props
 }: LockButtonProps &
@@ -111,7 +113,7 @@ export function LockButton({
   const button = (
     <button
       className={cn(
-        "relative inline-flex items-center justify-center p-3 rounded-full",
+        "relative inline-flex items-center justify-center p-2 rounded-full",
         "transition-all duration-300 ease-in-out transform",
         "bg-gradient-to-br shadow-lg",
         "z-50", // Ensure button stays above overlay
@@ -139,12 +141,9 @@ export function LockButton({
         )}
       >
         {locked ? (
-          <LockKeyhole size={64} className="--hover:bg-accent p-2 --rounded" />
+          <LockKeyhole size={64} className="p-2" />
         ) : (
-          <LockKeyholeOpen
-            size={64}
-            className="--hover:bg-accent p-2 --rounded text-green-500"
-          />
+          <LockKeyholeOpen size={64} className="p-2 text-green-500" />
         )}
       </div>
       {unlockProgress > 0 && (
@@ -164,7 +163,10 @@ export function LockButton({
     <>
       {locked && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 --backdrop-blur-sm cursor-pointer transition-all duration-300"
+          className={cn(
+            "fixed inset-0 z-40 cursor-pointer select-none",
+            overlayClassName
+          )}
           onClick={handleOverlayClick}
         />
       )}

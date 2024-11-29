@@ -41,7 +41,6 @@ export default function AdaptiveTrainingPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [trainingId, setTrainingId] = useState(0);
-  const [trainingComments, setTrainingComments] = useState("");
 
   const handleStart = useCallback(() => {
     if (!isRunning) {
@@ -63,7 +62,7 @@ export default function AdaptiveTrainingPage() {
 
         const training: Training = {
           type: "adaptive recovery",
-          comments: trainingComments,
+          comments: "",
           dataVersion: ADAPTIVE_RECOVERY_TRAINING_VERSION,
           data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
         };
@@ -159,7 +158,6 @@ export default function AdaptiveTrainingPage() {
     },
     [
       isRunning,
-      trainingComments,
       mode,
       breathholdInfo,
       time,
@@ -284,8 +282,6 @@ export default function AdaptiveTrainingPage() {
 
       <TimerControls
         isRunning={isRunning}
-        trainingComments={trainingComments}
-        setTrainingComments={setTrainingComments}
         handlePause={handlePause}
         handleStart={handleStart}
         handleReset={handleReset}

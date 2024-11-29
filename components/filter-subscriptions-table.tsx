@@ -448,7 +448,7 @@ export function FilterSubscriptionsTable({
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() => handleDeleteSubscription(subscription)}
-                          className="bg-red-600 hover:bg-red-700"
+                          className="bg-destructive"
                         >
                           Delete
                         </AlertDialogAction>
