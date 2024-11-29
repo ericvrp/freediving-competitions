@@ -5,7 +5,7 @@ export default function ContactPage() {
 
   return (
     <>
-      You can contact me about this Freediving Competitiond site at{" "}
+      You can contact me about this Freediving Competitions site at{" "}
       <a href="mailto:info@be-water.nl" className="hover:underline">
         info@be-water.nl
       </a>
