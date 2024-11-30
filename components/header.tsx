@@ -119,7 +119,7 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-10 shrink-0 items-center gap-2 shadow-md fixed w-screen backdrop-blur z-20 border-b">
+    <header className="flex h-10 shrink-0 items-center gap-2 --shadow-md fixed w-screen backdrop-blur z-20 border-b -top-0">
       <div className="flex items-center gap-2 px-4">
         <Button
           variant="ghost"

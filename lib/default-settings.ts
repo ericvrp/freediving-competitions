@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
       audio: "/audio/breathhold-countdown.mp3",
     },
     "breathhold-finish": {
-      haptic: [25],
+      haptic: [100],
       audio: "/audio/breathhold-finish.mp3",
     },
     "breathhold-start": {
@@ -46,6 +46,10 @@ export const DEFAULT_SETTINGS: SettingsState = {
     "breathhold-tap": {
       haptic: [100],
       audio: "/audio/breathhold-tap.mp3",
+    },
+    "breathhold-doubletap": {
+      haptic: [100, 100],
+      audio: "/audio/breathhold-doubletap.mp3",
     },
   },
 };

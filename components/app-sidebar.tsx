@@ -162,7 +162,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
-      {/* <SidebarHeader>Hallo</SidebarHeader> */}
+      <SidebarHeader>&nbsp;</SidebarHeader>
 
       <SidebarContent>
         {data.navMain.length > 0 && <NavMain items={data.navMain} />}

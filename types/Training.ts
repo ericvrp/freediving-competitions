@@ -11,7 +11,8 @@ export type TrainingFeedbackEvent =
   | "breathhold-countdown"
   | "breathhold-start"
   | "breathhold-finish"
-  | "breathhold-tap";
+  | "breathhold-tap"
+  | "breathhold-doubletap";
 
 //
 export const TrainingFeedbackSchema = z

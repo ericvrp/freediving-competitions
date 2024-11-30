@@ -216,7 +216,18 @@ export default function AdaptiveTrainingPage() {
                 // console.log(
                 //   `t: ${t}, AP: ${announcedPerformance}, Protocol: ${AIDA_TAP_BEFORE_AP}`
                 // );
-                trainingFeedback("breathhold-tap", settings);
+
+                if (
+                  breathholdInfo.length === 0 ||
+                  t !==
+                    Math.floor(
+                      breathholdInfo[breathholdInfo.length - 1].duration
+                    )
+                ) {
+                  trainingFeedback("breathhold-tap", settings);
+                } else {
+                  trainingFeedback("breathhold-doubletap", settings);
+                }
                 break;
               }
             }

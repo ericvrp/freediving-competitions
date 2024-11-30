@@ -1,10 +1,11 @@
-1 use seperate details pages instead of dialogs.
+Login direct met redirect in store ipv link naar login pagina.
+Automatische lock optie bij start training in settings?
+Verder met edit training details als pagina.
+Edit subscriptions ook een detail pagina geven ipv Dialog.
+Extra actions daar ipv in tabel.
+1-adem training/minimal recovery training toevoegen.
 
-4 improve /training/adaptive
-
-5 on mobile the sidebar footer is below the screen (scaling/zoom issue? check shadcn issue tracker)
-
-6 no horizontal scrolling! make the filter table compact compact on mobile
+5 use seperate details pages instead of dialogs.
 
 7 start supabase locally for development
 8 copy production database to local supabase
