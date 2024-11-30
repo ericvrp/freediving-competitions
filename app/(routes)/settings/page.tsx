@@ -5,6 +5,17 @@ import { toast } from "sonner";
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { TrainingSettings } from "@/components/training-settings";
 import { TrainingFeedbackSettings } from "@/components/training-feedback-settings";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function SettingsPage() {
   const settings = useSettingsStore();
@@ -18,7 +29,29 @@ export default function SettingsPage() {
     <>
       <div className="flex flex-col space-y-4">
         <div className="flex justify-between w-full">
-          <Button onClick={handleReset}>Reset to Defaults</Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Reset to Defaults</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Reset Settings</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to reset all settings to their default
+                  values? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={handleReset}
+                >
+                  Reset
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
 
         <TrainingSettings />

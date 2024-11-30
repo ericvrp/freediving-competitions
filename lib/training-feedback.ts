@@ -13,6 +13,7 @@ export const trainingFeedback = (
     toast.error(msg);
     return;
   }
+  // console.log(JSON.stringify(trainingFeedback, null, 2));
 
   if (trainingFeedback.audio) {
     const playSample = async () => {

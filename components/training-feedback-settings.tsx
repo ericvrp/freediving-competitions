@@ -162,9 +162,10 @@ export function TrainingFeedbackSettings() {
                             ...settings.trainingFeedback[
                               event as TrainingFeedbackEvent
                             ],
-                            haptic: e.target.value
-                              .split(",")
-                              .map((v) => Number(v.trim())),
+                            haptic: e.target.value.split(",").map((v) => {
+                              const t = Number(v.trim());
+                              return isNaN(t) ? 0 : t;
+                            }),
                           },
                         };
                         settings.set({

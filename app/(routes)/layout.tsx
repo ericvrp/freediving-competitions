@@ -51,7 +51,7 @@ export default function RootLayout({
               <AppSidebar />
               <SidebarInset>
                 <Header />
-                <main className="w-screen md:w-auto px-4 pt-14">
+                <main className="w-screen md:w-auto px-4 pt-14 md:pt-12">
                   {children}
                 </main>
                 <Footer />
