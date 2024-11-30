@@ -1,0 +1,72 @@
+"use client";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+interface TrainingHelpDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function TrainingHelpDialog({
+  open,
+  onOpenChange,
+}: TrainingHelpDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>Training Types</DialogTitle>
+          <DialogDescription>
+            {/* Learn about the different types of freediving training available. */}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <h3 className="font-semibold">Adaptive Recovery Training</h3>
+            <p className="text-muted-foreground">
+              Adjusts your recovery time based on your previous breath hold
+              duration. It helps optimize your training by ensuring adequate
+              recovery while maintaining challenge. Ideal for improving both
+              breathhold duration (O2 training) and recovery efficiency. Often
+              used for (FRC) training on your couch or during drywalks.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Minimal Recovery Training</h3>
+            <p className="text-muted-foreground">
+              Uses shorter recovery times between breath holds (preferably a
+              single exhale and inhale). This type of training helps build CO2
+              tolerance and mental resilience. Currently in development and will
+              be available soon.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">
+              O2 Training with increasing recovery
+            </h3>
+            <p className="text-muted-foreground">
+              Not available here because our &quot;Adaptive Recovery
+              Training&quot; allows you to better focus and pay less attention
+              to the time.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">
+              CO2 Training with decreasing recovery
+            </h3>
+            <p className="text-muted-foreground">
+              Not available here because our &quot;Minimal Recovery
+              Training&quot; is more effective and efficient.
+            </p>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

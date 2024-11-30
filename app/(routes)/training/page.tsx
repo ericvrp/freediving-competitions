@@ -22,16 +22,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TrainingDetailsDialog } from "@/components/training-details-dialog";
+import { TrainingHelpDialog } from "@/components/training-help-dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { Search } from "lucide-react";
+import { CircleHelp, Search } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 type TrainingTypeConfig = {
   type: TrainingType;
   path: string;
   title: string;
+  disabled: boolean;
 };
 
 const TRAINING_TYPES: TrainingTypeConfig[] = [
@@ -39,11 +46,19 @@ const TRAINING_TYPES: TrainingTypeConfig[] = [
   //   type: "interval",
   //   path: "/training/interval",
   //   title: "Interval Training",
+  //   disabled: false,
   // },
   {
     type: "adaptive recovery",
     path: "/training/adaptive",
     title: "Adaptive Recovery",
+    disabled: false,
+  },
+  {
+    type: "minimal recovery",
+    path: "/training/minimal",
+    title: "Minimal Recovery",
+    disabled: true,
   },
 ];
 
@@ -59,11 +74,12 @@ export default function TrainingPage() {
 
   const [isTrainingDetailsDialogOpen, setIsTrainingDetailsDialogOpen] =
     useState(false);
+  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
 
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
-  const [selectedType, setSelectedType] = useState<TrainingType>(
-    TRAINING_TYPES[0].type
+  const [selectedType, setSelectedType] = useState<TrainingType | undefined>(
+    undefined
   );
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -143,7 +159,7 @@ export default function TrainingPage() {
 
   //
   const filteredData = trainingData
-    .filter((t) => t.type === selectedType)
+    .filter((t) => !selectedType || t.type === selectedType)
     .filter(
       (t) =>
         searchQuery === "" ||
@@ -184,7 +200,20 @@ export default function TrainingPage() {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setIsHelpDialogOpen(true)}
+            >
+              <CircleHelp />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Help about training types</TooltipContent>
+        </Tooltip>
+
         <Select
           value={selectedType}
           onValueChange={(value: TrainingType) => setSelectedType(value)}
@@ -194,17 +223,21 @@ export default function TrainingPage() {
           </SelectTrigger>
           <SelectContent>
             {TRAINING_TYPES.map((training_type) => (
-              <SelectItem key={training_type.path} value={training_type.type}>
+              <SelectItem
+                key={training_type.path}
+                value={training_type.type}
+                disabled={training_type.disabled}
+              >
                 {training_type.title}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Button asChild className="w-fit">
-          <Link href={selectedTrainingType?.path || "#"}>
-            Start New Training
-          </Link>
+
+        <Button disabled={!selectedType} className="w-fit">
+          <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
         </Button>
+
         <div className="relative flex-grow min-w-[200px]">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -269,6 +302,11 @@ export default function TrainingPage() {
         onOpenChange={setIsTrainingDetailsDialogOpen}
         onSave={onSave}
         onDelete={onDelete}
+      />
+
+      <TrainingHelpDialog
+        open={isHelpDialogOpen}
+        onOpenChange={setIsHelpDialogOpen}
       />
     </div>
   );

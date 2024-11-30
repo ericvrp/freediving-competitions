@@ -3,7 +3,10 @@ import { z } from "zod";
 import { BreathholdInfoSchema } from "./BreathholdInfo";
 
 //
-export const TrainingTypeSchema = z.enum(["adaptive recovery"]);
+export const TrainingTypeSchema = z.enum([
+  "adaptive recovery",
+  "minimal recovery",
+]);
 export type TrainingType = z.infer<typeof TrainingTypeSchema>;
 
 //

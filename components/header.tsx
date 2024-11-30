@@ -64,6 +64,7 @@ const PAGENAMES: Record<string, string> = {
   subscriptions: "Competition Notifications",
   compday: "Competition Day Planning",
   calculator: "Points Calculator",
+  training: "Training Tools",
   adaptive: "Adaptive Recovery",
   related: "Related Sites",
   auth: "Authentication",
