@@ -239,7 +239,10 @@ export default function TrainingPage() {
         </Button>
 
         <div className="relative flex-grow min-w-[200px]">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size={18}
+          />
           <Input
             placeholder="Search Comments..."
             className="pl-10 w-full"

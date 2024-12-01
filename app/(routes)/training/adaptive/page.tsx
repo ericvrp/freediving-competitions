@@ -17,6 +17,7 @@ import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 
+//
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
 const TIMER_INCREMENT = TIMER_INTERVAL / SECOND;
@@ -25,13 +26,7 @@ const ADAPTIVE_RECOVERY_TRAINING_VERSION = 1;
 
 const supabase = createClient();
 
-/*
-  TODO:
-    200 audio feedback, especially counting down near zero
-    300 audio feedback relative to previous hold
-    400 display results from database
-    400 create option to delete training results from the database
-*/
+//
 export default function AdaptiveTrainingPage() {
   const { user, userStateFetched } = useAuth();
   const settings = useSettingsStore();
@@ -149,7 +144,7 @@ export default function AdaptiveTrainingPage() {
             totalRunningTime >=
             settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
           ) {
-            await saveTraining(newBreathholdInfo);
+            /*await*/ saveTraining(newBreathholdInfo);
           }
         }
 
@@ -287,6 +282,7 @@ export default function AdaptiveTrainingPage() {
         <BreathholdStats
           breathholdInfo={breathholdInfo}
           totalRunningTime={totalRunningTime}
+          currentBreathholdTime={mode == "countUp" ? time : 0}
           mode={mode}
         />
       </Card>

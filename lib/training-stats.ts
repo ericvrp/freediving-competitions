@@ -32,7 +32,7 @@ export const calculateAdaptiveRecoveryStats = (
       (new Date(breathholds[breathholds.length - 1].timestamp).getTime() -
         new Date(breathholds[0].timestamp).getTime()) /
         1000 +
-      durations[durations.length - 1],
+      durations[0], // because timestamp is actually when we save at the end of a breathhold, not the start
     numBreathholds: breathholds.length,
     totalBreathholdDuration: durations.reduce((a, b) => a + b, 0),
     minTime: Math.min(...durations),

@@ -127,119 +127,110 @@ export function TrainingDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[625px]">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Training Details</DialogTitle>
         </DialogHeader>
 
-        <div className="h-[300px] w-full">
-          <ChartContainer config={chartConfig}>
-            <ResponsiveContainer>
-              <BarChart data={breathholdData}>
-                <XAxis
-                  dataKey="name"
-                  label={{
-                    value: "Breathhold Number",
-                    position: "bottom",
-                  }}
-                />
-                <YAxis
-                  label={{
-                    value: "Duration",
-                    angle: -90,
-                    position: "insideLeft",
-                  }}
-                  tickFormatter={(value) => formatTime(value)}
-                />
-                <Bar
-                  dataKey="duration"
-                  fill="var(--color-duration)"
-                  style={{ transform: "none" }}
-                  isAnimationActive={false}
-                  activeBar={false}
-                />
-                <ReferenceLine
-                  y={trainingsStats.minTime}
-                  stroke="var(--color-min)"
-                  strokeDasharray="3 3"
-                  label="Min"
-                />
-                <ReferenceLine
-                  y={trainingsStats.avgTime}
-                  stroke="var(--color-avg)"
-                  strokeDasharray="3 3"
-                  label="Avg"
-                />
-                <ReferenceLine
-                  y={trainingsStats.maxTime}
-                  stroke="var(--color-max)"
-                  strokeDasharray="3 3"
-                  label="Max"
-                />
-                <ChartTooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <ChartTooltipContent
-                          active={active}
-                          payload={[
-                            {
-                              ...payload[0],
-                              value: formatTime(payload[0].value as number),
-                            },
-                          ]}
-                          labelKey="name"
-                        />
-                      );
-                    }
-                    return null;
-                  }}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
+        <ChartContainer config={chartConfig}>
+          <ResponsiveContainer>
+            <BarChart data={breathholdData}>
+              <XAxis
+                dataKey="name"
+                label={{
+                  value: "Breathhold Number",
+                  position: "bottom",
+                }}
+              />
+              <YAxis
+                label={{
+                  value: "Duration",
+                  angle: -90,
+                  position: "insideLeft",
+                }}
+                tickFormatter={(value) => formatTime(value)}
+              />
+              <Bar
+                dataKey="duration"
+                fill="var(--color-duration)"
+                style={{ transform: "none" }}
+                isAnimationActive={false}
+                activeBar={false}
+              />
+              <ReferenceLine
+                y={trainingsStats.minTime}
+                stroke="var(--color-min)"
+                strokeDasharray="3 3"
+                label="Min"
+              />
+              <ReferenceLine
+                y={trainingsStats.avgTime}
+                stroke="var(--color-avg)"
+                strokeDasharray="3 3"
+                label="Avg"
+              />
+              <ReferenceLine
+                y={trainingsStats.maxTime}
+                stroke="var(--color-max)"
+                strokeDasharray="3 3"
+                label="Max"
+              />
+              <ChartTooltip
+                content={({ active, payload }) => {
+                  if (active && payload && payload.length) {
+                    return (
+                      <ChartTooltipContent
+                        active={active}
+                        payload={[
+                          {
+                            ...payload[0],
+                            value: formatTime(payload[0].value as number),
+                          },
+                        ]}
+                        labelKey="name"
+                      />
+                    );
+                  }
+                  return null;
+                }}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartContainer>
 
-        <div className="grid gap-4 py-4">
-          <div className="space-y-2">
-            <label htmlFor="comments" className="text-sm font-medium">
-              Comments
-            </label>
-            <Textarea
-              id="comments"
-              value={editedTraining.comments}
-              onChange={(e) => updateTrainingComments(e.target.value)}
-              rows={4}
-            />
+        <div className="grid grid-cols-3 gap-2 text-sm">
+          <div>
+            <div className="font-medium">Created At</div>
+            <div>{new Date(editedTraining.created_at).toLocaleString()}</div>
           </div>
-
-          <div className="grid grid-cols-3 gap-4 text-sm pt-4">
-            <div>
-              <div className="font-medium">Created At</div>
-              <div>{new Date(editedTraining.created_at).toLocaleString()}</div>
-            </div>
-            <div>
-              <div className="font-medium">Type</div>
-              <div className="capitalize">{editedTraining.type}</div>
-            </div>
-            <div>
-              <div className="font-medium">Breathholds</div>
-              <div>{trainingsStats.numBreathholds}</div>
-            </div>
-            <div>
-              <div className="font-medium">Minimum</div>
-              <div>{formatTime(trainingsStats.minTime)}</div>
-            </div>
-            <div>
-              <div className="font-medium">Average</div>
-              <div>{formatTime(trainingsStats.avgTime)}</div>
-            </div>
-            <div>
-              <div className="font-medium">Maximum</div>
-              <div>{formatTime(trainingsStats.maxTime)}</div>
-            </div>
+          <div>
+            <div className="font-medium">Type</div>
+            <div className="capitalize">{editedTraining.type}</div>
+          </div>
+          <div>
+            <div className="font-medium">Breathholds</div>
+            <div>{trainingsStats.numBreathholds}</div>
+          </div>
+          <div>
+            <div className="font-medium">Minimum</div>
+            <div>{formatTime(trainingsStats.minTime)}</div>
+          </div>
+          <div>
+            <div className="font-medium">Average</div>
+            <div>{formatTime(trainingsStats.avgTime)}</div>
+          </div>
+          <div>
+            <div className="font-medium">Maximum</div>
+            <div>{formatTime(trainingsStats.maxTime)}</div>
           </div>
         </div>
+
+        <Textarea
+          id="comments"
+          value={editedTraining.comments}
+          onChange={(e) => updateTrainingComments(e.target.value)}
+          rows={4}
+        />
 
         <DialogFooter>
           <AlertDialog>

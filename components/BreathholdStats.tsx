@@ -4,10 +4,12 @@ import { formatTime, type TimerMode } from "./Timer";
 export const BreathholdStats = ({
   breathholdInfo,
   totalRunningTime,
+  currentBreathholdTime,
   mode,
 }: {
   breathholdInfo: BreathholdInfo[];
   totalRunningTime: number;
+  currentBreathholdTime: number;
   mode: TimerMode;
 }) => {
   let min = breathholdInfo.length ? 999999 : 0;
@@ -24,10 +26,11 @@ export const BreathholdStats = ({
 
   return (
     <div className="text-center text-sm text-muted-foreground select-none">
+      <div>#{breathholdInfo.length + (mode === "countUp" ? 1 : 0)}</div>
       <div>
-        Breathhold: {breathholdInfo.length + (mode === "countUp" ? 1 : 0)}
+        Total {formatTime(totalRunningTime)} | Breathhold{" "}
+        {formatTime(total + currentBreathholdTime)}
       </div>
-      <div>Total: {formatTime(totalRunningTime)}</div>
       <div>
         min {formatTime(min)} | avg {formatTime(avg)} | max {formatTime(max)}
       </div>
