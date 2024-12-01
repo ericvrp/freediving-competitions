@@ -18,19 +18,19 @@ export const trainingFeedback = (
   // console.log(JSON.stringify(trainingFeedback, null, 2));
 
   if (trainingFeedback.audio) {
-    const playSample = async () => {
-      // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
-      const audio = new Audio(trainingFeedback.audio);
-      audio.play();
-    };
-    playSample(); // do not await so we don't block/delay on this
+    // const playSample = async () => {
+    // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
+    const audio = new Audio(trainingFeedback.audio);
+    audio.play();
+    // };
+    // playSample(); // do not await so we don't block/delay on this
   }
 
   if (trainingFeedback.haptic?.length) {
-    const vibrate = async () => {
-      // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
-      navigator.vibrate(trainingFeedback.haptic);
-    };
-    vibrate(); // do not await so we don't block/delay on this
+    // const vibrate = async () => {
+    // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
+    navigator.vibrate(trainingFeedback.haptic);
+    // };
+    // vibrate(); // do not await so we don't block/delay on this
   }
 };
