@@ -30,7 +30,7 @@ export const SelectSampleSubscription = ({
         onSelectSampleSubscription(subscription);
       }}
     >
-      <SelectTrigger className="w-[300px]">
+      <SelectTrigger className="w-fit">
         <SelectValue placeholder="Add Sample Subscription" />
       </SelectTrigger>
       <SelectContent>

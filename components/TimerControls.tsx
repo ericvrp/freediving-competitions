@@ -33,6 +33,11 @@ export const TimerControls = ({
 }) => {
   const [isLocked, onSetIsLocked] = useState(false);
 
+  // const handleLockScreenClick = () => {
+  //   onSetIsLocked(!isLocked);
+  //   handleTimeClick();
+  // };
+
   return (
     <div className="flex justify-center gap-16">
       {isRunning ? (
@@ -67,37 +72,37 @@ export const TimerControls = ({
         onLockedScreenClick={handleTimeClick}
       />
 
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <AlertDialog>
+      <AlertDialog>
+        <Tooltip>
+          <TooltipTrigger asChild>
             <AlertDialogTrigger asChild>
               <RotateCcw
                 size={64}
                 className="hover:bg-accent p-2 rounded cursor-pointer"
               />
             </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Reset Breathhold Timer</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to reset the breathhold timer? This
-                  action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleReset}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  Reset
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </TooltipTrigger>
-        <TooltipContent>Reset Breathhold Timer</TooltipContent>
-      </Tooltip>
+          </TooltipTrigger>
+          <TooltipContent>Reset Breathhold Timer</TooltipContent>
+        </Tooltip>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset Breathhold Timer</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to reset the breathhold timer? This action
+              cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleReset}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Reset
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

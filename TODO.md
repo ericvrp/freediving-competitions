@@ -1,3 +1,5 @@
+Add a mail queue!!!
+
 Login direct met redirect in store ipv link naar login pagina.
 Automatische lock optie bij start training in settings?
 Verder met edit training details als pagina.

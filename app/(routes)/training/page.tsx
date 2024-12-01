@@ -42,12 +42,6 @@ type TrainingTypeConfig = {
 };
 
 const TRAINING_TYPES: TrainingTypeConfig[] = [
-  // {
-  //   type: "interval",
-  //   path: "/training/interval",
-  //   title: "Interval Training",
-  //   disabled: false,
-  // },
   {
     type: "adaptive recovery",
     path: "/training/adaptive",
@@ -60,6 +54,12 @@ const TRAINING_TYPES: TrainingTypeConfig[] = [
     title: "Minimal Recovery",
     disabled: true,
   },
+  // {
+  //   type: "interval",
+  //   path: "/training/interval",
+  //   title: "Interval Training",
+  //   disabled: false,
+  // },
 ];
 
 const supabase = createClient();
@@ -79,7 +79,7 @@ export default function TrainingPage() {
 
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
   const [selectedType, setSelectedType] = useState<TrainingType | undefined>(
-    undefined
+    TRAINING_TYPES[0].type
   );
   const [searchQuery, setSearchQuery] = useState<string>("");
 

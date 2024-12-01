@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Trash2, Edit, Calendar, List, Check, X } from "lucide-react";
+import {
+  Trash2,
+  Edit,
+  Calendar,
+  List,
+  Check,
+  X,
+  CircleHelp,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -46,6 +54,7 @@ import { Competition } from "@/types/Competition";
 import { Badge } from "@/components/ui/badge";
 import { CompetitionsDialog } from "./competitions-dialog";
 import { SelectSampleSubscription } from "./select-sample-subscription";
+import { SubscriptionsHelpDialog } from "./subscriptions-help-dialog";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -73,6 +82,7 @@ export function FilterSubscriptionsTable({
   filterSubscriptions,
   competitions,
 }: FilterSubscriptionsTableProps) {
+  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [isNotificationFilterDialogOpen, setIsNotificationFilterDialogOpen] =
     useState(false);
   const [isCompetitionsDialogOpen, setIsCompetitionsDialogOpen] =
@@ -285,7 +295,22 @@ export function FilterSubscriptionsTable({
 
   return (
     <>
-      <div className="pb-2">
+      <div className="pb-2 flex flex-wrap items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setIsHelpDialogOpen(true)}
+            >
+              <CircleHelp />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            Help about subscriptions to Competition Notifications
+          </TooltipContent>
+        </Tooltip>
+
         <SelectSampleSubscription
           onSelectSampleSubscription={handleAddSubscription}
         />
@@ -467,6 +492,11 @@ export function FilterSubscriptionsTable({
         competition updates unless you set the &quot;Notify&quot; field to
         &quot;Nothing&quot;.
       </div>
+
+      <SubscriptionsHelpDialog
+        open={isHelpDialogOpen}
+        onOpenChange={setIsHelpDialogOpen}
+      />
 
       <NotificationFilterDialog
         open={isNotificationFilterDialogOpen}
