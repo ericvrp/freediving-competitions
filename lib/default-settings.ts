@@ -48,7 +48,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
       audio: "/audio/breathhold-tap.mp3",
     },
     "breathhold-doubletap": {
-      haptic: [200, 200],
+      haptic: [200, 0, 200],
       audio: "/audio/breathhold-doubletap.mp3",
     },
   },

@@ -19,7 +19,7 @@ export const trainingFeedback = (
 
   if (trainingFeedback.audio) {
     // const playSample = async () => {
-    // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
+    console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
     const audio = new Audio(trainingFeedback.audio);
     audio.play();
     // };
@@ -28,7 +28,7 @@ export const trainingFeedback = (
 
   if (trainingFeedback.haptic?.length) {
     // const vibrate = async () => {
-    // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
+    console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
     navigator.vibrate(trainingFeedback.haptic);
     // };
     // vibrate(); // do not await so we don't block/delay on this
