@@ -28,17 +28,17 @@ export function CalculatorTable() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>STA</TableHead>
-              <TableHead>DYN</TableHead>
-              <TableHead>DYNB</TableHead>
-              <TableHead>DNF</TableHead>
-              <TableHead>FIM</TableHead>
-              <TableHead>CWT</TableHead>
-              <TableHead>CWTB</TableHead>
-              <TableHead>CNF</TableHead>
-              <TableHead className="text-right">Points</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead className="text-left">Name</TableHead>
+              <TableHead className="text-center">STA</TableHead>
+              <TableHead className="text-center">DYN</TableHead>
+              <TableHead className="text-center">DYNB</TableHead>
+              <TableHead className="text-center">DNF</TableHead>
+              <TableHead className="text-center">FIM</TableHead>
+              <TableHead className="text-center">CWT</TableHead>
+              <TableHead className="text-center">CWTB</TableHead>
+              <TableHead className="text-center">CNF</TableHead>
+              <TableHead className="text-center">Points</TableHead>
+              <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

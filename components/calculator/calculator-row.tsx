@@ -24,7 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { TrashIcon } from "@radix-ui/react-icons";
-import { useState } from "react";
+import { useState, KeyboardEvent } from "react";
 
 interface CalculatorRowProps {
   id: string;
@@ -32,13 +32,10 @@ interface CalculatorRowProps {
 
 const disciplines: Discipline[] = [
   "STA",
-
   "DYN",
   "DYNB",
   "DNF",
-
   "FIM",
-
   "CWT",
   "CWTB",
   "CNF",
@@ -72,6 +69,8 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
   const [editingDiscipline, setEditingDiscipline] = useState<Discipline | null>(
     null
   );
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState(entry?.name || "");
 
   if (!entry) return null;
 
@@ -112,6 +111,40 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
     return discipline === "STA" ? "0:00" : "0 m";
   };
 
+  const handleNameKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      updateName(id, nameInput);
+      setEditingName(false);
+    } else if (e.key === "Escape") {
+      setNameInput(entry.name || "");
+      setEditingName(false);
+    }
+  };
+
+  const handleDisciplineKeyDown = (
+    e: KeyboardEvent<HTMLInputElement>,
+    discipline: Discipline
+  ) => {
+    if (e.key === "Enter") {
+      if (discipline === "STA") {
+        handleStaBlur();
+      } else {
+        const numValue =
+          e.currentTarget.value === ""
+            ? undefined
+            : parseFloat(e.currentTarget.value);
+        updatePerformance(id, discipline, numValue);
+      }
+      setEditingDiscipline(null);
+    } else if (e.key === "Escape") {
+      // Reset input to original value
+      if (discipline === "STA") {
+        setStaInput(secondsToTime(entry.performances.STA));
+      }
+      setEditingDiscipline(null);
+    }
+  };
+
   const totalPoints = Object.entries(entry.performances).reduce(
     (total, [discipline, value]) => {
       if (value === undefined) return total;
@@ -122,47 +155,71 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
 
   return (
     <tr>
-      <td>
-        <Input
-          value={entry.name}
-          onChange={(e) => updateName(id, e.target.value)}
-          placeholder="Name"
-          className="w-full cursor-pointer"
-        />
+      <td className="w-40 cursor-pointer">
+        {editingName ? (
+          <Input
+            value={nameInput}
+            onChange={(e) => setNameInput(e.target.value)}
+            onBlur={() => {
+              updateName(id, nameInput);
+              setEditingName(false);
+            }}
+            onKeyDown={handleNameKeyDown}
+            placeholder="Name"
+            autoFocus
+          />
+        ) : (
+          <div
+            onClick={() => {
+              setNameInput(entry.name || "");
+              setEditingName(true);
+            }}
+            className="p-2 hover:bg-accent"
+          >
+            {entry.name || "..."}
+          </div>
+        )}
       </td>
       {disciplines.map((discipline) => (
         <td key={discipline}>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Input
-                value={getInputValue(discipline)}
-                onChange={(e) =>
-                  handlePerformanceChange(discipline, e.target.value)
-                }
-                onFocus={() =>
-                  discipline !== "STA" && setEditingDiscipline(discipline)
-                }
-                onBlur={() => {
-                  if (discipline === "STA") {
-                    handleStaBlur();
+            <TooltipTrigger asChild className="w-20 cursor-pointer text-right">
+              {editingDiscipline === discipline ? (
+                <Input
+                  value={getInputValue(discipline)}
+                  onChange={(e) =>
+                    handlePerformanceChange(discipline, e.target.value)
                   }
-                  setEditingDiscipline(null);
-                }}
-                placeholder={getPlaceholder(discipline)}
-                className="w-20 cursor-pointer"
-                type={
-                  discipline === "STA"
-                    ? "text"
-                    : editingDiscipline === discipline
-                    ? "number"
-                    : "text"
-                }
-                min={discipline !== "STA" ? 0 : undefined}
-                max={discipline !== "STA" ? 300 : undefined}
-                step={discipline !== "STA" ? 1 : undefined}
-              />
+                  onBlur={() => {
+                    if (discipline === "STA") {
+                      handleStaBlur();
+                    }
+                    setEditingDiscipline(null);
+                  }}
+                  onKeyDown={(e) => handleDisciplineKeyDown(e, discipline)}
+                  placeholder={getPlaceholder(discipline)}
+                  type={
+                    discipline === "STA"
+                      ? "text"
+                      : editingDiscipline === discipline
+                      ? "number"
+                      : "text"
+                  }
+                  min={discipline !== "STA" ? 0 : undefined}
+                  max={discipline !== "STA" ? 300 : undefined}
+                  step={discipline !== "STA" ? 1 : undefined}
+                  autoFocus
+                />
+              ) : (
+                <div
+                  onClick={() => setEditingDiscipline(discipline)}
+                  className="p-2 hover:bg-accent"
+                >
+                  {getInputValue(discipline) || getPlaceholder(discipline)}
+                </div>
+              )}
             </TooltipTrigger>
-            {entry.performances[discipline] && (
+            {Number(entry.performances[discipline]) > 0 && (
               <TooltipContent>
                 {calculatePoints(
                   discipline,
@@ -175,7 +232,7 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
         </td>
       ))}
       <td className="text-right font-medium">{totalPoints.toFixed(1)}</td>
-      <td className="pl-2">
+      <td className="pl-2 text-center">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="icon">
