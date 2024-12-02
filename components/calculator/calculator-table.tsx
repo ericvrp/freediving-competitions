@@ -6,15 +6,14 @@ import { CalculatorRow } from "./calculator-row";
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CalculatorHelpDialog } from "@/components/calculator/calculator-help-dialog";
+import { CalculatorHelpDialog } from "./calculator-help-dialog";
 
 export function CalculatorTable() {
-  const { entries, addEntry } = useCalculatorStore();
+  const { entries, addEntry, isFirstRow, isLastRow } = useCalculatorStore();
 
   return (
     <div className="space-y-4">
@@ -28,7 +27,7 @@ export function CalculatorTable() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-left">Name</TableHead>
+              <TableHead>Name</TableHead>
               <TableHead className="text-center">STA</TableHead>
               <TableHead className="text-center">DYN</TableHead>
               <TableHead className="text-center">DYNB</TableHead>
@@ -36,14 +35,19 @@ export function CalculatorTable() {
               <TableHead className="text-center">FIM</TableHead>
               <TableHead className="text-center">CWT</TableHead>
               <TableHead className="text-center">CWTB</TableHead>
-              <TableHead className="text-center">CNF</TableHead>
+              <TableHead className="-text-center">CNF</TableHead>
               <TableHead className="text-center">Points</TableHead>
               <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {entries.map((entry) => (
-              <CalculatorRow key={entry.id} id={entry.id} />
+              <CalculatorRow
+                key={entry.id}
+                id={entry.id}
+                isFirstRow={isFirstRow(entry.id)}
+                isLastRow={isLastRow(entry.id)}
+              />
             ))}
           </TableBody>
         </Table>

@@ -33,11 +33,15 @@ interface CalculatorState {
     discipline: Discipline,
     value: number | undefined
   ) => void;
+  moveRowUp: (id: string) => void;
+  moveRowDown: (id: string) => void;
+  isFirstRow: (id: string) => boolean;
+  isLastRow: (id: string) => boolean;
 }
 
 export const useCalculatorStore = create<CalculatorState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       entries: [],
       addEntry: () =>
         set((state) => ({
@@ -74,6 +78,36 @@ export const useCalculatorStore = create<CalculatorState>()(
               : entry
           ),
         })),
+      moveRowUp: (id) =>
+        set((state) => {
+          const index = state.entries.findIndex((entry) => entry.id === id);
+          if (index <= 0) return state; // Can't move up if it's the first row
+
+          const newEntries = [...state.entries];
+          const [removedEntry] = newEntries.splice(index, 1);
+          newEntries.splice(index - 1, 0, removedEntry);
+
+          return { entries: newEntries };
+        }),
+      moveRowDown: (id) =>
+        set((state) => {
+          const index = state.entries.findIndex((entry) => entry.id === id);
+          if (index === -1 || index >= state.entries.length - 1) return state; // Can't move down if it's the last row
+
+          const newEntries = [...state.entries];
+          const [removedEntry] = newEntries.splice(index, 1);
+          newEntries.splice(index + 1, 0, removedEntry);
+
+          return { entries: newEntries };
+        }),
+      isFirstRow: (id) => {
+        const entries = get().entries;
+        return entries.length > 0 && entries[0].id === id;
+      },
+      isLastRow: (id) => {
+        const entries = get().entries;
+        return entries.length > 0 && entries[entries.length - 1].id === id;
+      },
     }),
     {
       name: "freedivingcompetitions-calculator",

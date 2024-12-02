@@ -23,11 +23,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { TrashIcon } from "@radix-ui/react-icons";
+import { Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { useState, KeyboardEvent } from "react";
 
 interface CalculatorRowProps {
   id: string;
+  isFirstRow: boolean;
+  isLastRow: boolean;
 }
 
 const disciplines: Discipline[] = [
@@ -58,11 +60,16 @@ const secondsToTime = (seconds: number | undefined): string => {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
 
-export function CalculatorRow({ id }: CalculatorRowProps) {
+export function CalculatorRow({
+  id,
+  isFirstRow,
+  isLastRow,
+}: CalculatorRowProps) {
   const entry = useCalculatorStore((state) =>
     state.entries.find((e) => e.id === id)
   );
-  const { updateName, updatePerformance, deleteEntry } = useCalculatorStore();
+  const { updateName, updatePerformance, deleteEntry, moveRowUp, moveRowDown } =
+    useCalculatorStore();
   const [staInput, setStaInput] = useState(
     secondsToTime(entry?.performances.STA)
   );
@@ -155,30 +162,37 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
 
   return (
     <tr>
-      <td className="w-40 cursor-pointer">
-        {editingName ? (
-          <Input
-            value={nameInput}
-            onChange={(e) => setNameInput(e.target.value)}
-            onBlur={() => {
-              updateName(id, nameInput);
-              setEditingName(false);
-            }}
-            onKeyDown={handleNameKeyDown}
-            placeholder="Name"
-            autoFocus
-          />
-        ) : (
-          <div
-            onClick={() => {
-              setNameInput(entry.name || "");
-              setEditingName(true);
-            }}
-            className="p-2 hover:bg-accent"
-          >
-            {entry.name || "..."}
-          </div>
-        )}
+      <td className="cursor-pointer">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {editingName ? (
+              <Input
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                onBlur={() => {
+                  updateName(id, nameInput);
+                  setEditingName(false);
+                }}
+                onKeyDown={handleNameKeyDown}
+                placeholder="Name"
+                autoFocus
+              />
+            ) : (
+              <div
+                onClick={() => {
+                  setNameInput(entry.name || "");
+                  setEditingName(true);
+                }}
+                className="p-2 hover:bg-accent truncate w-40"
+              >
+                {entry.name || "..."}
+              </div>
+            )}
+          </TooltipTrigger>
+          <TooltipContent>
+            {editingName ? "Save name" : "Edit athlete name"}
+          </TooltipContent>
+        </Tooltip>
       </td>
       {disciplines.map((discipline) => (
         <td key={discipline}>
@@ -219,26 +233,62 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
                 </div>
               )}
             </TooltipTrigger>
-            {Number(entry.performances[discipline]) > 0 && (
-              <TooltipContent>
-                {calculatePoints(
-                  discipline,
-                  entry.performances[discipline]!
-                ).toFixed(1)}{" "}
-                points
-              </TooltipContent>
-            )}
+            <TooltipContent>
+              {editingDiscipline === discipline
+                ? `Enter ${discipline} performance`
+                : Number(entry.performances[discipline]) > 0
+                ? `${calculatePoints(
+                    discipline,
+                    entry.performances[discipline]!
+                  ).toFixed(1)} points`
+                : `Edit ${discipline} performance`}
+            </TooltipContent>
           </Tooltip>
         </td>
       ))}
       <td className="text-right font-medium">{totalPoints.toFixed(1)}</td>
-      <td className="pl-2 text-center">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="destructive" size="icon">
-              <TrashIcon className="h-4 w-4" />
+      <td className="pl-2 text-center flex items-center space-x-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={isFirstRow}
+              onClick={() => moveRowUp(id)}
+            >
+              <ArrowUp className="h-4 w-4" />
             </Button>
-          </AlertDialogTrigger>
+          </TooltipTrigger>
+          <TooltipContent>
+            {isFirstRow ? "Cannot move up" : "Move row up"}
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={isLastRow}
+              onClick={() => moveRowDown(id)}
+            >
+              <ArrowDown className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {isLastRow ? "Cannot move down" : "Move row down"}
+          </TooltipContent>
+        </Tooltip>
+        <AlertDialog>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="icon">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+            </TooltipTrigger>
+            <TooltipContent>Delete performance entry</TooltipContent>
+          </Tooltip>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Performance Entry</AlertDialogTitle>
