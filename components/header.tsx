@@ -61,8 +61,8 @@ import { Button } from "./ui/button";
 const SITETITLE = "Freediving Competitions Home";
 
 const PAGENAMES: Record<string, string> = {
-  subscriptions: "Competition Notifications",
-  compday: "Competition Day Planning",
+  subscriptions: "Competition Calendars",
+  compday: "Competition Day Schedule",
   calculator: "Points Calculator",
   training: "Training Tools",
   adaptive: "Adaptive Recovery",
@@ -108,7 +108,7 @@ export function Header() {
         <BreadcrumbItem>
           <Link
             href={`/${initialPathnames.slice(0, index + 1).join("/")}`}
-            className="--hidden --md:block"
+            className="--hidden --md:block hover:underline hover:text-primary"
           >
             {getPageName(pathname)}
           </Link>

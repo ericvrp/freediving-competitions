@@ -1,7 +1,8 @@
 1
 Features
 
-- Competition Day Planner basic functionality
+- Planner blueprints page with basic editing functionality
+- Planner page with basic notification functionality
 - 1-adem training/minimal recovery training toevoegen.
 
 Enhancements

@@ -3,8 +3,8 @@
 import * as React from "react";
 import {
   Home,
-  LifeBuoy,
-  Calendar,
+  CalendarClock,
+  CalendarSearch,
   Calculator,
   Sun,
   Moon,
@@ -53,14 +53,14 @@ const data = {
     },
 
     {
-      icon: Calendar,
-      title: "Competition Notifications",
+      icon: CalendarSearch,
+      title: "Competition Calendars",
       url: "/subscriptions",
     },
 
     {
-      icon: LifeBuoy,
-      title: "Competition Day Planning",
+      icon: CalendarClock,
+      title: "Competition Day Schedule",
       url: "/compday",
     },
 
