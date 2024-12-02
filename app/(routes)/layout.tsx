@@ -54,7 +54,7 @@ export default function RootLayout({
                 <main className="w-screen md:w-auto px-4 pb-4 pt-14 md:pt-12">
                   {children}
                 </main>
-                <Footer />
+                {/* <Footer /> */}
                 <UpdateNotifier />
               </SidebarInset>
             </SidebarProvider>

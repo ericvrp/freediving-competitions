@@ -33,7 +33,7 @@ export const trainingFeedback = (
     ) {
       // const vibrate = async () => {
       // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
-      navigator.vibrate(trainingFeedback.haptic);
+      navigator?.vibrate(trainingFeedback.haptic);
       // };
       // vibrate(); // do not await so we don't block/delay on this
     }

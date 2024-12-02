@@ -15,11 +15,13 @@ import {
   TableHead,
 } from "@/components/ui/table";
 import { TrainingFeedbackEvent } from "@/types/Training";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 
 export function TrainingFeedbackSettings() {
+  const [isHapticSupported, setIsHapticSupported] = useState(true);
+
   const settings = useSettingsStore();
   // console.dir(JSON.stringify(settings.trainingFeedback, null, 2));
 
@@ -59,6 +61,10 @@ export function TrainingFeedbackSettings() {
       }
     });
   }, [settings]);
+
+  useEffect(() => {
+    if (!("vibrate" in navigator)) setIsHapticSupported(false);
+  }, []);
 
   return (
     <Card>
@@ -128,7 +134,9 @@ export function TrainingFeedbackSettings() {
           <TableHeader>
             <TableRow>
               <TableHead>Event</TableHead>
-              <TableHead>Haptic</TableHead>
+              <TableHead>
+                Haptic{isHapticSupported ? "" : " (not supported)"}
+              </TableHead>
               <TableHead>Audio</TableHead>
             </TableRow>
           </TableHeader>
@@ -154,6 +162,7 @@ export function TrainingFeedbackSettings() {
                   </TableCell>
                   <TableCell>
                     <Input
+                      disabled={!isHapticSupported}
                       value={feedback.haptic.join(", ")}
                       onChange={(e) => {
                         const trainingFeedback = {
