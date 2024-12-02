@@ -1,11 +1,20 @@
-Add a mail queue!!!
+1
+Features
 
+- Points Calculator
+- Competition Day Planner basic functionality
+- 1-adem training/minimal recovery training toevoegen.
+
+Enhancements
+
+- Scrape in parallel
+- Send mails in parallel
+- Add a mail queue!!!
+
+2
 Login direct met redirect in store ipv link naar login pagina.
 Automatische lock optie bij start training in settings?
-Verder met edit training details als pagina.
-Edit subscriptions ook een detail pagina geven ipv Dialog.
 Extra actions daar ipv in tabel.
-1-adem training/minimal recovery training toevoegen.
 
 5 use seperate details pages instead of dialogs.
 
