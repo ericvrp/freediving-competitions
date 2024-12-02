@@ -6,31 +6,43 @@ export const trainingFeedback = (
   trainingEvent: TrainingFeedbackEvent,
   settings: SettingsState
 ) => {
-  const trainingFeedback =
-    settings.trainingFeedback[trainingEvent] ||
-    DEFAULT_SETTINGS.trainingFeedback[trainingEvent];
-  if (!trainingFeedback) {
-    const msg = `No feedback configured for training event: ${trainingEvent}`;
-    console.error(msg);
-    toast.error(msg);
-    return;
-  }
-  // console.log(JSON.stringify(trainingFeedback, null, 2));
+  try {
+    const trainingFeedback =
+      settings.trainingFeedback[trainingEvent] ||
+      DEFAULT_SETTINGS.trainingFeedback[trainingEvent];
+    if (!trainingFeedback) {
+      const msg = `No feedback configured for training event: "${trainingEvent}"`;
+      console.error(msg);
+      toast.error(msg);
+      return;
+    }
+    // console.log(JSON.stringify(trainingFeedback, null, 2));
 
-  if (trainingFeedback.audio) {
-    // const playSample = async () => {
-    // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
-    const audio = new Audio(trainingFeedback.audio);
-    audio.play();
-    // };
-    // playSample(); // do not await so we don't block/delay on this
-  }
+    if (trainingFeedback.audio) {
+      // const playSample = async () => {
+      // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
+      const audio = new Audio(trainingFeedback.audio);
+      audio.play();
+      // };
+      // playSample(); // do not await so we don't block/delay on this
+    }
 
-  if (trainingFeedback.haptic?.length) {
-    // const vibrate = async () => {
-    // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
-    navigator.vibrate(trainingFeedback.haptic);
-    // };
-    // vibrate(); // do not await so we don't block/delay on this
+    if (
+      trainingFeedback.haptic?.length > 0 &&
+      Number(trainingFeedback.haptic[0]) > 0
+    ) {
+      // const vibrate = async () => {
+      // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
+      navigator.vibrate(trainingFeedback.haptic);
+      // };
+      // vibrate(); // do not await so we don't block/delay on this
+    }
+  } catch (e) {
+    console.error((e as Error).message);
+    toast.error(
+      `Error playing training feedback for event: "${trainingEvent}" (${
+        (e as Error).message
+      })`
+    );
   }
 };
