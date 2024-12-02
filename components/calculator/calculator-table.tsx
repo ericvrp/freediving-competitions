@@ -11,13 +11,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CalculatorHelpDialog } from "@/components/calculator/calculator-help-dialog";
 
 export function CalculatorTable() {
   const { entries, addEntry } = useCalculatorStore();
 
   return (
     <div className="space-y-4">
-      <Button onClick={addEntry}>Add Entry</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <CalculatorHelpDialog />
+
+        <Button onClick={addEntry}>Add Entry</Button>
+      </div>
+
       <div className="rounded-md border">
         <Table>
           <TableHeader>

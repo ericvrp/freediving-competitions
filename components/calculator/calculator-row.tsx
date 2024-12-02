@@ -12,6 +12,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 
@@ -94,7 +105,7 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
     if (discipline === "STA") return staInput;
     const value = entry.performances[discipline];
     if (value === undefined) return "";
-    return editingDiscipline === discipline ? value.toString() : `${value}m`;
+    return editingDiscipline === discipline ? value.toString() : `${value} m`;
   };
 
   const getPlaceholder = (discipline: Discipline): string => {
@@ -116,7 +127,7 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
           value={entry.name}
           onChange={(e) => updateName(id, e.target.value)}
           placeholder="Name"
-          className="w-full"
+          className="w-full cursor-pointer"
         />
       </td>
       {disciplines.map((discipline) => (
@@ -138,7 +149,7 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
                   setEditingDiscipline(null);
                 }}
                 placeholder={getPlaceholder(discipline)}
-                className="w-20"
+                className="w-20 cursor-pointer"
                 type={
                   discipline === "STA"
                     ? "text"
@@ -165,13 +176,31 @@ export function CalculatorRow({ id }: CalculatorRowProps) {
       ))}
       <td className="text-right font-medium">{totalPoints.toFixed(1)}</td>
       <td className="pl-2">
-        <Button
-          variant="destructive"
-          size="icon"
-          onClick={() => deleteEntry(id)}
-        >
-          <TrashIcon className="h-4 w-4" />
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" size="icon">
+              <TrashIcon className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Performance Entry</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete this performance entry for{" "}
+                &quot;{entry.name}&quot;? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => deleteEntry(id)}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </td>
     </tr>
   );
