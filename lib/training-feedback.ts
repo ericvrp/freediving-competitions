@@ -29,7 +29,8 @@ export const trainingFeedback = (
 
     if (
       trainingFeedback.haptic?.length > 0 &&
-      Number(trainingFeedback.haptic[0]) > 0
+      Number(trainingFeedback.haptic[0]) > 0 &&
+      "vibrate" in navigator
     ) {
       // const vibrate = async () => {
       // console.log(`vibrate: ${JSON.stringify(trainingFeedback.haptic)}`);
