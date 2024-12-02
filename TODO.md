@@ -1,7 +1,6 @@
 1
 Features
 
-- Points Calculator
 - Competition Day Planner basic functionality
 - 1-adem training/minimal recovery training toevoegen.
 
