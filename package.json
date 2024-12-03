@@ -12,7 +12,7 @@
     "scrape:cmas": "bun run scripts/scrape.ts cmas",
     "scrape": "bun run scripts/scrape.ts",
     "supabase:start": "bunx supabase start",
-    "supabase:generate:types": "bunx supabase gen types typescript --schema public > lib/db/database.types.ts"
+    "supabase:generate:types": "bunx supabase gen types typescript --schema public --project-id loakcjqbjejfmtqshqdg > lib/db/database.types.ts"
   },
   "dependencies": {
     "@auth/pg-adapter": "^1.7.4",
