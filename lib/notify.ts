@@ -161,9 +161,9 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
         const startTime = Date.now();
         await Promise.all(notificationQueue);
         notificationQueue.length = 0; // remove all pending notifications that have just been sent
-        // console.log(
-        //   `Sending notification batch took ${Date.now() - startTime}ms`
-        // );
+        console.log(
+          `Sending notification batch took ${Date.now() - startTime}ms`
+        );
       }
     }
   } // next notification
@@ -172,9 +172,9 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     const startTime = Date.now();
     await Promise.all(notificationQueue);
     notificationQueue.length = 0; // remove all pending notifications that have just been sent
-    // console.log(
-    //   `Sending remaining notification batch took ${Date.now() - startTime}ms`
-    // );
+    console.log(
+      `Sending remaining notification batch took ${Date.now() - startTime}ms`
+    );
   }
 
   //
