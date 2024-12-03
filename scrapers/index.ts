@@ -38,7 +38,7 @@ export const scrapeCompetitions = async (
   }
 
   await Promise.all(scrapers);
-  console.log(`Scraping took ${Date.now() - startTime}ms`);
+  // console.log(`Scraping took ${Date.now() - startTime}ms`);
 
   return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
 };

@@ -66,11 +66,19 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 ) => {
   // console.log(isDryRun, limitToOwnerEmails);
 
-  const db = await createDatabaseUtils(supabaseServiceRole);
-
-  //
   let startTime = Date.now();
-  const existingCompetitions = (await db.getAllCompetitions()).reduce(
+  const db = await createDatabaseUtils(supabaseServiceRole);
+  const [allExistingCompetitions, competitions] = await Promise.all([
+    db.getAllCompetitions(),
+    scrapeCompetitions(),
+  ]);
+  // console.log(
+  //   `Fetching existing competitions from database plus scraping took ${
+  //     Date.now() - startTime
+  //   }ms`
+  // );
+
+  const existingCompetitions = allExistingCompetitions.reduce(
     (acc: Record<string, Competition>, item) => {
       acc[item.url] = item;
       return acc;
@@ -78,14 +86,8 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     {}
   );
   // console.log(JSON.stringify(existingCompetitions, null, 2));
-  console.log(
-    `Fetch existing competitions from database changes took ${
-      Date.now() - startTime
-    }ms`
-  );
 
   //
-  const competitions = await scrapeCompetitions();
   const changedCompetitions = [];
 
   startTime = Date.now();

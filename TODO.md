@@ -1,14 +1,12 @@
 1
 Features
 
-- Planner blueprints page with basic editing functionality
+- Planner day-schedules (templates) page with basic editing functionality
 - Planner page with basic notification functionality
 - 1-adem training/minimal recovery training toevoegen.
 
 Enhancements
 
-- Scrape in parallel
-- Send mails in parallel
 - Add a mail queue!!!
 
 2
