@@ -24,13 +24,21 @@ export const scrapeCompetitions = async (
     );
   }
 
+  const scrapers: unknown[] = [];
   const competitions: Competition[] = [];
 
-  if (!organization || organization === "AIDA")
-    await scrapeAidaCompetitions(competitions);
+  const startTime = Date.now();
 
-  if (!organization || organization === "CMAS")
-    await scrapeCmasCompetitions(competitions);
+  if (!organization || organization === "AIDA") {
+    scrapers.push(scrapeAidaCompetitions(competitions));
+  }
+
+  if (!organization || organization === "CMAS") {
+    scrapers.push(scrapeCmasCompetitions(competitions));
+  }
+
+  await Promise.all(scrapers);
+  console.log(`Scraping took ${Date.now() - startTime}ms`);
 
   return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
 };

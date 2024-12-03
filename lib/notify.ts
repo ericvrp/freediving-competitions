@@ -8,6 +8,10 @@ import { scrapeCompetitions } from "@/scrapers";
 import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
 import { Database } from "./db/database.types";
 import { createClient } from "@supabase/supabase-js";
+import { Competition } from "@/types/Competition";
+
+//
+const MAX_NOTIFICATION_QUEUE_SIZE = 25;
 
 //
 const supabaseServiceRole = createClient<Database>(
@@ -45,8 +49,11 @@ export const sendNotification = async (
 
     await transporter.sendMail(mailOptions);
     console.log(
-      `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
+      `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
     );
+    // console.log(
+    //   `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
+    // );
   } catch (error) {
     console.error("Error sending email:", error);
   }
@@ -62,11 +69,28 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
   const db = await createDatabaseUtils(supabaseServiceRole);
 
   //
+  let startTime = Date.now();
+  const existingCompetitions = (await db.getAllCompetitions()).reduce(
+    (acc: Record<string, Competition>, item) => {
+      acc[item.url] = item;
+      return acc;
+    },
+    {}
+  );
+  // console.log(JSON.stringify(existingCompetitions, null, 2));
+  console.log(
+    `Fetch existing competitions from database changes took ${
+      Date.now() - startTime
+    }ms`
+  );
+
+  //
   const competitions = await scrapeCompetitions();
   const changedCompetitions = [];
 
+  startTime = Date.now();
   for (const competition of competitions) {
-    const existingCompetition = await db.getCompetition(competition.url);
+    const existingCompetition = existingCompetitions[competition.url]; // await db.getCompetition(competition.url);
 
     const hasCompetitionChanged =
       !existingCompetition ||
@@ -76,12 +100,13 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 
     changedCompetitions.push(competition);
   }
+  // console.log(`Detecting competition changes took ${Date.now() - startTime}ms`);
 
+  startTime = Date.now();
   // TODO #10: Handle notification.include === "ALL" (early exit here maybe not possible in that case)
 
   // console.log("changedCompetitions.length", changedCompetitions.length);
   if (changedCompetitions.length === 0) {
-    // await db.close();
     return;
   }
 
@@ -94,9 +119,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     );
   }
 
-  // TODO: get all verified email addresses from Supabasea auth
-  // TODO: filter filterSubscriptions to include own when ownerEmail is Supabase verified
-
+  const notificationQueue: unknown[] = [];
   for (const filterSubscription of filterSubscriptions) {
     if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
     if (filterSubscription.include === "ALL") {
@@ -126,13 +149,33 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 
     if (isDryRun) {
       console.log(
-        `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
+        `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
       );
+      // console.log(
+      //   `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
+      // );
     } else {
-      // noteL sending an email and awaiting takes a long time. fix later!
-      await sendNotification(filterSubscription, message);
+      notificationQueue.push(sendNotification(filterSubscription, message));
+
+      if (notificationQueue.length >= MAX_NOTIFICATION_QUEUE_SIZE) {
+        const startTime = Date.now();
+        await Promise.all(notificationQueue);
+        notificationQueue.length = 0; // remove all pending notifications that have just been sent
+        // console.log(
+        //   `Sending notification batch took ${Date.now() - startTime}ms`
+        // );
+      }
     }
   } // next notification
+
+  if (notificationQueue.length > 0) {
+    const startTime = Date.now();
+    await Promise.all(notificationQueue);
+    notificationQueue.length = 0; // remove all pending notifications that have just been sent
+    // console.log(
+    //   `Sending remaining notification batch took ${Date.now() - startTime}ms`
+    // );
+  }
 
   //
   if (!isDryRun) {
@@ -141,6 +184,5 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
       await db.upsertCompetition(changedCompetition);
     }
   }
-
-  // await db.close();
+  console.log(`Notifying subscriptions took ${Date.now() - startTime}ms`);
 }; // end of sendAllNotificationsAboutCompetitionChanges(...)
