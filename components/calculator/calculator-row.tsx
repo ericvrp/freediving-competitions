@@ -23,6 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { TableRow, TableCell } from "@/components/ui/table";
 import { Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { useState, KeyboardEvent } from "react";
 
@@ -65,11 +66,17 @@ export function CalculatorRow({
   isFirstRow,
   isLastRow,
 }: CalculatorRowProps) {
-  const entry = useCalculatorStore((state) =>
-    state.entries.find((e) => e.id === id)
-  );
-  const { updateName, updatePerformance, deleteEntry, moveRowUp, moveRowDown } =
-    useCalculatorStore();
+  const {
+    entries,
+    selectedDisciplines,
+    updateName,
+    updatePerformance,
+    deleteEntry,
+    moveRowUp,
+    moveRowDown,
+  } = useCalculatorStore();
+  const entry = entries.find((e) => e.id === id);
+
   const [staInput, setStaInput] = useState(
     secondsToTime(entry?.performances.STA)
   );
@@ -80,6 +87,10 @@ export function CalculatorRow({
   const [nameInput, setNameInput] = useState(entry?.name || "");
 
   if (!entry) return null;
+
+  const filteredDisciplines = disciplines.filter((discipline) =>
+    selectedDisciplines.includes(discipline)
+  );
 
   const handleStaBlur = () => {
     const seconds = timeToSeconds(staInput);
@@ -154,15 +165,25 @@ export function CalculatorRow({
 
   const totalPoints = Object.entries(entry.performances).reduce(
     (total, [discipline, value]) => {
-      if (value === undefined) return total;
+      if (value === undefined || !selectedDisciplines.includes(discipline))
+        return total;
+      return total + calculatePoints(discipline as Discipline, value);
+    },
+    0
+  );
+
+  const totalPointsTop = Object.entries(entries[0].performances).reduce(
+    (total, [discipline, value]) => {
+      if (value === undefined || !selectedDisciplines.includes(discipline))
+        return total;
       return total + calculatePoints(discipline as Discipline, value);
     },
     0
   );
 
   return (
-    <tr>
-      <td className="cursor-pointer">
+    <TableRow>
+      <TableCell className="cursor-pointer">
         <Tooltip>
           <TooltipTrigger asChild>
             {editingName ? (
@@ -193,9 +214,9 @@ export function CalculatorRow({
             {editingName ? "Save name" : "Edit athlete name"}
           </TooltipContent>
         </Tooltip>
-      </td>
-      {disciplines.map((discipline) => (
-        <td key={discipline}>
+      </TableCell>
+      {filteredDisciplines.map((discipline) => (
+        <TableCell key={discipline}>
           <Tooltip>
             <TooltipTrigger asChild className="w-20 cursor-pointer text-right">
               {editingDiscipline === discipline ? (
@@ -244,10 +265,15 @@ export function CalculatorRow({
                 : `Edit ${discipline} performance`}
             </TooltipContent>
           </Tooltip>
-        </td>
+        </TableCell>
       ))}
-      <td className="text-right font-medium">{totalPoints.toFixed(1)}</td>
-      <td className="pl-2 text-center flex items-center space-x-1">
+      <TableCell className="text-right font-medium">
+        {totalPoints.toFixed(1)}
+        {totalPoints > 0.0 && totalPoints !== totalPointsTop
+          ? ` (${(totalPoints - totalPointsTop).toFixed(1)})`
+          : ""}
+      </TableCell>
+      <TableCell className="pl-2 text-center flex items-center space-x-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -308,7 +334,7 @@ export function CalculatorRow({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

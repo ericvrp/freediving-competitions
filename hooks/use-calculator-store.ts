@@ -37,6 +37,9 @@ interface CalculatorState {
   moveRowDown: (id: string) => void;
   isFirstRow: (id: string) => boolean;
   isLastRow: (id: string) => boolean;
+
+  selectedDisciplines: string[];
+  setSelectedDisciplines: (selectedDisciplines: string[]) => void;
 }
 
 export const useCalculatorStore = create<CalculatorState>()(
@@ -107,6 +110,14 @@ export const useCalculatorStore = create<CalculatorState>()(
       isLastRow: (id) => {
         const entries = get().entries;
         return entries.length > 0 && entries[entries.length - 1].id === id;
+      },
+
+      selectedDisciplines: Object.keys(POINTS) as string[],
+
+      setSelectedDisciplines: (selectedDisciplines) => {
+        set((state) => ({
+          selectedDisciplines,
+        }));
       },
     }),
     {

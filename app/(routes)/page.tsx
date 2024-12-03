@@ -23,10 +23,10 @@ export default function HomePage() {
     <>
       <div className="text-bold text-2xl">Freediving Competitions</div>
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 p-8">
         <div>
           <Link href="/subscriptions" className="hover:underline">
-            <div className="flex gap-2">
+            <div className="flex gap-4">
               <CalendarSearch />
               Be the first to know about upcoming freedive competitions.
             </div>
@@ -34,7 +34,7 @@ export default function HomePage() {
         </div>
         <div>
           <Link href="/compday" className="hover:underline">
-            <div className="flex gap-2">
+            <div className="flex gap-4">
               <CalendarClock />
               Relax knowing you have planned your dive.
             </div>
@@ -42,7 +42,7 @@ export default function HomePage() {
         </div>
         <div>
           <Link href="/calculator" className="hover:underline">
-            <div className="flex gap-2">
+            <div className="flex gap-4">
               <Calculator />
               What do you need to win this competition?
             </div>
@@ -50,12 +50,12 @@ export default function HomePage() {
         </div>
         <div>
           <Link href="/training" className="hover:underline">
-            <div className="flex gap-2">
+            <div className="flex gap-4">
               <Hammer />
               Train hard, dive easy!
             </div>
           </Link>
-        </div>{" "}
+        </div>
       </div>
     </>
   );
