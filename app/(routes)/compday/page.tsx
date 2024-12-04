@@ -52,7 +52,7 @@ export default function SchedulePage() {
         <div>{daySchedules.length} schedules available</div>
       </div>
 
-      <TestNotification />
+      {/* <TestNotification /> */}
       {/* <pre>{JSON.stringify(daySchedules, null, 2)}</pre> */}
     </div>
   );

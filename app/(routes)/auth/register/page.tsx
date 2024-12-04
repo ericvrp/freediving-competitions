@@ -65,7 +65,13 @@ export default function RegisterPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={() => router.push("/")} className="w-full">
+          <Button
+            onClick={() => {
+              window.location.href = "/"; // note: hard refresh to make sure our database connections (zustand-keyvalue-storage.ts for instance) get's properly refetched!)
+              // router.push("/");
+            }}
+            className="w-full"
+          >
             Return to Home
           </Button>
         </CardContent>

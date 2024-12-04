@@ -41,8 +41,9 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
-      router.refresh();
+      window.location.href = "/"; // note: hard refresh to make sure our database connections (zustand-keyvalue-storage.ts for instance) get's properly refetched!)
+      // router.push("/");
+      // router.refresh();
     } catch (err) {
       setError("An unexpected error occurred");
     } finally {

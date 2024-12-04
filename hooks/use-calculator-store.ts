@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
+
 // Points calculation constants based on AIDA rules
 const POINTS = {
   STA: 0.2, // 1 second = 0.2 points
@@ -42,6 +44,7 @@ interface CalculatorState {
   setSelectedDisciplines: (selectedDisciplines: string[]) => void;
 }
 
+//
 export const useCalculatorStore = create<CalculatorState>()(
   persist(
     (set, get) => ({
@@ -122,6 +125,7 @@ export const useCalculatorStore = create<CalculatorState>()(
     }),
     {
       name: "freedivingcompetitions-calculator",
+      storage: supabaseKeyValueStorage,
     }
   )
 );
