@@ -34,6 +34,17 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/use-auth";
 import { useSWRConfig } from "swr";
@@ -137,15 +148,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { mutate } = useSWRConfig();
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
+  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = React.useState(false);
 
-  const onClickUser = async () => {
+  const handleSignOut = async () => {
     if (!userStateFetched) return; // if user state is not fetched yet, do nothing
 
     setOpenMobile(false);
+    setIsSignOutDialogOpen(false);
+
+    await createClient().auth.signOut();
+    mutate("/api/filtersubscriptions");
+  };
+
+  const onClickUser = () => {
+    if (!userStateFetched) return; // if user state is not fetched yet, do nothing
 
     if (user) {
-      await createClient().auth.signOut();
-      mutate("/api/filtersubscriptions");
+      setIsSignOutDialogOpen(true);
     } else {
       router.push("/auth/login");
     }
@@ -161,64 +180,88 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   return (
-    <Sidebar collapsible="icon" variant="inset" {...props}>
-      <SidebarHeader>&nbsp;</SidebarHeader>
+    <>
+      <Sidebar collapsible="icon" variant="inset" {...props}>
+        <SidebarHeader>&nbsp;</SidebarHeader>
 
-      <SidebarContent>
-        {data.navMain.length > 0 && <NavMain items={data.navMain} />}
+        <SidebarContent>
+          {data.navMain.length > 0 && <NavMain items={data.navMain} />}
 
-        {data.projects.length > 0 && <NavProjects projects={data.projects} />}
+          {data.projects.length > 0 && <NavProjects projects={data.projects} />}
 
-        {data.navSecondary.length > 0 && (
-          <NavSecondary items={data.navSecondary} className="mt-auto" />
-        )}
-      </SidebarContent>
+          {data.navSecondary.length > 0 && (
+            <NavSecondary items={data.navSecondary} className="mt-auto" />
+          )}
+        </SidebarContent>
 
-      <SidebarFooter className="select-none">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              onClick={() => {
-                setOpenMobile(false);
-                setTheme(theme === "dark" ? "light" : "dark");
-              }}
-              tooltip="Toggle theme"
-            >
-              <div className="cursor-pointer relative">
-                <>
-                  <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                  <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                </>
-                <span className="dark:hidden">Switch to Dark Mode</span>
-                <span className="hidden dark:inline">Switch to Light Mode</span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+        <SidebarFooter className="select-none">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                onClick={() => {
+                  setOpenMobile(false);
+                  setTheme(theme === "dark" ? "light" : "dark");
+                }}
+                tooltip="Toggle theme"
+              >
+                <div className="cursor-pointer relative">
+                  <>
+                    <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                    <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                  </>
+                  <span className="dark:hidden">Switch to Dark Mode</span>
+                  <span className="hidden dark:inline">
+                    Switch to Light Mode
+                  </span>
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              onClick={onClickUser}
-              tooltip={
-                userStateFetched
-                  ? user
-                    ? "Sign Out"
-                    : "Sign In / Register"
-                  : ""
-              }
-            >
-              <div className="cursor-pointer">
-                {user ? <UserCheck /> : <UserIcon />}
-                <span>
-                  {userStateFetched &&
-                    (user ? "Sign Out" : "Sign In / Register")}
-                </span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                onClick={onClickUser}
+                tooltip={
+                  userStateFetched
+                    ? user
+                      ? "Sign Out"
+                      : "Sign In / Register"
+                    : ""
+                }
+              >
+                <div className="cursor-pointer">
+                  {user ? <UserCheck /> : <UserIcon />}
+                  <span>
+                    {userStateFetched &&
+                      (user ? "Sign Out" : "Sign In / Register")}
+                  </span>
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+
+      <AlertDialog
+        open={isSignOutDialogOpen}
+        onOpenChange={setIsSignOutDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Are you sure you want to sign out?
+            </AlertDialogTitle>
+            <AlertDialogDescription>{user?.email}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleSignOut}>
+              Sign Out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

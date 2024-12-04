@@ -10,7 +10,7 @@ export default function ContactPage() {
         info@be-water.nl
       </a>
       <br />
-      <br /> © {currentYear} by Eric van Riet Paap. All rights reserved.
+      <br /> © {currentYear} Eric van Riet Paap. All rights reserved.
     </>
   );
 }
