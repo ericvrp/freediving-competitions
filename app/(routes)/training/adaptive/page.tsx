@@ -16,6 +16,7 @@ import { useSettingsStore } from "@/hooks/use-settings-store";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
+import { usePathname, useRouter } from "next/navigation";
 
 //
 const SECOND = 1000;
@@ -28,6 +29,9 @@ const supabase = createClient();
 
 //
 export default function AdaptiveTrainingPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const { user, userStateFetched } = useAuth();
   const settings = useSettingsStore();
   const [time, setTime] = useState(0);
@@ -258,17 +262,8 @@ export default function AdaptiveTrainingPage() {
   if (!userStateFetched) return null;
 
   if (!user) {
-    return (
-      <>
-        To save your training you will need an account.
-        <br />
-        Please{" "}
-        <Link href="/auth/login" className="hover:underline">
-          Sign In / Register
-        </Link>{" "}
-        and re-visit this page.
-      </>
-    );
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
   }
 
   return (

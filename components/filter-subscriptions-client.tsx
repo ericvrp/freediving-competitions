@@ -18,6 +18,7 @@
  * - Filters are sorted alphabetically for easy navigation
  */
 
+import { useRouter, usePathname } from "next/navigation";
 import useSWR from "swr";
 
 import { FilterSubscription } from "@/types/FilterSubscription";
@@ -30,9 +31,16 @@ import Link from "next/link";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
+interface FilterSubscriptionsClientProps {
+  competitions: Competition[];
+}
+
 export default function FilterSubscriptionsClient({
   competitions,
 }: FilterSubscriptionsClientProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const { user, userStateFetched } = useAuth();
 
   const { data, error, isLoading } = useSWR<FilterSubscription[]>(
@@ -50,30 +58,17 @@ export default function FilterSubscriptionsClient({
 
   if (!userStateFetched) return null;
 
+  if (!user) {
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
+  }
+
   // console.log(myFilterSubscriptions);
 
   return (
-    <>
-      {!user ? (
-        <>
-          To save your subscriptions you will need an account.
-          <br />
-          Please{" "}
-          <Link href="/auth/login" className="hover:underline">
-            Sign In / Register
-          </Link>{" "}
-          and re-visit this page.
-        </>
-      ) : (
-        <FilterSubscriptionsTable
-          filterSubscriptions={myFilterSubscriptions}
-          competitions={competitions}
-        />
-      )}
-    </>
+    <FilterSubscriptionsTable
+      filterSubscriptions={myFilterSubscriptions}
+      competitions={competitions}
+    />
   );
-}
-
-interface FilterSubscriptionsClientProps {
-  competitions: Competition[];
 }

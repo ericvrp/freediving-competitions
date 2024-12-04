@@ -33,6 +33,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePathname, useRouter } from "next/navigation";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -70,6 +71,9 @@ type TrainingWithMeta = Training & {
 };
 
 export default function TrainingPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const { user, userStateFetched } = useAuth();
 
   const [isTrainingDetailsDialogOpen, setIsTrainingDetailsDialogOpen] =
@@ -185,17 +189,8 @@ export default function TrainingPage() {
   if (!userStateFetched) return null;
 
   if (!user) {
-    return (
-      <>
-        To view your training data you will need an account.
-        <br />
-        Please{" "}
-        <Link href="/auth/login" className="hover:underline">
-          Sign In / Register
-        </Link>{" "}
-        and re-visit this page.
-      </>
-    );
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
   }
 
   return (

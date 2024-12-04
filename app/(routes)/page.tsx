@@ -28,7 +28,7 @@ export default function HomePage() {
           <Link href="/subscriptions" className="hover:underline">
             <div className="flex gap-4">
               <CalendarSearch />
-              Be the first to know about upcoming freedive competitions.
+              Be the first to know about upcoming competitions
             </div>
           </Link>
         </div>
@@ -36,7 +36,7 @@ export default function HomePage() {
           <Link href="/compday" className="hover:underline">
             <div className="flex gap-4">
               <CalendarClock />
-              Relax knowing you have planned your dive.
+              Relax knowing you have planned your competition
             </div>
           </Link>
         </div>
@@ -44,7 +44,7 @@ export default function HomePage() {
           <Link href="/calculator" className="hover:underline">
             <div className="flex gap-4">
               <Calculator />
-              What do you need to win this competition?
+              Take the guessing out of calculating points
             </div>
           </Link>
         </div>
@@ -52,11 +52,18 @@ export default function HomePage() {
           <Link href="/training" className="hover:underline">
             <div className="flex gap-4">
               <Hammer />
-              Train hard, dive easy!
+              Train hard, dive easy
             </div>
           </Link>
         </div>
       </div>
+
+      <Link
+        href="/auth/login"
+        className="text-sm text-muted-foreground hover:underline hover:text-foreground"
+      >
+        * These pages require an account
+      </Link>
     </>
   );
 }

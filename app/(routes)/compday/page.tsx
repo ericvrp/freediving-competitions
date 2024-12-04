@@ -1,47 +1,23 @@
 "use client";
 
+import { useRouter, usePathname } from "next/navigation";
+
+import { useAuth } from "@/hooks/use-auth";
 import { CompetitionDayPlannerHelpDialog } from "@/components/compday/compday-help-dialog";
-import { Button } from "@/components/ui/button";
 import { WorkInProgress } from "@/components/work-in-progress";
 import { daySchedules } from "@/data/day-schedules";
-import { useEffect, useState } from "react";
 
 export default function SchedulePage() {
-  const [isMounted, setIsMounted] = useState(false);
-  const [isNotificationsSupported, setIsNotificationsSupported] =
-    useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, userStateFetched } = useAuth();
 
-  useEffect(() => {
-    setIsMounted(true);
-    if ("Notification" in window) setIsNotificationsSupported(true);
-  }, []);
+  if (!userStateFetched) return null;
 
-  if (!isMounted) return null;
-
-  // https://www.youtube.com/watch?v=ssUcK23bjxc
-  const TestNotification = () => {
-    if (!isNotificationsSupported)
-      return <div>Notifications are not supported by your browser</div>;
-
-    return (
-      <div className="flex gap-4 items-center">
-        <div>Notification permission: {Notification.permission}</div>
-        {Notification.permission !== "granted" ? (
-          <Button onClick={() => Notification.requestPermission()}>
-            Request permission
-          </Button>
-        ) : (
-          <Button
-            onClick={() =>
-              new Notification(`Hello at ${new Date().toISOString()}`)
-            }
-          >
-            Send notification
-          </Button>
-        )}
-      </div>
-    );
-  };
+  if (!user) {
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
+  }
 
   return (
     <div className="space-y-4">
@@ -52,7 +28,6 @@ export default function SchedulePage() {
         <div>{daySchedules.length} schedules available</div>
       </div>
 
-      {/* <TestNotification /> */}
       {/* <pre>{JSON.stringify(daySchedules, null, 2)}</pre> */}
     </div>
   );

@@ -1,27 +1,20 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
 import { CalculatorTable } from "@/components/calculator/calculator-table";
 
 export default function CalculatorPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const { user, userStateFetched } = useAuth();
 
   if (!userStateFetched) return null;
 
   if (!user) {
-    return (
-      <>
-        You need an account for this page.
-        <br />
-        Please{" "}
-        <Link href="/auth/login" className="hover:underline">
-          Sign In / Register
-        </Link>{" "}
-        and re-visit this page.
-      </>
-    );
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
   }
 
   return <CalculatorTable />;
