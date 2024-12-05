@@ -39,15 +39,13 @@ export const DayScheduleRow = ({ daySchedule }: DayScheduleRowProps) => {
 
       return (
         <div key={event.id} className="text-sm text-muted-foreground">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>{event.name}</TooltipTrigger>
-              <TooltipContent>
-                <p>{timeDisplay}</p>
-                {event.comments && <p className="text-xs">{event.comments}</p>}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>{event.name}</TooltipTrigger>
+            <TooltipContent>
+              <p>{timeDisplay}</p>
+              {event.comments && <p className="text-xs">{event.comments}</p>}
+            </TooltipContent>
+          </Tooltip>
         </div>
       );
     });

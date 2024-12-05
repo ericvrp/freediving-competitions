@@ -170,18 +170,16 @@ export function LockButton({
           onClick={handleOverlayClick}
         />
       )}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent>
-            <p>
-              {locked
-                ? `Hold for ${unlockDuration / 1000} second(s) to unlock`
-                : "Click to lock"}
-            </p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent>
+          <p>
+            {locked
+              ? `Hold for ${unlockDuration / 1000} second(s) to unlock`
+              : "Click to lock"}
+          </p>
+        </TooltipContent>
+      </Tooltip>
     </>
   );
 }

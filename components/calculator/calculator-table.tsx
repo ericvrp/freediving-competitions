@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { CalculatorHelpDialog } from "@/components/calculator/calculator-help-dialog";
 import MultipleDisciplinesSelector from "@/components/MultipleDisciplinesSelector";
+import { PointsCalculator } from "@/components/calculator/points-calculator";
 
 export function CalculatorTable() {
   const {
@@ -34,6 +35,8 @@ export function CalculatorTable() {
           selectedDisciplines={selectedDisciplines}
           onSelectedDisciplinesChange={setSelectedDisciplines}
         />
+
+        <PointsCalculator />
       </div>
 
       <Table>
