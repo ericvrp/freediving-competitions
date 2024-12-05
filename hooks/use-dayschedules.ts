@@ -11,15 +11,24 @@ export type DaySchedulesState = {
 
 export type DaySchedulesActions = {
   set: (newState: DaySchedulesState) => void;
+  deleteDaySchedule: (id: string) => void;
 };
 
 export const useDaySchedules = create<
   DaySchedulesState & DaySchedulesActions
 >()(
   persist(
-    (set) => ({
+    (set, get) => ({
       daySchedules: [],
       set: (newState: DaySchedulesState) => set(newState),
+      deleteDaySchedule: (id: string) => {
+        const currentSchedules = get().daySchedules;
+        set({
+          daySchedules: currentSchedules.filter(
+            (schedule) => schedule.id !== id
+          ),
+        });
+      },
     }),
     {
       name: "dayschedules",

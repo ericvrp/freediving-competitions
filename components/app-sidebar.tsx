@@ -72,7 +72,7 @@ const data = {
     {
       icon: CalendarClock,
       title: "Competition Day Schedule",
-      url: "/compday",
+      url: "/dayschedule",
     },
 
     {

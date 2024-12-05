@@ -33,7 +33,7 @@ export default function HomePage() {
           </Link>
         </div>
         <div>
-          <Link href="/compday" className="hover:underline">
+          <Link href="/dayschedule" className="hover:underline">
             <div className="flex gap-4">
               <CalendarClock />
               Relax knowing you have planned your competition

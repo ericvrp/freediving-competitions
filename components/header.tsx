@@ -62,7 +62,7 @@ const SITETITLE = "Freediving Competitions Home";
 
 const PAGENAMES: Record<string, string> = {
   subscriptions: "Competition Calendars",
-  compday: "Competition Day Schedule",
+  dayschedule: "Competition Day Schedule",
   calculator: "Points Calculator",
   training: "Training Tools",
   adaptive: "Adaptive Recovery",

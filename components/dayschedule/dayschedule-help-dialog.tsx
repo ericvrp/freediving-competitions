@@ -17,7 +17,7 @@ import {
 import { CircleHelp } from "lucide-react";
 import { useState } from "react";
 
-export function CompetitionDayPlannerHelpDialog() {
+export function DayScheduleHelpDialog() {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
 
   return (
@@ -34,12 +34,12 @@ export function CompetitionDayPlannerHelpDialog() {
             </Button>
           </DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent>Help about Competition Day Planner</TooltipContent>
+        <TooltipContent>Help about Competition Day Schedule</TooltipContent>
       </Tooltip>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Competition Day Planner</DialogTitle>
+          <DialogTitle>Competition Day Schedule</DialogTitle>
           <DialogDescription>
             Help you get everywhere in time for your competition.
           </DialogDescription>
