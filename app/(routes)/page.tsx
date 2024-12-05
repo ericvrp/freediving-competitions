@@ -58,12 +58,9 @@ export default function HomePage() {
         </div>
       </div>
 
-      <Link
-        href="/auth/login"
-        className="text-sm text-muted-foreground hover:underline hover:text-foreground"
-      >
+      <div className="text-sm text-muted-foreground">
         * These pages require an account
-      </Link>
+      </div>
     </>
   );
 }

@@ -124,7 +124,7 @@ export const useCalculatorStore = create<CalculatorState>()(
       },
     }),
     {
-      name: "freedivingcompetitions-calculator",
+      name: "calculator",
       storage: supabaseKeyValueStorage,
     }
   )
