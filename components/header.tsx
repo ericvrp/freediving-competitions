@@ -19,7 +19,7 @@ import {
   // SidebarInset,
   // SidebarProvider,
   SidebarTrigger,
-  useSidebar,
+  // useSidebar,
 } from "@/components/ui/sidebar";
 // import { AppSidebar } from "@/components/app-sidebar";
 import {
@@ -32,8 +32,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { PanelLeft, PanelLeftClose } from "lucide-react";
-import { Button } from "./ui/button";
+// import { PanelLeft, PanelLeftClose } from "lucide-react";
+// import { Button } from "./ui/button";
 // import {
 //   Tooltip,
 //   TooltipContent,
@@ -75,7 +75,7 @@ const PAGENAMES: Record<string, string> = {
 };
 
 export function Header() {
-  const { open, isMobile, toggleSidebar } = useSidebar();
+  // const { open, isMobile, toggleSidebar } = useSidebar();
 
   const pathname = usePathname()
     .split("/")
@@ -122,7 +122,8 @@ export function Header() {
   return (
     <header className="flex h-10 shrink-0 items-center gap-2 --shadow-md fixed w-screen backdrop-blur z-20 border-b -top-0">
       <div className="flex items-center gap-2 px-4">
-        <Button
+        <SidebarTrigger />
+        {/* <Button
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
@@ -130,7 +131,7 @@ export function Header() {
         >
           {(!open || isMobile) && <PanelLeft />}
           {open && !isMobile && <PanelLeftClose />}
-        </Button>
+        </Button> */}
 
         {/* <Separator orientation="vertical" className="mr-1 h-4" /> */}
 
