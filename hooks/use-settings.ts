@@ -8,7 +8,7 @@ import {
   SettingsStateWithActions,
 } from "@/lib/default-settings";
 
-export const useSettingsStore = create<SettingsStateWithActions>()(
+export const useSettings = create<SettingsStateWithActions>()(
   persist(
     (set) => ({
       ...DEFAULT_SETTINGS,

@@ -12,7 +12,7 @@ import { AdaptiveRecoveryTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
-import { useSettingsStore } from "@/hooks/use-settings-store";
+import { useSettings } from "@/hooks/use-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
@@ -33,7 +33,7 @@ export default function AdaptiveTrainingPage() {
   const pathname = usePathname();
 
   const { user, userStateFetched } = useAuth();
-  const settings = useSettingsStore();
+  const settings = useSettings();
   const [time, setTime] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");

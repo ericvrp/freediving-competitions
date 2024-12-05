@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
-import { useCalculatorStore } from "@/hooks/use-calculator-store";
+import { useCalculator } from "@/hooks/use-calculator";
 import { CalculatorRow } from "@/components/calculator/calculator-row";
 import {
   Table,
@@ -23,7 +21,7 @@ export function CalculatorTable() {
     addEntry,
     isFirstRow,
     isLastRow,
-  } = useCalculatorStore();
+  } = useCalculator();
 
   return (
     <div className="space-y-2">

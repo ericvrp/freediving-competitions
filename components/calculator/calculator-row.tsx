@@ -3,8 +3,8 @@
 import {
   Discipline,
   calculatePoints,
-  useCalculatorStore,
-} from "@/hooks/use-calculator-store";
+  useCalculator,
+} from "@/hooks/use-calculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -74,7 +74,7 @@ export function CalculatorRow({
     deleteEntry,
     moveRowUp,
     moveRowDown,
-  } = useCalculatorStore();
+  } = useCalculator();
   const entry = entries.find((e) => e.id === id);
 
   const [staInput, setStaInput] = useState(

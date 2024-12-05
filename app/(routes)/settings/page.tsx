@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useSettingsStore } from "@/hooks/use-settings-store";
+import { useSettings } from "@/hooks/use-settings";
 import { TrainingSettings } from "@/components/training-settings";
 import { TrainingFeedbackSettings } from "@/components/training-feedback-settings";
 import {
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function SettingsPage() {
-  const settings = useSettingsStore();
+  const settings = useSettings();
 
   const handleReset = () => {
     settings.resetToDefaults();

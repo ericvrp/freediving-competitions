@@ -1,6 +1,6 @@
 "use client";
 
-import { useSettingsStore } from "@/hooks/use-settings-store";
+import { useSettings } from "@/hooks/use-settings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 
 export function TrainingSettings() {
-  const settings = useSettingsStore();
+  const settings = useSettings();
 
   return (
     <Card>

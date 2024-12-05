@@ -45,7 +45,7 @@ interface CalculatorState {
 }
 
 //
-export const useCalculatorStore = create<CalculatorState>()(
+export const useCalculator = create<CalculatorState>()(
   persist(
     (set, get) => ({
       entries: [],

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSettingsStore } from "@/hooks/use-settings-store";
+import { useSettings } from "@/hooks/use-settings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ import { trainingFeedback } from "@/lib/training-feedback";
 export function TrainingFeedbackSettings() {
   const [isHapticSupported, setIsHapticSupported] = useState(true);
 
-  const settings = useSettingsStore();
+  const settings = useSettings();
   // console.dir(JSON.stringify(settings.trainingFeedback, null, 2));
 
   useEffect(() => {
