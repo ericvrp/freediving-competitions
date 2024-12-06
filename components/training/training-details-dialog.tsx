@@ -38,6 +38,8 @@ import {
   ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
+import { Switch } from "@/components/ui/switch";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 type TrainingWithMeta = Training & {
   id: string;
@@ -62,6 +64,11 @@ export function TrainingDetailsDialog({
   const [editedTraining, setEditedTraining] = useState<
     TrainingWithMeta | undefined
   >(initial);
+
+  const {
+    showBreathingPhaseInTrainingDetails,
+    setShowBreathingPhaseInTrainingDetails,
+  } = useLocalStorage();
 
   useEffect(() => {
     setEditedTraining(initial);
@@ -129,7 +136,16 @@ export function TrainingDetailsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Training Details</DialogTitle>
+          <DialogTitle className="flex justify-between">
+            <span>Training Details</span>
+            <span className="space-x-2 pr-6">
+              <span>Show breathing phase</span>
+              <Switch
+                checked={showBreathingPhaseInTrainingDetails}
+                onCheckedChange={setShowBreathingPhaseInTrainingDetails}
+              />
+            </span>
+          </DialogTitle>
         </DialogHeader>
 
         <ChartContainer config={chartConfig}>
@@ -229,7 +245,7 @@ export function TrainingDetailsDialog({
           id="comments"
           value={editedTraining.comments}
           onChange={(e) => updateTrainingComments(e.target.value)}
-          rows={4}
+          // rows={2}
         />
 
         <DialogFooter>
