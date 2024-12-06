@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TrainingDetailsDialog } from "@/components/training-details-dialog";
+import { TrainingDetailsDialog } from "@/components/training/training-details-dialog";
 import { TrainingHelpDialog } from "@/components/training-help-dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -34,6 +34,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePathname, useRouter } from "next/navigation";
+import { TrainingGraph } from "@/components/training/training-graph";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -174,7 +175,7 @@ export default function TrainingPage() {
     (t) => t.type === selectedType
   );
 
-  //
+  // XXX use Tailwind/CSS for this
   const truncate = (
     text: string,
     maxCharacters: number = 12,
@@ -208,7 +209,6 @@ export default function TrainingPage() {
           </TooltipTrigger>
           <TooltipContent>Help about training types</TooltipContent>
         </Tooltip>
-
         <Select
           value={selectedType}
           onValueChange={(value: TrainingType) => setSelectedType(value)}
@@ -228,11 +228,9 @@ export default function TrainingPage() {
             ))}
           </SelectContent>
         </Select>
-
         <Button disabled={!selectedType} className="w-fit">
           <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
         </Button>
-
         <div className="relative flex-grow min-w-[200px]">
           <Search
             className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -245,6 +243,8 @@ export default function TrainingPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
+
+        <TrainingGraph trainings={filteredData} />
       </div>
 
       <Table>
