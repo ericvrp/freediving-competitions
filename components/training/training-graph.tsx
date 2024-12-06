@@ -1,32 +1,187 @@
+"use client";
+
 import { useState } from "react";
 import { ChartLine } from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 
 import {
-  Tooltip,
+  Tooltip as UITooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { Training } from "@/types/Training";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Training, AdaptiveRecoveryTraining } from "@/types/Training";
+import { computeTrainingStats } from "@/lib/training-stats";
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import { formatTime } from "@/components/Timer";
 
 export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
   const [isTrainingGraphDialogOpen, setIsTrainingGraphDialogOpen] =
     useState(false);
 
-  //   console.log(trainings);
+  // Process training data for the graph
+  const graphData = trainings
+    .map((training, index) => {
+      const stats = computeTrainingStats(training);
+
+      // Extract timestamp from the first breathhold
+      let timestamp = 0;
+      let date = `Training ${index + 1}`;
+      try {
+        const parsedData: AdaptiveRecoveryTraining = JSON.parse(training.data);
+        if (parsedData.breathholdInfo && parsedData.breathholdInfo.length > 0) {
+          const firstBreathhold = parsedData.breathholdInfo[0];
+          timestamp = new Date(firstBreathhold.timestamp).getTime();
+          date = new Date(firstBreathhold.timestamp).toLocaleDateString();
+        }
+      } catch (e) {
+        console.error("Error parsing training data timestamp", e);
+      }
+
+      return stats
+        ? {
+            timestamp,
+            date,
+            avgTime: stats.avgTime,
+            numBreathholds: stats.numBreathholds,
+            minTime: stats.minTime,
+            maxTime: stats.maxTime,
+            formattedMinTime: formatTime(stats.minTime),
+            formattedAvgTime: formatTime(stats.avgTime),
+            formattedMaxTime: formatTime(stats.maxTime),
+          }
+        : null;
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null) // Type-safe filter
+    .sort((a, b) => a.timestamp - b.timestamp); // Sort by timestamp
+
+  // Chart configuration
+  const chartConfig = {
+    numBreathholds: {
+      label: "Number of Breathholds",
+      color: "#ff7300",
+    },
+    minTime: {
+      label: "Minimum Breathhold Time",
+      color: "#413ea0",
+    },
+    avgTime: {
+      label: "Average Breathhold Duration",
+      color: "#8884d8",
+    },
+    maxTime: {
+      label: "Maximum Breathhold Time",
+      color: "#ff0000",
+    },
+  };
 
   return (
-    <Tooltip>
-      <TooltipTrigger>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setIsTrainingGraphDialogOpen(true)}
-        >
-          <ChartLine />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Show a graph of the selected trainings</TooltipContent>
-    </Tooltip>
+    <>
+      <UITooltip>
+        <TooltipTrigger>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setIsTrainingGraphDialogOpen(true)}
+          >
+            <ChartLine />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Show a graph of the selected trainings</TooltipContent>
+      </UITooltip>
+
+      <Dialog
+        open={isTrainingGraphDialogOpen}
+        onOpenChange={setIsTrainingGraphDialogOpen}
+      >
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Training Stats Graph</DialogTitle>
+          </DialogHeader>
+
+          {graphData.length > 0 ? (
+            <ChartContainer config={chartConfig}>
+              <ResponsiveContainer width="100%" height={500}>
+                <LineChart data={graphData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="date" />
+                  <YAxis
+                    tickFormatter={(value) => formatTime(value)}
+                    label={{
+                      value: "Duration",
+                      angle: -90,
+                      position: "insideLeft",
+                    }}
+                  />
+                  <Tooltip
+                    content={
+                      <ChartTooltipContent
+                        formatter={(value, name, payload) => {
+                          const dataPoint = payload?.payload;
+                          if (name === "Minimum Breathhold Time")
+                            return `${dataPoint?.formattedMinTime} (Shortest breathhold)`;
+                          if (name === "Average Breathhold Duration")
+                            return `${dataPoint?.formattedAvgTime} (Average breathhold)`;
+                          if (name === "Maximum Breathhold Time")
+                            return `${dataPoint?.formattedMaxTime} (Longest breathhold)`;
+                          if (name === "Number of Breathholds")
+                            return `${value} (Total breathholds in session)`;
+                          return value;
+                        }}
+                      />
+                    }
+                  />
+                  <Legend />
+                  <Line
+                    type="monotone"
+                    dataKey="numBreathholds"
+                    stroke={chartConfig.numBreathholds.color}
+                    name="Number of Breathholds"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="minTime"
+                    stroke={chartConfig.minTime.color}
+                    name="Minimum Breathhold Time"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="avgTime"
+                    stroke={chartConfig.avgTime.color}
+                    activeDot={{ r: 8 }}
+                    name="Average Breathhold Duration"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="maxTime"
+                    stroke={chartConfig.maxTime.color}
+                    name="Maximum Breathhold Time"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          ) : (
+            <div className="text-center text-muted-foreground">
+              No training data available to graph
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
