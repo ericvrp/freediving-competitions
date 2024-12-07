@@ -12,6 +12,8 @@ export interface SettingsState {
   autoPilotDuringTraining: boolean;
 
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
+
+  experimental: Record<string, boolean>;
 }
 
 export interface SettingsStateWithActions extends SettingsState {
@@ -52,4 +54,6 @@ export const DEFAULT_SETTINGS: SettingsState = {
       audio: "/audio/breathhold-doubletap.mp3",
     },
   },
+
+  experimental: {},
 };

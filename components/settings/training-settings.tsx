@@ -1,0 +1,112 @@
+"use client";
+
+import { useSettings } from "@/hooks/use-settings";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
+
+export function TrainingSettings() {
+  const settings = useSettings();
+
+  return (
+    <Accordion type="single" collapsible>
+      <AccordionItem value="training-settings">
+        <AccordionTrigger>Training</AccordionTrigger>
+        <AccordionContent>
+          <div className="grid grid-cols-1 gap-2 px-8">
+            <div className="flex items-center justify-between">
+              <Label>Minimum Breathhold Duration (Before Storing)</Label>
+              <Input
+                type="number"
+                min="0"
+                className="w-16"
+                value={settings.minimumBreathholdDurationInSecondsBeforeStoring}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    minimumBreathholdDurationInSecondsBeforeStoring: Number(
+                      e.target.value
+                    ),
+                  });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Minimum Total Breathhold Duration (Before Saving)</Label>
+              <Input
+                type="number"
+                min="0"
+                className="w-16"
+                value={
+                  settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
+                }
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    minimumTotalBreathholdDurationInSecondsBeforeSaving: Number(
+                      e.target.value
+                    ),
+                  });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Adaptive Recovery Factor</Label>
+              <div className="flex items-center space-x-2">
+                <Slider
+                  min={0.1}
+                  max={10}
+                  step={0.1}
+                  className="w-32"
+                  value={[settings.adaptiveRecoveryFactor]}
+                  onValueChange={(value) => {
+                    settings.set({
+                      ...settings,
+                      adaptiveRecoveryFactor: value[0],
+                    });
+                  }}
+                />
+                <Input
+                  type="number"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  className="w-16"
+                  value={settings.adaptiveRecoveryFactor.toFixed(1)}
+                  onChange={(e) => {
+                    settings.set({
+                      ...settings,
+                      adaptiveRecoveryFactor: parseFloat(e.target.value),
+                    });
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Autopilot</Label>
+              <Switch
+                checked={settings.autoPilotDuringTraining}
+                onCheckedChange={(checked) => {
+                  settings.set({
+                    ...settings,
+                    autoPilotDuringTraining: checked,
+                  });
+                }}
+              />
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}

@@ -102,7 +102,9 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
             <ChartLine />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Show a graph of the selected trainings</TooltipContent>
+        <TooltipContent>
+          Show a progress graph of the selected trainings
+        </TooltipContent>
       </UITooltip>
 
       <Dialog
@@ -111,7 +113,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
       >
         <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Training Stats Graph</DialogTitle>
+            <DialogTitle>Training Progress</DialogTitle>
           </DialogHeader>
 
           {graphData.length > 0 ? (
@@ -134,7 +136,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                         formatter={(value, name, payload) => {
                           const dataPoint = payload?.payload;
                           if (name === "Minimum Breathhold Time")
-                            return `${dataPoint?.formattedMinTime} (Shortest breathhold)`;
+                            return `${dataPoint?.formattedMinTime} (Minimum breathhold)`;
                           if (name === "Average Breathhold Duration")
                             return `${dataPoint?.formattedAvgTime} (Average breathhold)`;
                           if (name === "Maximum Breathhold Time")
@@ -150,12 +152,16 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                   <Line
                     type="monotone"
                     dataKey="numBreathholds"
+                    // activeDot={{ r: 8 }}
+                    dot={false}
                     stroke={chartConfig.numBreathholds.color}
                     name="Number of Breathholds"
                   />
                   <Line
                     type="monotone"
                     dataKey="minTime"
+                    // activeDot={{ r: 8 }}
+                    dot={false}
                     stroke={chartConfig.minTime.color}
                     name="Minimum Breathhold Time"
                   />
@@ -163,13 +169,16 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                     type="monotone"
                     dataKey="avgTime"
                     stroke={chartConfig.avgTime.color}
-                    activeDot={{ r: 8 }}
+                    // activeDot={{ r: 8 }}
+                    dot={false}
                     name="Average Breathhold Duration"
                   />
                   <Line
                     type="monotone"
                     dataKey="maxTime"
                     stroke={chartConfig.maxTime.color}
+                    // activeDot={{ r: 8 }}
+                    dot={false}
                     name="Maximum Breathhold Time"
                   />
                 </LineChart>

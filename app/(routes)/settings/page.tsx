@@ -3,8 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useSettings } from "@/hooks/use-settings";
-import { TrainingSettings } from "@/components/training-settings";
-import { TrainingFeedbackSettings } from "@/components/training-feedback-settings";
+import { TrainingSettings } from "@/components/settings/training-settings";
+import { TrainingFeedbackSettings } from "@/components/settings/training-feedback-settings";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { ExperimentalSettings } from "@/components/settings/experimental-settings";
 
 export default function SettingsPage() {
   const settings = useSettings();
@@ -55,8 +56,8 @@ export default function SettingsPage() {
         </div>
 
         <TrainingSettings />
-
         <TrainingFeedbackSettings />
+        <ExperimentalSettings />
       </div>
     </>
   );
