@@ -166,6 +166,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (user) {
       setIsSignOutDialogOpen(true);
     } else {
+      setOpenMobile(false);
       router.push("/auth/login");
     }
   };

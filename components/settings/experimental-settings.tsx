@@ -21,6 +21,18 @@ export function ExperimentalSettings() {
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 px-8">
             <div className="flex items-center justify-between">
+              <Label>General UI Improvements</Label>
+              <Switch
+                checked={settings.experimental["ui-improvements"]}
+                onCheckedChange={(checked) => {
+                  const newSettings = { ...settings };
+                  newSettings.experimental["ui-improvements"] = checked;
+                  settings.set(newSettings);
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
               <Label>AI Coach</Label>
               <Switch
                 checked={settings.experimental["ai-coach"]}

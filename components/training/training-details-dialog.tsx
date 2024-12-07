@@ -40,6 +40,7 @@ import {
 } from "recharts";
 import { Switch } from "@/components/ui/switch";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useSettings } from "@/hooks/use-settings";
 
 type TrainingWithMeta = Training & {
   id: string;
@@ -61,6 +62,8 @@ export function TrainingDetailsDialog({
   onSave,
   onDelete,
 }: TrainingDetailsDialogProps) {
+  const { experimental } = useSettings();
+
   const [editedTraining, setEditedTraining] = useState<
     TrainingWithMeta | undefined
   >(initial);
@@ -138,13 +141,16 @@ export function TrainingDetailsDialog({
         <DialogHeader>
           <DialogTitle className="flex justify-between">
             <span>Training Details</span>
-            <span className="space-x-2 pr-6">
-              <span>Show breathing phase</span>
-              <Switch
-                checked={showBreathingPhaseInTrainingDetails}
-                onCheckedChange={setShowBreathingPhaseInTrainingDetails}
-              />
-            </span>
+
+            {experimental?.["ui-improvements"] && (
+              <span className="space-x-2 pr-6">
+                <span>Show breathing phase</span>
+                <Switch
+                  checked={showBreathingPhaseInTrainingDetails}
+                  onCheckedChange={setShowBreathingPhaseInTrainingDetails}
+                />
+              </span>
+            )}
           </DialogTitle>
         </DialogHeader>
 
