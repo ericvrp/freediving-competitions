@@ -9,15 +9,40 @@ import {
 } from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { SelectGeneric } from "../select-generic";
+import {
+  AIProvider,
+  AIProviderSchema,
+  AIProviderSelectables,
+} from "@/types/Coach";
+import { Input } from "../ui/input";
 
 export function ExperimentalSettings() {
   const settings = useSettings();
   // console.log(settings?.experimental);
 
+  const LinkToCreateApiKey = () => {
+    const link = {
+      OpenAI: "https://platform.openai.com/api-keys",
+      OpenRouter: "https://openrouter.ai/settings/keys",
+    }[settings.coach.provider];
+
+    return (
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:text-foreground hover:underline"
+      >
+        * {link}
+      </a>
+    );
+  };
+
   return (
     <Accordion type="single" collapsible>
       <AccordionItem value="experimental-settings">
-        <AccordionTrigger>Experimental</AccordionTrigger>
+        <AccordionTrigger>Experimental Features</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 px-8">
             <div className="flex items-center justify-between">
@@ -43,6 +68,67 @@ export function ExperimentalSettings() {
                 }}
               />
             </div>
+
+            {settings.experimental["ai-coach"] && (
+              <div className="px-8">
+                <div className="flex items-center justify-between">
+                  <Label>AI Provider</Label>
+                  <SelectGeneric
+                    placeholder="Select AI Provider..."
+                    defaultValue={settings.coach.provider}
+                    selectables={AIProviderSelectables}
+                    onSelect={({ id }) => {
+                      const newSettings = { ...settings };
+                      newSettings.coach.provider = id as AIProvider;
+                      settings.set(newSettings);
+                    }}
+                  />
+                </div>
+
+                {/* <div className="flex items-center justify-between">
+                  <Label>Base URL</Label>
+                  <Input
+                    placeholder="Base URL..."
+                    value={settings.coach.baseUrl}
+                    onChange={(e) => {
+                      const newSettings = { ...settings };
+                      newSettings.coach.baseUrl = e.target.value;
+                      settings.set(newSettings);
+                    }}
+                  />
+                </div> */}
+
+                <div className="flex items-center justify-between">
+                  <Label className="w-32">AI Model</Label>
+                  <Input
+                    placeholder="AI Model..."
+                    value={settings.coach.model}
+                    onChange={(e) => {
+                      const newSettings = { ...settings };
+                      newSettings.coach.model = e.target.value;
+                      settings.set(newSettings);
+                    }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <Label className="w-32">API Key</Label>
+                  <Input
+                    placeholder="API Key..."
+                    value={settings.coach.apiKey}
+                    onChange={(e) => {
+                      const newSettings = { ...settings };
+                      newSettings.coach.apiKey = e.target.value;
+                      settings.set(newSettings);
+                    }}
+                  />
+                </div>
+
+                <div className="text-sm text-muted-foreground px-8">
+                  {LinkToCreateApiKey()}
+                </div>
+              </div>
+            )}
           </div>
         </AccordionContent>
       </AccordionItem>

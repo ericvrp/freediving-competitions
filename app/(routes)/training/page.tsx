@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/tooltip";
 import { usePathname, useRouter } from "next/navigation";
 import { TrainingGraph } from "@/components/training/training-graph";
+import { TrainingCoach } from "@/components/training/training-coach";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -245,6 +246,7 @@ export default function TrainingPage() {
         </div>
 
         <TrainingGraph trainings={filteredData} />
+        <TrainingCoach trainings={filteredData} />
       </div>
 
       <Table>

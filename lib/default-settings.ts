@@ -1,3 +1,4 @@
+import { AICoachSettings } from "@/types/Coach";
 import { TrainingFeedback, TrainingFeedbackEvent } from "@/types/Training";
 
 export interface SettingsState {
@@ -14,6 +15,7 @@ export interface SettingsState {
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 
   experimental: Record<string, boolean>;
+  coach: AICoachSettings; // experimental["ai-coach"]
 }
 
 export interface SettingsStateWithActions extends SettingsState {
@@ -56,4 +58,10 @@ export const DEFAULT_SETTINGS: SettingsState = {
   },
 
   experimental: {},
+  coach: {
+    provider: "OpenRouter",
+    baseUrl: "https://openrouter.ai/api/v1",
+    model: "anthropic/claude-3.5-haiku",
+    apiKey: "",
+  },
 };
