@@ -19,7 +19,10 @@ import {
 import { Training } from "@/types/Training";
 import { useSettings } from "@/hooks/use-settings";
 import { SelectGeneric } from "../select-generic";
+import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
+import { toast } from "sonner";
 
+//
 export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
   const { experimental, coach } = useSettings();
   const [userQuestion, setUserQuestion] = useState("");
@@ -29,27 +32,26 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
 
   useEffect(() => {
     const getCoachText = async () => {
-      const openai = new OpenAI({
-        dangerouslyAllowBrowser: true, // WARNING!
-        baseURL: coach.baseUrl,
-        apiKey: coach.apiKey,
-        // defaultHeaders: {
-        //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
-        //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
-        // }
-      });
+      try {
+        const openai = new OpenAI({
+          dangerouslyAllowBrowser: true, // WARNING!
+          baseURL: coach.baseUrl,
+          apiKey: coach.apiKey,
+          // defaultHeaders: {
+          //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
+          //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
+          // }
+        });
 
-      const response = await openai.chat.completions.create({
-        model: coach.model,
-        messages: [
+        const messages: ChatCompletionMessageParam[] = [
           {
             role: "system",
             content:
-              "You are a helpful, prositive and critical AI Coach helping the user with improving his freediving capabilties.",
+              "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving capabilities. You keep your replies short and to the point",
           },
           {
             role: "user",
-            content: `This a a selection of my recent freediving training sessions: ${JSON.stringify(
+            content: `This is a selection of my recent freediving training sessions:\n${JSON.stringify(
               trainings,
               null,
               2
@@ -59,25 +61,28 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             role: "user",
             content: userQuestion,
           },
-        ],
-        stream: true,
-      });
+        ];
+        // console.log(messages);
 
-      let coachTextLocal = coachText;
-      for await (const part of response) {
-        if (
-          part.choices &&
-          part.choices[0].delta &&
-          part.choices[0].delta.content
-        ) {
-          coachTextLocal += part.choices[0].delta.content;
-          setCoachText(coachTextLocal);
+        const response = await openai.chat.completions.create({
+          model: coach.model,
+          messages,
+          stream: true,
+        });
+
+        let coachTextLocal = "";
+        for await (const part of response) {
+          if (
+            part.choices &&
+            part.choices[0].delta &&
+            part.choices[0].delta.content
+          ) {
+            coachTextLocal += part.choices[0].delta.content;
+            setCoachText(coachTextLocal);
+          }
         }
-
-        // setCoachText(
-        //   completion.choices[0].message.content || "Your AI Coach is speechless"
-        // );
-        // console.log(completion.choices[0].message);
+      } catch (error) {
+        toast.error((error as Error).message);
       }
     };
 
@@ -88,12 +93,12 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
       }
       return; // wait for it...
     }
+
     getCoachText(); // ask the coach every time we open the dialog
   }, [
     isTrainingCoachDialogOpen,
     trainings,
     userQuestion,
-    coachText,
     coach.apiKey,
     coach.baseUrl,
     coach.model,
@@ -136,16 +141,24 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             defaultValue={userQuestion}
             selectables={[
               {
+                id: "Please give me some positive feedback",
+                name: "Please give me some positive feedback",
+              },
+              {
+                id: "Critical feedback please",
+                name: "Critical feedback please",
+              },
+              {
+                id: "I need a peptalk",
+                name: "I need a peptalk",
+              },
+              {
+                id: "A one-liner mantra for my next training please",
+                name: "A one-liner mantra for my next training please",
+              },
+              {
                 id: "What is the meaning of life?",
                 name: "What is the meaning of life?",
-              },
-              {
-                id: "Please give me positive feedback",
-                name: "Please give me positive feedback",
-              },
-              {
-                id: "Please give me a peptalk",
-                name: "Please give me a peptalk",
               },
             ]}
             onSelect={(selected) => {
