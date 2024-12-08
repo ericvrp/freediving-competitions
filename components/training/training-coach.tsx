@@ -19,7 +19,6 @@ import {
 import { Training } from "@/types/Training";
 import { useSettings } from "@/hooks/use-settings";
 import { SelectGeneric } from "../select-generic";
-import { setQuarter } from "date-fns";
 
 export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
   const { experimental, coach } = useSettings();
@@ -40,20 +39,46 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         // }
       });
 
-      const completion = await openai.chat.completions.create({
+      const response = await openai.chat.completions.create({
         model: coach.model,
         messages: [
+          {
+            role: "system",
+            content:
+              "You are a helpful, prositive and critical AI Coach helping the user with improving his freediving capabilties.",
+          },
+          {
+            role: "user",
+            content: `This a a selection of my recent freediving training sessions: ${JSON.stringify(
+              trainings,
+              null,
+              2
+            )}`,
+          },
           {
             role: "user",
             content: userQuestion,
           },
         ],
+        stream: true,
       });
 
-      setCoachText(
-        completion.choices[0].message.content || "Your AI Coach is speechless"
-      );
-      // console.log(completion.choices[0].message);
+      let coachTextLocal = coachText;
+      for await (const part of response) {
+        if (
+          part.choices &&
+          part.choices[0].delta &&
+          part.choices[0].delta.content
+        ) {
+          coachTextLocal += part.choices[0].delta.content;
+          setCoachText(coachTextLocal);
+        }
+
+        // setCoachText(
+        //   completion.choices[0].message.content || "Your AI Coach is speechless"
+        // );
+        // console.log(completion.choices[0].message);
+      }
     };
 
     if (!isTrainingCoachDialogOpen || !userQuestion) {
@@ -66,7 +91,9 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
     getCoachText(); // ask the coach every time we open the dialog
   }, [
     isTrainingCoachDialogOpen,
+    trainings,
     userQuestion,
+    coachText,
     coach.apiKey,
     coach.baseUrl,
     coach.model,
@@ -127,7 +154,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             }}
           />
 
-          <div>{coachText || <Ellipsis />}</div>
+          <div>{coachText ? coachText : userQuestion && <Ellipsis />}</div>
         </DialogContent>
       </Dialog>
     </>
