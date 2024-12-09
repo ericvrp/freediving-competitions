@@ -10,17 +10,21 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { SelectGeneric } from "../select-generic";
-import {
-  AIProvider,
-  AIProviderSchema,
-  AIProviderSelectables,
-} from "@/types/Coach";
+import { AIProvider, AIProviderSelectables } from "@/types/Coach";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 export function ExperimentalSettings() {
   const settings = useSettings();
   // console.log(settings?.experimental);
+
+  useEffect(() => {
+    if (settings?.coach && settings?.coach?.provider) return;
+    toast.warning("Had to reset settings to defaults");
+    settings.resetToDefaults();
+  }, [settings]);
 
   const LinkToCreateApiKey = () => {
     const link = {
@@ -135,13 +139,13 @@ export function ExperimentalSettings() {
                   <Input
                     placeholder="Base URL..."
                     value={
-                      settings.coach.providerSettings[settings.coach.provider]
+                      settings.coach?.providerSettings[settings.coach.provider]
                         ?.baseUrl
                     }
                     onChange={(e) => {
                       const newSettings = { ...settings };
                       const providerSettings =
-                        newSettings.coach.providerSettings[
+                        newSettings.coach?.providerSettings[
                           newSettings.coach.provider
                         ];
                       if (!providerSettings) return;
@@ -157,13 +161,13 @@ export function ExperimentalSettings() {
                   <Input
                     placeholder="AI Model..."
                     value={
-                      settings.coach.providerSettings[settings.coach.provider]
+                      settings.coach?.providerSettings[settings.coach.provider]
                         ?.model
                     }
                     onChange={(e) => {
                       const newSettings = { ...settings };
                       const providerSettings =
-                        newSettings.coach.providerSettings[
+                        newSettings.coach?.providerSettings[
                           newSettings.coach.provider
                         ];
                       if (!providerSettings) return;
@@ -179,13 +183,13 @@ export function ExperimentalSettings() {
                   <Input
                     placeholder="API Key..."
                     value={
-                      settings.coach.providerSettings[settings.coach.provider]
+                      settings.coach?.providerSettings[settings.coach.provider]
                         ?.apiKey
                     }
                     onChange={(e) => {
                       const newSettings = { ...settings };
                       const providerSettings =
-                        newSettings.coach.providerSettings[
+                        newSettings.coach?.providerSettings[
                           newSettings.coach.provider
                         ];
                       if (!providerSettings) return;
