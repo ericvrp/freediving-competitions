@@ -144,9 +144,8 @@ export function ExperimentalSettings() {
                   <Input
                     placeholder="Base URL..."
                     value={
-                      settings.coach?.providerSettings?.[
-                        settings.coach.provider
-                      ]?.baseUrl
+                      settings.coach?.providerSettings[settings.coach.provider]
+                        ?.baseUrl
                     }
                     onChange={(e) => {
                       const newSettings = { ...settings };
@@ -162,7 +161,7 @@ export function ExperimentalSettings() {
                   />
                 </div>
 
-                {/* <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between">
                   <Label className="w-32">AI Model</Label>
                   <Input
                     placeholder="AI Model..."
@@ -182,9 +181,9 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div> */}
+                </div>
 
-                {/* <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between">
                   <Label className="w-32">API Key</Label>
                   <Input
                     placeholder="API Key..."
@@ -204,7 +203,7 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div> */}
+                </div>
 
                 <div className="text-sm text-muted-foreground pl-4">
                   {LinkToCreateApiKey()}
