@@ -120,7 +120,7 @@ export function ExperimentalSettings() {
                   />
                 </div>
 
-                {/* <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between">
                   <Label>AI Provider</Label>
                   <SelectGeneric
                     placeholder="Select AI Provider..."
@@ -132,7 +132,7 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div> */}
+                </div>
 
                 {/* <div className="flex items-center justify-between">
                   <Label className="w-32">Base URL</Label>
