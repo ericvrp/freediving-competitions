@@ -78,7 +78,7 @@ export function ExperimentalSettings() {
               />
             </div>
 
-            {false && settings.experimental["ai-coach"] && (
+            {settings.experimental["ai-coach"] && (
               <div className="pl-4">
                 <div className="flex items-center justify-between">
                   <Label className="w-32">My Name</Label>
@@ -120,7 +120,7 @@ export function ExperimentalSettings() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                   <Label>AI Provider</Label>
                   <SelectGeneric
                     placeholder="Select AI Provider..."
@@ -132,9 +132,9 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div>
+                </div> */}
 
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                   <Label className="w-32">Base URL</Label>
                   <Input
                     placeholder="Base URL..."
@@ -154,9 +154,9 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div>
+                </div> */}
 
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                   <Label className="w-32">AI Model</Label>
                   <Input
                     placeholder="AI Model..."
@@ -176,9 +176,9 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div>
+                </div> */}
 
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                   <Label className="w-32">API Key</Label>
                   <Input
                     placeholder="API Key..."
@@ -198,7 +198,7 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div>
+                </div> */}
 
                 <div className="text-sm text-muted-foreground pl-4">
                   {LinkToCreateApiKey()}
