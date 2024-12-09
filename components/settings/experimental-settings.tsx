@@ -21,7 +21,12 @@ export function ExperimentalSettings() {
   // console.log(settings?.experimental);
 
   useEffect(() => {
-    if (settings?.coach && settings?.coach?.provider) return;
+    if (
+      settings?.coach &&
+      settings?.coach?.provider &&
+      settings?.coach?.providerSettings
+    )
+      return;
     toast.warning("Had to reset settings to defaults");
     settings.resetToDefaults();
   }, [settings]);
@@ -139,8 +144,9 @@ export function ExperimentalSettings() {
                   <Input
                     placeholder="Base URL..."
                     value={
-                      settings.coach?.providerSettings[settings.coach.provider]
-                        ?.baseUrl
+                      settings.coach?.providerSettings?.[
+                        settings.coach.provider
+                      ]?.baseUrl
                     }
                     onChange={(e) => {
                       const newSettings = { ...settings };
