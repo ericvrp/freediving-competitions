@@ -78,7 +78,7 @@ export function ExperimentalSettings() {
               />
             </div>
 
-            {settings.experimental["ai-coach"] && (
+            {false && settings.experimental["ai-coach"] && (
               <div className="pl-4">
                 <div className="flex items-center justify-between">
                   <Label className="w-32">My Name</Label>
