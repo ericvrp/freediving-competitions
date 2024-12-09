@@ -33,7 +33,7 @@ const RELATED = [
 
 export default function RelatedSitesPage() {
   return (
-    <ul className="space-y-8">
+    <ul className="space-y-4">
       {RELATED.map((related) => (
         <>
           <div className="text-bold text-2xl">{related.category}</div>

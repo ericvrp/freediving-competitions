@@ -142,7 +142,7 @@ export function TrainingDetailsDialog({
           <DialogTitle className="flex justify-between">
             <span>Training Details</span>
 
-            {experimental?.["ui-improvements"] && (
+            {false && experimental?.["ui-improvements"] && (
               <span className="space-x-2 pr-6">
                 <span>Show breathing phase</span>
                 <Switch

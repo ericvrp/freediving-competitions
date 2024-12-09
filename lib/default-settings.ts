@@ -59,9 +59,35 @@ export const DEFAULT_SETTINGS: SettingsState = {
 
   experimental: {},
   coach: {
+    myName: "Freediver",
+    coachName: "Jacques",
+    backstory:
+      "\
+Couch   = dry static\n\
+Drywalk =  mostly anaerobic exercise consisting of walking outside while holding your breath\n\
+\n\
+RV      = Residual Volume (empty lungs)\n\
+FRC     = Functional Residual Capacity (half full lungs)\n\
+TLC     = Total Lung Capacity (full lungs)\n\
+Packing = TLC plus a number of extra inhales to overpressurize the lungs (useful for extra O2 and lung-stretching).\
+",
     provider: "OpenRouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    model: "anthropic/claude-3.5-haiku",
-    apiKey: "",
+    providerSettings: {
+      OpenRouter: {
+        baseUrl: "https://openrouter.ai/api/v1",
+        model: "anthropic/claude-3.5-haiku", // anthropic/claude-3.5-sonnet
+        apiKey: "",
+      },
+      OpenAI: {
+        baseUrl: "",
+        model: "gpt-4o-mini", // gpt-4o / o1-mini / o1-preview
+        apiKey: "",
+      },
+      // Anthropic: {
+      //   baseUrl: "https://api.anthropic.com",
+      //   model: "claude-3-5-haiku-latest", // claude-3-5-sonnet-latest
+      //   apiKey: "",
+      // },
+    },
   },
 };

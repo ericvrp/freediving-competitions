@@ -13,14 +13,34 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Training } from "@/types/Training";
 import { useSettings } from "@/hooks/use-settings";
-import { SelectGeneric } from "../select-generic";
+import { Selectable, SelectGeneric } from "../select-generic";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { toast } from "sonner";
+import { Textarea } from "../ui/textarea";
+import { Input } from "../ui/input";
+
+//
+const SYSTEM_PROMPT =
+  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise!";
+
+const CUSTOM_QUESTION = "Something else...";
+
+const STANDARD_QUESTIONS = [
+  "Hi coach - I'm ready for another session!",
+  "Please give me some positive feedback",
+  "Critical feedback please",
+  "I need a peptalk",
+  "A one-liner mantra for my next training please",
+  "What is my ideal number of warmups?",
+  "Why the hell am I doing this?",
+  "What is the meaning of life?",
+];
 
 //
 export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
@@ -29,14 +49,24 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
   const [coachText, setCoachText] = useState("");
   const [isTrainingCoachDialogOpen, setIsTrainingCoachDialogOpen] =
     useState(false);
+  const [isCoachTalking, setIsCoachTalking] = useState(false);
+  const [customUserQuestion, setCustomUserQuestion] = useState("");
 
   useEffect(() => {
     const getCoachText = async () => {
+      setIsCoachTalking(true);
+
       try {
+        const providerSettings = coach.providerSettings[coach.provider] || {
+          baseUrl: "",
+          model: "",
+          apiKey: "",
+        };
+
         const openai = new OpenAI({
           dangerouslyAllowBrowser: true, // WARNING!
-          baseURL: coach.baseUrl,
-          apiKey: coach.apiKey,
+          baseURL: providerSettings.baseUrl,
+          apiKey: providerSettings.apiKey,
           // defaultHeaders: {
           //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
           //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
@@ -46,8 +76,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         const messages: ChatCompletionMessageParam[] = [
           {
             role: "system",
-            content:
-              "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving capabilities. You keep your replies short and to the point",
+            content: `${SYSTEM_PROMPT}. My name is "${coach.myName}" and you are "${coach.coachName}". This is my backstore: "${coach.backstory}"`,
           },
           {
             role: "user",
@@ -65,7 +94,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         // console.log(messages);
 
         const response = await openai.chat.completions.create({
-          model: coach.model,
+          model: providerSettings.model,
           messages,
           stream: true,
         });
@@ -84,6 +113,8 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
       } catch (error) {
         toast.error((error as Error).message);
       }
+
+      setIsCoachTalking(false);
     };
 
     if (!isTrainingCoachDialogOpen || !userQuestion) {
@@ -91,18 +122,12 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         setUserQuestion("");
         setCoachText("");
       }
+
       return; // wait for it...
     }
 
     getCoachText(); // ask the coach every time we open the dialog
-  }, [
-    isTrainingCoachDialogOpen,
-    trainings,
-    userQuestion,
-    coach.apiKey,
-    coach.baseUrl,
-    coach.model,
-  ]);
+  }, [isTrainingCoachDialogOpen, trainings, userQuestion, coach]);
 
   if (!experimental["ai-coach"]) return null;
 
@@ -120,54 +145,67 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             <CoachIcon />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Talk with your AI Coach</TooltipContent>
+        <TooltipContent>
+          Talk with your AI Coach {coach.coachName}
+        </TooltipContent>
       </Tooltip>
 
       <Dialog
         open={isTrainingCoachDialogOpen}
         onOpenChange={setIsTrainingCoachDialogOpen}
       >
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-4xl max-h-full overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Training Coach</DialogTitle>
+            <DialogTitle>
+              AI Coach {coach.coachName} at your service
+            </DialogTitle>
           </DialogHeader>
 
-          {/* <pre className="text-muted-foreground">
-            {JSON.stringify(coach, null, 2)}
-          </pre> */}
+          <div className="flex flex-wrap gap-4 justify-between">
+            <SelectGeneric
+              disabled={isCoachTalking}
+              placeholder="Standard question..."
+              defaultValue={userQuestion}
+              selectables={STANDARD_QUESTIONS.map((question) => ({
+                id: question,
+                name: question,
+              }))}
+              onSelect={(selected: Selectable) => {
+                setCoachText("");
+                setUserQuestion(selected.id);
+              }}
+            />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (isCoachTalking) return;
+                setCoachText("");
+                setCustomUserQuestion("");
+                setUserQuestion(customUserQuestion);
+              }}
+              className="flex gap-2 w-full md:w-1/2"
+            >
+              <Input
+                placeholder="Custom question..."
+                value={customUserQuestion}
+                onChange={(e) => setCustomUserQuestion(e.target.value)}
+              />
+              <Button type="submit">Ask</Button>
+            </form>
+          </div>
 
-          <SelectGeneric
-            placeholder="Ask your AI Coach a question..."
-            defaultValue={userQuestion}
-            selectables={[
-              {
-                id: "Please give me some positive feedback",
-                name: "Please give me some positive feedback",
-              },
-              {
-                id: "Critical feedback please",
-                name: "Critical feedback please",
-              },
-              {
-                id: "I need a peptalk",
-                name: "I need a peptalk",
-              },
-              {
-                id: "A one-liner mantra for my next training please",
-                name: "A one-liner mantra for my next training please",
-              },
-              {
-                id: "What is the meaning of life?",
-                name: "What is the meaning of life?",
-              },
-            ]}
-            onSelect={(selected) => {
-              setCoachText("");
-              setUserQuestion(selected.id);
-            }}
-          />
+          <div className="whitespace-pre-wrap">
+            {coachText ? coachText : userQuestion && ""}
+          </div>
 
-          <div>{coachText ? coachText : userQuestion && <Ellipsis />}</div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsTrainingCoachDialogOpen(false)}
+            >
+              Close
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>

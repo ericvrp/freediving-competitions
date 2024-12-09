@@ -16,12 +16,14 @@ export type Selectable = {
 
 //
 export const SelectGeneric = ({
+  disabled = false,
   placeholder = "Select...",
   defaultValue = "",
   selectables,
   className = "",
   onSelect,
 }: {
+  disabled?: boolean;
   placeholder?: string;
   defaultValue?: string;
   selectables: Selectable[];
@@ -30,6 +32,7 @@ export const SelectGeneric = ({
 }) => {
   return (
     <Select
+      disabled={disabled}
       value={defaultValue}
       onValueChange={(id) => {
         const selected = selectables.find((selectable) => selectable.id === id);

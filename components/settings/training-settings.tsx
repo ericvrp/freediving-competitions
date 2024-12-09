@@ -20,7 +20,7 @@ export function TrainingSettings() {
       <AccordionItem value="training-settings">
         <AccordionTrigger>Training</AccordionTrigger>
         <AccordionContent>
-          <div className="grid grid-cols-1 gap-2 px-8">
+          <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">
               <Label>Minimum Breathhold Duration (Before Storing)</Label>
               <Input

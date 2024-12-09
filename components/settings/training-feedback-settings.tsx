@@ -76,7 +76,7 @@ export function TrainingFeedbackSettings() {
       <AccordionItem value="training-feedback-settings">
         <AccordionTrigger>Training Feedback</AccordionTrigger>
         <AccordionContent>
-          <div className="grid grid-cols-1 gap-2 px-8">
+          <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">
               <Label>Adaptive Announced Performance</Label>
               <Switch
@@ -89,7 +89,6 @@ export function TrainingFeedbackSettings() {
                 }}
               />
             </div>
-
             {settings.adaptiveAnnouncedPerformance && (
               <>
                 <div className="flex items-center justify-between">
@@ -132,88 +131,88 @@ export function TrainingFeedbackSettings() {
                 </div>
               </>
             )}
-          </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Event</TableHead>
-                <TableHead>
-                  Haptic{isHapticSupported ? "" : " (not supported)"}
-                </TableHead>
-                <TableHead>Audio</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {Object.entries(settings.trainingFeedback).map(
-                ([event, feedback]) => (
-                  <TableRow key={event}>
-                    <TableCell className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() =>
-                          trainingFeedback(
-                            event as TrainingFeedbackEvent,
-                            settings
-                          )
-                        }
-                        className="mr-2"
-                      >
-                        ▶️
-                      </Button>
-                      {event}
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        disabled={!isHapticSupported}
-                        value={feedback.haptic.join(", ")}
-                        onChange={(e) => {
-                          const trainingFeedback = {
-                            ...settings.trainingFeedback,
-                            [event as TrainingFeedbackEvent]: {
-                              ...settings.trainingFeedback[
-                                event as TrainingFeedbackEvent
-                              ],
-                              haptic: e.target.value.split(",").map((v) => {
-                                const t = Number(v.trim());
-                                return isNaN(t) ? 0 : t;
-                              }),
-                            },
-                          };
-                          settings.set({
-                            ...settings,
-                            trainingFeedback,
-                          });
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        value={feedback.audio}
-                        onChange={(e) => {
-                          const trainingFeedback = {
-                            ...settings.trainingFeedback,
-                            [event as TrainingFeedbackEvent]: {
-                              ...settings.trainingFeedback[
-                                event as TrainingFeedbackEvent
-                              ],
-                              audio: e.target.value,
-                            },
-                          };
-                          settings.set({
-                            ...settings,
-                            trainingFeedback,
-                          });
-                        }}
-                      />
-                    </TableCell>
-                  </TableRow>
-                )
-              )}
-            </TableBody>
-          </Table>
-          <div className="pt-2 text-sm text-muted-foreground">
-            * Set haptic to 0 and/or remove the audio text to disable.
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Event</TableHead>
+                  <TableHead>
+                    Haptic{isHapticSupported ? "" : " (not supported)"}
+                  </TableHead>
+                  <TableHead>Audio</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Object.entries(settings.trainingFeedback).map(
+                  ([event, feedback]) => (
+                    <TableRow key={event}>
+                      <TableCell className="flex items-center">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() =>
+                            trainingFeedback(
+                              event as TrainingFeedbackEvent,
+                              settings
+                            )
+                          }
+                          className="mr-2"
+                        >
+                          ▶️
+                        </Button>
+                        {event}
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          disabled={!isHapticSupported}
+                          value={feedback.haptic.join(", ")}
+                          onChange={(e) => {
+                            const trainingFeedback = {
+                              ...settings.trainingFeedback,
+                              [event as TrainingFeedbackEvent]: {
+                                ...settings.trainingFeedback[
+                                  event as TrainingFeedbackEvent
+                                ],
+                                haptic: e.target.value.split(",").map((v) => {
+                                  const t = Number(v.trim());
+                                  return isNaN(t) ? 0 : t;
+                                }),
+                              },
+                            };
+                            settings.set({
+                              ...settings,
+                              trainingFeedback,
+                            });
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          value={feedback.audio}
+                          onChange={(e) => {
+                            const trainingFeedback = {
+                              ...settings.trainingFeedback,
+                              [event as TrainingFeedbackEvent]: {
+                                ...settings.trainingFeedback[
+                                  event as TrainingFeedbackEvent
+                                ],
+                                audio: e.target.value,
+                              },
+                            };
+                            settings.set({
+                              ...settings,
+                              trainingFeedback,
+                            });
+                          }}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )
+                )}
+              </TableBody>
+            </Table>
+            <div className="pt-2 text-sm text-muted-foreground">
+              * Set haptic to 0 and/or remove the audio text to disable.
+            </div>
           </div>
         </AccordionContent>
       </AccordionItem>
