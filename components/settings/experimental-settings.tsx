@@ -134,7 +134,7 @@ export function ExperimentalSettings() {
                   />
                 </div>
 
-                {/* <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between">
                   <Label className="w-32">Base URL</Label>
                   <Input
                     placeholder="Base URL..."
@@ -154,7 +154,7 @@ export function ExperimentalSettings() {
                       settings.set(newSettings);
                     }}
                   />
-                </div> */}
+                </div>
 
                 {/* <div className="flex items-center justify-between">
                   <Label className="w-32">AI Model</Label>
