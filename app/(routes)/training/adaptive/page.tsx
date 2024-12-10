@@ -11,7 +11,6 @@ import { createClient } from "@/lib/supabase/client";
 import { AdaptiveRecoveryTraining, type Training } from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
-import Link from "next/link";
 import { useSettings } from "@/hooks/use-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
