@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { ExperimentalSettings } from "@/components/settings/experimental-settings";
+import { UISettings } from "@/components/settings/ui-settings";
 
 export default function SettingsPage() {
   const settings = useSettings();
@@ -57,7 +58,8 @@ export default function SettingsPage() {
 
         <TrainingSettings />
         <TrainingFeedbackSettings />
-        <ExperimentalSettings />
+        <UISettings />
+        {/* <ExperimentalSettings /> */}
       </div>
     </>
   );

@@ -1,21 +1,30 @@
 import { AICoachSettings } from "@/types/Coach";
 import { TrainingFeedback, TrainingFeedbackEvent } from "@/types/Training";
+import { TimerVisualType } from "@/types/TimerVisualType";
 
+//
 export interface SettingsState {
+  // training
   minimumBreathholdDurationInSecondsBeforeStoring: number;
   minimumTotalBreathholdDurationInSecondsBeforeSaving: number;
   adaptiveRecoveryFactor: number;
+  autoPilotDuringTraining: boolean;
 
+  // training feedback
   adaptiveAnnouncedPerformance: boolean;
   adaptiveAnnouncedPerformanceForInitialBreathhold: string;
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: number;
-
-  autoPilotDuringTraining: boolean;
-
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 
-  experimental: Record<string, boolean>;
+  // AI Coach
   coach: AICoachSettings; // experimental["ai-coach"]
+
+  // UI
+  timerVisualType: TimerVisualType;
+  timerImagesTypeIndex: number;
+
+  //
+  experimental: Record<string, boolean>;
 }
 
 export interface SettingsStateWithActions extends SettingsState {
@@ -23,17 +32,18 @@ export interface SettingsStateWithActions extends SettingsState {
   set: (newState: SettingsState) => void;
 }
 
+//
 export const DEFAULT_SETTINGS: SettingsState = {
+  // training
   minimumBreathholdDurationInSecondsBeforeStoring: 15,
   minimumTotalBreathholdDurationInSecondsBeforeSaving: 60,
   adaptiveRecoveryFactor: 1.0,
+  autoPilotDuringTraining: true,
 
+  // training feedback
   adaptiveAnnouncedPerformance: true,
   adaptiveAnnouncedPerformanceForInitialBreathhold: "1:30",
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: -30,
-
-  autoPilotDuringTraining: true,
-
   trainingFeedback: {
     "breathhold-countdown": {
       haptic: [100],
@@ -57,7 +67,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
     },
   },
 
-  experimental: {},
+  // AI Coach
   coach: {
     myName: "Freediver",
     coachName: "Jacques",
@@ -90,4 +100,11 @@ Packing = TLC plus a number of extra inhales to overpressurize the lungs (useful
       // },
     },
   },
+
+  // UI
+  timerVisualType: "Text",
+  timerImagesTypeIndex: 1,
+
+  //
+  experimental: {},
 };

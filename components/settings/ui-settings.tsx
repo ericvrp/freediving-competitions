@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { useSettings } from "@/hooks/use-settings";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Label } from "@/components/ui/label";
+import { SelectGeneric } from "@/components/select-generic";
+import {
+  TimerVisualType,
+  TimerVisualTypeSelectables,
+} from "@/types/TimerVisualType";
+import { Input } from "@/components/ui/input";
+import {
+  Carousel,
+  CarouselApi,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import { Card, CardContent } from "@/components/ui/card";
+
+//
+const N_BUILTIN_TUBE_TIMER = 7;
+
+//
+export function UISettings() {
+  const settings = useSettings();
+  const [api, setApi] = useState<CarouselApi>();
+
+  useEffect(() => {
+    if (!api) {
+      return;
+    }
+
+    if (api.selectedScrollSnap() + 1 !== settings.timerImagesTypeIndex) {
+      settings.set({
+        ...settings,
+        timerImagesTypeIndex: api.selectedScrollSnap() + 1,
+      });
+    }
+
+    api.on("select", () => {
+      if (api.selectedScrollSnap() + 1 !== settings.timerImagesTypeIndex) {
+        settings.set({
+          ...settings,
+          timerImagesTypeIndex: api.selectedScrollSnap() + 1,
+        });
+      }
+    });
+  }, [api, settings]);
+
+  return (
+    <Accordion type="single" collapsible>
+      <AccordionItem value="ui-settings">
+        <AccordionTrigger>User Interface</AccordionTrigger>
+        <AccordionContent>
+          <div className="grid grid-cols-1 pl-4">
+            <div className="flex items-center justify-between">
+              <Label>Timer Visual Style</Label>
+              <SelectGeneric
+                placeholder="Select Visual Type for Timer..."
+                defaultValue={settings.timerVisualType}
+                selectables={TimerVisualTypeSelectables}
+                onSelect={({ id }) => {
+                  settings.set({
+                    ...settings,
+                    timerVisualType: id as unknown as TimerVisualType,
+                  });
+                }}
+              />
+            </div>
+
+            {settings.timerVisualType === "Images" && (
+              <div className="flex items-center justify-between text-center">
+                <div></div>
+                <Carousel
+                  opts={{ startIndex: settings.timerImagesTypeIndex - 1 }}
+                  setApi={setApi}
+                  className="w-full max-w-xs"
+                >
+                  <CarouselContent>
+                    {Array.from({ length: N_BUILTIN_TUBE_TIMER }).map(
+                      (_, index) => (
+                        <CarouselItem key={index}>
+                          <Card>
+                            <CardContent className="flex aspect-square items-center justify-center --p-6">
+                              <img
+                                src={`/tubes/type ${index + 1}/0.png`}
+                                className="object-scale-down select-none"
+                                alt="Timer Tube version"
+                              />
+                            </CardContent>
+                          </Card>
+                        </CarouselItem>
+                      )
+                    )}
+                  </CarouselContent>
+                  <CarouselPrevious />
+                  <CarouselNext />
+                </Carousel>
+                <div></div>
+              </div>
+            )}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
