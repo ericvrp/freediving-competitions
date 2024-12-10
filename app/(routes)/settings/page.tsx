@@ -59,7 +59,7 @@ export default function SettingsPage() {
         <TrainingSettings />
         <TrainingFeedbackSettings />
         <UISettings />
-        {/* <ExperimentalSettings /> */}
+        <ExperimentalSettings />
       </div>
     </>
   );
