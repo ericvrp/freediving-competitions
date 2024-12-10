@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { useSettings } from "@/hooks/use-settings";
 import {
   Accordion,
@@ -19,11 +21,20 @@ import {
   TableRow,
   TableHead,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { TrainingFeedbackEvent } from "@/types/Training";
-import { useEffect, useState } from "react";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
+import VoiceSelect from "@/components/VoiceSelect";
+import { Voice } from "@/types/Voice";
 
+//
 export function TrainingFeedbackSettings() {
   const [isHapticSupported, setIsHapticSupported] = useState(true);
 
@@ -131,6 +142,39 @@ export function TrainingFeedbackSettings() {
                 </div>
               </>
             )}
+
+            <div className="flex items-center justify-between">
+              <Label>Competition Organization</Label>
+              <Select value="AIDA">
+                <SelectTrigger className="w-fit">
+                  <SelectValue placeholder="Select competition organization" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="AIDA">AIDA</SelectItem>
+                  <SelectItem value="CMAS" disabled>
+                    CMAS
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Voice</Label>
+              <VoiceSelect
+                defaultValue={settings.voice}
+                onSelect={(voice) => {
+                  settings.set({
+                    ...settings,
+                    voice: voice.id as Voice,
+                  });
+                  const path = `/voices/${voice.id}/official_top.mp3`;
+                  console.log(path);
+                  const audio = new Audio(path);
+                  audio.play();
+                }}
+              />
+            </div>
+
             <Table>
               <TableHeader>
                 <TableRow>

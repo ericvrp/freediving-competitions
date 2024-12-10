@@ -1,3 +1,4 @@
+import { Selectable } from "@/components/select-generic";
 import { z } from "zod";
 
 export const CompetitionTypeSchema = z.enum([
@@ -12,6 +13,13 @@ export const CompetitionOrganizationSchema = z.enum(["AIDA", "CMAS"]);
 export type CompetitionOrganization = z.infer<
   typeof CompetitionOrganizationSchema
 >;
+
+export const CompetitionOrganizationSelectables: Selectable[] = Object.keys(
+  CompetitionOrganizationSchema.enum
+).map((organization) => ({
+  id: organization,
+  name: organization,
+}));
 
 //
 export const CompetitionSchema = z.object({

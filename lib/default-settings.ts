@@ -1,6 +1,8 @@
 import { AICoachSettings } from "@/types/Coach";
 import { TrainingFeedback, TrainingFeedbackEvent } from "@/types/Training";
 import { TimerVisualType } from "@/types/TimerVisualType";
+import { CompetitionOrganization } from "@/types/Competition";
+import { Voice } from "@/types/Voice";
 
 //
 export interface SettingsState {
@@ -14,6 +16,8 @@ export interface SettingsState {
   adaptiveAnnouncedPerformance: boolean;
   adaptiveAnnouncedPerformanceForInitialBreathhold: string;
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: number;
+  countdownProtocol: CompetitionOrganization;
+  voice: Voice;
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 
   // AI Coach
@@ -44,6 +48,8 @@ export const DEFAULT_SETTINGS: SettingsState = {
   adaptiveAnnouncedPerformance: true,
   adaptiveAnnouncedPerformanceForInitialBreathhold: "1:30",
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: -30,
+  countdownProtocol: "AIDA",
+  voice: "Kimberly",
   trainingFeedback: {
     "breathhold-countdown": {
       haptic: [100],

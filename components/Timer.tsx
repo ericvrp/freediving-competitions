@@ -82,18 +82,21 @@ export const Timer = ({
               1
             )}.png`}
             className="pr-20"
+            alt="1st digit"
           />
           <img
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
               2,
               3
             )}.png`}
+            alt="2nd digit"
           />
           <img
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
               3,
               4
             )}.png`}
+            alt="3rd digit"
           />
         </div>
       );

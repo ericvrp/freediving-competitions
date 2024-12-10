@@ -4,9 +4,17 @@ import { DEFAULT_SETTINGS, SettingsState } from "./default-settings";
 
 export const trainingFeedback = (
   trainingEvent: TrainingFeedbackEvent,
-  settings: SettingsState
+  settings: SettingsState,
+  voiceSample: string = ""
 ) => {
   try {
+    if (voiceSample) {
+      const path = `/voices/${settings.voice}/${voiceSample}.mp3`;
+      console.log(path);
+      const audio = new Audio(path);
+      audio.play();
+    }
+
     const trainingFeedback =
       settings.trainingFeedback[trainingEvent] ||
       DEFAULT_SETTINGS.trainingFeedback[trainingEvent];

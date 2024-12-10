@@ -44,7 +44,7 @@ export default function AdaptiveTrainingPage() {
     if (!isRunning) {
       // First time starting or after reset
       if (mode === "stopped") {
-        trainingFeedback("breathhold-start", settings);
+        trainingFeedback("breathhold-start", settings, "start");
         setMode("countUp");
       }
       setIsRunning(true);
@@ -128,7 +128,7 @@ export default function AdaptiveTrainingPage() {
         if (mode === "countDown") {
           if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
-          trainingFeedback("breathhold-start", settings);
+          trainingFeedback("breathhold-start", settings, "official_top");
         } else if (
           time >= settings.minimumBreathholdDurationInSecondsBeforeStoring
         ) {
@@ -237,7 +237,7 @@ export default function AdaptiveTrainingPage() {
           const t = Math.floor(newTime);
           if (t !== Math.floor(time) && AIDA_COUNTDOWN_PROTOCOL.includes(t)) {
             // console.log(`t: ${t}`);
-            trainingFeedback("breathhold-countdown", settings);
+            trainingFeedback("breathhold-countdown", settings, t.toString());
           }
 
           setTime(newTime);
