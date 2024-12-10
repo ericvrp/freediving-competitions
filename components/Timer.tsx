@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSettings } from "@/hooks/use-settings";
 
 // import Flip from "@/lib/Flip";
 
@@ -35,20 +35,7 @@ export const Timer = ({
   time: number;
   mode: TimerMode;
 }) => {
-  const [count, setCount] = useState(0);
-
-  // return (
-  //   <div className="App">
-  //     <img
-  //       src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMS41IC0xMC4yMzE3NCAyMyAyMC40NjM0OCI+CiAgPHRpdGxlPlJlYWN0IExvZ288L3RpdGxlPgogIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIyLjA1IiBmaWxsPSIjNjFkYWZiIi8+CiAgPGcgc3Ryb2tlPSIjNjFkYWZiIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiPgogICAgPGVsbGlwc2Ugcng9IjExIiByeT0iNC4yIi8+CiAgICA8ZWxsaXBzZSByeD0iMTEiIHJ5PSI0LjIiIHRyYW5zZm9ybT0icm90YXRlKDYwKSIvPgogICAgPGVsbGlwc2Ugcng9IjExIiByeT0iNC4yIiB0cmFuc2Zvcm09InJvdGF0ZSgxMjApIi8+CiAgPC9nPgo8L3N2Zz4K"
-  //       alt=""
-  //     />
-  //     <div style={{ margin: "1em" }}>
-  //       <Flip value={count} />
-  //     </div>
-  //     <button onClick={(e) => setCount(count + 1)}>Increase</button>
-  //   </div>
-  // );
+  const { timerVisualType, timerImagesTypeIndex } = useSettings();
 
   const getExplaination = () => {
     if (mode === "stopped") {
@@ -66,23 +53,59 @@ export const Timer = ({
     }
   };
 
+  const ActualTimer = (time: number) => {
+    const formattedTime = formatTime(Math.max(0, time));
+    const timeColor =
+      isRunning && mode === "countDown"
+        ? time >= 6
+          ? "text-green-500"
+          : "text-red-500"
+        : "";
+    const timeOpacity = !isRunning ? "opacity-40" : "opacity-100";
+
+    if (timerVisualType === "Text") {
+      return (
+        <div
+          className={`py-10 scale-110 md:scale-150 text-9xl font-mono ${timeOpacity} ${timeColor}`}
+        >
+          {formattedTime}
+        </div>
+      );
+    }
+
+    if (timerVisualType === "Images") {
+      return (
+        <div className="flex">
+          <img
+            src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
+              0,
+              1
+            )}.png`}
+            className="pr-20"
+          />
+          <img
+            src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
+              2,
+              3
+            )}.png`}
+          />
+          <img
+            src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
+              3,
+              4
+            )}.png`}
+          />
+        </div>
+      );
+    }
+
+    return <div>Unknown timerVisualType &quot;{timerVisualType}&quot;</div>;
+  };
+
   return (
     <>
-      <div
-        className={`text-9xl font-mono ${
-          !isRunning ? "opacity-40" : "opacity-100"
-        }
-       ${
-         isRunning && mode === "countDown"
-           ? time >= 6
-             ? "text-green-500"
-             : "text-red-500 --animate-ping"
-           : ""
-       }
-    `}
-      >
-        {formatTime(Math.max(0, time))}
-      </div>
+      {ActualTimer(time)}
+
       <div>{getExplaination()}</div>
     </>
   );

@@ -269,7 +269,7 @@ export default function AdaptiveTrainingPage() {
   return (
     <div className="space-y-20  select-none">
       <Card
-        className="w-full pt-4 pb-6 text-center flex flex-col items-center justify-center space-y-12 cursor-pointer"
+        className="w-full pt-4 pb-6 text-center flex flex-col items-center justify-center space-y-12 cursor-pointer border-none shadow-none"
         onClick={handleTimeClick}
       >
         <Timer isRunning={isRunning} time={time} mode={mode} />
