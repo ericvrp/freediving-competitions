@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+// This file contains state that is homeless
+
 type LocalStorageState = {
   showBreathingPhaseInTrainingDetails: boolean;
 };
@@ -18,7 +20,10 @@ export const useLocalStorage = create<
 >()(
   persist(
     (set) => ({
+      // state defaults
       showBreathingPhaseInTrainingDetails: false,
+
+      // actions
       setShowBreathingPhaseInTrainingDetails: (
         showBreathingPhaseInTrainingDetails: boolean
       ) => set({ showBreathingPhaseInTrainingDetails }),

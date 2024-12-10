@@ -1,10 +1,12 @@
 "use client";
 
+import { useSettings } from "@/hooks/use-settings";
 import {
   Calculator,
   CalendarClock,
   CalendarSearch,
   Hammer,
+  Timer,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -18,6 +20,8 @@ export default function HomePage() {
   //   setSidebarOpened(true);
   //   setOpenMobile(true);
   // }
+
+  const { experimental } = useSettings();
 
   return (
     <>
@@ -56,6 +60,16 @@ export default function HomePage() {
             </div>
           </Link>
         </div>
+        {experimental["competition-countdown"] && (
+          <div>
+            <Link href="/competition-countdown" className="hover:underline">
+              <div className="flex gap-4">
+                <Timer />
+                Competition Countdown for Organizers
+              </div>
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="text-sm text-muted-foreground">

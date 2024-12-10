@@ -72,6 +72,7 @@ const PAGENAMES: Record<string, string> = {
   "lost-password": "Lost Password",
   "update-password": "Update Password",
   "work-in-progress": "Work In Progress",
+  "competition-countdown": "Competition Countdown",
 };
 
 export function Header() {

@@ -15,6 +15,7 @@ import {
   Contact,
   ExternalLink,
   BookOpen,
+  Timer,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -22,13 +23,11 @@ import { createClient } from "@/lib/supabase/client";
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
 import { NavSecondary } from "@/components/nav-secondary";
-// import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  // SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -43,7 +42,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/use-auth";
@@ -97,6 +95,14 @@ const data = {
         //   url: "/training/adaptive",
         // },
       ],
+    },
+
+    {
+      icon: Timer,
+      title: "Competition Countdown",
+      url: "/competition-countdown",
+      isActive: true,
+      experimentalFeature: "competition-countdown",
     },
   ],
 
