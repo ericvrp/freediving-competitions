@@ -74,7 +74,7 @@ export default function CompetitionCountdownPage() {
           {competitionCountdown.officialTops.map((top, index) => (
             <TableRow key={index}>
               <TableCell>{top.name}</TableCell>
-              <TableCell>{top.timestamp}</TableCell>
+              <TableCell>{new Date(top.timestamp).toLocaleString()}</TableCell>
             </TableRow>
           ))}
         </TableBody>
