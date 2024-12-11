@@ -23,11 +23,18 @@ export const supabaseKeyValueStorage = createJSONStorage(() => ({
   setItem: async (key: string, value: string) => {
     // console.log("setItem", key, value);
 
-    await supabase.from(TABLE).upsert({ key, value });
+    const { data } = await supabase
+      .from(TABLE)
+      .select("id")
+      .eq("key", key)
+      .single();
+    const id = data?.id;
+
+    await supabase.from(TABLE).upsert({ id, key, value });
   },
 
   removeItem: async (key: string) => {
-    console.log("removeItem", key);
+    // console.log("removeItem", key);
 
     await supabase.from(TABLE).delete().eq("key", key);
   },
