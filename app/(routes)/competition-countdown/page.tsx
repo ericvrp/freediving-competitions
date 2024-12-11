@@ -24,9 +24,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { VolumeX, Volume2 } from "lucide-react";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { CompetitionCountdownDialog } from "@/components/competition-countdown/competition-countdown-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
+import { toast } from "sonner";
 
 export default function CompetitionCountdownPage() {
   const router = useRouter();
@@ -36,6 +44,7 @@ export default function CompetitionCountdownPage() {
   const competitionCountdown = useCompetitionCountdown();
   const [isDeleteLastDialogOpen, setIsDeleteLastDialogOpen] = useState(false);
   const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
 
   const handleAddStarts = (
     firstOfficialTop: string,
@@ -71,6 +80,11 @@ export default function CompetitionCountdownPage() {
     setIsDeleteAllDialogOpen(false);
   };
 
+  const toggleMute = () => {
+    toast(isMuted ? "Announcement will Play" : "Announcements are now Muted");
+    setIsMuted(!isMuted);
+  };
+
   if (!userStateFetched) return null;
 
   if (!user) {
@@ -81,11 +95,24 @@ export default function CompetitionCountdownPage() {
   return (
     <div className="space-y-4">
       <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
-        <CompetitionCountdownAnnouncer />
+        <CompetitionCountdownAnnouncer isMuted={isMuted} />
       </div>
 
       <div className="flex items-center justify-between gap-4">
         <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
+
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline" size="icon" onClick={toggleMute}>
+                {isMuted ? <VolumeX /> : <Volume2 />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {isMuted ? "Unmute Announcements" : "Mute Announcements"}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
 
         <div className="flex gap-2">
           <AlertDialog

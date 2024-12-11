@@ -9,7 +9,11 @@ import { useSettings } from "@/hooks/use-settings";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useState, useEffect } from "react";
 
-export const CompetitionCountdownAnnouncer = () => {
+export const CompetitionCountdownAnnouncer = ({
+  isMuted,
+}: {
+  isMuted: boolean;
+}) => {
   const competitionCountdown = useCompetitionCountdown();
   const [officialTime, setOfficialTime] = useState(new Date());
   const { voice } = useSettings();
@@ -25,9 +29,7 @@ export const CompetitionCountdownAnnouncer = () => {
 
       setOfficialTime(newOfficialTime);
 
-      // announce when time in seconds changes check if we need to do an announcement
-      // console.log(oldOfficialTimeSeconds, newOfficialTimeSeconds);
-      // console.log(competitionCountdown);
+      if (isMuted) return;
 
       competitionCountdown.officialTops.forEach((ot) => {
         const secondsToOfficialTop = Math.floor(
