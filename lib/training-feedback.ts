@@ -2,6 +2,21 @@ import { TrainingFeedbackEvent } from "@/types/Training";
 import { toast } from "sonner";
 import { DEFAULT_SETTINGS, SettingsState } from "./default-settings";
 
+//
+export const playAudioSampleWithVoice = (
+  voiceSample: string,
+  voice: string,
+  displayWithToast: boolean = false
+) => {
+  if (displayWithToast) toast(voiceSample);
+
+  const path = `/voices/${voice}/${voiceSample}.mp3`;
+  // console.log(path);
+  const audio = new Audio(path);
+  audio.play();
+};
+
+//
 export const trainingFeedback = (
   trainingEvent: TrainingFeedbackEvent,
   settings: SettingsState,
@@ -9,10 +24,7 @@ export const trainingFeedback = (
 ) => {
   try {
     if (voiceSample) {
-      const path = `/voices/${settings.voice}/${voiceSample}.mp3`;
-      console.log(path);
-      const audio = new Audio(path);
-      audio.play();
+      playAudioSampleWithVoice(voiceSample, settings.voice);
     }
 
     const trainingFeedback =

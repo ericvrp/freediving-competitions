@@ -6,6 +6,9 @@
         8, 9, 10, 20, 25, 26, 27, 28, 29, 30, start cancelled.
 */
 export const AIDA_COUNTDOWN_PROTOCOL = [120, 90, 60, 30, 20, 10, 5, 4, 3, 2, 1];
+export const AIDA_COUNTUP_PROTOCOL = [
+  -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -20, -25, -26, -27, -28, -29, -30,
+];
 
 export const CMAS_COUNTDOWN_PROTOCOL = [
   180, // last 3 minutes

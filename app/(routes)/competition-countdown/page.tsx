@@ -25,7 +25,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
-import { CompetitionCountdownDialog } from "@/components/competition-countdown-dialog";
+import { CompetitionCountdownDialog } from "@/components/competition-countdown/competition-countdown-dialog";
+import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
 
 export default function CompetitionCountdownPage() {
   const router = useRouter();
@@ -35,16 +36,6 @@ export default function CompetitionCountdownPage() {
   const competitionCountdown = useCompetitionCountdown();
   const [isDeleteLastDialogOpen, setIsDeleteLastDialogOpen] = useState(false);
   const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState(false);
-
-  const [officialTime, setOfficialTime] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setOfficialTime(new Date());
-    }, 100);
-
-    return () => clearInterval(timer);
-  }, []);
 
   const handleAddStarts = (
     firstOfficialTop: string,
@@ -90,7 +81,7 @@ export default function CompetitionCountdownPage() {
   return (
     <div className="space-y-4">
       <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
-        {officialTime.toLocaleTimeString()}
+        <CompetitionCountdownAnnouncer />
       </div>
 
       <div className="flex items-center justify-between gap-4">
