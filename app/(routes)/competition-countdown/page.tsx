@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -35,6 +35,16 @@ export default function CompetitionCountdownPage() {
   const competitionCountdown = useCompetitionCountdown();
   const [isDeleteLastDialogOpen, setIsDeleteLastDialogOpen] = useState(false);
   const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState(false);
+
+  const [officialTime, setOfficialTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setOfficialTime(new Date());
+    }, 100);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const handleAddStarts = (
     firstOfficialTop: string,
@@ -78,8 +88,12 @@ export default function CompetitionCountdownPage() {
   }
 
   return (
-    <>
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-4">
+      <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
+        {officialTime.toLocaleTimeString()}
+      </div>
+
+      <div className="flex items-center justify-between gap-4">
         <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
 
         <div className="flex gap-2">
@@ -88,7 +102,7 @@ export default function CompetitionCountdownPage() {
             onOpenChange={setIsDeleteLastDialogOpen}
           >
             <AlertDialogTrigger asChild>
-              <Button variant="destructive">Delete Last Start</Button>
+              <Button variant="destructive">Delete Last</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -115,7 +129,7 @@ export default function CompetitionCountdownPage() {
             onOpenChange={setIsDeleteAllDialogOpen}
           >
             <AlertDialogTrigger asChild>
-              <Button variant="destructive">Delete All Starts</Button>
+              <Button variant="destructive">Delete All</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -138,6 +152,7 @@ export default function CompetitionCountdownPage() {
           </AlertDialog>
         </div>
       </div>
+
       <Table>
         <TableHeader>
           <TableRow>
@@ -154,6 +169,6 @@ export default function CompetitionCountdownPage() {
           ))}
         </TableBody>
       </Table>
-    </>
+    </div>
   );
 }

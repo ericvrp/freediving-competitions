@@ -59,7 +59,7 @@ export function CompetitionCountdownDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button>Add Starts</Button>
+        <Button>Add</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
