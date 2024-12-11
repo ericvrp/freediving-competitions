@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { type OfficialTop } from "@/types/OfficialTop";
+import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
 type CompetitionCountdownState = {
   isRunning: boolean; // so later on we can pause
@@ -33,7 +34,8 @@ export const useCompetitionCountdown = create<
       setOfficialTops: (officialTops: OfficialTop[]) => set({ officialTops }),
     }),
     {
-      name: "freedivingcompetitions-competition-countdown", // unique name for localStorage
+      name: "competition-countdown",
+      storage: supabaseKeyValueStorage,
     }
   )
 );

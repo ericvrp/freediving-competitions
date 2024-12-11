@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Table,
   TableHeader,
@@ -10,58 +12,131 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@/components/ui/table"; // Importing shadcn table components
+} from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
+import { CompetitionCountdownDialog } from "@/components/competition-countdown-dialog";
 
 export default function CompetitionCountdownPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, userStateFetched } = useAuth();
+
   const competitionCountdown = useCompetitionCountdown();
+  const [isDeleteLastDialogOpen, setIsDeleteLastDialogOpen] = useState(false);
+  const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState(false);
+
+  const handleAddStarts = (
+    firstOfficialTop: string,
+    nStarts: number,
+    intervalMinutes: number
+  ) => {
+    const officialTops = [...competitionCountdown.officialTops];
+
+    for (let n = 0; n < nStarts; n++) {
+      officialTops.push({
+        timestamp: new Date(
+          new Date(firstOfficialTop).getTime() + n * intervalMinutes * 60 * 1000
+        ).toISOString(),
+        name: `Number #${officialTops.length + 1}`,
+      });
+    }
+
+    competitionCountdown.setOfficialTops(officialTops);
+  };
+
+  const handleDeleteLastStart = () => {
+    competitionCountdown.setOfficialTops(
+      competitionCountdown.officialTops.slice(
+        0,
+        competitionCountdown.officialTops.length - 1
+      )
+    );
+    setIsDeleteLastDialogOpen(false);
+  };
+
+  const handleDeleteAllStarts = () => {
+    competitionCountdown.setOfficialTops([]);
+    setIsDeleteAllDialogOpen(false);
+  };
+
+  if (!userStateFetched) return null;
+
+  if (!user) {
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
+  }
 
   return (
     <>
-      <div className="flex items-center gap-2">
-        <Input
-          type="number"
-          id="intervalMinutes"
-          min={5}
-          max={30}
-          value={competitionCountdown.intervalMinutes}
-          onChange={(event) =>
-            competitionCountdown.setIntervalMinutes(Number(event.target.value))
-          }
-          className="w-fit"
-        />
-        <Label>Minutes Interval</Label>
-        <Button
-          onClick={() =>
-            competitionCountdown.setOfficialTops([
-              ...competitionCountdown.officialTops,
-              {
-                timestamp: new Date(
-                  Date.now() +
-                    (competitionCountdown.officialTops.length + 1) *
-                      competitionCountdown.intervalMinutes *
-                      60 *
-                      1000
-                ).toISOString(),
-                name: `Number #${competitionCountdown.officialTops.length + 1}`,
-              },
-            ])
-          }
-        >
-          Add Official Top
-        </Button>
-        <Button
-          onClick={() =>
-            competitionCountdown.setOfficialTops(
-              competitionCountdown.officialTops.slice(
-                0,
-                competitionCountdown.officialTops.length - 1
-              )
-            )
-          }
-        >
-          Delete last Official Top
-        </Button>
+      <div className="flex items-center justify-between gap-2">
+        <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
+
+        <div className="flex gap-2">
+          <AlertDialog
+            open={isDeleteLastDialogOpen}
+            onOpenChange={setIsDeleteLastDialogOpen}
+          >
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Delete Last Start</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action will permanently remove the last start from the
+                  list. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteLastStart}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  Yes, delete last one!
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog
+            open={isDeleteAllDialogOpen}
+            onOpenChange={setIsDeleteAllDialogOpen}
+          >
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Delete All Starts</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action will permanently remove all starts from the list.
+                  This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteAllStarts}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  Yes, delete them all!
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
       <Table>
         <TableHeader>
@@ -79,7 +154,6 @@ export default function CompetitionCountdownPage() {
           ))}
         </TableBody>
       </Table>
-      {/* <pre>{JSON.stringify(competitionCountdown, null, 2)}</pre> */}
     </>
   );
 }
