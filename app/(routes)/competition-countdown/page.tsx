@@ -36,6 +36,7 @@ import { CompetitionCountdownDialog } from "@/components/competition-countdown/c
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
 import { toast } from "sonner";
 import { CompetitionCountdownHelpDialog } from "@/components/competition-countdown/competition-countdown-help-dialog";
+import { cn } from "@/lib/utils";
 
 //
 const SECOND = 1000;
@@ -76,7 +77,12 @@ export default function CompetitionCountdownPage() {
       }
     }
 
-    competitionCountdown.setOfficialTops(officialTops);
+    competitionCountdown.setOfficialTops(
+      officialTops.toSorted(
+        (a, b) =>
+          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+      )
+    );
   }; // end of handleAddStarts(...)
 
   const handleDeleteLastStart = () => {
@@ -99,12 +105,31 @@ export default function CompetitionCountdownPage() {
     setIsMuted(!isMuted);
   };
 
+  const isBreak = (index: number) => {
+    return (
+      index >= 2 &&
+      new Date(competitionCountdown.officialTops[index].timestamp).getTime() -
+        new Date(
+          competitionCountdown.officialTops[index - 1].timestamp
+        ).getTime() >
+        new Date(
+          competitionCountdown.officialTops[index - 1].timestamp
+        ).getTime() -
+          new Date(
+            competitionCountdown.officialTops[index - 2].timestamp
+          ).getTime() +
+          BREAK_DETECTION_MINUTES * MINUTE
+    );
+  };
+
   if (!userStateFetched) return null;
 
   if (!user) {
     router.push(`/auth/login?redirect=${pathname}`);
     return null;
   }
+
+  let nActiveStarts = 0; // so we know when to hilite the first one
 
   return (
     <div className="space-y-4">
@@ -198,27 +223,28 @@ export default function CompetitionCountdownPage() {
         <TableBody>
           {competitionCountdown.officialTops.map((top, index) => (
             <>
-              {index >= 2 &&
-                new Date(
-                  competitionCountdown.officialTops[index].timestamp
-                ).getTime() -
-                  new Date(
-                    competitionCountdown.officialTops[index - 1].timestamp
-                  ).getTime() >
-                  new Date(
-                    competitionCountdown.officialTops[index - 1].timestamp
-                  ).getTime() -
-                    new Date(
-                      competitionCountdown.officialTops[index - 2].timestamp
-                    ).getTime() +
-                    BREAK_DETECTION_MINUTES * MINUTE && (
-                  <TableRow key={`break-${index}`}>
-                    <TableCell colSpan={2} className="text-center">
-                      Break
-                    </TableCell>
-                  </TableRow>
+              {isBreak(index) && (
+                <TableRow
+                  key={`break-${index}`}
+                  className={cn(
+                    new Date() > new Date(top.timestamp) ? "text-muted" : ""
+                  )}
+                >
+                  <TableCell colSpan={2} className="text-center">
+                    Break
+                  </TableCell>
+                </TableRow>
+              )}
+              <TableRow
+                key={index}
+                className={cn(
+                  new Date() > new Date(top.timestamp)
+                    ? "text-muted"
+                    : nActiveStarts++ === 0
+                    ? "--font-extrabold --text-xl bg-green-300 dark:bg-green-700"
+                    : ""
                 )}
-              <TableRow key={index}>
+              >
                 <TableCell>{top.name}</TableCell>
                 <TableCell>
                   {new Date(top.timestamp).toLocaleString()}
