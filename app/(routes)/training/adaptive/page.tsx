@@ -44,7 +44,7 @@ export default function AdaptiveTrainingPage() {
     if (!isRunning) {
       // First time starting or after reset
       if (mode === "stopped") {
-        trainingFeedback("breathhold-start", settings, "start");
+        trainingFeedback("breathhold-start", settings);
         setMode("countUp");
       }
       setIsRunning(true);

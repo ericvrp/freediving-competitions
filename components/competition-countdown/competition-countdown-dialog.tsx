@@ -41,11 +41,14 @@ export function CompetitionCountdownDialog({
   const hhmm = `${hours}:${minutes}`;
   // console.log(hhmm);
 
-  const [nStarts, setNStarts] = useState(10);
-  const [intervalMinutes, setIntervalMinutes] = useState(7);
-  const [isOpen, setIsOpen] = useState(false);
   const [firstOfficialTopDate, setFirstOfficialTopDate] = useState<Date>(now);
   const [firstOfficialTopTime, setFirstOfficialTopTime] = useState(hhmm);
+  const [nStarts, setNStarts] = useState(10);
+  const [intervalMinutes, setIntervalMinutes] = useState(7);
+  const [breakMinutes, setBreakMinutes] = useState(15);
+  const [breakEveryXMinutes, setBreakEveryXMinutes] = useState(2 * 60);
+
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleAddOfficialTop = () => {
     if (!firstOfficialTopDate) return alert("No Official Top Date set");
@@ -145,6 +148,26 @@ export function CompetitionCountdownDialog({
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
               className="col-span-2"
             />
+
+            {/* <Label htmlFor="break-minutes">Break (minutes)</Label>
+            <Input
+              disabled
+              id="break-minutes"
+              type="number"
+              value={breakMinutes}
+              onChange={(e) => setBreakMinutes(Number(e.target.value))}
+              className="col-span-2"
+            />
+
+            <Label htmlFor="break-every-x-minutes">Break every # minutes</Label>
+            <Input
+              disabled
+              id="break-every-x-minutes"
+              type="number"
+              value={breakEveryXMinutes}
+              onChange={(e) => setBreakEveryXMinutes(Number(e.target.value))}
+              className="col-span-2"
+            /> */}
           </div>
 
           <DialogFooter>

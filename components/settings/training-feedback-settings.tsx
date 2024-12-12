@@ -31,8 +31,6 @@ import {
 import { TrainingFeedbackEvent } from "@/types/Training";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
-import VoiceSelect from "@/components/VoiceSelect";
-import { Voice } from "@/types/Voice";
 
 //
 export function TrainingFeedbackSettings() {
@@ -143,7 +141,7 @@ export function TrainingFeedbackSettings() {
               </>
             )}
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <Label>Competition Organization</Label>
               <Select value="AIDA">
                 <SelectTrigger className="w-fit">
@@ -156,24 +154,7 @@ export function TrainingFeedbackSettings() {
                   </SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Label>Voice</Label>
-              <VoiceSelect
-                defaultValue={settings.voice}
-                onSelect={(voice) => {
-                  settings.set({
-                    ...settings,
-                    voice: voice.id as Voice,
-                  });
-                  const path = `/voices/${voice.id}/official_top.mp3`;
-                  console.log(path);
-                  const audio = new Audio(path);
-                  audio.play();
-                }}
-              />
-            </div>
+            </div> */}
 
             <Table>
               <TableHeader>

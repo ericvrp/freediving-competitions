@@ -36,8 +36,16 @@ export const CompetitionCountdownAnnouncer = ({
           new Date(ot.timestamp).getTime() / 1000 - newOfficialTimeSeconds
         );
 
-        if (secondsToOfficialTop === 0)
-          playAudioSampleWithVoice("official_top", voice, true);
+        if (secondsToOfficialTop === 0) {
+          playAudioSampleWithVoice("official_top", voice);
+        }
+
+        if (
+          secondsToOfficialTop ===
+          AIDA_COUNTUP_PROTOCOL[AIDA_COUNTUP_PROTOCOL.length - 1] - 1
+        ) {
+          playAudioSampleWithVoice("start_canceled", voice);
+        }
 
         if (
           !AIDA_COUNTDOWN_PROTOCOL.includes(secondsToOfficialTop) &&
@@ -46,13 +54,13 @@ export const CompetitionCountdownAnnouncer = ({
           return;
         }
 
-        playAudioSampleWithVoice(secondsToOfficialTop.toString(), voice, true);
+        playAudioSampleWithVoice(secondsToOfficialTop.toString(), voice);
 
-        console.log(
-          `${secondsToOfficialTop} seconds until "${ot.name}" OT at ${new Date(
-            ot.timestamp
-          ).toISOString()}`
-        );
+        // console.log(
+        //   `${secondsToOfficialTop} seconds until "${ot.name}" OT at ${new Date(
+        //     ot.timestamp
+        //   ).toISOString()}`
+        // );
       });
     }, 100);
 

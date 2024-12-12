@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   adaptiveAnnouncedPerformanceForInitialBreathhold: "1:30",
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: -30,
   countdownProtocol: "AIDA",
-  voice: "Kimberly",
+  voice: "Onyx",
   trainingFeedback: {
     "breathhold-countdown": {
       haptic: [100],

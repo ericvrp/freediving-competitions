@@ -25,6 +25,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Card, CardContent } from "@/components/ui/card";
+import VoiceSelect from "../VoiceSelect";
+import { Voice } from "@/types/Voice";
 
 //
 const N_BUILTIN_TUBE_TIMER = 7;
@@ -62,6 +64,23 @@ export function UISettings() {
         <AccordionTrigger>User Interface</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
+            <div className="flex items-center justify-between">
+              <Label>Voice</Label>
+              <VoiceSelect
+                defaultValue={settings.voice}
+                onSelect={(voice) => {
+                  settings.set({
+                    ...settings,
+                    voice: voice.id as Voice,
+                  });
+                  const path = `/voices/${voice.id}/official_top.mp3`;
+                  console.log(path);
+                  const audio = new Audio(path);
+                  audio.play();
+                }}
+              />
+            </div>
+
             <div className="flex items-center justify-between">
               <Label>Timer Visual Style</Label>
               <SelectGeneric

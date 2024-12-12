@@ -37,6 +37,8 @@ import { CompetitionCountdownAnnouncer } from "@/components/competition-countdow
 import { toast } from "sonner";
 
 export default function CompetitionCountdownPage() {
+  // console.log(navigator.userActivation.hasBeenActive);
+
   const router = useRouter();
   const pathname = usePathname();
   const { user, userStateFetched } = useAuth();
@@ -81,7 +83,7 @@ export default function CompetitionCountdownPage() {
   };
 
   const toggleMute = () => {
-    toast(isMuted ? "Announcement will Play" : "Announcements are now Muted");
+    toast(isMuted ? "Announcements will Play" : "Announcements are now Muted");
     setIsMuted(!isMuted);
   };
 
