@@ -4,10 +4,8 @@ import { Selectable } from "@/components/select-generic";
 
 export const VoiceSchema = z.enum([
   "None",
-  "Onyx", //  english male
-  // "Chantal", // english female
-  //  "Kimberly", // english female
-  // "Matthew" // english male
+  "Onyx", // english male
+  "Shimmer", // english female
 ]);
 export type Voice = z.infer<typeof VoiceSchema>;
 
