@@ -26,7 +26,9 @@ interface CompetitionCountdownDialogProps {
   onAddStarts: (
     firstOfficialTop: string,
     nStarts: number,
-    intervalMinutes: number
+    intervalMinutes: number,
+    breakAfterEveryXStarts: number,
+    breakMinutes: number
   ) => void;
 }
 
@@ -45,8 +47,8 @@ export function CompetitionCountdownDialog({
   const [firstOfficialTopTime, setFirstOfficialTopTime] = useState(hhmm);
   const [nStarts, setNStarts] = useState(10);
   const [intervalMinutes, setIntervalMinutes] = useState(7);
+  const [breakAfterEveryXStarts, setBreakAfterEveryXStarts] = useState(10);
   const [breakMinutes, setBreakMinutes] = useState(15);
-  const [breakEveryXMinutes, setBreakEveryXMinutes] = useState(2 * 60);
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -55,7 +57,13 @@ export function CompetitionCountdownDialog({
     if (!firstOfficialTopTime) return alert("No Official Top Time set");
 
     const firstOfficialTop = firstOfficialTopDate.toISOString(); // TODO: add firstOfficialTopTime
-    onAddStarts(firstOfficialTop, nStarts, intervalMinutes);
+    onAddStarts(
+      firstOfficialTop,
+      nStarts,
+      intervalMinutes,
+      breakAfterEveryXStarts,
+      breakMinutes
+    );
     setIsOpen(false);
   };
 
@@ -149,25 +157,27 @@ export function CompetitionCountdownDialog({
               className="col-span-2"
             />
 
-            {/* <Label htmlFor="break-minutes">Break (minutes)</Label>
+            <Label htmlFor="break-after-every-x-starts">
+              Break every # starts
+            </Label>
             <Input
-              disabled
+              id="break-after-every-x-starts"
+              type="number"
+              value={breakAfterEveryXStarts}
+              onChange={(e) =>
+                setBreakAfterEveryXStarts(Number(e.target.value))
+              }
+              className="col-span-2"
+            />
+
+            <Label htmlFor="break-minutes">Break (minutes)</Label>
+            <Input
               id="break-minutes"
               type="number"
               value={breakMinutes}
               onChange={(e) => setBreakMinutes(Number(e.target.value))}
               className="col-span-2"
             />
-
-            <Label htmlFor="break-every-x-minutes">Break every # minutes</Label>
-            <Input
-              disabled
-              id="break-every-x-minutes"
-              type="number"
-              value={breakEveryXMinutes}
-              onChange={(e) => setBreakEveryXMinutes(Number(e.target.value))}
-              className="col-span-2"
-            /> */}
           </div>
 
           <DialogFooter>

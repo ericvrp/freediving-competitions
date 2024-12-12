@@ -51,21 +51,26 @@ export default function CompetitionCountdownPage() {
   const handleAddStarts = (
     firstOfficialTop: string,
     nStarts: number,
-    intervalMinutes: number
+    intervalMinutes: number,
+    breakAfterEveryXStarts: number,
+    breakMinutes: number
   ) => {
     const officialTops = [...competitionCountdown.officialTops];
+    let timestamp = new Date(firstOfficialTop).getTime();
 
     for (let n = 0; n < nStarts; n++) {
       officialTops.push({
-        timestamp: new Date(
-          new Date(firstOfficialTop).getTime() + n * intervalMinutes * 60 * 1000
-        ).toISOString(),
+        timestamp: new Date(timestamp).toISOString(),
         name: `Number #${officialTops.length + 1}`,
       });
+      timestamp += intervalMinutes * 60 * 1000;
+      if ((n + 1) % breakAfterEveryXStarts === 0) {
+        timestamp += breakMinutes * 60 * 1000;
+      }
     }
 
     competitionCountdown.setOfficialTops(officialTops);
-  };
+  }; // end of handleAddStarts(...)
 
   const handleDeleteLastStart = () => {
     competitionCountdown.setOfficialTops(
