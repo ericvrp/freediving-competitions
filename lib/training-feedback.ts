@@ -12,8 +12,7 @@ export const playAudioSampleWithVoice = (
 
   const path = `/voices/${voice}/${voiceSample}.mp3`;
   // console.log(path);
-  const audio = new Audio(path);
-  audio.play();
+  new Howl({ src: path }).play();
 };
 
 //
@@ -41,8 +40,7 @@ export const trainingFeedback = (
     if (trainingFeedback.audio) {
       // const playSample = async () => {
       // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
-      const audio = new Audio(trainingFeedback.audio);
-      audio.play();
+      new Howl({ src: trainingFeedback.audio }).play();
       // };
       // playSample(); // do not await so we don't block/delay on this
     }

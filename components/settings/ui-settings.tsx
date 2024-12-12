@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Howl } from "howler";
 
 import { useSettings } from "@/hooks/use-settings";
 import {
@@ -74,9 +75,8 @@ export function UISettings() {
                     voice: voice.id as Voice,
                   });
                   const path = `/voices/${voice.id}/official_top.mp3`;
-                  console.log(path);
-                  const audio = new Audio(path);
-                  audio.play();
+                  // console.log(path);
+                  new Howl({ src: path }).play();
                 }}
               />
             </div>

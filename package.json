@@ -1,6 +1,6 @@
 {
   "name": "freediving-competitions",
-  "version": "0.1.85",
+  "version": "0.1.86",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -59,6 +59,7 @@
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.5.1",
     "fit-file-parser": "^1.20.0",
+    "howler": "^2.2.4",
     "ical-generator": "^8.0.1",
     "input-otp": "^1.4.1",
     "lru-cache": "^11.0.2",
@@ -84,6 +85,7 @@
   },
   "devDependencies": {
     "@types/bun": "^1.1.14",
+    "@types/howler": "^2.2.12",
     "@types/node": "^20.17.9",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
