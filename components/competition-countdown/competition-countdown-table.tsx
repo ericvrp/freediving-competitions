@@ -1,0 +1,56 @@
+"use client";
+
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+} from "@/components/ui/table";
+import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
+import useTimeInSeconds from "@/hooks/use-time-in-seconds";
+import { CompetitionCountdownRow } from "./competition-countdown-row";
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const BREAK_DETECTION_MINUTES = 4; // note: 5 minute interval will be detected. Time between starts can increase up to 4 minutes, after that they will be considered breaks.
+
+export function CompetitionCountdownTable() {
+  const { officialTops } = useCompetitionCountdown();
+  const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
+
+  const isBreak = (index: number) => {
+    return (
+      index >= 2 &&
+      new Date(officialTops[index].timestamp).getTime() -
+        new Date(officialTops[index - 1].timestamp).getTime() >
+        new Date(officialTops[index - 1].timestamp).getTime() -
+          new Date(officialTops[index - 2].timestamp).getTime() +
+          BREAK_DETECTION_MINUTES * MINUTE
+    );
+  };
+
+  const firstActive = { index: 1000000 }; // an object so we call by reference
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Timestamp</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {officialTops.map((top, index) => (
+          <CompetitionCountdownRow
+            key={index}
+            top={top}
+            index={index}
+            isBreak={isBreak(index)}
+            firstActive={firstActive}
+          />
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
