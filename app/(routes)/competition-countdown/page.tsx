@@ -35,7 +35,14 @@ import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { CompetitionCountdownDialog } from "@/components/competition-countdown/competition-countdown-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
 import { toast } from "sonner";
+import { CompetitionCountdownHelpDialog } from "@/components/competition-countdown/competition-countdown-help-dialog";
 
+//
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const BREAK_DETECTION_MINUTES = 4; // note: 5 minute interval will be detected. Time between starts can increase up to 4 minutes, after that they will be considered breaks.
+
+//
 export default function CompetitionCountdownPage() {
   // console.log(navigator.userActivation.hasBeenActive);
 
@@ -61,11 +68,11 @@ export default function CompetitionCountdownPage() {
     for (let n = 0; n < nStarts; n++) {
       officialTops.push({
         timestamp: new Date(timestamp).toISOString(),
-        name: `Number #${officialTops.length + 1}`,
+        name: `Start #${officialTops.length + 1}`,
       });
-      timestamp += intervalMinutes * 60 * 1000;
+      timestamp += intervalMinutes * MINUTE;
       if ((n + 1) % breakAfterEveryXStarts === 0) {
-        timestamp += breakMinutes * 60 * 1000;
+        timestamp += breakMinutes * MINUTE;
       }
     }
 
@@ -106,7 +113,10 @@ export default function CompetitionCountdownPage() {
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
+        <div className="flex gap-2">
+          <CompetitionCountdownHelpDialog />
+          <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
+        </div>
 
         <TooltipProvider>
           <Tooltip>
@@ -187,10 +197,34 @@ export default function CompetitionCountdownPage() {
         </TableHeader>
         <TableBody>
           {competitionCountdown.officialTops.map((top, index) => (
-            <TableRow key={index}>
-              <TableCell>{top.name}</TableCell>
-              <TableCell>{new Date(top.timestamp).toLocaleString()}</TableCell>
-            </TableRow>
+            <>
+              {index >= 2 &&
+                new Date(
+                  competitionCountdown.officialTops[index].timestamp
+                ).getTime() -
+                  new Date(
+                    competitionCountdown.officialTops[index - 1].timestamp
+                  ).getTime() >
+                  new Date(
+                    competitionCountdown.officialTops[index - 1].timestamp
+                  ).getTime() -
+                    new Date(
+                      competitionCountdown.officialTops[index - 2].timestamp
+                    ).getTime() +
+                    BREAK_DETECTION_MINUTES * MINUTE && (
+                  <TableRow key={`break-${index}`}>
+                    <TableCell colSpan={2} className="text-center">
+                      Break
+                    </TableCell>
+                  </TableRow>
+                )}
+              <TableRow key={index}>
+                <TableCell>{top.name}</TableCell>
+                <TableCell>
+                  {new Date(top.timestamp).toLocaleString()}
+                </TableCell>
+              </TableRow>
+            </>
           ))}
         </TableBody>
       </Table>
