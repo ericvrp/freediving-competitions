@@ -107,7 +107,9 @@ export default function CompetitionCountdownPage() {
         </div>
       </div>
 
-      <CompetitionCountdownTable />
+      {competitionCountdown.officialTops.length > 0 && (
+        <CompetitionCountdownTable />
+      )}
     </div>
   );
 }

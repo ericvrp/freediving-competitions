@@ -9,8 +9,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useState, useEffect } from "react";
 import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
-import { Menu } from "lucide-react";
-import { Button } from "../ui/button";
+import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 
 export const CompetitionCountdownAnnouncer = ({
   isMuted,
@@ -76,13 +75,7 @@ export const CompetitionCountdownAnnouncer = ({
       <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
         {officialTime.toLocaleTimeString()}
       </div>
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={() => alert("TODO: move buttons to dropdown menu")}
-      >
-        <Menu />
-      </Button>
+      <CompetitionCountdownMenu />
     </div>
   );
 };
