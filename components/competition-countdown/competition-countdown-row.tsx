@@ -3,7 +3,6 @@
 import { TableRow, TableCell } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { OfficialTop } from "@/types/OfficialTop";
-import { toast } from "sonner";
 
 interface CompetitionCountdownRowProps {
   top: OfficialTop;
@@ -12,6 +11,7 @@ interface CompetitionCountdownRowProps {
   firstActive: {
     index: number;
   };
+  onRowClick: (top: OfficialTop) => void;
 }
 
 export function CompetitionCountdownRow({
@@ -19,6 +19,7 @@ export function CompetitionCountdownRow({
   index,
   isBreak,
   firstActive,
+  onRowClick,
 }: CompetitionCountdownRowProps) {
   const isActive = new Date() <= new Date(top.timestamp);
   let isFirstActive = false;
@@ -26,6 +27,10 @@ export function CompetitionCountdownRow({
     firstActive.index = index;
     isFirstActive = true;
   }
+
+  const handleRowClick = () => {
+    onRowClick(top);
+  };
 
   const breakRow = (
     <TableRow
@@ -45,8 +50,10 @@ export function CompetitionCountdownRow({
         !isActive ? "text-muted" : "",
         isFirstActive
           ? "--font-extrabold --text-xl bg-green-300 dark:bg-green-700"
-          : ""
+          : "",
+        "cursor-pointer"
       )}
+      onClick={handleRowClick}
     >
       <TableCell>{top.name}</TableCell>
       <TableCell>{new Date(top.timestamp).toLocaleString()}</TableCell>

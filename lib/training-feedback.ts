@@ -1,5 +1,7 @@
-import { TrainingFeedbackEvent } from "@/types/Training";
 import { toast } from "sonner";
+import { Howl } from "howler";
+
+import { TrainingFeedbackEvent } from "@/types/Training";
 import { DEFAULT_SETTINGS, SettingsState } from "./default-settings";
 
 //

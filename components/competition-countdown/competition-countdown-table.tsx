@@ -10,6 +10,8 @@ import {
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { CompetitionCountdownRow } from "./competition-countdown-row";
+import { CompetitionCountdownRowDetailsDialog } from "./competition-countdown-row-details-dialog";
+import { useState } from "react";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -18,6 +20,8 @@ const BREAK_DETECTION_MINUTES = 4; // note: 5 minute interval will be detected. 
 export function CompetitionCountdownTable() {
   const { officialTops } = useCompetitionCountdown();
   const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
+  const [selectedTopIndex, setSelectedTopIndex] = useState<number | null>(null);
+  const [isRowDetailsDialogOpen, setIsRowDetailsDialogOpen] = useState(false);
 
   const isBreak = (index: number) => {
     return (
@@ -33,24 +37,37 @@ export function CompetitionCountdownTable() {
   const firstActive = { index: 1000000 }; // an object so we call by reference
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Timestamp</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {officialTops.map((top, index) => (
-          <CompetitionCountdownRow
-            key={index}
-            top={top}
-            index={index}
-            isBreak={isBreak(index)}
-            firstActive={firstActive}
-          />
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Timestamp</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {officialTops.map((top, index) => (
+            <CompetitionCountdownRow
+              key={index}
+              top={top}
+              index={index}
+              isBreak={isBreak(index)}
+              firstActive={firstActive}
+              onRowClick={() => {
+                setSelectedTopIndex(index);
+                setIsRowDetailsDialogOpen(true);
+              }}
+            />
+          ))}
+        </TableBody>
+      </Table>
+      {isRowDetailsDialogOpen && selectedTopIndex !== null && (
+        <CompetitionCountdownRowDetailsDialog
+          open={isRowDetailsDialogOpen}
+          onOpenChange={setIsRowDetailsDialogOpen}
+          currentOfficialTopIndex={selectedTopIndex}
+        />
+      )}
+    </>
   );
 }
