@@ -10,6 +10,7 @@ import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useState, useEffect } from "react";
 import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
+import { cn } from "@/lib/utils";
 
 export const CompetitionCountdownAnnouncer = ({
   isMuted,
@@ -72,7 +73,12 @@ export const CompetitionCountdownAnnouncer = ({
   return (
     <div className="flex text-center justify-between">
       <CompetitionCountdownHelpDialog />
-      <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
+      <div
+        className={cn(
+          "text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono",
+          isMuted ? "text-muted-foreground" : ""
+        )}
+      >
         {officialTime.toLocaleTimeString()}
       </div>
       <CompetitionCountdownMenu />
