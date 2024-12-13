@@ -80,7 +80,7 @@ export function CompetitionCountdownDialog({
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-3 items-center --gap-4">
             <Label htmlFor="startDate">First Official Top</Label>
-            <Popover>
+            <Popover modal={true}>
               <PopoverTrigger asChild>
                 <Button
                   variant={"outline"}
