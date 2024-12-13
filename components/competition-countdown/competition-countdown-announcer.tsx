@@ -8,6 +8,9 @@ import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { useSettings } from "@/hooks/use-settings";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useState, useEffect } from "react";
+import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
+import { Menu } from "lucide-react";
+import { Button } from "../ui/button";
 
 export const CompetitionCountdownAnnouncer = ({
   isMuted,
@@ -65,7 +68,21 @@ export const CompetitionCountdownAnnouncer = ({
     }, 100);
 
     return () => clearInterval(timer);
-  }, [officialTime]);
+  }, [officialTime, competitionCountdown.officialTops, isMuted, voice]);
 
-  return <span>{officialTime.toLocaleTimeString()}</span>;
+  return (
+    <div className="flex text-center justify-between">
+      <CompetitionCountdownHelpDialog />
+      <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
+        {officialTime.toLocaleTimeString()}
+      </div>
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={() => alert("TODO: move buttons to dropdown menu")}
+      >
+        <Menu />
+      </Button>
+    </div>
+  );
 };

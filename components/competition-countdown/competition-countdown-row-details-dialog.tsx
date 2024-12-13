@@ -128,13 +128,16 @@ export function CompetitionCountdownRowDetailsDialog({
                 }
               />
               <Label htmlFor="affect-subsequent">
-                Apply changes to subsequent starts
+                Apply offset to subsequent starts
               </Label>
             </div>
           </div>
         </div>
-        <div className="flex justify-end">
-          <Button onClick={handleConfirm}>Confirm</Button>
+        <div className="flex justify-end space-x-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleConfirm}>OK</Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -404,7 +404,7 @@ export function FilterSubscriptionsTable({
                         size="icon"
                         onClick={() => handleEditClick(subscription)}
                       >
-                        <Edit size={80} />
+                        <Edit />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>Edit Filters</TooltipContent>
@@ -493,19 +493,24 @@ export function FilterSubscriptionsTable({
         &quot;Nothing&quot;.
       </div>
 
-      <SubscriptionsHelpDialog
-        open={isHelpDialogOpen}
-        onOpenChange={setIsHelpDialogOpen}
-      />
+      {isHelpDialogOpen && (
+        <SubscriptionsHelpDialog
+          open={isHelpDialogOpen}
+          onOpenChange={setIsHelpDialogOpen}
+        />
+      )}
 
-      <NotificationFilterDialog
-        open={isNotificationFilterDialogOpen}
-        onOpenChange={setIsNotificationFilterDialogOpen}
-        initialFilters={currentFilters}
-        saveFilters={handleSaveFilters}
-      />
+      {isNotificationFilterDialogOpen && (
+        <NotificationFilterDialog
+          open={isNotificationFilterDialogOpen}
+          onOpenChange={setIsNotificationFilterDialogOpen}
+          initialFilters={currentFilters}
+          saveFilters={handleSaveFilters}
+        />
+      )}
 
-      {selectedSubscription &&
+      {isCompetitionsDialogOpen &&
+        selectedSubscription &&
         matchingCompetitions[selectedSubscription.id] && (
           <CompetitionsDialog
             open={isCompetitionsDialogOpen}

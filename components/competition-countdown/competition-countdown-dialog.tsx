@@ -22,6 +22,11 @@ import {
 import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 
+const DEFAULT_N_STARTS = 20;
+const DEFAULT_INTERVAL_MINUTES = 7;
+const DEFAULT_BREAK_AFTER_X_STARTS = 10;
+const DEFAULT_BREAK_MINUTES = 15;
+
 interface CompetitionCountdownDialogProps {
   onAddStarts: (
     firstOfficialTop: string,
@@ -45,10 +50,14 @@ export function CompetitionCountdownDialog({
 
   const [firstOfficialTopDate, setFirstOfficialTopDate] = useState<Date>(now);
   const [firstOfficialTopTime, setFirstOfficialTopTime] = useState(hhmm);
-  const [nStarts, setNStarts] = useState(10);
-  const [intervalMinutes, setIntervalMinutes] = useState(7);
-  const [breakAfterEveryXStarts, setBreakAfterEveryXStarts] = useState(10);
-  const [breakMinutes, setBreakMinutes] = useState(15);
+  const [nStarts, setNStarts] = useState(DEFAULT_N_STARTS);
+  const [intervalMinutes, setIntervalMinutes] = useState(
+    DEFAULT_INTERVAL_MINUTES
+  );
+  const [breakAfterEveryXStarts, setBreakAfterEveryXStarts] = useState(
+    DEFAULT_BREAK_AFTER_X_STARTS
+  );
+  const [breakMinutes, setBreakMinutes] = useState(DEFAULT_BREAK_MINUTES);
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -151,7 +160,7 @@ export function CompetitionCountdownDialog({
               id="minutes"
               type="number"
               min={5}
-              max={30}
+              max={60}
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
               className="col-span-2"
@@ -163,6 +172,8 @@ export function CompetitionCountdownDialog({
             <Input
               id="break-after-every-x-starts"
               type="number"
+              min={2}
+              max={100}
               value={breakAfterEveryXStarts}
               onChange={(e) =>
                 setBreakAfterEveryXStarts(Number(e.target.value))
@@ -180,8 +191,11 @@ export function CompetitionCountdownDialog({
             />
           </div>
 
-          <DialogFooter>
-            <Button onClick={handleAddOfficialTop}>Confirm</Button>
+          <DialogFooter className="flex gap-2">
+            <Button variant="secondary" onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleAddOfficialTop}>Add</Button>
           </DialogFooter>
         </div>
       </DialogContent>

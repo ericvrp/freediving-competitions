@@ -16,10 +16,12 @@ import {
 
 interface DeleteAllStartsButtonProps {
   onDeleteAllStarts: () => void;
+  disabled: boolean;
 }
 
 export function DeleteAllStartsButton({
   onDeleteAllStarts,
+  disabled,
 }: DeleteAllStartsButtonProps) {
   const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState(false);
 
@@ -34,7 +36,9 @@ export function DeleteAllStartsButton({
       onOpenChange={setIsDeleteAllDialogOpen}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">Delete All</Button>
+        <Button variant="destructive" disabled={disabled}>
+          Delete All
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

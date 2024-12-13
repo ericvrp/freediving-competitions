@@ -83,21 +83,27 @@ export default function CompetitionCountdownPage() {
 
   return (
     <div className="space-y-4">
-      <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono">
-        <CompetitionCountdownAnnouncer isMuted={isMuted} />
-      </div>
+      {/* <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono"> */}
+      <CompetitionCountdownAnnouncer isMuted={isMuted} />
+      {/* </div> */}
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex gap-2">
-          <CompetitionCountdownHelpDialog />
+          {/* <CompetitionCountdownHelpDialog /> */}
           <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
         </div>
 
         <MuteToggle isMuted={isMuted} onToggleMute={toggleMute} />
 
         <div className="flex gap-2">
-          <DeleteLastStartButton onDeleteLastStart={handleDeleteLastStart} />
-          <DeleteAllStartsButton onDeleteAllStarts={handleDeleteAllStarts} />
+          <DeleteLastStartButton
+            onDeleteLastStart={handleDeleteLastStart}
+            disabled={competitionCountdown.officialTops.length === 0}
+          />
+          <DeleteAllStartsButton
+            onDeleteAllStarts={handleDeleteAllStarts}
+            disabled={competitionCountdown.officialTops.length === 0}
+          />
         </div>
       </div>
 

@@ -143,7 +143,11 @@ const FilterInput = memo(
               placeholder="Enter date..."
               className={`flex-1 ${!isValid ? "border-red-500" : ""}`}
             />
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <Popover
+              modal={true}
+              open={calendarOpen}
+              onOpenChange={setCalendarOpen}
+            >
               <PopoverTrigger asChild>
                 <Button variant="outline" size="icon">
                   <CalendarIcon className="h-4 w-4" />

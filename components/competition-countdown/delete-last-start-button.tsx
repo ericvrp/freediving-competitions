@@ -16,10 +16,12 @@ import {
 
 interface DeleteLastStartButtonProps {
   onDeleteLastStart: () => void;
+  disabled: boolean;
 }
 
 export function DeleteLastStartButton({
   onDeleteLastStart,
+  disabled,
 }: DeleteLastStartButtonProps) {
   const [isDeleteLastDialogOpen, setIsDeleteLastDialogOpen] = useState(false);
 
@@ -34,7 +36,9 @@ export function DeleteLastStartButton({
       onOpenChange={setIsDeleteLastDialogOpen}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">Delete Last</Button>
+        <Button variant="destructive" disabled={disabled}>
+          Delete Last
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
