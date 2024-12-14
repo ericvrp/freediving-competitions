@@ -51,12 +51,14 @@ export function CompetitionCountdownTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {officialTops.map(
-            (top, index) =>
+          {officialTops.map((top, index) => {
+            if (
               !hidePastOfficialTops ||
-              (new Date(top.timestamp).getTime() +
+              new Date(top.timestamp).getTime() +
                 PAST_OFFICIALTOPS_MINUTES * MINUTE >
-                Date.now() && (
+                Date.now()
+            ) {
+              return (
                 <CompetitionCountdownRow
                   key={index}
                   top={top}
@@ -68,10 +70,14 @@ export function CompetitionCountdownTable() {
                     setIsRowDetailsDialogOpen(true);
                   }}
                 />
-              ))
-          )}
+              );
+            }
+
+            return null;
+          })}
         </TableBody>
       </Table>
+
       {isRowDetailsDialogOpen && selectedTopIndex !== null && (
         <CompetitionCountdownRowDetailsDialog
           open={isRowDetailsDialogOpen}

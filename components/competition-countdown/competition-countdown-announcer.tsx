@@ -77,7 +77,9 @@ export const CompetitionCountdownAnnouncer = () => {
       <div
         className={cn(
           "text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono",
-          competitionCountdown.isMuted ? "text-muted-foreground" : ""
+          competitionCountdown.isMuted
+            ? "text-muted-foreground animate-pulse"
+            : ""
         )}
       >
         {officialTime.toLocaleTimeString()}

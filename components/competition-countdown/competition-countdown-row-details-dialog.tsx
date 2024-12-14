@@ -13,6 +13,17 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -28,7 +39,8 @@ export function CompetitionCountdownRowDetailsDialog({
   onOpenChange,
   currentOfficialTopIndex,
 }: CompetitionCountdownRowDetailsDialogProps) {
-  const { officialTops, setOfficialTops } = useCompetitionCountdown();
+  const { officialTops, setOfficialTops, deleteStart } =
+    useCompetitionCountdown();
 
   const [selectedIndex, setSelectedIndex] = useState(currentOfficialTopIndex);
 
@@ -37,8 +49,6 @@ export function CompetitionCountdownRowDetailsDialog({
   const [affectSubsequent, setAffectSubsequent] = useState(false);
 
   const handleConfirm = () => {
-    // console.log("handleConfirm selectedIndex:", selectedIndex);
-
     const updatedOfficalTops = [...officialTops];
     updatedOfficalTops[selectedIndex].name = name; // set the name on the selected one only
 
@@ -80,6 +90,14 @@ export function CompetitionCountdownRowDetailsDialog({
       setSelectedIndex(newIndex);
       setName(officialTops[newIndex].name);
     }
+  };
+
+  const handleTimeOffsetDecrease = () => {
+    setTimeOffset((prevOffset) => Math.max(-1400, prevOffset - 1));
+  };
+
+  const handleTimeOffsetIncrease = () => {
+    setTimeOffset((prevOffset) => Math.min(1400, prevOffset + 1));
   };
 
   return (
@@ -132,15 +150,31 @@ export function CompetitionCountdownRowDetailsDialog({
             <Label htmlFor="time-offset" className="text-right">
               Time Offset (minutes)
             </Label>
-            <Input
-              id="time-offset"
-              type="number"
-              min={-1400}
-              max={1400}
-              value={timeOffset}
-              onChange={(e) => setTimeOffset(Number(e.target.value))}
-              className="col-span-3"
-            />
+            <div className="col-span-3 flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleTimeOffsetDecrease}
+              >
+                <ChevronLeftIcon className="h-4 w-4" />
+              </Button>
+              <Input
+                id="time-offset"
+                type="number"
+                min={-1400}
+                max={1400}
+                value={timeOffset}
+                onChange={(e) => setTimeOffset(Number(e.target.value))}
+                className="flex-grow text-center"
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleTimeOffsetIncrease}
+              >
+                <ChevronRightIcon className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <div className="col-span-4 flex items-center space-x-2">
@@ -158,6 +192,32 @@ export function CompetitionCountdownRowDetailsDialog({
           </div>
         </div>
         <div className="flex justify-end space-x-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Delete</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Start</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete this start? This action cannot
+                  be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    deleteStart(selectedIndex);
+                    onOpenChange(false);
+                  }}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  Yes, delete this start!
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>

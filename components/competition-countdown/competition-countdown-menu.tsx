@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { Menu, Speech, Volume2, VolumeX } from "lucide-react";
+
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -11,78 +14,144 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Menu, Speech, Volume2, VolumeX } from "lucide-react";
-import { MuteToggle } from "@/components/competition-countdown/mute-toggle";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useSettings } from "@/hooks/use-settings";
+import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
+import { DeleteLastStartAlertDialog } from "@/components/competition-countdown/delete-last-start-alert-dialog";
+import { DeleteAllStartsAlertDialog } from "@/components/competition-countdown/delete-all-starts-alert-dialog";
+import { CompetitionCountdownRowDetailsDialog } from "@/components/competition-countdown/competition-countdown-row-details-dialog";
 
+//
+type MenuDialog =
+  | "none"
+  | "add-starts"
+  | "edit-last-start"
+  | "delete-last"
+  | "delete-all";
+
+//
 export const CompetitionCountdownMenu = () => {
-  const { isMuted, setIsMuted, hidePastOfficialTops, setHidePastOfficialTops } =
-    useCompetitionCountdown();
+  const competitionCountdown = useCompetitionCountdown();
   const { voice } = useSettings();
-
-  const handleDeleteLastStart = () => {
-    alert("Delete Last Start");
-  };
-
-  const handleDeleteAllStarts = () => {
-    alert("Delete All Starts");
-  };
+  const [openDialog, setOpenDialog] = useState<MenuDialog>("none");
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon">
-          <Menu />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            onClick={() => setIsMuted(!isMuted)}
-            className="justify-center"
-          >
-            <Button variant="ghost">
-              {isMuted ? <VolumeX /> : <Volume2 />}
-            </Button>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={isMuted}
-            onClick={() => playAudioSampleWithVoice("testing123", voice)}
-          >
-            <Speech />
-            Testing 1,2,3
-          </DropdownMenuItem>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon">
+            <Menu />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              onClick={() =>
+                competitionCountdown.setIsMuted(!competitionCountdown.isMuted)
+              }
+              className="justify-center"
+            >
+              <Button variant="ghost">
+                {competitionCountdown.isMuted ? <VolumeX /> : <Volume2 />}
+              </Button>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={competitionCountdown.isMuted}
+              onClick={() => playAudioSampleWithVoice("testing123", voice)}
+            >
+              <Speech />
+              Testing 1,2,3
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuCheckboxItem
-            checked={hidePastOfficialTops}
-            onCheckedChange={() =>
-              setHidePastOfficialTops(!hidePastOfficialTops)
-            }
-          >
-            Hide past Official Tops
-          </DropdownMenuCheckboxItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>
+              Competition Countdown Settings
+            </DropdownMenuLabel>
+            <DropdownMenuCheckboxItem
+              checked={competitionCountdown.hidePastOfficialTops}
+              onCheckedChange={() =>
+                competitionCountdown.setHidePastOfficialTops(
+                  !competitionCountdown.hidePastOfficialTops
+                )
+              }
+            >
+              Hide past Official Tops
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuGroup>
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem disabled>Add Starts</DropdownMenuItem>
-          <DropdownMenuItem disabled>Edit a Start</DropdownMenuItem>
-        </DropdownMenuGroup>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Management</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => setOpenDialog("add-starts")}>
+              Add Starts
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => setOpenDialog("edit-last-start")}
+              disabled={competitionCountdown.officialTops.length === 0}
+            >
+              Edit Last Start
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
 
-        <DropdownMenuSeparator />
+          <DropdownMenuSeparator />
 
-        <DropdownMenuGroup>
-          <DropdownMenuItem onClick={handleDeleteLastStart} disabled>
-            Delete Last Start
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleDeleteAllStarts} disabled>
-            Delete All Starts
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="text-red-500">
+              Danger zone
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              onClick={() => setOpenDialog("delete-last")}
+              disabled={competitionCountdown.officialTops.length === 0}
+            >
+              Delete Last Start
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => setOpenDialog("delete-all")}
+              disabled={competitionCountdown.officialTops.length === 0}
+            >
+              Delete All Starts
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {openDialog === "add-starts" && (
+        <CompetitionCountdownAddStartsDialog
+          onOpenChange={() => setOpenDialog("none")}
+          onAddStarts={competitionCountdown.addStarts}
+        />
+      )}
+
+      {openDialog === "edit-last-start" && (
+        <CompetitionCountdownRowDetailsDialog
+          open={true}
+          onOpenChange={() => setOpenDialog("none")}
+          currentOfficialTopIndex={competitionCountdown.officialTops.length - 1}
+        />
+      )}
+
+      {openDialog === "delete-last" && (
+        <DeleteLastStartAlertDialog
+          onOpenChange={() => setOpenDialog("none")}
+          onConfirm={() =>
+            competitionCountdown.deleteStart(
+              competitionCountdown.officialTops.length - 1
+            )
+          }
+        />
+      )}
+
+      {openDialog === "delete-all" && (
+        <DeleteAllStartsAlertDialog
+          onOpenChange={() => setOpenDialog("none")}
+          onConfirm={() => competitionCountdown.deleteAllStarts()}
+        />
+      )}
+    </>
   );
 };

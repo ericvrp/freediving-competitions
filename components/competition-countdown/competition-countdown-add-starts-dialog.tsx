@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CalendarIcon } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,7 +10,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,16 +19,16 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-// import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { CalendarIcon } from "lucide-react";
 
 const DEFAULT_N_STARTS = 20;
 const DEFAULT_INTERVAL_MINUTES = 7;
 const DEFAULT_BREAK_AFTER_X_STARTS = 10;
 const DEFAULT_BREAK_MINUTES = 15;
 
-interface CompetitionCountdownDialogProps {
+interface CompetitionCountdownAddStartsDialogPropsProps {
+  onOpenChange: (isOpen: boolean) => void;
+
   onAddStarts: (
     firstOfficialTop: string,
     nStarts: number,
@@ -37,9 +38,10 @@ interface CompetitionCountdownDialogProps {
   ) => void;
 }
 
-export function CompetitionCountdownDialog({
+export function CompetitionCountdownAddStartsDialog({
+  onOpenChange,
   onAddStarts,
-}: CompetitionCountdownDialogProps) {
+}: CompetitionCountdownAddStartsDialogPropsProps) {
   const now = new Date();
   now.setSeconds(0);
 
@@ -59,13 +61,11 @@ export function CompetitionCountdownDialog({
   );
   const [breakMinutes, setBreakMinutes] = useState(DEFAULT_BREAK_MINUTES);
 
-  const [isOpen, setIsOpen] = useState(false);
-
   const handleAddOfficialTop = () => {
     if (!firstOfficialTopDate) return alert("No Official Top Date set");
     if (!firstOfficialTopTime) return alert("No Official Top Time set");
 
-    const firstOfficialTop = firstOfficialTopDate.toISOString(); // TODO: add firstOfficialTopTime
+    const firstOfficialTop = firstOfficialTopDate.toISOString();
     onAddStarts(
       firstOfficialTop,
       nStarts,
@@ -73,14 +73,11 @@ export function CompetitionCountdownDialog({
       breakAfterEveryXStarts,
       breakMinutes
     );
-    setIsOpen(false);
+    onOpenChange(false);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button>Add</Button>
-      </DialogTrigger>
+    <Dialog open={true} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add Starts</DialogTitle>
@@ -192,7 +189,7 @@ export function CompetitionCountdownDialog({
           </div>
 
           <DialogFooter className="flex gap-2">
-            <Button variant="secondary" onClick={() => setIsOpen(false)}>
+            <Button variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
             <Button onClick={handleAddOfficialTop}>Add</Button>

@@ -5,11 +5,11 @@ import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
-import { CompetitionCountdownDialog } from "@/components/competition-countdown/competition-countdown-dialog";
+// import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
-import { DeleteLastStartButton } from "@/components/competition-countdown/delete-last-start-button";
-import { DeleteAllStartsButton } from "@/components/competition-countdown/delete-all-starts-button";
 import { CompetitionCountdownTable } from "@/components/competition-countdown/competition-countdown-table";
+import { Button } from "@/components/ui/button";
+import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 
 //
 const SECOND = 1000;
@@ -17,55 +17,13 @@ const MINUTE = 60 * SECOND;
 
 //
 export default function CompetitionCountdownPage() {
-  // console.log(navigator.userActivation.hasBeenActive);
-
   const router = useRouter();
   const pathname = usePathname();
   const { user, userStateFetched } = useAuth();
 
   const competitionCountdown = useCompetitionCountdown();
 
-  const handleAddStarts = (
-    firstOfficialTop: string,
-    nStarts: number,
-    intervalMinutes: number,
-    breakAfterEveryXStarts: number,
-    breakMinutes: number
-  ) => {
-    const officialTops = [...competitionCountdown.officialTops];
-    let timestamp = new Date(firstOfficialTop).getTime();
-
-    for (let n = 0; n < nStarts; n++) {
-      officialTops.push({
-        timestamp: new Date(timestamp).toISOString(),
-        name: `Start #${officialTops.length + 1}`,
-      });
-      timestamp += intervalMinutes * MINUTE;
-      if ((n + 1) % breakAfterEveryXStarts === 0) {
-        timestamp += breakMinutes * MINUTE;
-      }
-    }
-
-    competitionCountdown.setOfficialTops(
-      officialTops.toSorted(
-        (a, b) =>
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-      )
-    );
-  }; // end of handleAddStarts(...)
-
-  const handleDeleteLastStart = () => {
-    competitionCountdown.setOfficialTops(
-      competitionCountdown.officialTops.slice(
-        0,
-        competitionCountdown.officialTops.length - 1
-      )
-    );
-  };
-
-  const handleDeleteAllStarts = () => {
-    competitionCountdown.setOfficialTops([]);
-  };
+  const [isAddStartsDialogOpen, setIsAddStartsDialogOpen] = useState(false);
 
   if (!userStateFetched) return null;
 
@@ -78,25 +36,24 @@ export default function CompetitionCountdownPage() {
     <div className="space-y-4">
       <CompetitionCountdownAnnouncer />
 
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex gap-2">
-          <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
-        </div>
-
-        <div className="flex gap-2">
-          <DeleteLastStartButton
-            onDeleteLastStart={handleDeleteLastStart}
-            disabled={competitionCountdown.officialTops.length === 0}
-          />
-          <DeleteAllStartsButton
-            onDeleteAllStarts={handleDeleteAllStarts}
-            disabled={competitionCountdown.officialTops.length === 0}
-          />
-        </div>
-      </div>
-
-      {competitionCountdown.officialTops.length > 0 && (
+      {competitionCountdown.officialTops.length > 0 ? (
         <CompetitionCountdownTable />
+      ) : (
+        <div className="text-center">
+          <Button
+            onClick={() => setIsAddStartsDialogOpen(true)}
+            variant="outline"
+            className="text-4xl p-10"
+          >
+            Add Starts
+          </Button>
+          {isAddStartsDialogOpen && (
+            <CompetitionCountdownAddStartsDialog
+              onOpenChange={() => setIsAddStartsDialogOpen(false)}
+              onAddStarts={competitionCountdown.addStarts}
+            />
+          )}
+        </div>
       )}
     </div>
   );

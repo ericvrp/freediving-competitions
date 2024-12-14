@@ -15,30 +15,23 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface DeleteLastStartButtonProps {
-  onDeleteLastStart: () => void;
-  disabled: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onConfirm: () => void;
 }
 
-export function DeleteLastStartButton({
-  onDeleteLastStart,
-  disabled,
+export function DeleteLastStartAlertDialog({
+  onOpenChange,
+  onConfirm,
 }: DeleteLastStartButtonProps) {
-  const [isDeleteLastDialogOpen, setIsDeleteLastDialogOpen] = useState(false);
-
   const handleDeleteLastStart = () => {
-    onDeleteLastStart();
-    setIsDeleteLastDialogOpen(false);
+    onConfirm();
+    onOpenChange(false);
   };
 
   return (
-    <AlertDialog
-      open={isDeleteLastDialogOpen}
-      onOpenChange={setIsDeleteLastDialogOpen}
-    >
+    <AlertDialog open={true} onOpenChange={onOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" disabled={disabled}>
-          Delete Last
-        </Button>
+        <Button variant="destructive">Delete Last</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -54,7 +47,7 @@ export function DeleteLastStartButton({
             onClick={handleDeleteLastStart}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Yes, delete last one!
+            Yes, delete last start!
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

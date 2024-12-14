@@ -15,30 +15,23 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface DeleteAllStartsButtonProps {
-  onDeleteAllStarts: () => void;
-  disabled: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onConfirm: () => void;
 }
 
-export function DeleteAllStartsButton({
-  onDeleteAllStarts,
-  disabled,
+export function DeleteAllStartsAlertDialog({
+  onOpenChange,
+  onConfirm,
 }: DeleteAllStartsButtonProps) {
-  const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState(false);
-
   const handleDeleteAllStarts = () => {
-    onDeleteAllStarts();
-    setIsDeleteAllDialogOpen(false);
+    onConfirm();
+    onOpenChange(false);
   };
 
   return (
-    <AlertDialog
-      open={isDeleteAllDialogOpen}
-      onOpenChange={setIsDeleteAllDialogOpen}
-    >
+    <AlertDialog open={true} onOpenChange={onOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" disabled={disabled}>
-          Delete All
-        </Button>
+        <Button variant="destructive">Delete All</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -54,7 +47,7 @@ export function DeleteAllStartsButton({
             onClick={handleDeleteAllStarts}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Yes, delete them all!
+            Yes, delete all starts!
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
