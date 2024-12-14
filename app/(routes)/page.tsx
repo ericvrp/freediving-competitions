@@ -36,14 +36,18 @@ export default function HomePage() {
             </div>
           </Link>
         </div>
-        <div>
-          <Link href="/dayschedule" className="hover:underline">
-            <div className="flex gap-4">
-              <CalendarClock />
-              Relax knowing you have planned your competition
-            </div>
-          </Link>
-        </div>
+
+        {experimental["dayschedule"] && (
+          <div>
+            <Link href="/dayschedule" className="hover:underline">
+              <div className="flex gap-4">
+                <CalendarClock />
+                Relax knowing you have planned your competition
+              </div>
+            </Link>
+          </div>
+        )}
+
         <div>
           <Link href="/calculator" className="hover:underline">
             <div className="flex gap-4">

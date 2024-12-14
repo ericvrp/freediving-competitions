@@ -72,6 +72,18 @@ export function ExperimentalSettings() {
             </div> */}
 
             <div className="flex items-center justify-between">
+              <Label>Day Schedule</Label>
+              <Switch
+                checked={settings.experimental["dayschedule"]}
+                onCheckedChange={(checked) => {
+                  const newSettings = { ...settings };
+                  newSettings.experimental["dayschedule"] = checked;
+                  settings.set(newSettings);
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
               <Label>Competition Countdown</Label>
               <Switch
                 checked={settings.experimental["competition-countdown"]}

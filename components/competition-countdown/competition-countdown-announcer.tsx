@@ -12,11 +12,7 @@ import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dia
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
 
-export const CompetitionCountdownAnnouncer = ({
-  isMuted,
-}: {
-  isMuted: boolean;
-}) => {
+export const CompetitionCountdownAnnouncer = () => {
   const competitionCountdown = useCompetitionCountdown();
   const [officialTime, setOfficialTime] = useState(new Date());
   const { voice } = useSettings();
@@ -32,7 +28,7 @@ export const CompetitionCountdownAnnouncer = ({
 
       setOfficialTime(newOfficialTime);
 
-      if (isMuted) return;
+      if (competitionCountdown.isMuted) return;
 
       competitionCountdown.officialTops.forEach((ot) => {
         const secondsToOfficialTop = Math.floor(
@@ -68,7 +64,12 @@ export const CompetitionCountdownAnnouncer = ({
     }, 100);
 
     return () => clearInterval(timer);
-  }, [officialTime, competitionCountdown.officialTops, isMuted, voice]);
+  }, [
+    officialTime,
+    competitionCountdown.officialTops,
+    competitionCountdown.isMuted,
+    voice,
+  ]);
 
   return (
     <div className="flex text-center justify-between">
@@ -76,7 +77,7 @@ export const CompetitionCountdownAnnouncer = ({
       <div
         className={cn(
           "text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono",
-          isMuted ? "text-muted-foreground" : ""
+          competitionCountdown.isMuted ? "text-muted-foreground" : ""
         )}
       >
         {officialTime.toLocaleTimeString()}

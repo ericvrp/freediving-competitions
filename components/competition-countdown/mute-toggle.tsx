@@ -22,17 +22,8 @@ export function MuteToggle({ isMuted, onToggleMute }: MuteToggleProps) {
   };
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="outline" size="icon" onClick={toggleMute}>
-            {isMuted ? <VolumeX /> : <Volume2 />}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          {isMuted ? "Unmute Announcements" : "Mute Announcements"}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Button variant="outline" size="icon" onClick={toggleMute}>
+      {isMuted ? <VolumeX /> : <Volume2 />}
+    </Button>
   );
 }

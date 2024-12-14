@@ -13,12 +13,17 @@ import { CompetitionCountdownRow } from "./competition-countdown-row";
 import { CompetitionCountdownRowDetailsDialog } from "./competition-countdown-row-details-dialog";
 import { useState } from "react";
 
+//
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
+
 const BREAK_DETECTION_MINUTES = 4; // note: 5 minute interval will be detected. Time between starts can increase up to 4 minutes, after that they will be considered breaks.
 
+const PAST_OFFICIALTOPS_MINUTES = 10; // items that started longer ago then this will not be shown
+
+//
 export function CompetitionCountdownTable() {
-  const { officialTops } = useCompetitionCountdown();
+  const { officialTops, hidePastOfficialTops } = useCompetitionCountdown();
   const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
   const [selectedTopIndex, setSelectedTopIndex] = useState<number | null>(null);
   const [isRowDetailsDialogOpen, setIsRowDetailsDialogOpen] = useState(false);
@@ -42,23 +47,29 @@ export function CompetitionCountdownTable() {
         <TableHeader>
           <TableRow>
             <TableHead>Name</TableHead>
-            <TableHead>Timestamp</TableHead>
+            <TableHead>Official Top</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {officialTops.map((top, index) => (
-            <CompetitionCountdownRow
-              key={index}
-              top={top}
-              index={index}
-              isBreak={isBreak(index)}
-              firstActive={firstActive}
-              onRowClick={() => {
-                setSelectedTopIndex(index);
-                setIsRowDetailsDialogOpen(true);
-              }}
-            />
-          ))}
+          {officialTops.map(
+            (top, index) =>
+              !hidePastOfficialTops ||
+              (new Date(top.timestamp).getTime() +
+                PAST_OFFICIALTOPS_MINUTES * MINUTE >
+                Date.now() && (
+                <CompetitionCountdownRow
+                  key={index}
+                  top={top}
+                  index={index}
+                  isBreak={isBreak(index)}
+                  firstActive={firstActive}
+                  onRowClick={() => {
+                    setSelectedTopIndex(index);
+                    setIsRowDetailsDialogOpen(true);
+                  }}
+                />
+              ))
+          )}
         </TableBody>
       </Table>
       {isRowDetailsDialogOpen && selectedTopIndex !== null && (

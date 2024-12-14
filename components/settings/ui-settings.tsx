@@ -74,7 +74,7 @@ export function UISettings() {
                     ...settings,
                     voice: voice.id as Voice,
                   });
-                  const path = `/voices/${voice.id}/official_top.mp3`;
+                  const path = `/voices/${voice.id}/testing123.mp3`;
                   // console.log(path);
                   new Howl({ src: path }).play();
                 }}

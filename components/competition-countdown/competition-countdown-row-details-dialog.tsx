@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -65,6 +66,22 @@ export function CompetitionCountdownRowDetailsDialog({
     onOpenChange(false);
   };
 
+  const handlePrevious = () => {
+    if (selectedIndex > 0) {
+      const newIndex = selectedIndex - 1;
+      setSelectedIndex(newIndex);
+      setName(officialTops[newIndex].name);
+    }
+  };
+
+  const handleNext = () => {
+    if (selectedIndex < officialTops.length - 1) {
+      const newIndex = selectedIndex + 1;
+      setSelectedIndex(newIndex);
+      setName(officialTops[newIndex].name);
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
@@ -74,24 +91,31 @@ export function CompetitionCountdownRowDetailsDialog({
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="start-select" className="text-right">
-              Start
+              Official Top
             </Label>
-            <select
-              id="start-select"
-              className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
-              value={selectedIndex}
-              onChange={(e) => {
-                const topIndex = Number(e.target.value);
-                setSelectedIndex(topIndex);
-                setName(officialTops[topIndex].name);
-              }}
-            >
-              {officialTops.map((top, topIndex) => (
-                <option key={top.timestamp} value={topIndex}>
-                  {`${new Date(top.timestamp).toLocaleString()}`}
-                </option>
-              ))}
-            </select>
+            <div className="col-span-3 flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handlePrevious}
+                disabled={selectedIndex === 0}
+              >
+                <ChevronLeftIcon className="h-4 w-4" />
+              </Button>
+              <span className="flex-grow text-center">
+                {`${new Date(
+                  officialTops[selectedIndex].timestamp
+                ).toLocaleString()}`}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleNext}
+                disabled={selectedIndex === officialTops.length - 1}
+              >
+                <ChevronRightIcon className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
@@ -120,6 +144,9 @@ export function CompetitionCountdownRowDetailsDialog({
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <div className="col-span-4 flex items-center space-x-2">
+              <Label htmlFor="affect-subsequent">
+                Apply offset to subsequent starts
+              </Label>
               <Checkbox
                 id="affect-subsequent"
                 checked={affectSubsequent}
@@ -127,9 +154,6 @@ export function CompetitionCountdownRowDetailsDialog({
                   setAffectSubsequent(checked as boolean)
                 }
               />
-              <Label htmlFor="affect-subsequent">
-                Apply offset to subsequent starts
-              </Label>
             </div>
           </div>
         </div>

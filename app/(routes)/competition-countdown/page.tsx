@@ -7,8 +7,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { CompetitionCountdownDialog } from "@/components/competition-countdown/competition-countdown-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
-import { CompetitionCountdownHelpDialog } from "@/components/competition-countdown/competition-countdown-help-dialog";
-import { MuteToggle } from "@/components/competition-countdown/mute-toggle";
 import { DeleteLastStartButton } from "@/components/competition-countdown/delete-last-start-button";
 import { DeleteAllStartsButton } from "@/components/competition-countdown/delete-all-starts-button";
 import { CompetitionCountdownTable } from "@/components/competition-countdown/competition-countdown-table";
@@ -26,7 +24,6 @@ export default function CompetitionCountdownPage() {
   const { user, userStateFetched } = useAuth();
 
   const competitionCountdown = useCompetitionCountdown();
-  const [isMuted, setIsMuted] = useState(false);
 
   const handleAddStarts = (
     firstOfficialTop: string,
@@ -70,10 +67,6 @@ export default function CompetitionCountdownPage() {
     competitionCountdown.setOfficialTops([]);
   };
 
-  const toggleMute = () => {
-    setIsMuted(!isMuted);
-  };
-
   if (!userStateFetched) return null;
 
   if (!user) {
@@ -83,17 +76,12 @@ export default function CompetitionCountdownPage() {
 
   return (
     <div className="space-y-4">
-      {/* <div className="text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono"> */}
-      <CompetitionCountdownAnnouncer isMuted={isMuted} />
-      {/* </div> */}
+      <CompetitionCountdownAnnouncer />
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex gap-2">
-          {/* <CompetitionCountdownHelpDialog /> */}
           <CompetitionCountdownDialog onAddStarts={handleAddStarts} />
         </div>
-
-        <MuteToggle isMuted={isMuted} onToggleMute={toggleMute} />
 
         <div className="flex gap-2">
           <DeleteLastStartButton

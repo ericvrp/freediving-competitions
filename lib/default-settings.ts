@@ -5,6 +5,13 @@ import { CompetitionOrganization } from "@/types/Competition";
 import { Voice } from "@/types/Voice";
 
 //
+export type ExperimentalFeature =
+  | "dayschedule"
+  | "competition-countdown"
+  | "ui-improvements"
+  | "ai-coach";
+
+//
 export interface SettingsState {
   // training
   minimumBreathholdDurationInSecondsBeforeStoring: number;
@@ -28,7 +35,7 @@ export interface SettingsState {
   timerImagesTypeIndex: number;
 
   //
-  experimental: Record<string, boolean>;
+  experimental: Record<ExperimentalFeature, boolean>;
 }
 
 export interface SettingsStateWithActions extends SettingsState {
@@ -112,5 +119,10 @@ Packing = TLC plus a number of extra inhales to overpressurize the lungs (useful
   timerImagesTypeIndex: 1,
 
   //
-  experimental: {},
+  experimental: {
+    dayschedule: false,
+    "competition-countdown": false,
+    "ui-improvements": false,
+    "ai-coach": false,
+  },
 };

@@ -22,6 +22,7 @@ import {
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { useSettings } from "@/hooks/use-settings";
+import { ExperimentalFeature } from "@/lib/default-settings";
 
 export function NavMain({
   items,
@@ -50,7 +51,7 @@ export function NavMain({
             .filter(
               (item) =>
                 !item.experimentalFeature ||
-                experimental[item.experimentalFeature]
+                experimental[item.experimentalFeature as ExperimentalFeature]
             )
             .map((item) => (
               <Collapsible key={item.title} asChild defaultOpen={item.isActive}>

@@ -7,16 +7,14 @@ import { type OfficialTop } from "@/types/OfficialTop";
 import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
 type CompetitionCountdownState = {
-  // isRunning: boolean; // so later on we can pause
   isMuted: boolean;
-  intervalMinutes: number; // for when we add entries
+  hidePastOfficialTops: boolean;
   officialTops: OfficialTop[];
 };
 
 type CompetitionCountdownActions = {
-  // setIsRunning: (isRunning: boolean) => void;
   setIsMuted: (isMuted: boolean) => void;
-  setIntervalMinutes: (intervalMinutes: number) => void;
+  setHidePastOfficialTops: (hidePastOfficialTops: boolean) => void;
   setOfficialTops: (officialTops: OfficialTop[]) => void;
 };
 
@@ -26,15 +24,14 @@ export const useCompetitionCountdown = create<
   persist(
     (set) => ({
       // state defaults
-      // isRunning: true,
       isMuted: false,
-      intervalMinutes: 10,
+      hidePastOfficialTops: true,
       officialTops: [],
 
       // actions
-      // setIsRunning: (isRunning: boolean) => set({ isRunning }),
       setIsMuted: (isMuted: boolean) => set({ isMuted }),
-      setIntervalMinutes: (intervalMinutes: number) => set({ intervalMinutes }),
+      setHidePastOfficialTops: (hidePastOfficialTops: boolean) =>
+        set({ hidePastOfficialTops }),
       setOfficialTops: (officialTops: OfficialTop[]) => set({ officialTops }),
     }),
     {
