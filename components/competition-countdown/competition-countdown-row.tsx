@@ -3,6 +3,7 @@
 import { TableRow, TableCell } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { OfficialTop } from "@/types/OfficialTop";
+import { formatDistance, subDays } from "date-fns";
 
 interface CompetitionCountdownRowProps {
   top: OfficialTop;
@@ -37,7 +38,7 @@ export function CompetitionCountdownRow({
       key={`break-${index}`}
       className={cn(new Date() > new Date(top.timestamp) ? "text-muted" : "")}
     >
-      <TableCell colSpan={2} className="text-center">
+      <TableCell colSpan={3} className="text-center">
         Break
       </TableCell>
     </TableRow>
@@ -55,8 +56,10 @@ export function CompetitionCountdownRow({
       )}
       onClick={handleRowClick}
     >
+      <TableCell>{index + 1}</TableCell>
       <TableCell>{top.name}</TableCell>
       <TableCell>{new Date(top.timestamp).toLocaleString()}</TableCell>
+      {/* <TableCell>{timeToOfficialTop(top.timestamp)}</TableCell> */}
     </TableRow>
   );
 

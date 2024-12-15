@@ -11,7 +11,14 @@ import { useState, useEffect } from "react";
 import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
+import { timeToOfficialTop } from "@/lib/freediving";
 
+//
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+
+//
 export const CompetitionCountdownAnnouncer = () => {
   const competitionCountdown = useCompetitionCountdown();
   const [officialTime, setOfficialTime] = useState(new Date());
@@ -71,19 +78,38 @@ export const CompetitionCountdownAnnouncer = () => {
     voice,
   ]);
 
+  //
+  let nextOfficialTopTime = "";
+  competitionCountdown.officialTops.forEach((ot) => {
+    const diff = new Date(ot.timestamp).getTime() - Date.now();
+    if (!nextOfficialTopTime && diff > 0 && diff < 1 * HOUR)
+      nextOfficialTopTime = ot.timestamp;
+  });
+
+  //
   return (
     <div className="flex text-center justify-between">
       <CompetitionCountdownHelpDialog />
-      <div
-        className={cn(
-          "text-center text-6xl md:text-8xl lg:text-9xl font-extrabold font-mono",
-          competitionCountdown.isMuted
-            ? "text-muted-foreground animate-pulse"
-            : ""
+
+      <div className="flex flex-col font-extrabold font-mono text-center gap-4">
+        <div
+          className={cn(
+            "text-5xl md:text-8xl lg:text-9xl",
+            competitionCountdown.isMuted
+              ? "text-muted-foreground animate-pulse"
+              : ""
+          )}
+        >
+          {officialTime.toLocaleTimeString()}
+        </div>
+
+        {nextOfficialTopTime && (
+          <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
+            Next in {timeToOfficialTop(nextOfficialTopTime)}
+          </div>
         )}
-      >
-        {officialTime.toLocaleTimeString()}
       </div>
+
       <CompetitionCountdownMenu />
     </div>
   );

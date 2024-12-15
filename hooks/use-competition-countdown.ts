@@ -6,6 +6,9 @@ import { persist } from "zustand/middleware";
 import { type OfficialTop } from "@/types/OfficialTop";
 import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+
 type CompetitionCountdownState = {
   isMuted: boolean;
   hidePastOfficialTops: boolean;
@@ -55,21 +58,21 @@ export const useCompetitionCountdown = create<
         const currentOfficialTops = get().officialTops;
         const newOfficialTops: OfficialTop[] = [];
 
-        const currentDate = new Date(firstOfficialTop);
+        let currentDate = new Date(firstOfficialTop).getTime();
 
         for (let i = 0; i < nStarts; i++) {
           // Add a new official top
           newOfficialTops.push({
-            timestamp: currentDate.toISOString(),
-            name: `Start ${i + 1}`,
+            timestamp: new Date(currentDate).toISOString(),
+            name: `Name ${currentOfficialTops.length + i + 1}`,
           });
 
           // Increment time by interval
-          currentDate.setMinutes(currentDate.getMinutes() + intervalMinutes);
+          currentDate += intervalMinutes * MINUTE;
 
           // Add break if needed
           if ((i + 1) % breakAfterEveryXStarts === 0) {
-            currentDate.setMinutes(currentDate.getMinutes() + breakMinutes);
+            currentDate += breakMinutes * MINUTE;
           }
         }
 
@@ -79,7 +82,12 @@ export const useCompetitionCountdown = create<
           ...newOfficialTops,
         ];
 
-        set({ officialTops: updatedOfficialTops });
+        set({
+          officialTops: updatedOfficialTops.toSorted(
+            (a, b) =>
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+          ),
+        });
       },
 
       deleteStart: (index: number) => {

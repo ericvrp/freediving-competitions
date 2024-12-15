@@ -39,11 +39,11 @@ export default function CompetitionCountdownPage() {
       {competitionCountdown.officialTops.length > 0 ? (
         <CompetitionCountdownTable />
       ) : (
-        <div className="text-center">
+        <div className="text-center pt-10">
           <Button
             onClick={() => setIsAddStartsDialogOpen(true)}
             variant="outline"
-            className="text-4xl p-10"
+            className="text-3xl p-8"
           >
             Add Starts
           </Button>

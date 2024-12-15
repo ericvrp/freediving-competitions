@@ -71,6 +71,7 @@ export const CompetitionCountdownMenu = () => {
             <DropdownMenuLabel>
               Competition Countdown Settings
             </DropdownMenuLabel>
+
             <DropdownMenuCheckboxItem
               checked={competitionCountdown.hidePastOfficialTops}
               onCheckedChange={() =>
@@ -81,6 +82,17 @@ export const CompetitionCountdownMenu = () => {
             >
               Hide past Official Tops
             </DropdownMenuCheckboxItem>
+
+            {/* <DropdownMenuCheckboxItem
+              checked={competitionCountdown.hidePastOfficialTops}
+              onCheckedChange={() =>
+                competitionCountdown.setHidePastOfficialTops(
+                  !competitionCountdown.hidePastOfficialTops
+                )
+              }
+            >
+              Show Time to Official Top Column
+            </DropdownMenuCheckboxItem> */}
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator />

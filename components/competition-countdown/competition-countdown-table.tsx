@@ -46,8 +46,10 @@ export function CompetitionCountdownTable() {
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead>#</TableHead>
             <TableHead>Name</TableHead>
             <TableHead>Official Top</TableHead>
+            {/* <TableHead>To OT</TableHead> */}
           </TableRow>
         </TableHeader>
         <TableBody>
