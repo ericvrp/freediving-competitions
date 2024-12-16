@@ -103,11 +103,11 @@ export const CompetitionCountdownAnnouncer = () => {
           {officialTime.toLocaleTimeString()}
         </div>
 
-        {nextOfficialTopTime && (
-          <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
-            Next in {timeToOfficialTop(nextOfficialTopTime)}
-          </div>
-        )}
+        <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
+          {nextOfficialTopTime
+            ? `Next in ${timeToOfficialTop(nextOfficialTopTime)}`
+            : "No Upcoming Starts"}
+        </div>
       </div>
 
       <CompetitionCountdownMenu />

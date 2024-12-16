@@ -10,6 +10,7 @@ import { CompetitionCountdownAnnouncer } from "@/components/competition-countdow
 import { CompetitionCountdownTable } from "@/components/competition-countdown/competition-countdown-table";
 import { Button } from "@/components/ui/button";
 import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
+import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 
 //
 const SECOND = 1000;
@@ -20,6 +21,7 @@ export default function CompetitionCountdownPage() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, userStateFetched } = useAuth();
+  const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
 
   const competitionCountdown = useCompetitionCountdown();
 
@@ -32,21 +34,29 @@ export default function CompetitionCountdownPage() {
     return null;
   }
 
+  let hasUpcomingOfficialTops = false;
+  for (const officialTop of competitionCountdown.officialTops) {
+    if (new Date(officialTop.timestamp) > new Date()) {
+      hasUpcomingOfficialTops = true;
+      break;
+    }
+  }
+
   return (
     <div className="space-y-4">
       <CompetitionCountdownAnnouncer />
 
-      {competitionCountdown.officialTops.length > 0 ? (
-        <CompetitionCountdownTable />
-      ) : (
-        <div className="text-center pt-10">
+      <CompetitionCountdownTable />
+
+      {!hasUpcomingOfficialTops && (
+        <div className="text-center">
           <Button
             onClick={() => setIsAddStartsDialogOpen(true)}
             variant="outline"
-            className="text-3xl p-8"
           >
             Add Starts
           </Button>
+
           {isAddStartsDialogOpen && (
             <CompetitionCountdownAddStartsDialog
               onOpenChange={() => setIsAddStartsDialogOpen(false)}
