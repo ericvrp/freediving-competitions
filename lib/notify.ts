@@ -9,9 +9,17 @@ import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
 import { Database } from "./db/database.types";
 import { createClient } from "@supabase/supabase-js";
 import { Competition } from "@/types/Competition";
+import { ServiceQueueItem } from "@/types/ServiceQueueItem";
 
 //
 const MAX_NOTIFICATION_QUEUE_SIZE = 25;
+
+// for email retries
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+
+const MAX_RETRIES = 10;
+const RETRY_INTERVAL_MINUTES = 60;
 
 //
 const supabaseServiceRole = createClient<Database>(
@@ -47,6 +55,8 @@ export const sendNotification = async (
     };
     // console.log(mailOptions);
 
+    // note: for now we are mailing here but we intend to use the service_queue for that later on!
+
     await transporter.sendMail(mailOptions);
     console.log(
       `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
@@ -54,6 +64,15 @@ export const sendNotification = async (
     // console.log(
     //   `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
     // );
+
+    // store this email in the service_queue for later processing (with retries)
+    const item: ServiceQueueItem = {
+      type: "email",
+      data: JSON.stringify(mailOptions),
+      n_retries_remaining: MAX_RETRIES,
+    };
+
+    await supabaseServiceRole.from("service_queue").insert([item]);
   } catch (error) {
     console.error("Error sending email:", error);
   }

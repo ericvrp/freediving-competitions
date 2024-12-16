@@ -71,7 +71,7 @@ export default function AdaptiveTrainingPage() {
           const { data, error } = await supabase
             .from("training")
             .insert([training])
-            .select()
+            .select("*")
             .single();
           if (error) {
             toast.error("Error saving training");
@@ -95,7 +95,7 @@ export default function AdaptiveTrainingPage() {
               .from("training")
               .update([training])
               .eq("id", trainingId)
-              .select()
+              .select("*")
               .single();
             if (error) {
               toast.error("Error updating training");
