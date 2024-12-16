@@ -1,16 +1,10 @@
-10 Planner day-schedules (templates) page with basic editing functionality (see: use-calculator-store.ts)
+--- Highest priority
 
-20 Planner page with basic notification functionality (see: use-calculator-store.ts)
+10 Add a mail queue so we don't have to send all emails at once
 
-30 1-adem training/minimal recovery training toevoegen.
+--- High priority
 
-50 Add a mail queue so we don't have to send all emails at once
-
-100 start supabase locally for development
-200 copy production database to local supabase
-300 create migrations locally and apply to production
-
-400 AIDA competitions need to be fetches per month (now only the current month is fetched)
+50 AIDA competitions need to be fetches per month (now only the current month is fetched)
 
 or POST to https://www.aidainternational.org/Events/EventCalendar with this payload?
 event_type_id:
@@ -21,8 +15,20 @@ search_button:
 
 But this gives a 302 not found status code. Is it done to set cookies in PHPSESSID? Followed by a GET?
 
-500 UI for a calendar view of the competitions
+--- Medium priority
 
-600 Implement notification.include === ALL where ALL is changed into UPDATED after notify
+100 Planner day-schedules (templates) page with basic editing functionality (see: use-calculator-store.ts)
 
-700 When notifying about updated competitions also include unchanged competitions that match the filters
+200 Planner page with basic notification functionality (see: use-calculator-store.ts)
+
+300 1-adem training/minimal recovery training toevoegen.
+
+400 start supabase locally for development
+500 copy production database to local supabase
+600 create migrations locally and apply to production
+
+700 UI for a calendar view of the competitions
+
+800 Implement notification.include === ALL where ALL is changed into UPDATED after notify
+
+900 When notifying about updated competitions also include unchanged competitions that match the filters

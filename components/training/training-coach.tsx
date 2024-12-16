@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Speech as CoachIcon, Ellipsis } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Speech as CoachIcon } from "lucide-react";
 import OpenAI from "openai";
+import ReactMarkdown from "react-markdown";
 
 import {
   Tooltip,
@@ -52,7 +53,7 @@ type OpenRouterModel = {
 
 //
 export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
-  const { experimental, coach } = useSettings();
+  const { coach } = useSettings();
   const [userQuestion, setUserQuestion] = useState("");
   const [coachText, setCoachText] = useState("");
   const [isTrainingCoachDialogOpen, setIsTrainingCoachDialogOpen] =
@@ -98,6 +99,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
   useEffect(() => {
     const getCoachText = async () => {
       setIsCoachTalking(true);
+      // console.log("AI Coach is thinking...");
 
       try {
         const providerSettings = coach.providerSettings[coach.provider] || {
@@ -232,14 +234,21 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
                 placeholder="Custom question..."
                 value={customUserQuestion}
                 onChange={(e) => setCustomUserQuestion(e.target.value)}
+                disabled={isCoachTalking}
               />
-              <Button type="submit">Ask</Button>
+              <Button type="submit" disabled={isCoachTalking}>
+                Ask
+              </Button>
             </form>
           </div>
 
-          <div className="whitespace-pre-wrap">
+          {isCoachTalking && !coachText && (
+            <div className="animate-bounce">🤔</div>
+          )}
+
+          <ReactMarkdown>
             {coachText ? coachText : userQuestion && ""}
-          </div>
+          </ReactMarkdown>
 
           <DialogFooter>
             <Button
