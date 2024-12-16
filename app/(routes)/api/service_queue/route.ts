@@ -62,9 +62,6 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     service_queue,
-    updated_at0: new Date(
-      service_queue[0].updated_at as string
-    ).toLocaleString(),
   });
 }
 
