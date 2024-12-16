@@ -8,8 +8,7 @@ import { Voice } from "@/types/Voice";
 export type ExperimentalFeature =
   | "dayschedule"
   | "competition-countdown"
-  | "ui-improvements"
-  | "ai-coach";
+  | "ui-improvements";
 
 //
 export interface SettingsState {
@@ -28,7 +27,7 @@ export interface SettingsState {
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 
   // AI Coach
-  coach: AICoachSettings; // experimental["ai-coach"]
+  coach: AICoachSettings;
 
   // UI
   timerVisualType: TimerVisualType;
@@ -93,12 +92,14 @@ RV      = Residual Volume (empty lungs)\n\
 FRC     = Functional Residual Capacity (half full lungs)\n\
 TLC     = Total Lung Capacity (full lungs)\n\
 Packing = TLC plus a number of extra inhales to overpressurize the lungs (useful for extra O2 and lung-stretching).\
+HV      = Hyperventilation\
+PB      = Personal Best\
 ",
     provider: "OpenRouter",
     providerSettings: {
       OpenRouter: {
         baseUrl: "https://openrouter.ai/api/v1",
-        model: "anthropic/claude-3.5-haiku", // anthropic/claude-3.5-sonnet
+        model: "anthropic/claude-3.5-sonnet", // anthropic/claude-3.5-haiku
         apiKey: "",
       },
       OpenAI: {
@@ -123,6 +124,5 @@ Packing = TLC plus a number of extra inhales to overpressurize the lungs (useful
     dayschedule: false,
     "competition-countdown": false,
     "ui-improvements": false,
-    "ai-coach": false,
   },
 };

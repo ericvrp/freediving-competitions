@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Speech as CoachIcon, Ellipsis } from "lucide-react";
 import OpenAI from "openai";
 
@@ -24,6 +24,7 @@ import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { toast } from "sonner";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
+import { DialogDescription } from "@radix-ui/react-dialog";
 
 //
 const SYSTEM_PROMPT =
@@ -43,6 +44,13 @@ const STANDARD_QUESTIONS = [
 ];
 
 //
+type OpenRouterModel = {
+  id: string;
+  created: number;
+  // some more that we don't care about
+};
+
+//
 export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
   const { experimental, coach } = useSettings();
   const [userQuestion, setUserQuestion] = useState("");
@@ -51,6 +59,41 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
     useState(false);
   const [isCoachTalking, setIsCoachTalking] = useState(false);
   const [customUserQuestion, setCustomUserQuestion] = useState("");
+  const [model, setModel] = useState("");
+
+  useEffect(() => {
+    const getModel = async () => {
+      const providerSettings = coach.providerSettings[coach.provider] || {
+        baseUrl: "",
+        model: "",
+        apiKey: "",
+      };
+
+      if (providerSettings.model) {
+        return providerSettings.model;
+      }
+
+      if (coach.provider === "OpenRouter") {
+        const allOpenRouterModels = await (
+          await fetch("https://openrouter.ai/api/v1/models")
+        ).json();
+
+        const freeOpenRouterModels = allOpenRouterModels.data
+          .filter((model: OpenRouterModel) => model.id.endsWith(":free"))
+          .toSorted(
+            (a: OpenRouterModel, b: OpenRouterModel) =>
+              new Date(b.created).getTime() - new Date(a.created).getTime()
+          ); // might not be necessary because it looks like it sorted already
+
+        // console.log(freeOpenRouterModels[0]);
+        return freeOpenRouterModels[0].id; // use latest model
+      }
+
+      return ""; // this should never happen
+    };
+
+    getModel().then(setModel);
+  }, [coach.provider, coach.providerSettings]);
 
   useEffect(() => {
     const getCoachText = async () => {
@@ -64,9 +107,11 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         };
 
         const openai = new OpenAI({
-          dangerouslyAllowBrowser: true, // WARNING!
+          dangerouslyAllowBrowser: true, // WARNING! allow client side use of this SDK
           baseURL: providerSettings.baseUrl,
-          apiKey: providerSettings.apiKey,
+          apiKey:
+            providerSettings.apiKey ||
+            process.env.NEXT_PUBLIC_OPENROUTER_FREE_MODELS_APIKEY,
           // defaultHeaders: {
           //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
           //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
@@ -94,7 +139,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         // console.log(messages);
 
         const response = await openai.chat.completions.create({
-          model: providerSettings.model,
+          model,
           messages,
           stream: true,
         });
@@ -127,12 +172,9 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
     }
 
     getCoachText(); // ask the coach every time we open the dialog
-  }, [isTrainingCoachDialogOpen, trainings, userQuestion, coach]);
+  }, [isTrainingCoachDialogOpen, trainings, userQuestion, coach, model]);
 
-  if (!experimental["ai-coach"]) return null;
-
-  // https://openrouter.ai/anthropic/claude-3.5-haiku/api
-
+  //
   return (
     <>
       <Tooltip>
@@ -159,6 +201,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             <DialogTitle>
               AI Coach {coach.coachName} at your service
             </DialogTitle>
+            <DialogDescription>model: {model}</DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-wrap gap-4 justify-between">
