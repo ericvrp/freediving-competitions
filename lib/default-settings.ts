@@ -99,7 +99,7 @@ PB      = Personal Best\
     providerSettings: {
       OpenRouter: {
         baseUrl: "https://openrouter.ai/api/v1",
-        model: "anthropic/claude-3.5-sonnet", // anthropic/claude-3.5-haiku
+        model: "", // anthropic/claude-3.5-sonnet / anthropic/claude-3.5-haiku
         apiKey: "",
       },
       OpenAI: {
