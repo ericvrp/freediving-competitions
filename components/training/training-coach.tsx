@@ -23,7 +23,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { Selectable, SelectGeneric } from "../select-generic";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { toast } from "sonner";
-import { Textarea } from "../ui/textarea";
+// import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
 import { DialogDescription } from "@radix-ui/react-dialog";
 
@@ -87,7 +87,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
           ); // might not be necessary because it looks like it sorted already
 
         // console.log(freeOpenRouterModels[0]);
-        return freeOpenRouterModels[0].id; // use latest model
+        return freeOpenRouterModels[0].id; // use latest model (note: maybe pick another one when this one has (rate limit) issues?)
       }
 
       return ""; // this should never happen
@@ -158,6 +158,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
           }
         }
       } catch (error) {
+        console.error(JSON.stringify(error, null, 2));
         toast.error((error as Error).message);
       }
 
