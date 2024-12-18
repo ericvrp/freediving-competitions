@@ -8,18 +8,13 @@ import {
 import { createDatabaseUtils } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
 import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
-import { Competition, CompetitionOrganization } from "@/types/Competition";
+import { Competition } from "@/types/Competition";
 import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
+import {
+  MAX_RETRIES,
+  MAX_SIMULTANEOUS_EMAILS,
+} from "@/app/(routes)/api/cron/task-handlers/email";
 import { serviceClient } from "./supabase/service-client";
-
-//
-const MAX_NOTIFICATION_QUEUE_SIZE = 25;
-
-// for email retries
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
-const MAX_RETRIES = 3;
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
@@ -173,7 +168,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     } else {
       notificationQueue.push(sendNotification(filterSubscription, message));
 
-      if (notificationQueue.length >= MAX_NOTIFICATION_QUEUE_SIZE) {
+      if (notificationQueue.length >= MAX_SIMULTANEOUS_EMAILS) {
         const startTime = Date.now();
         await Promise.all(notificationQueue);
         notificationQueue.length = 0; // remove all pending notifications that have just been sent

@@ -14,7 +14,7 @@ import {
 import { TaskParams } from "@/types/ServiceQueueItem";
 
 const AIDA_URL = "https://www.aidainternational.org";
-const EVENT_CALENDAR_URL = `${AIDA_URL}/Events/EventCalendar`;
+// const EVENT_CALENDAR_URL = `${AIDA_URL}/Events/EventCalendar`;
 
 export const scrapeAidaCompetitions = async (
   params: TaskParams,

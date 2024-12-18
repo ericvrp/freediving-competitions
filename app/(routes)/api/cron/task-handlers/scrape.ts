@@ -6,7 +6,7 @@ export const handleTaskScrape = async (
   dry: boolean,
   limitToOwnerEmails: string[]
 ) => {
-  console.log("SCRAPE:", JSON.stringify(task));
+  // console.log("SCRAPE:", JSON.stringify(task));
 
   if (!task.params) {
     console.error("erorr: no params");

@@ -7,20 +7,20 @@ import { serviceClient } from "@/lib/supabase/service-client";
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
-const MAX_ENTRIES = 10;
-const MAX_RETRIES = 3;
-const RETRY_INTERVAL_MINUTES = 5; // 60;
+export const MAX_SIMULTANEOUS_EMAILS = 25;
+export const MAX_RETRIES = 3;
+export const RETRY_INTERVAL_MINUTES = 60;
 
 //
 export const handleTaskEmail = async (task: Task) => {
-  console.log("EMAIL:", JSON.stringify(task));
+  // console.log("EMAIL:", JSON.stringify(task));
 
   const { data } = await serviceClient
     .from("service_queue")
     .select("*")
     .eq("type", "email")
     .order("n_retries_remaining", { ascending: false })
-    .limit(MAX_ENTRIES);
+    .limit(MAX_SIMULTANEOUS_EMAILS);
 
   const service_queue = (data as ServiceQueueItem[]).filter(
     (item) =>
@@ -31,13 +31,13 @@ export const handleTaskEmail = async (task: Task) => {
   );
   //   console.log(JSON.stringify(service_queue, null, 2));
 
-  if (service_queue.length === 0) return; // nothing to do
-
   console.log(
     `Sending ${service_queue.length} email${
       service_queue.length === 1 ? "" : "s"
     }`
   );
+
+  if (service_queue.length === 0) return; // nothing to do
 
   const notificationQueue = service_queue.map((item) => sendNotication(item));
 
@@ -73,7 +73,15 @@ const sendNotication = async (item: ServiceQueueItem) => {
       subject: `TEST - ${mailOptions.subject}`, // to differenciate from the old email sending location
     });
     // console.log(JSON.stringify(sendMailResult, null, 2));
-    await handleSuccess(item);
+
+    if (sendMailResult.accepted.includes(mailOptions.to)) {
+      await handleSuccess(item);
+    } else {
+      console.error(
+        `error: email recipient ${mailOptions.to} was not accepted by SMTP server`
+      );
+      await handleFailure(item);
+    }
   } catch (error) {
     console.error("Error sending email:", error);
     await handleFailure(item);
