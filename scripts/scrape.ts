@@ -11,7 +11,10 @@ const main = async () => {
   try {
     const organization =
       process.argv[2]?.toUpperCase() as CompetitionOrganization;
-    const competitions = await scrapeCompetitions(organization);
+    const competitions = await scrapeCompetitions({
+      organization,
+      monthsOffset: 0,
+    });
     console.log(JSON.stringify(competitions, null, 2));
   } catch (error) {
     console.error("Error:", error instanceof Error ? error.message : error);

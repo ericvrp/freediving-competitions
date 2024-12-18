@@ -1,9 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
 
-import { Database } from "@/lib/db/database.types";
 import { getUser } from "@/lib/supabase/get-user";
 import {
   Table,
@@ -14,12 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-//
-const supabaseServiceRole = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { serviceClient } from "@/lib/supabase/service-client";
 
 //
 export default async function AdminPage() {
@@ -35,26 +28,25 @@ export default async function AdminPage() {
     // return null; // unreachable
   }
 
-  const users = (await supabaseServiceRole.auth.admin.listUsers()).data.users
-    .length;
+  const users = (await serviceClient.auth.admin.listUsers()).data.users.length;
 
-  const { count: competitions } = await supabaseServiceRole
+  const { count: competitions } = await serviceClient
     .from("competitions")
     .select("*", { count: "exact" });
 
-  const { count: subscriptions } = await supabaseServiceRole
+  const { count: subscriptions } = await serviceClient
     .from("filtersubscriptions")
     .select("*", { count: "exact" });
 
-  const { count: keyvalues } = await supabaseServiceRole
+  const { count: keyvalues } = await serviceClient
     .from("keyvalue")
     .select("*", { count: "exact" });
 
-  const { count: service_queue } = await supabaseServiceRole
+  const { count: service_queue } = await serviceClient
     .from("service_queue")
     .select("*", { count: "exact" });
 
-  const { count: trainings } = await supabaseServiceRole
+  const { count: trainings } = await serviceClient
     .from("training")
     .select("*", { count: "exact" });
 

@@ -11,11 +11,15 @@ import {
   CompetitionType,
   CompetitionTypeSchema,
 } from "../types/Competition";
+import { TaskParams } from "@/types/ServiceQueueItem";
 
 const CMAS_URL = "https://www.cmas.org";
 const EVENT_CALENDAR_URL = `${CMAS_URL}/freediving/calendar.html`;
 
-export const scrapeCmasCompetitions = async (competitions: Competition[]) => {
+export const scrapeCmasCompetitions = async (
+  params: TaskParams,
+  competitions: Competition[]
+) => {
   try {
     // Fetch the HTML content
     const response = await fetch(EVENT_CALENDAR_URL);

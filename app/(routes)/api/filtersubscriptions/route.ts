@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
-import { createDatabaseUtils } from "@/lib/db";
-import { createClient } from "@supabase/supabase-js";
 
+import { createDatabaseUtils } from "@/lib/db";
 import { FilterSubscriptionSchema } from "@/types/FilterSubscription";
 import { getUser } from "@/lib/supabase/get-user";
-import { Database } from "@/lib/db/database.types";
-
-//
-const supabaseServiceRole = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { serviceClient } from "@/lib/supabase/service-client";
 
 /**
  * API route handler for retrieving user-specific filter subscriptions.
@@ -40,7 +33,7 @@ export async function GET() {
     }
 
     // Get filtersubscriptions from Vercel Postgres
-    const db = await createDatabaseUtils(supabaseServiceRole);
+    const db = await createDatabaseUtils(serviceClient);
     const filterSubscriptions = await db.getAllFilterSubscriptions();
 
     // Filter subscriptions for current user
@@ -106,7 +99,7 @@ export async function POST(request: Request) {
       FilterSubscriptionSchema.parse(subscriptionData);
 
     // Upsert the filter subscription in the database
-    const db = await createDatabaseUtils(supabaseServiceRole);
+    const db = await createDatabaseUtils(serviceClient);
     const upsertedSubscription = await db.upsertFilterSubscription(
       validatedSubscription
     );
@@ -176,7 +169,7 @@ export async function PATCH(request: Request) {
     }
 
     // Get database client
-    const db = await createDatabaseUtils(supabaseServiceRole);
+    const db = await createDatabaseUtils(serviceClient);
 
     // First, verify the subscription exists and belongs to the current user
     const existingSubscription = await db.getFilterSubscription(rawData.id);
@@ -272,7 +265,7 @@ export async function DELETE(request: Request) {
     }
 
     // Get filtersubscriptions from Vercel Postgres
-    const db = await createDatabaseUtils(supabaseServiceRole);
+    const db = await createDatabaseUtils(serviceClient);
 
     // First, verify the subscription belongs to the current user
     const subscription = await db.getFilterSubscription(id);

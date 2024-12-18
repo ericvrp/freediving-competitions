@@ -5,15 +5,18 @@
 
 import {
   type Competition,
-  type CompetitionOrganization,
   CompetitionOrganizationSchema,
 } from "@/types/Competition";
 import { scrapeAidaCompetitions } from "./aida";
 import { scrapeCmasCompetitions } from "./cmas";
+import { TaskParams } from "@/types/ServiceQueueItem";
 
 export const scrapeCompetitions = async (
-  organization?: CompetitionOrganization
+  params: TaskParams
 ): Promise<Competition[]> => {
+  const { organization } = params;
+  // console.log(`scrapeCompetitions params: ${JSON.stringify(params)}`);
+
   const allowedOrganizations = Object.keys(CompetitionOrganizationSchema.enum);
 
   if (organization && !allowedOrganizations.includes(organization)) {
@@ -30,11 +33,11 @@ export const scrapeCompetitions = async (
   const startTime = Date.now();
 
   if (!organization || organization === "AIDA") {
-    scrapers.push(scrapeAidaCompetitions(competitions));
+    scrapers.push(scrapeAidaCompetitions(params, competitions));
   }
 
   if (!organization || organization === "CMAS") {
-    scrapers.push(scrapeCmasCompetitions(competitions));
+    scrapers.push(scrapeCmasCompetitions(params, competitions));
   }
 
   await Promise.all(scrapers);

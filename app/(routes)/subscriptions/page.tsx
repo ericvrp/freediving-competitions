@@ -4,9 +4,8 @@ import { LRUCache } from "lru-cache";
 
 import FilterSubscriptionsClient from "@/components/filter-subscriptions-client";
 import { Competition } from "@/types/Competition";
-import { createClient } from "@supabase/supabase-js";
-import { Database } from "@/lib/db/database.types";
 import { createDatabaseUtils } from "@/lib/db";
+import { serviceClient } from "@/lib/supabase/service-client";
 
 /**
  * Home Page Component
@@ -32,17 +31,11 @@ const cache = new LRUCache({
 });
 
 //
-const supabaseServiceRole = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
-//
 export default async function SubscriptionsPage() {
   let competitions = cache.get("competitions") as Competition[];
 
   if (!competitions) {
-    const db = await createDatabaseUtils(supabaseServiceRole);
+    const db = await createDatabaseUtils(serviceClient);
     competitions = await db.getAllCompetitions();
     cache.set("competitions", competitions);
     // console.log("Fetched new competition-data");

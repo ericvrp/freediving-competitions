@@ -1,15 +1,16 @@
+import nodemailer from "nodemailer";
+
 import {
   type FilterSubscription,
   FilterSubscriptionSchema,
 } from "@/types/FilterSubscription";
-import nodemailer from "nodemailer";
+
 import { createDatabaseUtils } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
 import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
-import { Database } from "./db/database.types";
-import { createClient } from "@supabase/supabase-js";
-import { Competition } from "@/types/Competition";
-import { ServiceQueueItem } from "@/types/ServiceQueueItem";
+import { Competition, CompetitionOrganization } from "@/types/Competition";
+import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
+import { serviceClient } from "./supabase/service-client";
 
 //
 const MAX_NOTIFICATION_QUEUE_SIZE = 25;
@@ -18,14 +19,7 @@ const MAX_NOTIFICATION_QUEUE_SIZE = 25;
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
-const MAX_RETRIES = 10;
-const RETRY_INTERVAL_MINUTES = 60;
-
-//
-const supabaseServiceRole = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const MAX_RETRIES = 3;
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
@@ -72,7 +66,7 @@ export const sendNotification = async (
       n_retries_remaining: MAX_RETRIES,
     };
 
-    await supabaseServiceRole.from("service_queue").insert([item]);
+    await serviceClient.from("service_queue").insert([item]);
   } catch (error) {
     console.error("Error sending email:", error);
   }
@@ -80,23 +74,24 @@ export const sendNotification = async (
 
 //
 export const sendAllNotificationsAboutCompetitionChanges = async (
+  params: TaskParams,
   isDryRun: boolean,
   limitToOwnerEmails: string[]
 ) => {
   // console.log(isDryRun, limitToOwnerEmails);
 
   let startTime = Date.now();
-  const db = await createDatabaseUtils(supabaseServiceRole);
+  const db = await createDatabaseUtils(serviceClient);
   const [allExistingCompetitions, competitions] = await Promise.all([
     db.getAllCompetitions(),
-    scrapeCompetitions(),
+    scrapeCompetitions(params),
   ]);
   // console.log(
   //   `Fetching existing competitions from database plus scraping took ${
   //     Date.now() - startTime
   //   }ms`
   // );
-
+  /////////////
   const existingCompetitions = allExistingCompetitions.reduce(
     (acc: Record<string, Competition>, item) => {
       acc[item.url] = item;
@@ -206,4 +201,4 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     }
   }
   console.log(`Notifying subscriptions took ${Date.now() - startTime}ms`);
-}; // end of sendAllNotificationsAboutCompetitionChanges(...)
+};

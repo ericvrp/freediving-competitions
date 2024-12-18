@@ -1,7 +1,60 @@
 import { z } from "zod";
+import { CompetitionOrganization } from "./Competition";
 
 //
-export const ServiceQueueItemTypeSchema = z.enum(["email"]);
+
+//
+export type TaskType = "scrape" | "email";
+
+export type TaskParams = {
+  organization?: CompetitionOrganization;
+  monthsOffset?: number;
+};
+
+export type Task = {
+  type: TaskType;
+  params?: TaskParams;
+};
+
+export const TASKS: Task[] = [
+  { type: "email" },
+  { type: "scrape", params: { organization: "CMAS" } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: 0 } }, // current month
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +1 } }, // next month
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +2 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +3 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +4 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +5 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +6 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +7 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +8 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +9 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +10 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +11 } },
+  { type: "email" },
+  { type: "scrape", params: { organization: "AIDA", monthsOffset: +12 } }, // this month next year
+];
+
+export const DEFAULT_STATE: ServiceQueueItem = {
+  type: "state",
+  n_retries_remaining: 0,
+  data: '{"next_task": 0}',
+};
+
+//
+export const ServiceQueueItemTypeSchema = z.enum(["email", "state"]);
 export type ServiceQueueItemType = z.infer<typeof ServiceQueueItemTypeSchema>;
 
 //
