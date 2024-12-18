@@ -47,16 +47,17 @@ export const handleTaskEmail = async (task: Task) => {
 //
 const sendNotication = async (item: ServiceQueueItem) => {
   const mailOptions = JSON.parse(item.data);
-  console.log("sendNotication ->", mailOptions.to);
 
   // early exit for debugging...
   if (mailOptions.to !== "ericvrp@gmail.com") {
-    console.error(`  Pretend sending email to ${mailOptions.to} failed`);
+    console.error(`Pretend sending email to ${mailOptions.to} failed`);
     await handleFailure(item);
     return;
   }
 
   try {
+    console.log("sendNotication ->", mailOptions.to);
+
     const transporter = nodemailer.createTransport({
       host: process.env.EMAIL_SMTP_SERVER,
       port: Number(process.env.EMAIL_SMTP_PORT), // 465 for SSL, 587 for TLS
@@ -71,7 +72,7 @@ const sendNotication = async (item: ServiceQueueItem) => {
       ...mailOptions,
       subject: `TEST - ${mailOptions.subject}`, // to differenciate from the old email sending location
     });
-    console.log(JSON.stringify(sendMailResult, null, 2));
+    // console.log(JSON.stringify(sendMailResult, null, 2));
     await handleSuccess(item);
   } catch (error) {
     console.error("Error sending email:", error);
@@ -86,9 +87,9 @@ const handleFailure = async (item: ServiceQueueItem) => {
     return;
   }
 
-  console.log(`handleFailure: ${JSON.stringify(item, null, 2)}`);
+  // console.log(`handleFailure: ${JSON.stringify(item, null, 2)}`);
   if (item.n_retries_remaining > 0) {
-    console.log(`  handleFailure: reduce retry counter`);
+    // console.log(`  handleFailure: reduce retry counter`);
     await serviceClient
       .from("service_queue")
       .update({
@@ -98,7 +99,7 @@ const handleFailure = async (item: ServiceQueueItem) => {
       })
       .eq("id", item.id);
   } else {
-    console.log(`  handleFailure: deleting from service_queue`);
+    // console.log(`  handleFailure: deleting from service_queue`);
     await serviceClient.from("service_queue").delete().eq("id", item.id);
   }
 };
@@ -110,6 +111,6 @@ const handleSuccess = async (item: ServiceQueueItem) => {
     return;
   }
 
-  console.log(`handleSuccess: deleting ${JSON.stringify(item, null, 2)}`);
+  // console.log(`handleSuccess: deleting ${JSON.stringify(item, null, 2)}`);
   await serviceClient.from("service_queue").delete().eq("id", item.id);
 };
