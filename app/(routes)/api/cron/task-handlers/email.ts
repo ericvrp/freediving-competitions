@@ -7,9 +7,9 @@ import { serviceClient } from "@/lib/supabase/service-client";
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
-const MAX_ENTRIES = 5;
+const MAX_ENTRIES = 10;
 const MAX_RETRIES = 3;
-const RETRY_INTERVAL_MINUTES = 60;
+const RETRY_INTERVAL_MINUTES = 5; // 60;
 
 //
 export const handleTaskEmail = async (task: Task) => {
