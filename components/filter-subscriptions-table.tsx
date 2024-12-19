@@ -1,16 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  Trash2,
-  Edit,
-  Clipboard,
-  ClipboardCheck,
-  List,
-  Check,
-  X,
-  CircleHelp,
-} from "lucide-react";
+import { Check, X, CircleHelp } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -23,41 +14,25 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
   type FilterSubscription,
   type Filter,
   type OutputInclude,
 } from "@/types/FilterSubscription";
-import { NotificationFilterDialog } from "./notification-filter-dialog";
+import { NotificationFilterDialog } from "@/components/notification-filter-dialog";
 import { useSWRConfig } from "swr";
 import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { Competition } from "@/types/Competition";
-import { Badge } from "@/components/ui/badge";
-import { CompetitionsDialog } from "./competitions-dialog";
-import { SelectSampleSubscription } from "./select-sample-subscription";
-import { SubscriptionsHelpDialog } from "./subscriptions-help-dialog";
+import { CompetitionsDialog } from "@/components/competitions-dialog";
+import { SelectSampleSubscription } from "@/components/select-sample-subscription";
+import { SubscriptionsHelpDialog } from "@/components/subscriptions-help-dialog";
+import { Input } from "@/components/ui/input";
+import { CalendarsActionsMenu } from "./calendars/calendars-actions-menu";
+import { cn } from "@/lib/utils";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -81,6 +56,12 @@ import { SubscriptionsHelpDialog } from "./subscriptions-help-dialog";
  * 2. Include: Configures output inclusion preferences
  * 3. Actions: Provides interactive buttons for editing and viewing
  */
+
+interface FilterSubscriptionsTableProps {
+  filterSubscriptions: FilterSubscription[];
+  competitions: Competition[];
+}
+
 export function FilterSubscriptionsTable({
   filterSubscriptions,
   competitions,
@@ -227,6 +208,12 @@ export function FilterSubscriptionsTable({
     subscription: FilterSubscription,
     newInclude: OutputInclude
   ) => {
+    if (newInclude === "NOTHING") {
+      toast.info(`Notifications Disabled for "${subscription.name}"`);
+    } else {
+      toast.success(`Receive Notifications for "${subscription.name}"`);
+    }
+
     const updatedSubscription = {
       ...subscription,
       include: newInclude,
@@ -333,7 +320,6 @@ export function FilterSubscriptionsTable({
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Notify</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -344,7 +330,7 @@ export function FilterSubscriptionsTable({
                   {isEditingName &&
                   editingSubscription?.id === subscription.id ? (
                     <div className="flex items-center gap-2">
-                      <input
+                      <Input
                         type="text"
                         value={editingNameValue}
                         onChange={(e) => setEditingNameValue(e.target.value)}
@@ -381,119 +367,32 @@ export function FilterSubscriptionsTable({
                     </div>
                   ) : (
                     <div
-                      onClick={() => handleNameEditStart(subscription)}
-                      className="cursor-pointer rounded px-2 py-1"
+                      onClick={() => {
+                        if (subscription.include !== "NOTHING")
+                          handleNameEditStart(subscription);
+                      }}
+                      className={cn(
+                        "rounded px-2 py-1",
+                        subscription.include === "NOTHING"
+                          ? "cursor-not-allowed text-muted-foreground"
+                          : "cursor-pointer"
+                      )}
                       title={subscription.name}
                     >
                       {subscription.name}
                     </div>
                   )}
                 </TableCell>
+
                 <TableCell>
-                  <Select
-                    value={subscription.include}
-                    onValueChange={(value: OutputInclude) =>
-                      handleIncludeChange(subscription, value)
-                    }
-                  >
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Select include" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="NOTHING">Nothing</SelectItem>
-                      <SelectItem value="ALL" disabled>
-                        Everything
-                      </SelectItem>
-                      <SelectItem value="UPDATED">Updates</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell>
-                <TableCell className="flex gap-2">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleEditClick(subscription)}
-                      >
-                        <Edit />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Edit Filters</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => openCompetitionsList(subscription)}
-                        className="relative"
-                        disabled={
-                          !matchingCompetitions[subscription.id]?.length
-                        }
-                      >
-                        <List />
-                        {matchingCompetitions[subscription.id]?.length > 0 && (
-                          <Badge
-                            variant="secondary"
-                            className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 px-1 py-1 rounded-full"
-                          >
-                            {matchingCompetitions[subscription.id].length}
-                          </Badge>
-                        )}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>View Competitions</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => copyCompetitionsIcsLink(subscription)}
-                      >
-                        {subscription.id === copiedSubscriptionId ? (
-                          <ClipboardCheck />
-                        ) : (
-                          <Clipboard />
-                        )}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Copy competitions.ics link</TooltipContent>
-                  </Tooltip>
-                  <AlertDialog>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="destructive" size="icon">
-                            <Trash2 />
-                          </Button>
-                        </AlertDialogTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent>Delete Subscription</TooltipContent>
-                    </Tooltip>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>
-                          Are you absolutely sure?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This action cannot be undone. This will permanently
-                          delete the &quot;{subscription.name}&quot;
-                          subscription.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          onClick={() => handleDeleteSubscription(subscription)}
-                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        >
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                  <CalendarsActionsMenu
+                    subscription={subscription}
+                    matchingCompetitions={matchingCompetitions}
+                    handleIncludeChange={handleIncludeChange}
+                    handleEditClick={handleEditClick}
+                    openCompetitionsList={openCompetitionsList}
+                    handleDeleteSubscription={handleDeleteSubscription}
+                  />
                 </TableCell>
               </TableRow>
             ))}
@@ -502,9 +401,7 @@ export function FilterSubscriptionsTable({
       )}
 
       <div className="pt-2 text-sm text-muted-foreground">
-        * You will receive an email for each subscription that contains new
-        competition updates unless you set the &quot;Notify&quot; field to
-        &quot;Nothing&quot;.
+        * When enabled you will receive emails about competition updates
       </div>
 
       {isHelpDialogOpen && (
@@ -535,9 +432,4 @@ export function FilterSubscriptionsTable({
         )}
     </>
   );
-}
-
-interface FilterSubscriptionsTableProps {
-  filterSubscriptions: FilterSubscription[];
-  competitions: Competition[];
 }

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/tooltip";
 import { CircleHelp } from "lucide-react";
 import { useState } from "react";
+import { WorkInProgress } from "../work-in-progress";
 
 export function CompetitionCountdownHelpDialog() {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
@@ -46,7 +47,9 @@ export function CompetitionCountdownHelpDialog() {
         </DialogHeader>
 
         <div className="space-y-4">
-          <section>TODO</section>
+          <section>
+            <WorkInProgress />
+          </section>
         </div>
       </DialogContent>
     </Dialog>

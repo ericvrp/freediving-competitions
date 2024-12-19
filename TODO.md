@@ -3,22 +3,13 @@
 10 Stop sending during scraping (only populate the service_queue)
 20 While sending email from the service_queue remove the check for my email address ("TEST - ..." emails)
 
-30 view calendar -> copy calendar .ics link
+40 Improve competitions email (add dates, maybe convert to a table, ...?)
 
-40 AI Coach Select placehold, why don't I see it?
+50 AI Coach Select placeholder, why don't I see it?
 
 --- High priority
 
-50 AIDA competitions need to be fetches per month (now only the current month is fetched)
-
-or POST to https://www.aidainternational.org/Events/EventCalendar with this payload?
-event_type_id:
-country_id:
-year:
-month:
-search_button:
-
-But this gives a 302 not found status code. Is it done to set cookies in PHPSESSID? Followed by a GET?
+70 Improve scraping CMAS competitions (same as AIDA per month?)
 
 --- Medium priority
 
@@ -31,8 +22,6 @@ But this gives a 302 not found status code. Is it done to set cookies in PHPSESS
 400 start supabase locally for development
 500 copy production database to local supabase
 600 create migrations locally and apply to production
-
-700 UI for a calendar view of the competitions
 
 800 Implement notification.include === ALL where ALL is changed into UPDATED after notify
 

@@ -30,27 +30,9 @@ export function SubscriptionsHelpDialog({
           <div>
             <h3 className="font-semibold">Filter Subscriptions</h3>
             <p className="text-muted-foreground">
-              Filter subscriptions allow you to receive notifications about
-              specific types of competitions. You can create filters based on
-              various criteria such as location, discipline, or organization.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold">Notification Settings</h3>
-            <p className="text-muted-foreground">
-              Each subscription can be customized with its own notification
-              preferences. You can choose to receive alerts for new
-              competitions, updates to existing ones, or important deadline
-              reminders.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold">Managing Subscriptions</h3>
-            <p className="text-muted-foreground">
-              You can create multiple subscriptions to cover different
-              interests. Each subscription can be enabled or disabled
-              independently, and you can edit or delete them at any time to keep
-              your notifications relevant.
+              Filter subscriptions allow you to receive (email) notifications
+              about specific types of competitions. You can create filters based
+              on various criteria such as location, discipline, or organization.
             </p>
           </div>
 
