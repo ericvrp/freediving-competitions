@@ -1,5 +1,3 @@
-import nodemailer from "nodemailer";
-
 import {
   type FilterSubscription,
   FilterSubscriptionSchema,
@@ -10,83 +8,59 @@ import { scrapeCompetitions } from "@/scrapers";
 import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
 import { Competition } from "@/types/Competition";
 import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
-import {
-  MAX_RETRIES,
-  MAX_SIMULTANEOUS_EMAILS,
-} from "@/app/(routes)/api/cron/task-handlers/email";
 import { serviceClient } from "./supabase/service-client";
-
-// Create reusable transporter object using SMTP transport
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_SMTP_SERVER,
-  port: Number(process.env.EMAIL_SMTP_PORT), // 465 for SSL, 587 for TLS
-  secure: Number(process.env.EMAIL_SMTP_PORT) === 465, // true for 465, false for other ports
-  auth: {
-    user: process.env.EMAIL_FROM,
-    pass: process.env.EMAIL_SERVER_PASSWORD,
-  },
-});
+import { MAX_RETRIES } from "@/app/(routes)/api/cron/task-handlers/email";
 
 //
-export const sendNotification = async (
+export const getServiceQueueItem = (
   filterSubscription: FilterSubscription,
-  message: string
+  competitionsToNotifyAbout: Competition[]
 ) => {
   FilterSubscriptionSchema.parse(filterSubscription);
 
-  try {
-    const mailOptions = {
-      from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-      to: filterSubscription.ownerEmail,
-      subject: `Updates for ${filterSubscription.name}`,
-      text: message,
-      html: `<pre>${message}</pre>`,
-    };
-    // console.log(mailOptions);
+  const message = competitionsToNotifyAbout
+    .map((comp) => `"${comp.name}" at ${comp.url}`)
+    .join("\n");
 
-    // note: for now we are mailing here but we intend to use the service_queue for that later on!
+  console.log(
+    `getServiceQueueItem for ${JSON.stringify(
+      competitionsToNotifyAbout,
+      null,
+      2
+    )} -> ${message}`
+  );
 
-    await transporter.sendMail(mailOptions);
-    console.log(
-      `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
-    );
-    // console.log(
-    //   `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
-    // );
+  const mailOptions = {
+    from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
+    to: filterSubscription.ownerEmail,
+    subject: `Updates for ${filterSubscription.name}`,
+    text: message,
+    html: `<pre>${message}</pre>`,
+  };
 
-    // store this email in the service_queue for later processing (with retries)
-    const item: ServiceQueueItem = {
-      type: "email",
-      data: JSON.stringify(mailOptions),
-      n_retries_remaining: MAX_RETRIES,
-    };
+  const item: ServiceQueueItem = {
+    type: "email",
+    data: JSON.stringify(mailOptions),
+    n_retries_remaining: MAX_RETRIES,
+  };
 
-    await serviceClient.from("service_queue").insert([item]);
-  } catch (error) {
-    console.error("Error sending email:", error);
-  }
+  return item;
 };
 
 //
-export const sendAllNotificationsAboutCompetitionChanges = async (
+export const addCompetitionChangeEmailsToTheServiceQueue = async (
   params: TaskParams,
   isDryRun: boolean,
   limitToOwnerEmails: string[]
 ) => {
   // console.log(isDryRun, limitToOwnerEmails);
 
-  let startTime = Date.now();
   const db = await createDatabaseUtils(serviceClient);
   const [allExistingCompetitions, competitions] = await Promise.all([
     db.getAllCompetitions(),
     scrapeCompetitions(params),
   ]);
-  // console.log(
-  //   `Fetching existing competitions from database plus scraping took ${
-  //     Date.now() - startTime
-  //   }ms`
-  // );
-  /////////////
+
   const existingCompetitions = allExistingCompetitions.reduce(
     (acc: Record<string, Competition>, item) => {
       acc[item.url] = item;
@@ -97,9 +71,8 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
   // console.log(JSON.stringify(existingCompetitions, null, 2));
 
   //
-  const changedCompetitions = [];
+  const changedCompetitions: Competition[] = [];
 
-  startTime = Date.now();
   for (const competition of competitions) {
     const existingCompetition = existingCompetitions[competition.url]; // await db.getCompetition(competition.url);
 
@@ -111,9 +84,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
 
     changedCompetitions.push(competition);
   }
-  // console.log(`Detecting competition changes took ${Date.now() - startTime}ms`);
 
-  startTime = Date.now();
   // TODO #10: Handle notification.include === "ALL" (early exit here maybe not possible in that case)
 
   // console.log("changedCompetitions.length", changedCompetitions.length);
@@ -130,7 +101,7 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     );
   }
 
-  const notificationQueue: unknown[] = [];
+  const newServiceQueueItems: ServiceQueueItem[] = [];
   for (const filterSubscription of filterSubscriptions) {
     if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
     if (filterSubscription.include === "ALL") {
@@ -154,46 +125,32 @@ export const sendAllNotificationsAboutCompetitionChanges = async (
     if (competitionsToNotifyAbout.length === 0) continue;
 
     // If there are any changes, send a single notification with all changes
-    const message = competitionsToNotifyAbout
-      .map((comp) => `"${comp.name}" at ${comp.url}`)
-      .join("\n");
 
     if (isDryRun) {
       console.log(
         `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
       );
-      // console.log(
-      //   `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}: '${message}'`
-      // );
     } else {
-      notificationQueue.push(sendNotification(filterSubscription, message));
-
-      if (notificationQueue.length >= MAX_SIMULTANEOUS_EMAILS) {
-        const startTime = Date.now();
-        await Promise.all(notificationQueue);
-        notificationQueue.length = 0; // remove all pending notifications that have just been sent
-        console.log(
-          `Sending notification batch took ${Date.now() - startTime}ms`
-        );
-      }
+      console.log(
+        `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
+      );
+      newServiceQueueItems.push(
+        getServiceQueueItem(filterSubscription, competitionsToNotifyAbout)
+      );
     }
   } // next notification
 
-  if (notificationQueue.length > 0) {
-    const startTime = Date.now();
-    await Promise.all(notificationQueue);
-    notificationQueue.length = 0; // remove all pending notifications that have just been sent
+  if (newServiceQueueItems.length > 0) {
     console.log(
-      `Sending remaining notification batch took ${Date.now() - startTime}ms`
+      `Adding ${newServiceQueueItems.length} items to the service_queue`
     );
+    await serviceClient.from("service_queue").insert(newServiceQueueItems);
   }
 
-  //
   if (!isDryRun) {
     for (const changedCompetition of changedCompetitions) {
       // console.log(`[upsertCompetition] "${changedCompetition.name}"`);
       await db.upsertCompetition(changedCompetition);
     }
   }
-  console.log(`Notifying subscriptions took ${Date.now() - startTime}ms`);
 };

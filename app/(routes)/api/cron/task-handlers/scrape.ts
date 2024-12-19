@@ -1,4 +1,4 @@
-import { sendAllNotificationsAboutCompetitionChanges } from "@/lib/notify";
+import { addCompetitionChangeEmailsToTheServiceQueue } from "@/lib/notify";
 import { Task } from "@/types/ServiceQueueItem";
 
 export const handleTaskScrape = async (
@@ -13,7 +13,7 @@ export const handleTaskScrape = async (
     return;
   }
 
-  await sendAllNotificationsAboutCompetitionChanges(
+  await addCompetitionChangeEmailsToTheServiceQueue(
     task.params,
     dry,
     limitToOwnerEmails

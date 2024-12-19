@@ -11,6 +11,17 @@ export const MAX_SIMULTANEOUS_EMAILS = 25;
 export const MAX_RETRIES = 3;
 export const RETRY_INTERVAL_MINUTES = 60;
 
+// Create reusable transporter object using SMTP transport
+const transporter = nodemailer.createTransport({
+  host: process.env.EMAIL_SMTP_SERVER,
+  port: Number(process.env.EMAIL_SMTP_PORT), // 465 for SSL, 587 for TLS
+  secure: Number(process.env.EMAIL_SMTP_PORT) === 465, // true for 465, false for other ports
+  auth: {
+    user: process.env.EMAIL_FROM,
+    pass: process.env.EMAIL_SERVER_PASSWORD,
+  },
+});
+
 //
 export const handleTaskEmail = async (task: Task) => {
   // console.log("EMAIL:", JSON.stringify(task));
@@ -48,30 +59,10 @@ export const handleTaskEmail = async (task: Task) => {
 const sendNotication = async (item: ServiceQueueItem) => {
   const mailOptions = JSON.parse(item.data);
 
-  // early exit for debugging...
-  if (mailOptions.to !== "ericvrp@gmail.com") {
-    console.error(`Pretend sending email to ${mailOptions.to} failed`);
-    await handleFailure(item);
-    return;
-  }
-
   try {
     console.log("sendNotication ->", mailOptions.to);
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_SMTP_SERVER,
-      port: Number(process.env.EMAIL_SMTP_PORT), // 465 for SSL, 587 for TLS
-      secure: Number(process.env.EMAIL_SMTP_PORT) === 465, // true for 465, false for other ports
-      auth: {
-        user: process.env.EMAIL_FROM,
-        pass: process.env.EMAIL_SERVER_PASSWORD,
-      },
-    });
-
-    const sendMailResult = await transporter.sendMail({
-      ...mailOptions,
-      subject: `TEST - ${mailOptions.subject}`, // to differenciate from the old email sending location
-    });
+    const sendMailResult = await transporter.sendMail(mailOptions);
     // console.log(JSON.stringify(sendMailResult, null, 2));
 
     if (sendMailResult.accepted.includes(mailOptions.to)) {

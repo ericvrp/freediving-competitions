@@ -26,7 +26,6 @@ import {
   Task,
   TASKS,
 } from "@/types/ServiceQueueItem";
-import { sendAllNotificationsAboutCompetitionChanges } from "@/lib/notify";
 import { handleTaskScrape } from "./task-handlers/scrape";
 import { handleTaskEmail } from "./task-handlers/email";
 import { serviceClient } from "@/lib/supabase/service-client";
