@@ -1,8 +1,5 @@
 --- Highest priority
 
-10 Stop sending during scraping (only populate the service_queue)
-20 While sending email from the service_queue remove the check for my email address ("TEST - ..." emails)
-
 40 Improve competitions email (add dates, maybe convert to a table, ...?)
 
 50 AI Coach Select placeholder, why don't I see it?

@@ -1,6 +1,6 @@
 {
-  "name": "freediving-competitions",
-  "version": "0.2.4",
+  "name": "freedivingcompetitions",
+  "version": "0.2.5",
   "private": true,
   "scripts": {
     "dev": "next dev",

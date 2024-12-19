@@ -29,7 +29,7 @@ export default function HomePage() {
 
       <div className="space-y-4 p-8">
         <div>
-          <Link href="/subscriptions" className="hover:underline">
+          <Link href="/calendars" className="hover:underline">
             <div className="flex gap-4">
               <CalendarSearch />
               Be the first to know about upcoming competitions
@@ -49,7 +49,7 @@ export default function HomePage() {
         )}
 
         <div>
-          <Link href="/calculator" className="hover:underline">
+          <Link href="/points" className="hover:underline">
             <div className="flex gap-4">
               <Calculator />
               Take the guessing out of calculating points
@@ -64,16 +64,14 @@ export default function HomePage() {
             </div>
           </Link>
         </div>
-        {/* {experimental["competition-countdown"] && ( */}
         <div>
-          <Link href="/competition-countdown" className="hover:underline">
+          <Link href="/countdown" className="hover:underline">
             <div className="flex gap-4">
               <Timer />
               Competition Countdown for Organizers
             </div>
           </Link>
         </div>
-        {/* )} */}
       </div>
 
       <div className="text-sm text-muted-foreground">
