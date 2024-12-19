@@ -61,18 +61,18 @@ import Link from "next/link";
 const SITETITLE = "Freediving Competitions Home";
 
 const PAGENAMES: Record<string, string> = {
-  subscriptions: "Competition Calendars",
+  calendars: "Competition Calendars",
   dayschedule: "Competition Day Schedule",
-  calculator: "Points Calculator",
-  training: "Training Tools",
+  points: "Points Calculator",
+  training: "Training Tools, AI Coach and Progress reports",
   adaptive: "Adaptive Recovery",
   related: "Related Sites",
   auth: "Authentication",
   login: "Sign In",
+  countdown: "Countdown for Competition Organizers",
   "lost-password": "Lost Password",
   "update-password": "Update Password",
   "work-in-progress": "Work In Progress",
-  "competition-countdown": "Competition Countdown",
 };
 
 export function Header() {

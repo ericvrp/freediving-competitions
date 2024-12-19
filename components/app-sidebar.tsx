@@ -63,26 +63,26 @@ const data = {
 
     {
       icon: CalendarSearch,
-      title: "Competition Calendars",
-      url: "/subscriptions",
+      title: "Calendars",
+      url: "/calendars",
     },
 
     {
       icon: CalendarClock,
-      title: "Competition Day Schedule",
+      title: "Day Schedule",
       url: "/dayschedule",
       experimentalFeature: "dayschedule",
     },
 
     {
       icon: Calculator,
-      title: "Points Calculator",
-      url: "/calculator",
+      title: "Points",
+      url: "/points",
     },
 
     {
       icon: Hammer,
-      title: "Training Tools",
+      title: "Training",
       url: "/training",
       isActive: true,
 
@@ -100,10 +100,10 @@ const data = {
 
     {
       icon: Timer,
-      title: "Competition Countdown",
-      url: "/competition-countdown",
+      title: "Countdown",
+      url: "/countdown",
       isActive: true,
-      experimentalFeature: "competition-countdown",
+      // experimentalFeature: "competition-countdown",
     },
   ],
 

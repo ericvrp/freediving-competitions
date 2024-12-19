@@ -64,16 +64,16 @@ export default function HomePage() {
             </div>
           </Link>
         </div>
-        {experimental["competition-countdown"] && (
-          <div>
-            <Link href="/competition-countdown" className="hover:underline">
-              <div className="flex gap-4">
-                <Timer />
-                Competition Countdown for Organizers
-              </div>
-            </Link>
-          </div>
-        )}
+        {/* {experimental["competition-countdown"] && ( */}
+        <div>
+          <Link href="/competition-countdown" className="hover:underline">
+            <div className="flex gap-4">
+              <Timer />
+              Competition Countdown for Organizers
+            </div>
+          </Link>
+        </div>
+        {/* )} */}
       </div>
 
       <div className="text-sm text-muted-foreground">

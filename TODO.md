@@ -1,6 +1,11 @@
 --- Highest priority
 
-10 Add a mail queue so we don't have to send all emails at once
+10 Stop sending during scraping (only populate the service_queue)
+20 While sending email from the service_queue remove the check for my email address ("TEST - ..." emails)
+
+30 view calendar -> copy calendar .ics link
+
+40 AI Coach Select placehold, why don't I see it?
 
 --- High priority
 

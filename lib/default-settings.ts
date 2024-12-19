@@ -7,7 +7,7 @@ import { Voice } from "@/types/Voice";
 //
 export type ExperimentalFeature =
   | "dayschedule"
-  | "competition-countdown"
+  // | "competition-countdown"
   | "ui-improvements";
 
 //
@@ -122,7 +122,7 @@ PB      = Personal Best\
   //
   experimental: {
     dayschedule: false,
-    "competition-countdown": false,
+    // "competition-countdown": false,
     "ui-improvements": false,
   },
 };
