@@ -53,6 +53,19 @@ export function SubscriptionsHelpDialog({
               your notifications relevant.
             </p>
           </div>
+
+          <div>
+            <h3 className="font-semibold">Actions</h3>
+            <p className="text-muted-foreground">
+              - Edit/customize filters.
+              <br />
+              - Show a list of competitions matching the current filters.
+              <br />
+              - Copy the .ics link so you can add this automaticly updated
+              calendar to (for instance) Google Calendar!
+              <br />- Delete the current subscription.
+            </p>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

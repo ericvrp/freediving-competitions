@@ -8,6 +8,7 @@ Use
 - Supabase Authentication
 - "@/..." syntax for local imports
 - starts with "use client"; for client components
+- import { toast } from "sonner" for toast/snackbar/notifications
 
 Use these .prettierrc settings
 

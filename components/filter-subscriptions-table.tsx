@@ -4,12 +4,15 @@ import React, { useState, useEffect } from "react";
 import {
   Trash2,
   Edit,
-  Calendar,
+  Clipboard,
+  ClipboardCheck,
   List,
   Check,
   X,
   CircleHelp,
 } from "lucide-react";
+import { toast } from "sonner";
+
 import {
   Table,
   TableBody,
@@ -87,6 +90,7 @@ export function FilterSubscriptionsTable({
     useState(false);
   const [isCompetitionsDialogOpen, setIsCompetitionsDialogOpen] =
     useState(false);
+  const [copiedSubscriptionId, setCopiedSubscriptionId] = useState("");
   const [selectedSubscription, setSelectedSubscription] =
     useState<FilterSubscription | null>(null);
   const [currentFilters, setCurrentFilters] = useState<Filter>({
@@ -260,11 +264,19 @@ export function FilterSubscriptionsTable({
     setIsCompetitionsDialogOpen(true);
   };
 
-  const openCalendarLink = (filters: string) => {
-    window.open(
-      `/api/competitions.ics/${encodeURIComponent(filters)}`,
-      "_blank"
-    );
+  const copyCompetitionsIcsLink = (subscription: FilterSubscription) => {
+    const url = `${
+      window.location.origin
+    }/api/competitions.ics/${encodeURIComponent(
+      JSON.stringify(subscription.filters)
+    )}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedSubscriptionId(subscription.id);
+      setTimeout(() => setCopiedSubscriptionId(""), 1000); // only show the checkbox for a little while
+      toast.success(
+        `"${subscription.name}" link has been copied to your clipboard. Now go add this to your Calendar app of choice!`
+      );
+    });
   };
 
   const handleAddSubscription = async (subscription: FilterSubscription) => {
@@ -438,14 +450,16 @@ export function FilterSubscriptionsTable({
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() =>
-                          openCalendarLink(JSON.stringify(subscription.filters))
-                        }
+                        onClick={() => copyCompetitionsIcsLink(subscription)}
                       >
-                        <Calendar />
+                        {subscription.id === copiedSubscriptionId ? (
+                          <ClipboardCheck />
+                        ) : (
+                          <Clipboard />
+                        )}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>View Calendar</TooltipContent>
+                    <TooltipContent>Copy competitions.ics link</TooltipContent>
                   </Tooltip>
                   <AlertDialog>
                     <Tooltip>
