@@ -1,5 +1,7 @@
 --- Highest priority
 
+10 add created_at and updated_at to competititions. update update_at every time a competition is scraped.
+
 40 Improve competitions email (add dates, maybe convert to a table, ...?)
 
 50 AI Coach Select placeholder, why don't I see it?

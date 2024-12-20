@@ -11,15 +11,21 @@ export type Database = {
     Tables: {
       competitions: {
         Row: {
+          created_at: string
           data: string
+          updated_at: string
           url: string
         }
         Insert: {
+          created_at?: string
           data: string
+          updated_at?: string
           url: string
         }
         Update: {
+          created_at?: string
           data?: string
+          updated_at?: string
           url?: string
         }
         Relationships: []
