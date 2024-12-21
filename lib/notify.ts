@@ -70,6 +70,24 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   );
   // console.log(JSON.stringify(existingCompetitions, null, 2));
 
+  // update update_at for all scraped competitions
+  if (!isDryRun && competitions.length > 0) {
+    // console.log(
+    //   competitions.length,
+    //   "x: ",
+    //   JSON.stringify(competitions[0], null, 2)
+    // );
+
+    const upsertCompetitions = competitions.map((competition) => ({
+      url: competition.url,
+      data: JSON.stringify(competition),
+      updated_at: "now()",
+    }));
+    // console.log(JSON.stringify(upsertCompetitions, null, 2));
+
+    await serviceClient.from("competitions").upsert(upsertCompetitions);
+  }
+
   //
   const changedCompetitions: Competition[] = [];
 
@@ -140,17 +158,18 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
     }
   } // next notification
 
-  if (newServiceQueueItems.length > 0) {
+  if (!isDryRun && newServiceQueueItems.length > 0) {
     console.log(
       `Adding ${newServiceQueueItems.length} items to the service_queue`
     );
     await serviceClient.from("service_queue").insert(newServiceQueueItems);
   }
 
-  if (!isDryRun) {
-    for (const changedCompetition of changedCompetitions) {
-      // console.log(`[upsertCompetition] "${changedCompetition.name}"`);
-      await db.upsertCompetition(changedCompetition);
-    }
-  }
+  // if (!isDryRun) {
+  //   // XXX do we still need this here? We are already upserting all competitions we found earlier in this function.
+  //   for (const changedCompetition of changedCompetitions) {
+  //     // console.log(`[upsertCompetition] "${changedCompetition.name}"`);
+  //     await db.upsertCompetition(changedCompetition);
+  //   }
+  // }
 };

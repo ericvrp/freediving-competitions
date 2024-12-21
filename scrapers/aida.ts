@@ -84,7 +84,15 @@ export const scrapeAidaCompetitions = async (
         location,
       };
 
-      competitions.push(competition);
+      // only accept likely proper competition formats
+      if (
+        $a.attr("href") &&
+        name !== "<no name>" &&
+        startDate !== "<no startDate>" &&
+        endDate !== "<no endDate>"
+      ) {
+        competitions.push(competition);
+      }
     });
   } catch (error) {
     console.error("Error scraping AIDA competitions:", error);

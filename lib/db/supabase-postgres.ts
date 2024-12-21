@@ -31,6 +31,7 @@ class DB extends BaseDB {
       .upsert({
         url: competition.url,
         data: JSON.stringify(competition),
+        updated_at: "now()", // force this to be updated. Better way would be to have Supabase do this automatically.
       })
       .select("data")
       .single();

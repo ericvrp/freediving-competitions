@@ -57,9 +57,14 @@ export const handleTaskEmail = async (task: Task) => {
 
 //
 const sendNotication = async (item: ServiceQueueItem) => {
-  const mailOptions = JSON.parse(item.data);
-
   try {
+    const mailOptions = JSON.parse(item.data);
+
+    // if (mailOptions.to !== "ericvrp@gmail.com") {
+    //   console.log("[skip] sendNotication ->", mailOptions.to);
+    //   return;
+    // }
+
     console.log("sendNotication ->", mailOptions.to);
 
     const sendMailResult = await transporter.sendMail(mailOptions);
