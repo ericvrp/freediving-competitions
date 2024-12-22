@@ -4,7 +4,7 @@ import { CompetitionOrganization } from "./Competition";
 //
 
 //
-export type TaskType = "scrape" | "email";
+export type TaskType = "scrape" | "email" | "remove-outdated";
 
 export type TaskParams = {
   organization?: CompetitionOrganization;
@@ -45,6 +45,8 @@ export const TASKS: Task[] = [
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +11 } },
   { type: "email" },
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +12 } }, // this month next year
+  { type: "email" },
+  { type: "remove-outdated" },
 ];
 
 export const DEFAULT_STATE: ServiceQueueItem = {

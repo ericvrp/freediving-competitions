@@ -24,7 +24,7 @@ const transporter = nodemailer.createTransport({
 
 //
 export const handleTaskEmail = async (task: Task) => {
-  // console.log("EMAIL:", JSON.stringify(task));
+  // console.log(JSON.stringify(task));
 
   const { data } = await serviceClient
     .from("service_queue")

@@ -18,6 +18,8 @@ export const getServiceQueueItem = (
 ) => {
   FilterSubscriptionSchema.parse(filterSubscription);
 
+  // TODO: Improve competitions email (add dates, maybe convert to a table, ...?). Add email test script
+
   const message = competitionsToNotifyAbout
     .map((comp) => `"${comp.name}" at ${comp.url}`)
     .join("\n");

@@ -1,10 +1,10 @@
 --- Highest priority
 
-10 update update_at every time a competition is scraped.
-
 40 Improve competitions email (add dates, maybe convert to a table, ...?). Add email test script
 
-50 AI Coach Select placeholder, why don't I see it?
+45 Remove code for isDry & limitToOwnerEmails
+
+60 AI Coach Select placeholder, why don't I see it?
 
 --- High priority
 

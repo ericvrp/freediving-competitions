@@ -28,6 +28,7 @@ import {
 } from "@/types/ServiceQueueItem";
 import { handleTaskScrape } from "./task-handlers/scrape";
 import { handleTaskEmail } from "./task-handlers/email";
+import { handleRemoveOutdatedCompetitions } from "./task-handlers/remove-outdated-competitions";
 import { serviceClient } from "@/lib/supabase/service-client";
 
 //
@@ -45,6 +46,7 @@ const getTaskAndUpdateState = async (): Promise<Task> => {
   // console.log(data);
 
   const { next_task } = JSON.parse(data.data);
+  // const next_task = TASKS.length - 1;
   const task = TASKS[next_task % TASKS.length];
   // console.log(JSON.stringify(task));
 
@@ -83,6 +85,10 @@ export async function GET(request: NextRequest) {
 
       case "email":
         await handleTaskEmail(task);
+        break;
+
+      case "remove-outdated":
+        await handleRemoveOutdatedCompetitions(task);
         break;
 
       default:
