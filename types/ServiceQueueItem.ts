@@ -46,7 +46,7 @@ export const TASKS: Task[] = [
   { type: "email" },
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +12 } }, // this month next year
   { type: "email" },
-  { type: "remove-outdated" },
+  // { type: "remove-outdated" }, // be careful with this one! better to improve our Supbase queries
 ];
 
 export const DEFAULT_STATE: ServiceQueueItem = {
