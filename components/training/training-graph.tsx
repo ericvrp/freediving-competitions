@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -30,7 +31,6 @@ import { computeTrainingStats } from "@/lib/training-stats";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { Separator } from "../ui/separator";
-import { DialogDescription } from "@radix-ui/react-dialog";
 
 export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
   const [isTrainingGraphDialogOpen, setIsTrainingGraphDialogOpen] =

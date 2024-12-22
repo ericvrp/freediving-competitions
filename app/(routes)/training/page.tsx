@@ -265,7 +265,7 @@ export default function TrainingPage() {
         <TrainingCoach trainings={filteredData} />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 text-sm text-muted-foreground">
         <div>Sessions: {filteredData.length}</div>
         <Separator orientation="vertical" className="h-6" />
         <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>

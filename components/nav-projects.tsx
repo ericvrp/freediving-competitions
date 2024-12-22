@@ -1,6 +1,13 @@
 "use client";
 
-import { Folder, Link, Share, Trash2, type LucideIcon } from "lucide-react";
+import {
+  Ellipsis,
+  Folder,
+  Link,
+  Share,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 
 import {
   DropdownMenu,
@@ -18,7 +25,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 
 export function NavProjects({
   projects,
@@ -46,7 +52,7 @@ export function NavProjects({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuAction showOnHover>
-                  <DotsHorizontalIcon />
+                  <Ellipsis />
                   <span className="sr-only">More</span>
                 </SidebarMenuAction>
               </DropdownMenuTrigger>

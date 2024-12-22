@@ -1,6 +1,6 @@
 "use client";
 
-import { type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 
 import {
   Collapsible,
@@ -19,7 +19,6 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChevronRightIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { useSettings } from "@/hooks/use-settings";
 import { ExperimentalFeature } from "@/lib/default-settings";

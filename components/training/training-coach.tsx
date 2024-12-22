@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -25,7 +26,6 @@ import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { toast } from "sonner";
 // import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
-import { DialogDescription } from "@radix-ui/react-dialog";
 
 //
 const SYSTEM_PROMPT =
