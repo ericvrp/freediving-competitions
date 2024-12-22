@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { Training, TrainingType } from "@/types/Training";
-import { formatTime } from "@/components/Timer";
+import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
 import {
   Select,
@@ -36,6 +36,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { TrainingGraph } from "@/components/training/training-graph";
 import { TrainingCoach } from "@/components/training/training-coach";
+import { Separator } from "@/components/ui/separator";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -163,7 +164,14 @@ export default function TrainingPage() {
     }
   };
 
-  //
+  if (!userStateFetched) return null;
+
+  if (!user) {
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
+  }
+
+  // some helper code...
   const filteredData = trainingData
     .filter((t) => !selectedType || t.type === selectedType)
     .filter(
@@ -172,6 +180,20 @@ export default function TrainingPage() {
         t.comments.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
+  const totalTrainingTime = filteredData.reduce((total, training) => {
+    const trainingStats = computeTrainingStats(training);
+    return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
+  }, 0);
+
+  const totalBreathholdTime = filteredData.reduce((total, training) => {
+    const trainingStats = computeTrainingStats(training);
+    return total + (trainingStats ? trainingStats.totalBreathholdDuration : 0);
+  }, 0);
+
+  // console.log(`Total Training Time: ${formatTime(totalTrainingTime)}`);
+  // console.log(`Total Breathhold Time: ${formatTime(totalBreathholdTime)}`);
+
+  //
   const selectedTrainingType = TRAINING_TYPES.find(
     (t) => t.type === selectedType
   );
@@ -188,13 +210,7 @@ export default function TrainingPage() {
     return text.slice(0, maxCharacters) + ellipsis;
   };
 
-  if (!userStateFetched) return null;
-
-  if (!user) {
-    router.push(`/auth/login?redirect=${pathname}`);
-    return null;
-  }
-
+  //
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -247,6 +263,14 @@ export default function TrainingPage() {
 
         <TrainingGraph trainings={filteredData} />
         <TrainingCoach trainings={filteredData} />
+      </div>
+
+      <div className="flex gap-2">
+        <div>Sessions: {filteredData.length}</div>
+        <Separator orientation="vertical" className="h-6" />
+        <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
+        <Separator orientation="vertical" className="h-6" />
+        <div>Breathold: {formatTimeHHMM(totalBreathholdTime)}</div>
       </div>
 
       <Table>

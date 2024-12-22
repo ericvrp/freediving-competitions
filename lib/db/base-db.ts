@@ -9,6 +9,7 @@ export abstract class BaseDB {
   abstract upsertCompetition(competition: Competition): Promise<Competition>;
   abstract getCompetition(url: string): Promise<Competition | null>;
   abstract getAllCompetitions(): Promise<Competition[]>;
+  abstract getAllUpcomingCompetitions(): Promise<Competition[]>;
 
   // FilterSubscription methods
   abstract upsertFilterSubscription(

@@ -36,7 +36,7 @@ export default async function SubscriptionsPage() {
 
   if (!competitions) {
     const db = await createDatabaseUtils(serviceClient);
-    competitions = await db.getAllCompetitions();
+    competitions = await db.getAllUpcomingCompetitions();
     cache.set("competitions", competitions);
     // console.log("Fetched new competition-data");
   } else {

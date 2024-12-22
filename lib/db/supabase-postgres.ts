@@ -64,7 +64,14 @@ class DB extends BaseDB {
     if (error) throw error;
 
     const competitions = data.map((row) => JSON.parse(row.data));
+
     return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
+  }
+
+  public async getAllUpcomingCompetitions(): Promise<Competition[]> {
+    return (await this.getAllCompetitions()).filter(
+      (competition) => new Date(competition.endDate) >= new Date()
+    );
   }
 
   public async upsertFilterSubscription(

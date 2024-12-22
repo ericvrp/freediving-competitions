@@ -1,7 +1,13 @@
 "use client";
 
-import React from "react";
-import { ExternalLink, MapPin as GoogleMapsIcon } from "lucide-react";
+import { useState } from "react";
+import {
+  ExternalLink,
+  MapPin as GoogleMapsIcon,
+  ArrowUpDown,
+  SortAsc,
+} from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +18,13 @@ import {
 import { Competition } from "@/types/Competition";
 import { Badge } from "@/components/ui/badge";
 import { FilterSubscription } from "@/types/FilterSubscription";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 /**
  * Formats a date string into a more readable format.
@@ -68,6 +81,32 @@ const getOrganizationUrl = (organization: string): string | null => {
 };
 
 /**
+ * Sorts competitions based on the selected sort order
+ *
+ * @param {Competition[]} competitions - Array of competitions to sort
+ * @param {SortOrder} sortOrder - The sort order to apply
+ * @returns {Competition[]} Sorted array of competitions
+ */
+const sortCompetitions = (
+  competitions: Competition[],
+  sortOrder: SortOrder
+): Competition[] => {
+  switch (sortOrder) {
+    case "sort-by-date":
+      return [...competitions].sort(
+        (a, b) =>
+          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+      );
+
+    case "sort-by-name":
+      return [...competitions].sort((a, b) => a.name.localeCompare(b.name));
+
+    default:
+      return competitions;
+  }
+};
+
+/**
  * Renders a dialog displaying detailed competition information.
  *
  * @component
@@ -77,24 +116,50 @@ const getOrganizationUrl = (organization: string): string | null => {
  * @param {function} props.onOpenChange - Callback for dialog open state changes
  * @returns {React.ReactElement} A dialog showing competition details
  */
+type SortOrder = "sort-by-date" | "sort-by-name";
+
 export function CompetitionsDialog({
   competitions,
   subscription,
   open,
   onOpenChange,
 }: CompetitionsDialogProps) {
+  const [sortOrder, setSortOrder] = useState<SortOrder>("sort-by-date");
+
+  // Sort competitions based on the selected sort order
+  const sortedCompetitions = sortCompetitions(competitions, sortOrder);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{subscription.name}</DialogTitle>
+
           <DialogDescription>
-            {competitions.length} competition
-            {competitions.length !== 1 ? "s" : ""}
+            <div className="flex justify-between items-center">
+              <div>
+                {competitions.length} competition
+                {competitions.length !== 1 ? "s" : ""}
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex gap-2">
+                  <SortAsc className="h-4 w-4" />
+                  by date
+                </div>
+                <Switch
+                  checked={sortOrder === "sort-by-name"}
+                  onCheckedChange={(checked) =>
+                    setSortOrder(checked ? "sort-by-name" : "sort-by-date")
+                  }
+                />
+                <div>by name</div>
+              </div>
+            </div>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          {competitions.map((competition, index) => {
+          {sortedCompetitions.map((competition, index) => {
             const organizationUrl = getOrganizationUrl(
               competition.organization
             );

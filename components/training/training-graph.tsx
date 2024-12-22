@@ -28,11 +28,23 @@ import {
 import { Training, AdaptiveRecoveryTraining } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
-import { formatTime } from "@/components/Timer";
+import { formatTime, formatTimeHHMM } from "@/components/Timer";
+import { Separator } from "../ui/separator";
+import { DialogDescription } from "@radix-ui/react-dialog";
 
 export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
   const [isTrainingGraphDialogOpen, setIsTrainingGraphDialogOpen] =
     useState(false);
+
+  const totalTrainingTime = trainings.reduce((total, training) => {
+    const trainingStats = computeTrainingStats(training);
+    return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
+  }, 0);
+
+  const totalBreathholdTime = trainings.reduce((total, training) => {
+    const trainingStats = computeTrainingStats(training);
+    return total + (trainingStats ? trainingStats.totalBreathholdDuration : 0);
+  }, 0);
 
   // Process training data for the graph
   const graphData = trainings
@@ -114,6 +126,14 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
         <DialogContent className="max-w-4xl">
           <DialogHeader>
             <DialogTitle>Training Progress</DialogTitle>
+
+            <DialogDescription className="flex gap-2">
+              Sessions: {trainings.length}
+              <Separator orientation="vertical" className="h-6" />
+              Total: {formatTimeHHMM(totalTrainingTime)}
+              <Separator orientation="vertical" className="h-6" />
+              Breathold: {formatTimeHHMM(totalBreathholdTime)}
+            </DialogDescription>
           </DialogHeader>
 
           {graphData.length > 0 ? (

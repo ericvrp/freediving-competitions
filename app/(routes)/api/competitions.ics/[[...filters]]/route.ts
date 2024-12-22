@@ -30,7 +30,7 @@ export async function GET(
     // );
 
     const db = await createDatabaseUtils(serviceClient);
-    const allCompetitions = await db.getAllCompetitions();
+    const allCompetitions = await db.getAllUpcomingCompetitions();
     let competitions = [];
     if (filters) {
       for (const competition of allCompetitions) {

@@ -18,6 +18,17 @@ export const formatTime = (totalSeconds: number) => {
 };
 
 //
+export const formatTimeHHMM = (totalSeconds: number) => {
+  const totalMinutes = Math.floor(totalSeconds / 60);
+
+  const isNegative = totalMinutes < 0;
+  const absMinutes = Math.abs(totalMinutes);
+  const hours = Math.floor(absMinutes / 60);
+  const minutes = Math.floor(absMinutes % 60);
+  return `${isNegative ? "-" : ""}${hours}h${minutes.toString()}m`;
+};
+
+//
 export const timeToSeconds = (time: string) => {
   const [minutes, seconds] = time.split(":").map(Number);
   const t = minutes * 60 + seconds;
