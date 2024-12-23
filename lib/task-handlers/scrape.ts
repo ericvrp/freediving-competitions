@@ -1,11 +1,7 @@
 import { addCompetitionChangeEmailsToTheServiceQueue } from "@/lib/notify";
 import { Task } from "@/types/ServiceQueueItem";
 
-export const handleTaskScrape = async (
-  task: Task,
-  dry: boolean,
-  limitToOwnerEmails: string[]
-) => {
+export const handleTaskScrape = async (task: Task) => {
   // console.log(JSON.stringify(task));
 
   if (!task.params) {
@@ -13,9 +9,5 @@ export const handleTaskScrape = async (
     return;
   }
 
-  await addCompetitionChangeEmailsToTheServiceQueue(
-    task.params,
-    dry,
-    limitToOwnerEmails
-  );
+  await addCompetitionChangeEmailsToTheServiceQueue(task.params);
 };

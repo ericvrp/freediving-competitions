@@ -270,7 +270,7 @@ export default function TrainingPage() {
         <Separator orientation="vertical" className="h-6" />
         <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
         <Separator orientation="vertical" className="h-6" />
-        <div>Breathold: {formatTimeHHMM(totalBreathholdTime)}</div>
+        <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
       </div>
 
       <Table>

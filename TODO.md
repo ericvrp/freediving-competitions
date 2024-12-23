@@ -1,16 +1,10 @@
---- Highest priority
-
-40 Improve competitions email (add dates, maybe convert to a table, ...?). Add email test script
-
-45 Remove code for isDry & limitToOwnerEmails
-
-60 AI Coach Select placeholder, why don't I see it?
-
 --- High priority
 
 70 Improve scraping CMAS competitions (same as AIDA per month?)
 
 --- Medium priority
+
+90 Google OAuth login
 
 100 Planner day-schedules (templates) page with basic editing functionality (see: use-calculator-store.ts)
 
@@ -25,3 +19,7 @@
 800 Implement notification.include === ALL where ALL is changed into UPDATED after notify
 
 900 When notifying about updated competitions also include unchanged competitions that match the filters
+
+--- Low priority
+
+2000 AI Coach Select placeholder, why don't I see it?

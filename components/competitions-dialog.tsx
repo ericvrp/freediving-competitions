@@ -47,7 +47,7 @@ const formatDate = (dateString: string): string => {
  * @param {string} location - The location to search
  * @returns {string} Google Maps search URL
  */
-const createGoogleMapsUrl = (location: string): string => {
+export const createGoogleMapsUrl = (location: string): string => {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     location
   )}`;

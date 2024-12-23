@@ -1,43 +1,86 @@
-import {
-  type FilterSubscription,
-  FilterSubscriptionSchema,
-} from "@/types/FilterSubscription";
-
 import { createDatabaseUtils } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
-import { notifyAboutThisCompetition } from "./notifyAboutThisCompetition";
+import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { Competition } from "@/types/Competition";
 import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
-import { serviceClient } from "./supabase/service-client";
-import { MAX_RETRIES } from "@/app/(routes)/api/cron/task-handlers/email";
+import { serviceClient } from "@/lib/supabase/service-client";
+import { MAX_RETRIES } from "@/lib/task-handlers/email";
+import { createGoogleMapsUrl } from "@/components/competitions-dialog";
 
 //
 export const getServiceQueueItem = (
-  filterSubscription: FilterSubscription,
+  recipient: string,
+  subscriptionName: string,
   competitionsToNotifyAbout: Competition[]
 ) => {
-  FilterSubscriptionSchema.parse(filterSubscription);
+  // FilterSubscriptionSchema.parse(filterSubscription);
 
   // TODO: Improve competitions email (add dates, maybe convert to a table, ...?). Add email test script
 
-  const message = competitionsToNotifyAbout
-    .map((comp) => `"${comp.name}" at ${comp.url}`)
-    .join("\n");
+  let html = "<main>";
 
-  console.log(
-    `getServiceQueueItem for ${JSON.stringify(
-      competitionsToNotifyAbout,
-      null,
-      2
-    )} -> ${message}`
-  );
+  html += competitionsToNotifyAbout
+    .map(
+      (comp) => `
+  <section>
+    <table>
+      <tr><td>Event</td><td><emp>${comp.name}</emp></td></tr>
+      <tr><td>Date</td><td>${comp.startDate}${
+        comp.endDate !== comp.startDate ? ` > ${comp.endDate}` : ""
+      }</td></tr>
+        <tr><td>Organization</td><td>${comp.organization}</td></tr>
+      <tr><td>Type</td><td>${comp.type}</td></tr>
+      <tr><td>Venue</td><td>${
+        comp.venue
+          ? `<a href="${createGoogleMapsUrl(comp.venue)}">${comp.venue}</a>`
+          : "-"
+      }</td></tr>
+      <tr><td>Location</td><td>${
+        comp.location
+          ? `<a href="${createGoogleMapsUrl(comp.location)}">${
+              comp.location
+            }</a>`
+          : "-"
+      }</td></tr>
+      <tr><td>Details</td><td>${`<a href="${comp.url}">${comp.url}</a>`}</td></tr>
+    <table>
+  </section>
+`
+    )
+    .join("  <hr />");
+  html += "</main>";
+  console.log(html);
+
+  const text = competitionsToNotifyAbout
+    .map(
+      (comp) => `
+Event         ${comp.name}
+Date          ${comp.startDate}${
+        comp.endDate !== comp.startDate ? ` > ${comp.endDate}` : ""
+      }
+Organization  ${comp.organization}
+Type          ${comp.type}
+Venue         ${comp.venue}
+Location      ${comp.location}
+Details       ${comp.url}
+`
+    )
+    .join("");
+
+  // console.log(
+  //   `getServiceQueueItem for ${JSON.stringify(
+  //     competitionsToNotifyAbout,
+  //     null,
+  //     2
+  //   )} -> ${message}`
+  // );
 
   const mailOptions = {
     from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-    to: filterSubscription.ownerEmail,
-    subject: `Updates for ${filterSubscription.name}`,
-    text: message,
-    html: `<pre>${message}</pre>`,
+    to: recipient,
+    subject: `Updates for ${subscriptionName}`,
+    text,
+    html,
   };
 
   const item: ServiceQueueItem = {
@@ -51,12 +94,8 @@ export const getServiceQueueItem = (
 
 //
 export const addCompetitionChangeEmailsToTheServiceQueue = async (
-  params: TaskParams,
-  isDryRun: boolean,
-  limitToOwnerEmails: string[]
+  params: TaskParams
 ) => {
-  // console.log(isDryRun, limitToOwnerEmails);
-
   const db = await createDatabaseUtils(serviceClient);
   const [allExistingCompetitions, competitions] = await Promise.all([
     db.getAllCompetitions(),
@@ -73,7 +112,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   // console.log(JSON.stringify(existingCompetitions, null, 2));
 
   // update update_at for all scraped competitions
-  if (!isDryRun && competitions.length > 0) {
+  if (competitions.length > 0) {
     // console.log(
     //   competitions.length,
     //   "x: ",
@@ -113,13 +152,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   }
 
   //
-  let filterSubscriptions = await db.getAllFilterSubscriptions();
-
-  if (limitToOwnerEmails.length > 0) {
-    filterSubscriptions = filterSubscriptions.filter((filterSubscription) =>
-      limitToOwnerEmails.includes(filterSubscription.ownerEmail)
-    );
-  }
+  const filterSubscriptions = await db.getAllFilterSubscriptions();
 
   const newServiceQueueItems: ServiceQueueItem[] = [];
   for (const filterSubscription of filterSubscriptions) {
@@ -146,32 +179,22 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
     // If there are any changes, send a single notification with all changes
 
-    if (isDryRun) {
-      console.log(
-        `> [dry] (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
-      );
-    } else {
-      console.log(
-        `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
-      );
-      newServiceQueueItems.push(
-        getServiceQueueItem(filterSubscription, competitionsToNotifyAbout)
-      );
-    }
+    console.log(
+      `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
+    );
+    newServiceQueueItems.push(
+      getServiceQueueItem(
+        filterSubscription.ownerEmail,
+        filterSubscription.name,
+        competitionsToNotifyAbout
+      )
+    );
   } // next notification
 
-  if (!isDryRun && newServiceQueueItems.length > 0) {
+  if (newServiceQueueItems.length > 0) {
     console.log(
       `Adding ${newServiceQueueItems.length} items to the service_queue`
     );
     await serviceClient.from("service_queue").insert(newServiceQueueItems);
   }
-
-  // if (!isDryRun) {
-  //   // XXX do we still need this here? We are already upserting all competitions we found earlier in this function.
-  //   for (const changedCompetition of changedCompetitions) {
-  //     // console.log(`[upsertCompetition] "${changedCompetition.name}"`);
-  //     await db.upsertCompetition(changedCompetition);
-  //   }
-  // }
 };

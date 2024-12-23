@@ -132,7 +132,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
               <Separator orientation="vertical" className="h-6" />
               Total: {formatTimeHHMM(totalTrainingTime)}
               <Separator orientation="vertical" className="h-6" />
-              Breathold: {formatTimeHHMM(totalBreathholdTime)}
+              Breathhold: {formatTimeHHMM(totalBreathholdTime)}
             </DialogDescription>
           </DialogHeader>
 

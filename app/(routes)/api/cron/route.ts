@@ -14,9 +14,6 @@
  * 2. Checks for any changes in competitions.
  * 3. Sends notifications about the changes to relevant users.
  * 4. Logs the duration of the job execution.
- *
- * @queryParam {string} [dry] - If set to "true", the job will run in dry mode and not send actual notifications.
- * @queryParam {string} [limitToOwnerEmails] - A comma-separated list of owner emails to limit notifications to.
  */
 import { NextRequest, NextResponse } from "next/server";
 
@@ -26,9 +23,9 @@ import {
   Task,
   TASKS,
 } from "@/types/ServiceQueueItem";
-import { handleTaskScrape } from "./task-handlers/scrape";
-import { handleTaskEmail } from "./task-handlers/email";
-import { handleRemoveOutdatedCompetitions } from "./task-handlers/remove-outdated-competitions";
+import { handleTaskScrape } from "@/lib/task-handlers/scrape";
+import { handleTaskEmail } from "@/lib/task-handlers/email";
+import { handleRemoveOutdatedCompetitions } from "@/lib/task-handlers/remove-outdated-competitions";
 import { serviceClient } from "@/lib/supabase/service-client";
 
 //
@@ -69,18 +66,10 @@ export async function GET(request: NextRequest) {
 
     const startTime = Date.now();
 
-    const url = new URL(request.url);
-    const dry = url.searchParams.get("dry") === "true";
-    const limitToOwnerEmails =
-      url.searchParams
-        .get("limitToOwnerEmails")
-        ?.split(",")
-        .map((email) => email.trim()) || [];
-
     const task = await getTaskAndUpdateState();
     switch (task.type) {
       case "scrape":
-        await handleTaskScrape(task, dry, limitToOwnerEmails);
+        await handleTaskScrape(task);
         break;
 
       case "email":
