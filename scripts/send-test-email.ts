@@ -1,8 +1,9 @@
 import { getServiceQueueItem } from "@/lib/notify";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { Competition } from "@/types/Competition";
+import { FilterSubscription } from "@/types/FilterSubscription";
 
-const main = async (recipient: string) => {
+const main = async (ownerEmail: string) => {
   // console.log(recipient);
 
   const { data } = await serviceClient
@@ -12,9 +13,17 @@ const main = async (recipient: string) => {
   const competitions = data?.map((d) => JSON.parse(d.data)) as Competition[];
   //   console.log(JSON.stringify(competitions, null, 2));
 
+  const subscription: FilterSubscription = {
+    ownerEmail,
+    name: "Test: Dutch/Belgium/German POOL competitions",
+    id: "eb9aa39a-91d6-4b45-ac24-1f66d46a9cc6", // Eric's
+    // unused but just to make typescript happy...
+    include: "UPDATED",
+    filters: { any: [], all: [], none: [] },
+  };
+
   const serviceQueueItem = await getServiceQueueItem(
-    recipient,
-    "Test subscription",
+    subscription,
     competitions
   );
   //   console.log(JSON.stringify(serviceQueueItem, null, 2));

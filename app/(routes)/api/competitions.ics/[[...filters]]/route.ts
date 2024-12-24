@@ -68,7 +68,7 @@ export async function GET(
           start: startDate,
           end: endDate,
           summary: competition.name,
-          description: `${competition.name}\n${type}\n${venue}${competition.location}\n${competition.organization}\n${competition.url}`,
+          description: `${competition.name}\n${type}\n${venue}${competition.location}\n${competition.organization}\n${competition.url}\nCalendar provided by ${process.env.NEXT_PUBLIC_SITE_URL}`,
           location: competition.location,
         });
       }

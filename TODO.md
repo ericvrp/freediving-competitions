@@ -1,6 +1,6 @@
 --- High priority
 
-70 Improve scraping CMAS competitions (same as AIDA per month?)
+90 Countdown help dialog content
 
 --- Medium priority
 

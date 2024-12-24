@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Clipboard, Edit, List, Menu, Trash2 } from "lucide-react";
+import { Clipboard, Edit, Ellipsis, List, Menu, Trash2 } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -44,6 +45,8 @@ export const CalendarsActionsMenu = ({
   openCompetitionsList: (subscription: FilterSubscription) => void;
   handleDeleteSubscription: (subscription: FilterSubscription) => void;
 }) => {
+  const searchParams = useSearchParams(); // we might receive "subscriptionId" from the link in the subscription email
+
   const [openDialog, setOpenDialog] = useState<MenuDialog>("none");
 
   const copyCompetitionsIcsLink = (subscription: FilterSubscription) => {
@@ -61,12 +64,14 @@ export const CalendarsActionsMenu = ({
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu
+        defaultOpen={searchParams.get("subscriptionId") === subscription.id}
+      >
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon">
-                <Menu />
+                <Ellipsis />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
@@ -87,6 +92,8 @@ export const CalendarsActionsMenu = ({
           </DropdownMenuCheckboxItem>
 
           <DropdownMenuSeparator />
+
+          {/* <DropdownMenuItem>{subscription.id}</DropdownMenuItem> */}
 
           <DropdownMenuItem onClick={() => handleEditClick(subscription)}>
             <Edit />

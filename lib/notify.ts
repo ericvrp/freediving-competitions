@@ -6,18 +6,24 @@ import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { MAX_RETRIES } from "@/lib/task-handlers/email";
 import { createGoogleMapsUrl } from "@/components/competitions-dialog";
+import {
+  type FilterSubscription,
+  FilterSubscriptionSchema,
+} from "@/types/FilterSubscription";
 
 //
 export const getServiceQueueItem = (
-  recipient: string,
-  subscriptionName: string,
+  subscription: FilterSubscription,
   competitionsToNotifyAbout: Competition[]
 ) => {
-  // FilterSubscriptionSchema.parse(filterSubscription);
+  FilterSubscriptionSchema.parse(subscription); // don't parse because only require a few fields
 
-  // TODO: Improve competitions email (add dates, maybe convert to a table, ...?). Add email test script
-
-  let html = "<main>";
+  let html = `<main>
+  <section>
+    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/calendars?subscriptionId=${subscription.id}">Unsubscribe/View/Delete this subscription on the Freediving Competitions site</a>
+  </section>
+  <hr />
+`;
 
   html += competitionsToNotifyAbout
     .map(
@@ -48,7 +54,15 @@ export const getServiceQueueItem = (
 `
     )
     .join("  <hr />");
-  html += "</main>";
+  html += `
+  <hr />
+  <section>
+    <a href="${process.env.NEXT_PUBLIC_SITE_URL}">The Freediving Competitions site</a> offers more features like 
+    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/points">Points</a> | 
+    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/training">Training</a> | 
+    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/countdown">Countdown</a>
+  </section>
+</main>`;
   console.log(html);
 
   const text = competitionsToNotifyAbout
@@ -77,8 +91,8 @@ Details       ${comp.url}
 
   const mailOptions = {
     from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-    to: recipient,
-    subject: `Updates for ${subscriptionName}`,
+    to: subscription.ownerEmail,
+    subject: `Updates for ${subscription.name}`,
     text,
     html,
   };
@@ -183,11 +197,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
       `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
     );
     newServiceQueueItems.push(
-      getServiceQueueItem(
-        filterSubscription.ownerEmail,
-        filterSubscription.name,
-        competitionsToNotifyAbout
-      )
+      getServiceQueueItem(filterSubscription, competitionsToNotifyAbout)
     );
   } // next notification
 
