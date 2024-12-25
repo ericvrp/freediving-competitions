@@ -25,7 +25,9 @@ export const formatTimeHHMM = (totalSeconds: number) => {
   const absMinutes = Math.abs(totalMinutes);
   const hours = Math.floor(absMinutes / 60);
   const minutes = Math.floor(absMinutes % 60);
-  return `${isNegative ? "-" : ""}${hours}h${minutes.toString()}m`;
+  return `${isNegative ? "-" : ""}${hours}h${minutes
+    .toString()
+    .padStart(2, "0")}m`;
 };
 
 //

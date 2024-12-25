@@ -70,7 +70,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
             timestamp,
             date,
             avgTime: stats.avgTime,
-            numBreathholds: stats.numBreathholds,
+            nBreathholds: stats.nBreathholds,
             minTime: stats.minTime,
             maxTime: stats.maxTime,
             formattedMinTime: formatTime(stats.minTime),
@@ -84,7 +84,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
 
   // Chart configuration
   const chartConfig = {
-    numBreathholds: {
+    nBreathholds: {
       label: "Number of Breathholds",
       color: "#ff7300",
     },
@@ -171,10 +171,10 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                   <Legend />
                   <Line
                     type="monotone"
-                    dataKey="numBreathholds"
+                    dataKey="nBreathholds"
                     // activeDot={{ r: 8 }}
                     dot={false}
-                    stroke={chartConfig.numBreathholds.color}
+                    stroke={chartConfig.nBreathholds.color}
                     name="Number of Breathholds"
                   />
                   <Line

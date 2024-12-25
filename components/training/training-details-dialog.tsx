@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Training } from "@/types/Training";
+import { Training, TrainingWithMeta } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
 import { formatTime } from "@/components/Timer";
 import {
@@ -41,11 +41,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
-
-type TrainingWithMeta = Training & {
-  id: string;
-  created_at: string;
-};
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -231,7 +226,7 @@ export function TrainingDetailsDialog({
           </div>
           <div>
             <div className="font-medium">Breathholds</div>
-            <div>{trainingsStats.numBreathholds}</div>
+            <div>{trainingsStats.nBreathholds}</div>
           </div>
           <div>
             <div className="font-medium">Minimum</div>

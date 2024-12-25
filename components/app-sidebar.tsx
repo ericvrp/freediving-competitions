@@ -103,7 +103,6 @@ const data = {
       title: "Countdown",
       url: "/countdown",
       isActive: true,
-      // experimentalFeature: "competition-countdown",
     },
   ],
 

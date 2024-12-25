@@ -37,6 +37,11 @@ export const TrainingSchema = z
   .strict();
 export type Training = z.infer<typeof TrainingSchema>;
 
+export type TrainingWithMeta = Training & {
+  id: string;
+  created_at: string;
+};
+
 //
 export const AdaptiveRecoveryTrainingSchema = z
   .object({

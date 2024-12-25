@@ -3,7 +3,7 @@ import { AdaptiveRecoveryTraining } from "@/types/Training";
 
 interface TrainingStats {
   totalTrainingDuration: number;
-  numBreathholds: number;
+  nBreathholds: number;
   totalBreathholdDuration: number;
   minTime: number;
   avgTime: number;
@@ -19,7 +19,7 @@ export const calculateAdaptiveRecoveryStats = (
   if (durations.length === 0) {
     return {
       totalTrainingDuration: 0,
-      numBreathholds: 0,
+      nBreathholds: 0,
       totalBreathholdDuration: 0,
       minTime: 0,
       avgTime: 0,
@@ -33,7 +33,7 @@ export const calculateAdaptiveRecoveryStats = (
         new Date(breathholds[0].timestamp).getTime()) /
         1000 +
       durations[0], // because timestamp is actually when we save at the end of a breathhold, not the start
-    numBreathholds: breathholds.length,
+    nBreathholds: breathholds.length,
     totalBreathholdDuration: durations.reduce((a, b) => a + b, 0),
     minTime: Math.min(...durations),
     avgTime: durations.reduce((a, b) => a + b, 0) / durations.length,

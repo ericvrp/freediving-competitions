@@ -1,8 +1,14 @@
 --- High priority
 
+50 trainings-status
+
 90 Countdown help dialog content
 
 --- Medium priority
+
+80 trainings category selection before training
+
+85 add field for trainings cateogy instead of expecting the user to use the first word of comments for this
 
 90 Google OAuth login
 
