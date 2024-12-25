@@ -8,7 +8,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
+import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
 
+//
+type ActivityFactor = {
+  quality: number;
+  quantity: number;
+  variance: number;
+};
+
+//
 export const TrainingStatus = ({
   trainings,
 }: {
@@ -39,8 +48,7 @@ export const TrainingStatus = ({
   //     trainingsLast30DaysExceptLast7Days
   //   );
 
-  // display an informative image showing how the user is progressing towards their targets
-  const AsGraph = () => {
+  const computeActivityFactor = () => {
     // targets based on statsLast30Days
     const targets = {
       quality: 100,
@@ -55,16 +63,25 @@ export const TrainingStatus = ({
       variance: 2, // 67%
     };
 
-    const factor = {
+    const factor: ActivityFactor = {
       quality: Math.min(current.quality / targets.quality, 1.0),
       quantity: Math.min(current.quantity / targets.quantity, 1.0),
       variance: Math.min(current.variance / targets.variance, 1.0),
     };
 
-    const size = 200;
+    console.log("targets", JSON.stringify(targets, null, 2));
+    console.log("current", JSON.stringify(current, null, 2));
+    console.log("factor", JSON.stringify(factor, null, 2));
+
+    return factor;
+  };
+
+  // display an informative image showing how the user is progressing towards their targets
+  const AsGraph = ({ factor }: { factor: ActivityFactor }) => {
+    const viewBoxSize = 200;
     const strokeWidth = 20;
-    const radius = (size - strokeWidth) / 2;
-    const center = size / 2;
+    const radius = (viewBoxSize - strokeWidth) / 2;
+    const center = viewBoxSize / 2;
 
     const calculateArcPath = (percentage: number, radius: number) => {
       // Ensure percentage is treated as a full circle for values >= 0.99
@@ -85,20 +102,14 @@ export const TrainingStatus = ({
     };
 
     return (
-      <div className="flex flex-col gap-4">
-        {/* Debug output */}
-        <pre>{JSON.stringify(targets, null, 2)}</pre>
-        <pre>{JSON.stringify(current, null, 2)}</pre>
-        <div>
-          <div>Quality: {factor.quality}</div>
-          <div>Quantity: {factor.quantity}</div>
-          <div>Variance: {factor.variance}</div>
-        </div>
-
+      <>
         {/* Activity rings visualization */}
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative" style={{ width: size, height: size }}>
-            <svg width={size} height={size} className="rotate-[-90deg]">
+        <div className="flex flex-col items-center gap-4 p-4">
+          <div className="relative aspect-square w-[min(300px,100%)]">
+            <svg
+              viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
+              className="h-full w-full rotate-[-90deg]"
+            >
               <circle
                 cx={center}
                 cy={center}
@@ -152,7 +163,7 @@ export const TrainingStatus = ({
             </svg>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 text-sm">
+          <div className="flex flex-wrap gap-4 text-sm">
             <div className="flex items-center gap-2">
               <div className="h-3 w-3 rounded-full bg-[#ff3b30]" />
               <div>
@@ -182,7 +193,7 @@ export const TrainingStatus = ({
             </div>
           </div>
         </div>
-      </div>
+      </>
     );
   };
 
@@ -227,9 +238,10 @@ export const TrainingStatus = ({
 
   //
   return (
-    <div className="flex flex-col gap-4">
-      <AsGraph />
-      <AsTable />
-    </div>
+    <>
+      <TrainingStatusHelpDialog />
+      <AsGraph factor={computeActivityFactor()} />
+      {/* <AsTable /> */}
+    </>
   );
 };

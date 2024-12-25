@@ -21,7 +21,7 @@ export function TrainingHelpDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Training Types</DialogTitle>
+          <DialogTitle>Training Types Help</DialogTitle>
           <DialogDescription>
             {/* Learn about the different types of freediving training available. */}
           </DialogDescription>

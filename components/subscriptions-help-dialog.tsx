@@ -21,7 +21,7 @@ export function SubscriptionsHelpDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Competition Subscriptions</DialogTitle>
+          <DialogTitle>Competition Subscriptions Help</DialogTitle>
           <DialogDescription>
             {/* Learn about managing your competition notifications */}
           </DialogDescription>
