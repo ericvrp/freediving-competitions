@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/table";
 import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
-import { useEffect, useRef } from "react";
 
 // Toggle between full video background or video only showing through activity rings
-const VIDEO_FULL_BACKGROUND = false;
+const VIDEO_USE_CLIPPATH = true;
+const VIDEO_OPACITY = 1.0;
 
 //
 type ActivityFactor = {
@@ -82,17 +82,6 @@ export const TrainingStatus = ({
 
   // display an informative image showing how the user is progressing towards their targets
   const AsGraph = ({ factor }: { factor: ActivityFactor }) => {
-    const videoRef = useRef<HTMLIFrameElement>(null);
-
-    useEffect(() => {
-      const timer = setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.style.opacity = "1";
-        }
-      }, 100);
-      return () => clearTimeout(timer);
-    }, []);
-
     const viewBoxSize = 200;
     const strokeWidth = 20;
     const radius = (viewBoxSize - strokeWidth) / 2;
@@ -121,14 +110,27 @@ export const TrainingStatus = ({
         <div className="absolute top-0 left-0 z-20">
           <TrainingStatusHelpDialog />
         </div>
-        {/* YouTube Video Background */}
-        <div className="absolute inset-0 z-0 bg-black/70 overflow-hidden">
+        {/* Video Background */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
           <iframe
-            ref={videoRef}
             src="https://www.youtube.com/embed/L4qM1IEhtNQ?autoplay=1&mute=1&controls=0&loop=1&playlist=L4qM1IEhtNQ&playsinline=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            className="absolute top-1/2 left-1/2 w-[300%] h-[300%] -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-1000 ease-in-out"
-            style={{ opacity: 0 }}
+            className="absolute top-1/2 left-1/2 w-[300%] h-[300%] -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-screen"
+            style={{
+              opacity: VIDEO_OPACITY,
+              clipPath: VIDEO_USE_CLIPPATH
+                ? `path('${calculateArcPath(
+                    factor.quality,
+                    radius
+                  )}') , path('${calculateArcPath(
+                    factor.quantity,
+                    radius - strokeWidth - 5
+                  )}') , path('${calculateArcPath(
+                    factor.variance,
+                    radius - (strokeWidth + 5) * 2
+                  )}')`
+                : "",
+            }}
             title="Background video"
             loading="eager"
           />
@@ -168,33 +170,38 @@ export const TrainingStatus = ({
               />
 
               {/* Activity rings */}
-              <path
-                d={calculateArcPath(factor.quality, radius)}
-                fill="none"
-                stroke="#ff3b30"
-                strokeWidth={strokeWidth}
-                strokeLinecap="round"
-                className="opacity-50"
-              />
-              <path
-                d={calculateArcPath(factor.quantity, radius - strokeWidth - 5)}
-                fill="none"
-                stroke="#4cd964"
-                strokeWidth={strokeWidth}
-                strokeLinecap="round"
-                className="opacity-50"
-              />
-              <path
-                d={calculateArcPath(
-                  factor.variance,
-                  radius - (strokeWidth + 5) * 2
-                )}
-                fill="none"
-                stroke="#007aff"
-                strokeWidth={strokeWidth}
-                strokeLinecap="round"
-                className="opacity-50"
-              />
+              <g className="mix-blend-lighten">
+                <path
+                  d={calculateArcPath(factor.quality, radius)}
+                  fill="none"
+                  stroke="#ff3b30"
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  className="opacity-80"
+                />
+                <path
+                  d={calculateArcPath(
+                    factor.quantity,
+                    radius - strokeWidth - 5
+                  )}
+                  fill="none"
+                  stroke="#4cd964"
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  className="opacity-80"
+                />
+                <path
+                  d={calculateArcPath(
+                    factor.variance,
+                    radius - (strokeWidth + 5) * 2
+                  )}
+                  fill="none"
+                  stroke="#007aff"
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  className="opacity-80"
+                />
+              </g>
             </svg>
           </div>
 
@@ -275,11 +282,7 @@ export const TrainingStatus = ({
   //
   return (
     <div className="relative h-screen w-full overflow-hidden">
-      <div
-        className={`relative flex flex-col h-full ${
-          VIDEO_FULL_BACKGROUND ? "bg-black/50" : ""
-        }`}
-      >
+      <div className="relative flex flex-col h-full">
         <AsGraph factor={computeActivityFactor()} />
         {/* <AsTable /> */}
       </div>
