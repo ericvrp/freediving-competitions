@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table";
 import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
+import { useEffect, useRef } from "react";
 
 //
 type ActivityFactor = {
@@ -23,6 +24,17 @@ export const TrainingStatus = ({
 }: {
   trainings: TrainingWithMeta[];
 }) => {
+  const videoRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.style.opacity = "1";
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   const statsTrainings = computeTrainingPeriodStats(trainings);
 
   const _7daysAgo = new Date();
@@ -142,6 +154,7 @@ export const TrainingStatus = ({
                 stroke="#ff3b30"
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
+                className="opacity-50"
               />
               <path
                 d={calculateArcPath(factor.quantity, radius - strokeWidth - 5)}
@@ -149,6 +162,7 @@ export const TrainingStatus = ({
                 stroke="#4cd964"
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
+                className="opacity-50"
               />
               <path
                 d={calculateArcPath(
@@ -159,10 +173,12 @@ export const TrainingStatus = ({
                 stroke="#007aff"
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
+                className="opacity-50"
               />
             </svg>
           </div>
 
+          {/* Legend */}
           <div className="flex flex-wrap gap-4 text-sm">
             <div className="flex items-center gap-2">
               <div className="h-3 w-3 rounded-full bg-[#ff3b30]" />
@@ -238,10 +254,24 @@ export const TrainingStatus = ({
 
   //
   return (
-    <>
-      <TrainingStatusHelpDialog />
-      <AsGraph factor={computeActivityFactor()} />
-      {/* <AsTable /> */}
-    </>
+    <div className="relative h-full w-full overflow-hidden">
+      {/* YouTube Video Background */}
+      <div className="absolute inset-0 z-0 bg-black overflow-hidden">
+        <iframe
+          ref={videoRef}
+          src="https://www.youtube.com/embed/L4qM1IEhtNQ?autoplay=1&mute=1&controls=0&loop=1&playlist=L4qM1IEhtNQ&playsinline=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          className="absolute top-1/2 left-1/2 w-screen h-[56.25vw] min-w-[177.77vh] min-h-screen -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-1000 ease-in-out"
+          style={{ opacity: 0 }}
+          title="Background video"
+          loading="eager"
+        />
+      </div>
+      <div className="relative flex flex-col bg-black/50">
+        <TrainingStatusHelpDialog />
+        <AsGraph factor={computeActivityFactor()} />
+        {/* <AsTable /> */}
+      </div>
+    </div>
   );
 };
