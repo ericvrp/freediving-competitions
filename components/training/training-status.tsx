@@ -11,6 +11,9 @@ import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
 import { useEffect, useRef } from "react";
 
+// Toggle between full video background or video only showing through activity rings
+const VIDEO_FULL_BACKGROUND = false;
+
 //
 type ActivityFactor = {
   quality: number;
@@ -24,17 +27,6 @@ export const TrainingStatus = ({
 }: {
   trainings: TrainingWithMeta[];
 }) => {
-  const videoRef = useRef<HTMLIFrameElement>(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (videoRef.current) {
-        videoRef.current.style.opacity = "1";
-      }
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
-
   const statsTrainings = computeTrainingPeriodStats(trainings);
 
   const _7daysAgo = new Date();
@@ -90,6 +82,17 @@ export const TrainingStatus = ({
 
   // display an informative image showing how the user is progressing towards their targets
   const AsGraph = ({ factor }: { factor: ActivityFactor }) => {
+    const videoRef = useRef<HTMLIFrameElement>(null);
+
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.style.opacity = "1";
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }, []);
+
     const viewBoxSize = 200;
     const strokeWidth = 20;
     const radius = (viewBoxSize - strokeWidth) / 2;
@@ -114,10 +117,27 @@ export const TrainingStatus = ({
     };
 
     return (
-      <>
-        {/* Activity rings visualization */}
-        <div className="flex flex-col items-center gap-4 p-4">
-          <div className="relative aspect-square w-[min(300px,100%)]">
+      <div className="relative h-full flex flex-col items-center justify-center">
+        <div className="absolute top-0 left-0 z-20">
+          <TrainingStatusHelpDialog />
+        </div>
+        {/* YouTube Video Background */}
+        <div className="absolute inset-0 z-0 bg-black/70 overflow-hidden">
+          <iframe
+            ref={videoRef}
+            src="https://www.youtube.com/embed/L4qM1IEhtNQ?autoplay=1&mute=1&controls=0&loop=1&playlist=L4qM1IEhtNQ&playsinline=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            className="absolute top-1/2 left-1/2 w-[300%] h-[300%] -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-1000 ease-in-out"
+            style={{ opacity: 0 }}
+            title="Background video"
+            loading="eager"
+          />
+        </div>
+
+        {/* Content */}
+        <div className="relative z-10 flex flex-col items-center gap-8 p-8">
+          {/* Rings */}
+          <div className="relative aspect-square w-[min(500px,100%)]">
             <svg
               viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
               className="h-full w-full rotate-[-90deg]"
@@ -179,7 +199,7 @@ export const TrainingStatus = ({
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 text-sm">
+          <div className="flex flex-wrap gap-4 text-sm text-white">
             <div className="flex items-center gap-2">
               <div className="h-3 w-3 rounded-full bg-[#ff3b30]" />
               <div>
@@ -209,7 +229,7 @@ export const TrainingStatus = ({
             </div>
           </div>
         </div>
-      </>
+      </div>
     );
   };
 
@@ -254,21 +274,12 @@ export const TrainingStatus = ({
 
   //
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      {/* YouTube Video Background */}
-      <div className="absolute inset-0 z-0 bg-black overflow-hidden">
-        <iframe
-          ref={videoRef}
-          src="https://www.youtube.com/embed/L4qM1IEhtNQ?autoplay=1&mute=1&controls=0&loop=1&playlist=L4qM1IEhtNQ&playsinline=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          className="absolute top-1/2 left-1/2 w-screen h-[56.25vw] min-w-[177.77vh] min-h-screen -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-1000 ease-in-out"
-          style={{ opacity: 0 }}
-          title="Background video"
-          loading="eager"
-        />
-      </div>
-      <div className="relative flex flex-col bg-black/50">
-        <TrainingStatusHelpDialog />
+    <div className="relative h-screen w-full overflow-hidden">
+      <div
+        className={`relative flex flex-col h-full ${
+          VIDEO_FULL_BACKGROUND ? "bg-black/50" : ""
+        }`}
+      >
         <AsGraph factor={computeActivityFactor()} />
         {/* <AsTable /> */}
       </div>
