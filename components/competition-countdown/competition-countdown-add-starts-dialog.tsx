@@ -20,6 +20,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { officialTopString } from "@/lib/freediving";
 
 const DEFAULT_N_STARTS = 20;
 const DEFAULT_INTERVAL_MINUTES = 7;
@@ -78,7 +79,7 @@ export function CompetitionCountdownAddStartsDialog({
 
   return (
     <Dialog open={true} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>Add Starts</DialogTitle>
         </DialogHeader>
@@ -97,7 +98,7 @@ export function CompetitionCountdownAddStartsDialog({
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
                   {firstOfficialTopDate ? (
-                    firstOfficialTopDate.toLocaleString()
+                    officialTopString(firstOfficialTopDate.toISOString())
                   ) : (
                     <span>Pick a date</span>
                   )}

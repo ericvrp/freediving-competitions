@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { officialTopString } from "@/lib/freediving";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -46,7 +47,7 @@ export function CompetitionCountdownRowDetailsDialog({
 
   const [name, setName] = useState(officialTops[currentOfficialTopIndex].name);
   const [timeOffset, setTimeOffset] = useState(0);
-  const [affectSubsequent, setAffectSubsequent] = useState(false);
+  const [affectSubsequent, setAffectSubsequent] = useState(true);
 
   const handleConfirm = () => {
     const updatedOfficalTops = [...officialTops];
@@ -102,7 +103,7 @@ export function CompetitionCountdownRowDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>Edit Official Top Details</DialogTitle>
         </DialogHeader>
@@ -121,9 +122,7 @@ export function CompetitionCountdownRowDetailsDialog({
                 <ChevronLeftIcon className="h-4 w-4" />
               </Button>
               <span className="flex-grow text-center">
-                {`${new Date(
-                  officialTops[selectedIndex].timestamp
-                ).toLocaleString()}`}
+                {officialTopString(officialTops[selectedIndex].timestamp)}
               </span>
               <Button
                 variant="outline"

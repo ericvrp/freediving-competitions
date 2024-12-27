@@ -123,7 +123,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
         open={isTrainingGraphDialogOpen}
         onOpenChange={setIsTrainingGraphDialogOpen}
       >
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Training Progress</DialogTitle>
 

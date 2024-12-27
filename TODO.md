@@ -1,5 +1,11 @@
 --- High priority
 
+10 open /setting section met bijv. #ai-coach . zie: useSearchParams in caledars-actions-menu.tsx
+
+30 add field for trainings category instead of expecting the user to use the first word of comments for this
+35 ask for category on the trainings page so we don;t have to go back to the comments after a training anymore
+37 replace training restart funcionality with training stop. (save current session when in a breathhold). return to training-overview screen.
+
 50 trainings-status
 
 90 Countdown help dialog content
@@ -7,8 +13,6 @@
 --- Medium priority
 
 80 trainings category selection before training
-
-85 add field for trainings cateogy instead of expecting the user to use the first word of comments for this
 
 90 Google OAuth login
 

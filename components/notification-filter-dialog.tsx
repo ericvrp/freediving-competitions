@@ -447,7 +447,7 @@ export function NotificationFilterDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent key="notification-filter-dialog" className="max-w-2xl">
+      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Notification Filters</DialogTitle>
           <DialogDescription>

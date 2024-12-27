@@ -140,6 +140,12 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         ];
         // console.log(messages);
 
+        if (model.endsWith(":free")) {
+          toast.info(
+            `Using a free AI model. Use your own API key for better responses and more reliability!`
+          );
+        }
+
         const response = await openai.chat.completions.create({
           model,
           messages,
@@ -158,8 +164,11 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
           }
         }
       } catch (error) {
+        const warnAboutFreeModels = model.endsWith(":free")
+          ? " ... (Use your own API key in the AI Coach section of the settings page if this persists!)"
+          : "";
         console.error(JSON.stringify(error, null, 2));
-        toast.error((error as Error).message);
+        toast.error((error as Error).message + warnAboutFreeModels);
       }
 
       setIsCoachTalking(false);
@@ -199,7 +208,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         open={isTrainingCoachDialogOpen}
         onOpenChange={setIsTrainingCoachDialogOpen}
       >
-        <DialogContent className="max-w-4xl max-h-full overflow-y-auto">
+        <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               AI Coach {coach.coachName} at your service
@@ -251,14 +260,14 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             {coachText ? coachText : userQuestion && ""}
           </ReactMarkdown>
 
-          <DialogFooter>
+          {/* <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setIsTrainingCoachDialogOpen(false)}
             >
               Close
             </Button>
-          </DialogFooter>
+          </DialogFooter> */}
         </DialogContent>
       </Dialog>
     </>

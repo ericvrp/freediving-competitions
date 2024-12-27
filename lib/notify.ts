@@ -18,12 +18,11 @@ export const getServiceQueueItem = (
 ) => {
   FilterSubscriptionSchema.parse(subscription); // don't parse because only require a few fields
 
-  let html = `<main>
-  <section>
-    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/calendars?subscriptionId=${subscription.id}">Unsubscribe/View/Delete this subscription on the Freediving Competitions site</a>
-  </section>
-  <hr />
-`;
+  // const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  // const siteUrl = "http://localhost:3000"
+  const siteUrl = "https://freedivingcompetitions.be-water.nl";
+
+  let html = `<main>`;
 
   html += competitionsToNotifyAbout
     .map(
@@ -57,10 +56,12 @@ export const getServiceQueueItem = (
   html += `
   <hr />
   <section>
-    <a href="${process.env.NEXT_PUBLIC_SITE_URL}">The Freediving Competitions site</a> offers more features like 
-    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/points">Points</a> | 
-    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/training">Training</a> | 
-    <a href="${process.env.NEXT_PUBLIC_SITE_URL}/countdown">Countdown</a>
+    <a href="${siteUrl}">The Freediving Competitions site</a> offers more features like 
+    <a href="${siteUrl}/points">Points</a> | 
+    <a href="${siteUrl}/training">Training</a> | 
+    <a href="${siteUrl}/countdown">Countdown</a>
+    <br />
+    <a href="${siteUrl}/calendars?subscriptionId=${subscription.id}">Unsubscribe/View/Delete this subscription on the Freediving Competitions site</a>
   </section>
 </main>`;
   console.log(html);

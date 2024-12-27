@@ -38,17 +38,130 @@ export function CompetitionCountdownHelpDialog() {
         <TooltipContent>Help about Competition Countdown</TooltipContent>
       </Tooltip>
 
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Competition Countdown Help</DialogTitle>
-          {/* <DialogDescription>
-          Competition Countdown
-          </DialogDescription> */}
+          <DialogTitle>Countdown Help</DialogTitle>
+          <DialogDescription>
+            This tool helps you manage and automate the countdown process for
+            freediving competitions, ensuring smooth, accurate, and stress-free
+            event organization. Here’s how to use it effectively...
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <section>
-            <WorkInProgress />
+            <h1 className="font-bold">1. Starting the Countdown</h1>
+            <div className="px-8">
+              <span className="font-bold">Add Starts</span>
+              <ol style={{ listStyleType: "numeric" }} className="px-8">
+                <li>Click the menu icon (top-right).</li>
+                <li>
+                  Select{" "}
+                  <span className="font-bold">&quot;Add Starts&quot;</span>{" "}
+                  under the Management section.
+                </li>
+                <li>
+                  A pop-up will appear allowing you to configure start times.
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <section>
+            <h1 className="font-bold">2. Configuring Starts</h1>
+            <ul style={{ listStyleType: "disc" }} className="px-8">
+              <li>
+                <span className="font-bold">First Official Top:</span> Set the
+                exact date and time for the first start. This will serve as the
+                baseline for all upcoming intervals.
+              </li>
+              <li>
+                <span className="font-bold">Number of Starts:</span> Indicate
+                how many starts you need for the session.
+              </li>
+              <li>
+                <span className="font-bold">Interval (minutes):</span> Define
+                the time gap between each start.
+              </li>
+              <li>
+                <span className="font-bold">Break every # starts:</span> To
+                allow rest periods, specify how often breaks should occur (e.g.,
+                every 10 starts).
+              </li>
+              <li>
+                <span className="font-bold">Break (minutes):</span> Set the
+                duration for each break.
+              </li>
+            </ul>
+            <span className="font-bold">⚡ Pro Tip:</span> This structure helps
+            account for judge resets, safety checks, and competitor rotation.
+          </section>
+
+          <section>
+            <h1 className="font-bold">3. Managing Starts</h1>
+            <ul style={{ listStyleType: "disc" }} className="px-8">
+              <li>
+                After configuring the starts, you will see them listed
+                chronologically.
+              </li>
+              <li>
+                The countdown at the top will indicate the time remaining until
+                the next start.
+              </li>
+              <li>
+                <span className="font-bold">Highlight:</span> The next
+                competitor is highlighted in green for clear visibility.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h1 className="font-bold">4. Modifying the Schedule</h1>
+            <ul style={{ listStyleType: "disc" }} className="px-8">
+              <li>
+                <span className="font-bold">Edit Last Start:</span> Adjust the
+                most recent start if needed.
+              </li>
+              <li>
+                <span className="font-bold">Delete Last Start:</span> Remove the
+                last scheduled start in case of errors.
+              </li>
+              <li>
+                <span className="font-bold">Delete All Starts:</span> Clear the
+                entire schedule (use with caution).
+              </li>
+            </ul>
+            <span className="font-bold">🚨 Danger Zone:</span> Deleting starts
+            is irreversible – ensure accuracy before confirming.
+          </section>
+
+          <section>
+            <h1 className="font-bold">5. Additional Features</h1>
+            <ul style={{ listStyleType: "disc" }} className="px-8">
+              <li>
+                <span className="font-bold">Testing 1, 2, 3:</span> Use this
+                feature to simulate and test the countdown for smooth execution.
+              </li>
+              <li>
+                <span className="font-bold">Hide Past Official Tops:</span> Once
+                a start has passed, it can automatically disappear to reduce
+                clutter.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h1 className="font-bold">6. Live Countdown</h1>
+            <ul style={{ listStyleType: "disc" }} className="px-8">
+              <li>
+                The live countdown timer keeps competitors and organizers
+                aligned with real-time progress.
+              </li>
+              <li>
+                During breaks, the countdown reflects the duration until the
+                next active start.
+              </li>
+            </ul>
           </section>
         </div>
       </DialogContent>

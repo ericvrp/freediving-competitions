@@ -19,7 +19,7 @@ export function SubscriptionsHelpDialog({
 }: SubscriptionsHelpDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[600px]">
+      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Competition Subscriptions Help</DialogTitle>
           <DialogDescription>

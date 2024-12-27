@@ -15,8 +15,9 @@ const main = async (ownerEmail: string) => {
 
   const subscription: FilterSubscription = {
     ownerEmail,
-    name: "Test: Dutch/Belgium/German POOL competitions",
+    name: "some competitions test-subscription",
     id: "eb9aa39a-91d6-4b45-ac24-1f66d46a9cc6", // Eric's
+    // id: "ebf4f6cc-891f-49b9-82ca-3290d28fbe67", // Hakim's
     // unused but just to make typescript happy...
     include: "UPDATED",
     filters: { any: [], all: [], none: [] },

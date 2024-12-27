@@ -16,3 +16,14 @@ export const timeToOfficialTop = (officialTop: string) => {
   return `${minutes}:${seconds}`;
   // return `${hours}:${minutes}:${seconds}`;
 };
+
+//
+export const officialTopString = (timestamp: string) => {
+  const now = new Date();
+  const timestampDate = new Date(timestamp);
+  const result =
+    now.toDateString() === timestampDate.toDateString()
+      ? timestampDate.toLocaleTimeString()
+      : timestampDate.toLocaleString();
+  return result.slice(0, -3); // strip of training :seconds
+};

@@ -12,7 +12,7 @@ import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
 
 // Toggle between full video background or video only showing through activity rings
 const VIDEO_USE_CLIPPATH = true;
-const VIDEO_OPACITY = 1.0;
+// const VIDEO_OPACITY = 1.0;
 
 //
 type ActivityFactor = {
@@ -73,9 +73,9 @@ export const TrainingStatus = ({
       variance: Math.min(current.variance / targets.variance, 1.0),
     };
 
-    console.log("targets", JSON.stringify(targets, null, 2));
-    console.log("current", JSON.stringify(current, null, 2));
-    console.log("factor", JSON.stringify(factor, null, 2));
+    // console.log("targets", JSON.stringify(targets, null, 2));
+    // console.log("current", JSON.stringify(current, null, 2));
+    // console.log("factor", JSON.stringify(factor, null, 2));
 
     return factor;
   };
@@ -105,6 +105,21 @@ export const TrainingStatus = ({
               A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endX} ${endY}`;
     };
 
+    const clipPath = VIDEO_USE_CLIPPATH
+      ? `path('${calculateArcPath(
+          factor.quality,
+          radius
+        )}') , path('${calculateArcPath(
+          factor.quantity,
+          radius - strokeWidth - 5
+        )}') , path('${calculateArcPath(
+          factor.variance,
+          radius - (strokeWidth + 5) * 2
+        )}')`
+      : "";
+
+    console.log(clipPath);
+
     return (
       <div className="relative h-full flex flex-col items-center justify-center">
         <div className="absolute top-0 left-0 z-20">
@@ -117,19 +132,8 @@ export const TrainingStatus = ({
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             className="absolute top-1/2 left-1/2 w-[300%] h-[300%] -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-screen"
             style={{
-              opacity: VIDEO_OPACITY,
-              clipPath: VIDEO_USE_CLIPPATH
-                ? `path('${calculateArcPath(
-                    factor.quality,
-                    radius
-                  )}') , path('${calculateArcPath(
-                    factor.quantity,
-                    radius - strokeWidth - 5
-                  )}') , path('${calculateArcPath(
-                    factor.variance,
-                    radius - (strokeWidth + 5) * 2
-                  )}')`
-                : "",
+              // opacity: VIDEO_OPACITY,
+              clipPath,
             }}
             title="Background video"
             loading="eager"
