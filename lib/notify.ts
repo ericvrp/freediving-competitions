@@ -55,13 +55,15 @@ export const getServiceQueueItem = (
     .join("  <hr />");
   html += `
   <hr />
+  <br />
   <section>
-    <a href="${siteUrl}">The Freediving Competitions site</a> offers more features like 
+    More features: 
+    <a href="${siteUrl}/calendars">Calendars</a> | 
     <a href="${siteUrl}/points">Points</a> | 
     <a href="${siteUrl}/training">Training</a> | 
     <a href="${siteUrl}/countdown">Countdown</a>
     <br />
-    <a href="${siteUrl}/calendars?subscriptionId=${subscription.id}">Unsubscribe/View/Delete this subscription on the Freediving Competitions site</a>
+    <a href="${siteUrl}/calendars?subscriptionId=${subscription.id}" style="color: gray; font-size: 0.9em; font-weight: 300;">Unsubscribe/View/Delete this subscription</a>
   </section>
 </main>`;
   console.log(html);

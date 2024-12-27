@@ -46,7 +46,7 @@ export function CompetitionCountdownRowDetailsDialog({
   const [selectedIndex, setSelectedIndex] = useState(currentOfficialTopIndex);
 
   const [name, setName] = useState(officialTops[currentOfficialTopIndex].name);
-  const [timeOffset, setTimeOffset] = useState(0);
+  const [timeOffset, setTimeOffset] = useState("0");
   const [affectSubsequent, setAffectSubsequent] = useState(true);
 
   const handleConfirm = () => {
@@ -62,7 +62,7 @@ export function CompetitionCountdownRowDetailsDialog({
         updatedOfficalTops[topIndex].timestamp
       ).getTime();
       updatedOfficalTops[topIndex].timestamp = new Date(
-        originalDate + timeOffset * MINUTE
+        originalDate + Number(timeOffset) * MINUTE
       ).toISOString();
 
       if (!affectSubsequent) break;
@@ -94,11 +94,15 @@ export function CompetitionCountdownRowDetailsDialog({
   };
 
   const handleTimeOffsetDecrease = () => {
-    setTimeOffset((prevOffset) => Math.max(-1400, prevOffset - 1));
+    setTimeOffset((prevOffset) =>
+      Math.max(-1400, Number(prevOffset) - 1).toString()
+    );
   };
 
   const handleTimeOffsetIncrease = () => {
-    setTimeOffset((prevOffset) => Math.min(1400, prevOffset + 1));
+    setTimeOffset((prevOffset) =>
+      Math.min(1400, Number(prevOffset) + 1).toString()
+    );
   };
 
   return (
@@ -163,7 +167,7 @@ export function CompetitionCountdownRowDetailsDialog({
                 min={-1400}
                 max={1400}
                 value={timeOffset}
-                onChange={(e) => setTimeOffset(Number(e.target.value))}
+                onChange={(e) => setTimeOffset(e.target.value)}
                 className="flex-grow text-center"
               />
               <Button
