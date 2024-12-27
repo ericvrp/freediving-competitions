@@ -12,6 +12,7 @@ import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dia
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
 import { timeToOfficialTop } from "@/lib/freediving";
+import { OfficialTop } from "@/types/OfficialTop";
 
 //
 const SECOND = 1000;
@@ -79,11 +80,12 @@ export const CompetitionCountdownAnnouncer = () => {
   ]);
 
   //
-  let nextOfficialTopTime = "";
+  let nextOfficialTop: OfficialTop | undefined;
   competitionCountdown.officialTops.forEach((ot) => {
     const diff = new Date(ot.timestamp).getTime() - Date.now();
-    if (!nextOfficialTopTime && diff > 0 && diff < 1 * HOUR)
-      nextOfficialTopTime = ot.timestamp;
+    if (!nextOfficialTop && diff > 0 && diff < 1 * HOUR) {
+      nextOfficialTop = ot;
+    }
   });
 
   //
@@ -104,8 +106,10 @@ export const CompetitionCountdownAnnouncer = () => {
         </div>
 
         <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
-          {nextOfficialTopTime
-            ? `Next in ${timeToOfficialTop(nextOfficialTopTime)}`
+          {nextOfficialTop
+            ? `Next (${nextOfficialTop.name}) in ${timeToOfficialTop(
+                nextOfficialTop.timestamp
+              )}`
             : "No Upcoming Starts"}
         </div>
       </div>
