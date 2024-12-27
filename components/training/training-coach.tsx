@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Speech as CoachIcon } from "lucide-react";
+import { Speech as CoachIcon, Settings } from "lucide-react";
 import OpenAI from "openai";
 import ReactMarkdown from "react-markdown";
 
@@ -15,7 +15,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -24,8 +23,8 @@ import { useSettings } from "@/hooks/use-settings";
 import { Selectable, SelectGeneric } from "../select-generic";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { toast } from "sonner";
-// import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
+import Link from "next/link";
 
 //
 const SYSTEM_PROMPT =
@@ -213,7 +212,22 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             <DialogTitle>
               AI Coach {coach.coachName} at your service
             </DialogTitle>
-            <DialogDescription>model: {model}</DialogDescription>
+            <DialogDescription className="flex items-center">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <Link href="/settings#ai-coach">
+                      <Settings />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Configure your AI Coach&apos;s personality, name, and provider
+                  settings
+                </TooltipContent>
+              </Tooltip>
+              model: {model}
+            </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-wrap gap-4 justify-between">

@@ -11,13 +11,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
+import useHash from "@/hooks/use-hash";
 
 export function TrainingSettings() {
   const settings = useSettings();
 
+  const hash = useHash(); // we might receive "subscriptionId" from the link in the subscription email
+  if (typeof hash !== "string") return null; // wait for hooks to be ready
+
   return (
-    <Accordion type="single" collapsible>
-      <AccordionItem value="training-settings">
+    <Accordion type="single" collapsible defaultValue={hash}>
+      <AccordionItem value="training">
         <AccordionTrigger>Training</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">

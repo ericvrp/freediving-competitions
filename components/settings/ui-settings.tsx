@@ -16,7 +16,6 @@ import {
   TimerVisualType,
   TimerVisualTypeSelectables,
 } from "@/types/TimerVisualType";
-import { Input } from "@/components/ui/input";
 import {
   Carousel,
   CarouselApi,
@@ -28,6 +27,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import VoiceSelect from "../VoiceSelect";
 import { Voice } from "@/types/Voice";
+import useHash from "@/hooks/use-hash";
 
 //
 const N_BUILTIN_TUBE_TIMER = 7;
@@ -59,9 +59,12 @@ export function UISettings() {
     });
   }, [api, settings]);
 
+  const hash = useHash(); // we might receive "subscriptionId" from the link in the subscription email
+  if (typeof hash !== "string") return null; // wait for hooks to be ready
+
   return (
-    <Accordion type="single" collapsible>
-      <AccordionItem value="ui-settings">
+    <Accordion type="single" collapsible defaultValue={hash}>
+      <AccordionItem value="ui">
         <AccordionTrigger>User Interface</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">

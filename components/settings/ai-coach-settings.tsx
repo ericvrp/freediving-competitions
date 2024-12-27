@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { toast } from "sonner";
+
 import { useSettings } from "@/hooks/use-settings";
 import {
   Accordion,
@@ -8,12 +11,11 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
-import { SelectGeneric } from "../select-generic";
+import { SelectGeneric } from "@/components/select-generic";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { AIProvider, AIProviderSelectables } from "@/types/Coach";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
-import { useEffect } from "react";
-import { toast } from "sonner";
+import useHash from "@/hooks/use-hash";
 
 export function AICoachSettings() {
   const settings = useSettings();
@@ -29,6 +31,9 @@ export function AICoachSettings() {
     toast.warning("Had to reset settings to defaults");
     settings.resetToDefaults();
   }, [settings]);
+
+  const hash = useHash(); // we might receive "subscriptionId" from the link in the subscription email
+  if (typeof hash !== "string") return null; // wait for hooks to be ready
 
   const LinkToCreateApiKey = () => {
     const link = {
@@ -53,8 +58,8 @@ export function AICoachSettings() {
   };
 
   return (
-    <Accordion type="single" collapsible>
-      <AccordionItem value="experimental-settings">
+    <Accordion type="single" collapsible defaultValue={hash}>
+      <AccordionItem value="ai-coach">
         <AccordionTrigger>AI Coach</AccordionTrigger>
         <AccordionContent>
           <div className="pl-4">

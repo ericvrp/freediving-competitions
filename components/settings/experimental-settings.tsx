@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import useHash from "@/hooks/use-hash";
 
 export function ExperimentalSettings() {
   const settings = useSettings();
@@ -27,31 +28,12 @@ export function ExperimentalSettings() {
     settings.resetToDefaults();
   }, [settings]);
 
-  const LinkToCreateApiKey = () => {
-    const link = {
-      OpenAI: "https://platform.openai.com/api-keys",
-      OpenRouter: "https://openrouter.ai/settings/keys",
-      Anthropic: "https://console.anthropic.com/settings/keys",
-    }[settings.coach.provider];
-    if (!link) {
-      return null;
-    }
-
-    return (
-      <a
-        href={link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hover:text-foreground hover:underline"
-      >
-        * {link}
-      </a>
-    );
-  };
+  const hash = useHash(); // we might receive "subscriptionId" from the link in the subscription email
+  if (typeof hash !== "string") return null; // wait for hooks to be ready
 
   return (
-    <Accordion type="single" collapsible>
-      <AccordionItem value="experimental-settings">
+    <Accordion type="single" collapsible defaultValue={hash}>
+      <AccordionItem value="experimental">
         <AccordionTrigger>Experimental Features</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 pl-4">

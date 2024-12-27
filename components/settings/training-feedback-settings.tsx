@@ -21,16 +21,10 @@ import {
   TableRow,
   TableHead,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { TrainingFeedbackEvent } from "@/types/Training";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
+import useHash from "@/hooks/use-hash";
 
 //
 export function TrainingFeedbackSettings() {
@@ -80,9 +74,12 @@ export function TrainingFeedbackSettings() {
     if (!("vibrate" in navigator)) setIsHapticSupported(false);
   }, []);
 
+  const hash = useHash(); // we might receive "subscriptionId" from the link in the subscription email
+  if (typeof hash !== "string") return null; // wait for hooks to be ready
+
   return (
-    <Accordion type="single" collapsible>
-      <AccordionItem value="training-feedback-settings">
+    <Accordion type="single" collapsible defaultValue={hash}>
+      <AccordionItem value="training-feedback">
         <AccordionTrigger>Training Feedback</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
