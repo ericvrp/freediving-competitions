@@ -25,8 +25,9 @@ import { officialTopString } from "@/lib/freediving";
 //
 const MINIMUM_N_STARTS = 1;
 const DEFAULT_N_STARTS = 20;
+const MAXIMUM_N_STARTS = 100;
 
-const MINIMUM_INTERVAL_MINUTES = 5;
+const MINIMUM_INTERVAL_MINUTES = 3;
 const DEFAULT_INTERVAL_MINUTES = 7;
 
 const MINIMUM_BREAK_AFTER_X_STARTS = 2;
@@ -80,7 +81,7 @@ export function CompetitionCountdownAddStartsDialog({
     const firstOfficialTop = firstOfficialTopDate.toISOString();
     onAddStarts(
       firstOfficialTop,
-      Number(nStarts),
+      Math.min(Number(nStarts), MAXIMUM_N_STARTS),
       Number(intervalMinutes),
       Number(breakAfterEveryXStarts),
       Number(breakMinutes)
