@@ -22,11 +22,20 @@ import {
 import { cn } from "@/lib/utils";
 import { officialTopString } from "@/lib/freediving";
 
+//
+const MINIMUM_N_STARTS = 1;
 const DEFAULT_N_STARTS = 20;
+
+const MINIMUM_INTERVAL_MINUTES = 5;
 const DEFAULT_INTERVAL_MINUTES = 7;
+
+const MINIMUM_BREAK_AFTER_X_STARTS = 2;
 const DEFAULT_BREAK_AFTER_X_STARTS = 10;
+
+const MINIMUM_BREAK_MINUTES = 1;
 const DEFAULT_BREAK_MINUTES = 15;
 
+//
 interface CompetitionCountdownAddStartsDialogPropsProps {
   onOpenChange: (isOpen: boolean) => void;
 
@@ -53,14 +62,16 @@ export function CompetitionCountdownAddStartsDialog({
 
   const [firstOfficialTopDate, setFirstOfficialTopDate] = useState<Date>(now);
   const [firstOfficialTopTime, setFirstOfficialTopTime] = useState(hhmm);
-  const [nStarts, setNStarts] = useState(DEFAULT_N_STARTS);
+  const [nStarts, setNStarts] = useState(DEFAULT_N_STARTS.toString());
   const [intervalMinutes, setIntervalMinutes] = useState(
-    DEFAULT_INTERVAL_MINUTES
+    DEFAULT_INTERVAL_MINUTES.toString()
   );
   const [breakAfterEveryXStarts, setBreakAfterEveryXStarts] = useState(
-    DEFAULT_BREAK_AFTER_X_STARTS
+    DEFAULT_BREAK_AFTER_X_STARTS.toString()
   );
-  const [breakMinutes, setBreakMinutes] = useState(DEFAULT_BREAK_MINUTES);
+  const [breakMinutes, setBreakMinutes] = useState(
+    DEFAULT_BREAK_MINUTES.toString()
+  );
 
   const handleAddOfficialTop = () => {
     if (!firstOfficialTopDate) return alert("No Official Top Date set");
@@ -69,10 +80,10 @@ export function CompetitionCountdownAddStartsDialog({
     const firstOfficialTop = firstOfficialTopDate.toISOString();
     onAddStarts(
       firstOfficialTop,
-      nStarts,
-      intervalMinutes,
-      breakAfterEveryXStarts,
-      breakMinutes
+      Number(nStarts),
+      Number(intervalMinutes),
+      Number(breakAfterEveryXStarts),
+      Number(breakMinutes)
     );
     onOpenChange(false);
   };
@@ -146,10 +157,9 @@ export function CompetitionCountdownAddStartsDialog({
             <Input
               id="nStarts"
               type="number"
-              min={1}
-              max={100}
+              min={MINIMUM_N_STARTS}
               value={nStarts}
-              onChange={(e) => setNStarts(Number(e.target.value))}
+              onChange={(e) => setNStarts(e.target.value)}
               className="col-span-2"
             />
 
@@ -157,10 +167,9 @@ export function CompetitionCountdownAddStartsDialog({
             <Input
               id="minutes"
               type="number"
-              min={5}
-              max={60}
+              min={MINIMUM_INTERVAL_MINUTES}
               value={intervalMinutes}
-              onChange={(e) => setIntervalMinutes(Number(e.target.value))}
+              onChange={(e) => setIntervalMinutes(e.target.value)}
               className="col-span-2"
             />
 
@@ -170,12 +179,9 @@ export function CompetitionCountdownAddStartsDialog({
             <Input
               id="break-after-every-x-starts"
               type="number"
-              min={2}
-              max={100}
+              min={MINIMUM_BREAK_AFTER_X_STARTS}
               value={breakAfterEveryXStarts}
-              onChange={(e) =>
-                setBreakAfterEveryXStarts(Number(e.target.value))
-              }
+              onChange={(e) => setBreakAfterEveryXStarts(e.target.value)}
               className="col-span-2"
             />
 
@@ -184,7 +190,8 @@ export function CompetitionCountdownAddStartsDialog({
               id="break-minutes"
               type="number"
               value={breakMinutes}
-              onChange={(e) => setBreakMinutes(Number(e.target.value))}
+              min={MINIMUM_BREAK_MINUTES}
+              onChange={(e) => setBreakMinutes(e.target.value)}
               className="col-span-2"
             />
           </div>
@@ -193,7 +200,17 @@ export function CompetitionCountdownAddStartsDialog({
             <Button variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button onClick={handleAddOfficialTop}>Add</Button>
+            <Button
+              disabled={
+                Number(nStarts) < MINIMUM_N_STARTS ||
+                Number(intervalMinutes) < MINIMUM_INTERVAL_MINUTES ||
+                Number(breakAfterEveryXStarts) < MINIMUM_BREAK_AFTER_X_STARTS ||
+                Number(breakMinutes) < MINIMUM_BREAK_MINUTES
+              }
+              onClick={handleAddOfficialTop}
+            >
+              Add
+            </Button>
           </DialogFooter>
         </div>
       </DialogContent>
