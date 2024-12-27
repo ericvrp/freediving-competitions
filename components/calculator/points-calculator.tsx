@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 
 export function PointsCalculator() {
-  const [points, setPoints] = useState<number | string>("");
+  const [points, setPoints] = useState("");
 
   const computePointsDetails = (pointValue: number) => {
     const time = `${Math.floor(pointValue / 0.2 / 60)}:${Math.floor(
@@ -31,13 +31,10 @@ export function PointsCalculator() {
         max={300}
         step={0.1}
         value={points}
-        onChange={(e) => {
-          const value = e.target.value ? Number(e.target.value) : "";
-          setPoints(value);
-        }}
+        onChange={(e) => setPoints(e.target.value)}
         className="w-32"
       />
-      {typeof points === "number" && points > 0 && computePointsDetails(points)}
+      {Number(points) > 0 && computePointsDetails(Number(points))}
     </div>
   );
 }
