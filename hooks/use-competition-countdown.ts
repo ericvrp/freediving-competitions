@@ -12,12 +12,14 @@ const MINUTE = 60 * SECOND;
 type CompetitionCountdownState = {
   isMuted: boolean;
   hidePastOfficialTops: boolean;
+  showOfficialTopOffsets: boolean;
   officialTops: OfficialTop[];
 };
 
 type CompetitionCountdownActions = {
   setIsMuted: (isMuted: boolean) => void;
   setHidePastOfficialTops: (hidePastOfficialTops: boolean) => void;
+  setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) => void;
   setOfficialTops: (officialTops: OfficialTop[]) => void;
   addStarts: (
     firstOfficialTop: string,
@@ -38,6 +40,7 @@ export const useCompetitionCountdown = create<
       // state defaults
       isMuted: false,
       hidePastOfficialTops: true,
+      showOfficialTopOffsets: true,
       officialTops: [],
 
       // actions
@@ -45,6 +48,9 @@ export const useCompetitionCountdown = create<
 
       setHidePastOfficialTops: (hidePastOfficialTops: boolean) =>
         set({ hidePastOfficialTops }),
+
+      setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) =>
+        set({ showOfficialTopOffsets }),
 
       setOfficialTops: (officialTops: OfficialTop[]) => set({ officialTops }),
 
@@ -65,6 +71,7 @@ export const useCompetitionCountdown = create<
           newOfficialTops.push({
             timestamp: new Date(currentDate).toISOString(),
             name: `Name ${currentOfficialTops.length + i + 1}`,
+            timeOffsetMinutesSinceCreation: 0,
           });
 
           // Increment time by interval

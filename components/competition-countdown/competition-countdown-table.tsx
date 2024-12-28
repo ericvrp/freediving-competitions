@@ -23,7 +23,8 @@ const PAST_OFFICIALTOPS_MINUTES = 10; // items that started longer ago then this
 
 //
 export function CompetitionCountdownTable() {
-  const { officialTops, hidePastOfficialTops } = useCompetitionCountdown();
+  const { officialTops, hidePastOfficialTops, showOfficialTopOffsets } =
+    useCompetitionCountdown();
   const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
   const [selectedTopIndex, setSelectedTopIndex] = useState<number | null>(null);
   const [isRowDetailsDialogOpen, setIsRowDetailsDialogOpen] = useState(false);
@@ -67,6 +68,7 @@ export function CompetitionCountdownTable() {
                   index={index}
                   isBreak={isBreak(index)}
                   firstActive={firstActive}
+                  showOfficialTopOffsets={showOfficialTopOffsets}
                   onRowClick={() => {
                     setSelectedTopIndex(index);
                     setIsRowDetailsDialogOpen(true);

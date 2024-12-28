@@ -64,6 +64,8 @@ export function CompetitionCountdownRowDetailsDialog({
       updatedOfficalTops[topIndex].timestamp = new Date(
         originalDate + Number(timeOffset) * MINUTE
       ).toISOString();
+      updatedOfficalTops[topIndex].timeOffsetMinutesSinceCreation +=
+        Number(timeOffset);
 
       if (!affectSubsequent) break;
     }

@@ -288,7 +288,7 @@ export const TrainingStatus = ({
     <div className="relative h-screen w-full overflow-hidden">
       <div className="relative flex flex-col h-full">
         <AsGraph factor={computeActivityFactor()} />
-        {/* <AsTable /> */}
+        <AsTable />
       </div>
     </div>
   );

@@ -68,9 +68,7 @@ export const CompetitionCountdownMenu = () => {
           <DropdownMenuSeparator />
 
           <DropdownMenuGroup>
-            <DropdownMenuLabel>
-              Competition Countdown Settings
-            </DropdownMenuLabel>
+            <DropdownMenuLabel>Settings</DropdownMenuLabel>
 
             <DropdownMenuCheckboxItem
               checked={competitionCountdown.hidePastOfficialTops}
@@ -81,6 +79,17 @@ export const CompetitionCountdownMenu = () => {
               }
             >
               Hide past Official Tops
+            </DropdownMenuCheckboxItem>
+
+            <DropdownMenuCheckboxItem
+              checked={competitionCountdown.showOfficialTopOffsets}
+              onCheckedChange={() =>
+                competitionCountdown.setShowOfficialTopOffsets(
+                  !competitionCountdown.showOfficialTopOffsets
+                )
+              }
+            >
+              Show Official Top Offsets
             </DropdownMenuCheckboxItem>
 
             {/* <DropdownMenuCheckboxItem

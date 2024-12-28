@@ -63,7 +63,7 @@ export const getServiceQueueItem = (
     <a href="${siteUrl}/training">Training</a> | 
     <a href="${siteUrl}/countdown">Countdown</a>
     <br />
-    <a href="${siteUrl}/calendars?subscriptionId=${subscription.id}" style="color: gray; font-size: 0.9em; font-weight: 300;">Unsubscribe/View/Delete this subscription</a>
+    <a href="${siteUrl}/calendars?subscriptionId=${subscription.id}" style="color: gray; font-size: 0.9em; font-weight: 300;">Manage subscription</a>
   </section>
 </main>`;
   console.log(html);

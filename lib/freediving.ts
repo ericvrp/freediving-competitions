@@ -1,3 +1,5 @@
+import { OfficialTop } from "@/types/OfficialTop";
+
 export const timeToOfficialTop = (officialTop: string) => {
   const now = Date.now();
   const differenceInSeconds = Math.abs(
@@ -26,4 +28,16 @@ export const officialTopString = (timestamp: string) => {
       ? timestampDate.toLocaleTimeString()
       : timestampDate.toLocaleString();
   return result.slice(0, -3); // strip of training :seconds
+};
+
+//
+export const officialTopWithOffsetString = (top: OfficialTop) => {
+  let result = officialTopString(top.timestamp);
+  const offset = Number(top.timeOffsetMinutesSinceCreation);
+  if (!!offset) {
+    result += ` (= ${offset > 0 ? "+" : ""}${offset} minute${
+      Math.abs(offset) === 1 ? "" : "s"
+    })`;
+  }
+  return result;
 };

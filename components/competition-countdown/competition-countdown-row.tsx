@@ -1,10 +1,12 @@
 "use client";
 
 import { TableRow, TableCell } from "@/components/ui/table";
-import { officialTopString } from "@/lib/freediving";
+import {
+  officialTopString,
+  officialTopWithOffsetString,
+} from "@/lib/freediving";
 import { cn } from "@/lib/utils";
 import { OfficialTop } from "@/types/OfficialTop";
-import { formatDistance, subDays } from "date-fns";
 
 interface CompetitionCountdownRowProps {
   top: OfficialTop;
@@ -13,6 +15,7 @@ interface CompetitionCountdownRowProps {
   firstActive: {
     index: number;
   };
+  showOfficialTopOffsets: boolean;
   onRowClick: (top: OfficialTop) => void;
 }
 
@@ -21,6 +24,7 @@ export function CompetitionCountdownRow({
   index,
   isBreak,
   firstActive,
+  showOfficialTopOffsets,
   onRowClick,
 }: CompetitionCountdownRowProps) {
   const isActive = new Date() <= new Date(top.timestamp);
@@ -59,7 +63,11 @@ export function CompetitionCountdownRow({
     >
       <TableCell>{index + 1}</TableCell>
       <TableCell>{top.name}</TableCell>
-      <TableCell>{officialTopString(top.timestamp)}</TableCell>
+      <TableCell>
+        {showOfficialTopOffsets
+          ? officialTopWithOffsetString(top)
+          : officialTopString(top.timestamp)}
+      </TableCell>
       {/* <TableCell>{timeToOfficialTop(top.timestamp)}</TableCell> */}
     </TableRow>
   );

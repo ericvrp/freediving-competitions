@@ -4,6 +4,7 @@ export const OfficialTopSchema = z
   .object({
     timestamp: z.string().datetime(),
     name: z.string(),
+    timeOffsetMinutesSinceCreation: z.number(),
   })
   .strict();
 
