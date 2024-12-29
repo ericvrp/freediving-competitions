@@ -10,6 +10,7 @@ import {
 import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
 
+const USE_VIDEO_IFRAME = false;
 // Toggle between full video background or video only showing through activity rings
 const VIDEO_USE_CLIPPATH = true;
 // const VIDEO_OPACITY = 1.0;
@@ -121,24 +122,26 @@ export const TrainingStatus = ({
     console.log(clipPath);
 
     return (
-      <div className="relative h-full flex flex-col items-center justify-center">
+      <div className="relative h-full flex flex-col items-center --justify-center">
         <div className="absolute top-0 left-0 z-20">
           <TrainingStatusHelpDialog />
         </div>
         {/* Video Background */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <iframe
-            src="https://www.youtube.com/embed/L4qM1IEhtNQ?autoplay=1&mute=1&controls=0&loop=1&playlist=L4qM1IEhtNQ&playsinline=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            className="absolute top-1/2 left-1/2 w-[300%] h-[300%] -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-screen"
-            style={{
-              // opacity: VIDEO_OPACITY,
-              clipPath,
-            }}
-            title="Background video"
-            loading="eager"
-          />
-        </div>
+        {USE_VIDEO_IFRAME && (
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <iframe
+              src="https://www.youtube.com/embed/L4qM1IEhtNQ?autoplay=1&mute=1&controls=0&loop=1&playlist=L4qM1IEhtNQ&playsinline=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              className="absolute top-1/2 left-1/2 w-[300%] h-[300%] -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-screen"
+              style={{
+                // opacity: VIDEO_OPACITY,
+                clipPath,
+              }}
+              title="Background video"
+              loading="eager"
+            />
+          </div>
+        )}
 
         {/* Content */}
         <div className="relative z-10 flex flex-col items-center gap-8 p-8">
@@ -286,7 +289,7 @@ export const TrainingStatus = ({
   //
   return (
     <div className="relative h-screen w-full overflow-hidden">
-      <div className="relative flex flex-col h-full">
+      <div className="relative flex flex-col --h-full">
         <AsGraph factor={computeActivityFactor()} />
         <AsTable />
       </div>
