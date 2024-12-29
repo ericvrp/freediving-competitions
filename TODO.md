@@ -1,7 +1,5 @@
 --- High priority
 
-5 remove training-status video. it is distracting. Not tthe right time for UI candy yet
-
 10 replace training restart funcionality with training stop. (save current session when in a breathhold). return to training-overview screen.
 
 20 add field for trainings category instead of expecting the user to use the first word of comments for this

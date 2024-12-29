@@ -123,7 +123,7 @@ export const TrainingStatus = ({
 
     return (
       <div className="relative h-full flex flex-col items-center --justify-center">
-        <div className="absolute top-0 left-0 z-20">
+        <div className="absolute top-0 left-0 --z-20">
           <TrainingStatusHelpDialog />
         </div>
         {/* Video Background */}
@@ -144,7 +144,7 @@ export const TrainingStatus = ({
         )}
 
         {/* Content */}
-        <div className="relative z-10 flex flex-col items-center gap-8 p-8">
+        <div className="relative --z-10 flex flex-col items-center gap-8 p-8">
           {/* Rings */}
           <div className="relative aspect-square w-[min(500px,100%)]">
             <svg
