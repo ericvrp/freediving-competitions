@@ -128,14 +128,26 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
-    const currentIsFullscreen = document.fullscreenElement !== null;
+    const currentIsFullscreen =
+      ("fullscreenElement" in document && document.fullscreenElement) ||
+      ("webkitIsFullScreen" in document && document.webkitIsFullScreen) ||
+      ("mozFullScreen" in document && document.mozFullScreen);
+    // alert(`currentIsFullscreen: ${currentIsFullscreen}`);
+
     if (isFullscreen) {
       if (!currentIsFullscreen) {
-        document.documentElement.requestFullscreen();
+        if (
+          document.documentElement &&
+          document.documentElement.requestFullscreen
+        ) {
+          document.documentElement.requestFullscreen();
+        }
       }
     } else {
       if (currentIsFullscreen) {
-        document.exitFullscreen();
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
       }
     }
   }, [isFullscreen]);
