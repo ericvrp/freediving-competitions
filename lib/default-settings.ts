@@ -23,7 +23,6 @@ export interface SettingsState {
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 
   // User Interface
-  isFullscreen: boolean;
   voice: Voice;
   timerVisualType: TimerVisualType;
   timerImagesTypeIndex: number;
@@ -77,7 +76,6 @@ export const DEFAULT_SETTINGS: SettingsState = {
   },
 
   // User Interface
-  isFullscreen: true,
   voice: "Onyx",
   timerVisualType: "Text",
   timerImagesTypeIndex: 1,

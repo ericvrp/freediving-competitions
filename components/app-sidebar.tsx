@@ -4,7 +4,6 @@ import { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
 import { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 
 import {
   Home,
@@ -52,6 +51,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useSettings } from "@/hooks/use-settings";
 
+//
 const data = {
   user: {
     email: "m@example.com",
@@ -117,19 +117,28 @@ const data = {
   projects: [],
 };
 
+//
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
-  const settings = useSettings();
   const { theme, setTheme } = useTheme();
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
-  const [isClient, setIsClient] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
-  }, []);
+    const currentIsFullscreen = document.fullscreenElement !== null;
+    if (isFullscreen) {
+      if (!currentIsFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+    } else {
+      if (currentIsFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  }, [isFullscreen]);
 
   const handleSignOut = async () => {
     if (!userStateFetched) return;
@@ -152,17 +161,6 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     }
   };
 
-  const handleFullscreenToggle = () => {
-    if (typeof document !== "undefined") {
-      settings.set({
-        ...settings,
-        isFullscreen: !settings.isFullscreen,
-      });
-    }
-  };
-
-  if (!settings) return null;
-
   return (
     <>
       <Sidebar collapsible="icon" variant="inset" {...props}>
@@ -178,20 +176,29 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
         <SidebarFooter className="select-none">
           <SidebarMenu>
-            {isClient && (
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  onClick={handleFullscreenToggle}
-                  tooltip="Toggle fullscreen"
-                >
-                  <div className="cursor-pointer">
-                    {settings.isFullscreen ? <Minimize /> : <Maximize />}
-                    <span>Toggle fullscreen</span>
-                  </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )}
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                onClick={() => {
+                  setIsFullscreen(!isFullscreen);
+                }}
+                tooltip="Toggle fullscreen"
+              >
+                <div className="cursor-pointer">
+                  {isFullscreen ? (
+                    <>
+                      <Minimize />
+                      <span>Exit fullscreen</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize />
+                      <span>Enter fullscreen</span>
+                    </>
+                  )}
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
 
             <SidebarMenuItem>
               <SidebarMenuButton

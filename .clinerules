@@ -24,4 +24,4 @@ Use these .prettierrc settings
 This is the meaning of some simple commands:
 
 - bump (version): bun update. Increase the version in @package.json. Look at the last documented version in the changelog page and use git diff to see if there is any manjor user-facing feature that needs to be added in the changelog.
-- deploy: Use git status and ask me if all missing files should be added. Use git diff to write a commit message. git push.
+- deploy: Use git status and ask me if all new files should be added, modified files should always be added. Use git diff to write a commit message. git push.
