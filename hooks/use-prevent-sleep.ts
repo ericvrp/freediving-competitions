@@ -31,7 +31,7 @@ export const usePreventSleep = () => {
 
   useEffect(() => {
     const handleVisibilityChange = async () => {
-      if (document.visibilityState === "visible" && wakeLock) {
+      if (wakeLock && document.visibilityState === "visible") {
         await setPreventSleep(true);
       }
     };
