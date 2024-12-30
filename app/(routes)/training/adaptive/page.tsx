@@ -18,6 +18,7 @@ import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 import { useIsClient } from "@/hooks/use-is-client";
+import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 
 //
 const SECOND = 1000;
@@ -30,8 +31,7 @@ const supabase = createClient();
 
 //
 export default function AdaptiveTrainingPage() {
-  const [isPreventingSleep, setIsPreventingSleep] = useState(false);
-  const { isSupported, request, release } = useWakeLock();
+  const { preventSleep, setPreventSleep } = usePreventSleep();
 
   const router = useRouter();
   const pathname = usePathname();
@@ -46,22 +46,18 @@ export default function AdaptiveTrainingPage() {
   const [trainingId, setTrainingId] = useState(0);
 
   useEffect(() => {
-    if (!isSupported) return;
-
     if (isRunning) {
-      if (!isPreventingSleep) {
-        request();
+      if (!preventSleep) {
+        setPreventSleep(true);
         toast.info("Preventing device sleep");
-        setIsPreventingSleep(true);
       }
     } else {
-      if (isPreventingSleep) {
-        release();
+      if (preventSleep) {
+        setPreventSleep(false);
         toast.info("Allowing device sleep");
-        setIsPreventingSleep(false);
       }
     }
-  }, [isRunning, isSupported, isPreventingSleep, request, release]);
+  }, [isRunning, preventSleep, setPreventSleep]);
 
   const handleStart = useCallback(() => {
     if (!isRunning) {
