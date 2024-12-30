@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import packageJson from "../../../package.json";
 
 const versionHistory = [
   {
@@ -88,6 +89,9 @@ export default function ChangelogPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">Version History</h1>
+      <div className="mb-8">
+        <Badge variant="outline">Current Version: v{packageJson.version}</Badge>
+      </div>
       <div className="space-y-6">
         {versionHistory.map((version) => (
           <Card key={version.version}>

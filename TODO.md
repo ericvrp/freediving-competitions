@@ -1,6 +1,9 @@
 --- High priority
 
-10 replace training restart funcionality with training stop. (save current session when in a breathhold). return to training-overview screen.
+1 use react-use-wake-lock
+2 add fullscreen toggle to sidebar
+
+10 replace training restart functionality with training stop. (save current session when in a breathhold). return to training-overview screen.
 
 20 add field for trainings category instead of expecting the user to use the first word of comments for this
 
