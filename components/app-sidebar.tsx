@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, ComponentProps } from "react";
+import { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
 import { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
-import { DocumentFullScreen } from "@chiragrupani/fullscreen-react";
 import { toast } from "sonner";
 
 import {
@@ -27,7 +26,6 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
-
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
 import { NavSecondary } from "@/components/nav-secondary";
@@ -56,9 +54,7 @@ import { useSettings } from "@/hooks/use-settings";
 
 const data = {
   user: {
-    // name: "shadcn",
     email: "m@example.com",
-    // avatar: "/avatars/shadcn.jpg",
   },
   navMain: [
     {
@@ -66,44 +62,29 @@ const data = {
       title: "Home",
       url: "/",
     },
-
     {
       icon: CalendarSearch,
       title: "Calendars",
       url: "/calendars",
     },
-
     {
       icon: CalendarClock,
       title: "Day Schedule",
       url: "/dayschedule",
       experimentalFeature: "dayschedule",
     },
-
     {
       icon: Calculator,
       title: "Points",
       url: "/points",
     },
-
     {
       icon: Hammer,
       title: "Training",
       url: "/training",
       isActive: true,
-
-      items: [
-        // {
-        //   title: "Interval Training",
-        //   url: "/training/interval",
-        // },
-        // {
-        //   title: "Adaptive Recovery",
-        //   url: "/training/adaptive",
-        // },
-      ],
+      items: [],
     },
-
     {
       icon: Timer,
       title: "Countdown",
@@ -111,7 +92,6 @@ const data = {
       isActive: true,
     },
   ],
-
   navSecondary: [
     {
       icon: ExternalLink,
@@ -119,7 +99,7 @@ const data = {
       url: "/related",
     },
     {
-      icon: BookOpen, // Changed to a more relevant icon for changelog
+      icon: BookOpen,
       title: "Changelog",
       url: "/changelog",
     },
@@ -134,24 +114,7 @@ const data = {
       url: "/settings",
     },
   ],
-
-  projects: [
-    // {
-    //   icon: Frame,
-    //   name: "Design Engineering",
-    //   url: "/work-in-progress/design",
-    // },
-    // {
-    //   icon: PieChart,
-    //   name: "Sales & Marketing",
-    //   url: "/work-in-progress/sales",
-    // },
-    // {
-    //   icon: MapIcon,
-    //   name: "Travel",
-    //   url: "/work-in-progress/travel",
-    // },
-  ],
+  projects: [],
 };
 
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
@@ -162,9 +125,14 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleSignOut = async () => {
-    if (!userStateFetched) return; // if user state is not fetched yet, do nothing
+    if (!userStateFetched) return;
 
     setOpenMobile(false);
     setIsSignOutDialogOpen(false);
@@ -174,13 +142,22 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   };
 
   const onClickUser = () => {
-    if (!userStateFetched) return; // if user state is not fetched yet, do nothing
+    if (!userStateFetched) return;
 
     if (user) {
       setIsSignOutDialogOpen(true);
     } else {
       setOpenMobile(false);
       router.push("/auth/login");
+    }
+  };
+
+  const handleFullscreenToggle = () => {
+    if (typeof document !== "undefined") {
+      settings.set({
+        ...settings,
+        isFullscreen: !settings.isFullscreen,
+      });
     }
   };
 
@@ -193,9 +170,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
         <SidebarContent>
           {data.navMain.length > 0 && <NavMain items={data.navMain} />}
-
           {data.projects.length > 0 && <NavProjects projects={data.projects} />}
-
           {data.navSecondary.length > 0 && (
             <NavSecondary items={data.navSecondary} className="mt-auto" />
           )}
@@ -203,27 +178,20 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
         <SidebarFooter className="select-none">
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                onClick={() => {
-                  settings.set({
-                    ...settings,
-                    isFullscreen: !settings.isFullscreen,
-                  });
-                }}
-                tooltip="Toggle fullscreen"
-              >
-                <div className="cursor-pointer">
-                  {settings.isFullscreen ? <Minimize /> : <Maximize />}
-                  <span>Toggle fullscreen</span>
-                  <DocumentFullScreen
-                    isFullScreen={settings.isFullscreen}
-                    onChange={() => {}}
-                  />
-                </div>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {isClient && (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  onClick={handleFullscreenToggle}
+                  tooltip="Toggle fullscreen"
+                >
+                  <div className="cursor-pointer">
+                    {settings.isFullscreen ? <Minimize /> : <Maximize />}
+                    <span>Toggle fullscreen</span>
+                  </div>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
 
             <SidebarMenuItem>
               <SidebarMenuButton
