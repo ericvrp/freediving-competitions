@@ -5,6 +5,15 @@ import { Badge } from "@/components/ui/badge";
 
 const versionHistory = [
   {
+    version: "0.2.17",
+    date: "2024-12-31",
+    features: [
+      "Added high quality breathhold tracking and visualization",
+      "Improved training status activity rings with gradients and better color scheme",
+      "Enhanced training statistics calculations with target percentages",
+    ],
+  },
+  {
     version: "0.2.16",
     date: "2024-12-30",
     features: [

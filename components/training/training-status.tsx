@@ -11,9 +11,22 @@ import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
 
 const USE_VIDEO_IFRAME = false;
-// Toggle between full video background or video only showing through activity rings
 const VIDEO_USE_CLIPPATH = true;
 // const VIDEO_OPACITY = 1.0;
+
+const QUALITY_RING_COLOR = "red";
+const QUALITY_RING_ENDCOLOR = "orange";
+const QUALITY_LEGEND_COLOR = "bg-red-600";
+
+const QUANTITY_RING_COLOR = "white";
+const QUANTITY_RING_ENDCOLOR = "gray";
+const QUANTITY_LEGEND_COLOR = "bg-white";
+
+const VARIANCE_RING_COLOR = "blue";
+const VARIANCE_RING_ENDCOLOR = "green";
+const VARIANCE_LEGEND_COLOR = "bg-blue-900";
+
+const TARGET_PERCENTAGE = 0.8; // make this dependend on the user's goals (training phase))
 
 //
 type ActivityFactor = {
@@ -54,24 +67,32 @@ export const TrainingStatus = ({
   //   );
 
   const computeActivityFactor = () => {
-    // targets based on statsLast30Days
     const targets = {
-      quality: 100,
-      quantity: 200,
-      variance: 3,
+      quality: statsLast30Days.totalHighQualityBreathholdDuration,
+      quantity: statsLast30Days.totalBreathholdDuration,
+      variance: statsLast30Days.nSessionTypes,
     };
 
-    // hardcoded for now
+    // convert to range of 30 days
     const current = {
-      quality: 110, // 100%
-      quantity: 150, // 75%
-      variance: 2, // 67%
+      quality: (statsLast7Days.totalHighQualityBreathholdDuration * 30) / 7,
+      quantity: (statsLast7Days.totalBreathholdDuration * 30) / 7,
+      variance: statsLast7Days.nSessionTypes,
     };
 
     const factor: ActivityFactor = {
-      quality: Math.min(current.quality / targets.quality, 1.0),
-      quantity: Math.min(current.quantity / targets.quantity, 1.0),
-      variance: Math.min(current.variance / targets.variance, 1.0),
+      quality: Math.min(
+        current.quality / targets.quality / TARGET_PERCENTAGE,
+        1.0
+      ),
+      quantity: Math.min(
+        current.quantity / targets.quantity / TARGET_PERCENTAGE,
+        1.0
+      ),
+      variance: Math.min(
+        current.variance / targets.variance / TARGET_PERCENTAGE,
+        1.0
+      ),
     };
 
     // console.log("targets", JSON.stringify(targets, null, 2));
@@ -90,7 +111,7 @@ export const TrainingStatus = ({
 
     const calculateArcPath = (percentage: number, radius: number) => {
       // Ensure percentage is treated as a full circle for values >= 0.99
-      if (percentage >= 0.99) {
+      if (percentage >= 1.0) {
         return `M ${center} ${center - radius}
                 A ${radius} ${radius} 0 1 1 ${center} ${center + radius}
                 A ${radius} ${radius} 0 1 1 ${center} ${center - radius}`;
@@ -119,7 +140,7 @@ export const TrainingStatus = ({
         )}')`
       : "";
 
-    console.log(clipPath);
+    // console.log(clipPath);
 
     return (
       <div className="relative h-full flex flex-col items-center --justify-center">
@@ -149,14 +170,14 @@ export const TrainingStatus = ({
           <div className="relative aspect-square w-[min(500px,100%)]">
             <svg
               viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
-              className="h-full w-full rotate-[-90deg]"
+              className="h-full w-full --rotate-[-90deg]"
             >
               <circle
                 cx={center}
                 cy={center}
                 r={radius}
                 fill="none"
-                className="stroke-[rgba(0,0,0,0.1)] dark:stroke-[rgba(255,255,255,0.1)]"
+                className="stroke-gray-100 dark:stroke-gray-900"
                 strokeWidth={strokeWidth}
               />
               <circle
@@ -164,7 +185,7 @@ export const TrainingStatus = ({
                 cy={center}
                 r={radius - strokeWidth - 5}
                 fill="none"
-                className="stroke-[rgba(0,0,0,0.1)] dark:stroke-[rgba(255,255,255,0.1)]"
+                className="stroke-gray-100 dark:stroke-gray-900"
                 strokeWidth={strokeWidth}
               />
               <circle
@@ -172,19 +193,46 @@ export const TrainingStatus = ({
                 cy={center}
                 r={radius - (strokeWidth + 5) * 2}
                 fill="none"
-                className="stroke-[rgba(0,0,0,0.1)] dark:stroke-[rgba(255,255,255,0.1)]"
+                className="stroke-gray-100 dark:stroke-gray-900"
                 strokeWidth={strokeWidth}
               />
 
+              {/* Gradients */}
+              <defs>
+                <linearGradient
+                  id="qualityGradient"
+                  gradientTransform="rotate(90)"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor={QUALITY_RING_COLOR} />
+                  <stop offset="100%" stopColor={QUALITY_RING_ENDCOLOR} />
+                </linearGradient>
+                <linearGradient
+                  id="quantityGradient"
+                  gradientTransform="rotate(90)"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor={QUANTITY_RING_COLOR} />
+                  <stop offset="100%" stopColor={QUANTITY_RING_ENDCOLOR} />
+                </linearGradient>
+                <linearGradient
+                  id="varianceGradient"
+                  gradientTransform="rotate(90)"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor={VARIANCE_RING_COLOR} />
+                  <stop offset="100%" stopColor={VARIANCE_RING_ENDCOLOR} />
+                </linearGradient>
+              </defs>
+
               {/* Activity rings */}
-              <g className="mix-blend-lighten">
+              <g>
                 <path
                   d={calculateArcPath(factor.quality, radius)}
                   fill="none"
-                  stroke="#ff3b30"
+                  stroke="url(#qualityGradient)"
                   strokeWidth={strokeWidth}
                   strokeLinecap="round"
-                  className="opacity-80"
                 />
                 <path
                   d={calculateArcPath(
@@ -192,10 +240,9 @@ export const TrainingStatus = ({
                     radius - strokeWidth - 5
                   )}
                   fill="none"
-                  stroke="#4cd964"
+                  stroke="url(#quantityGradient)"
                   strokeWidth={strokeWidth}
                   strokeLinecap="round"
-                  className="opacity-80"
                 />
                 <path
                   d={calculateArcPath(
@@ -203,10 +250,9 @@ export const TrainingStatus = ({
                     radius - (strokeWidth + 5) * 2
                   )}
                   fill="none"
-                  stroke="#007aff"
+                  stroke="url(#varianceGradient)"
                   strokeWidth={strokeWidth}
                   strokeLinecap="round"
-                  className="opacity-80"
                 />
               </g>
             </svg>
@@ -215,7 +261,7 @@ export const TrainingStatus = ({
           {/* Legend */}
           <div className="flex flex-wrap gap-4 text-sm text-white">
             <div className="flex items-center gap-2">
-              <div className="h-3 w-3 rounded-full bg-[#ff3b30]" />
+              <div className={`h-3 w-3 rounded-full ${QUALITY_LEGEND_COLOR}`} />
               <div>
                 <div>Quality</div>
                 <div className="text-xs text-muted-foreground">
@@ -224,7 +270,9 @@ export const TrainingStatus = ({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="h-3 w-3 rounded-full bg-[#4cd964]" />
+              <div
+                className={`h-3 w-3 rounded-full ${QUANTITY_LEGEND_COLOR}`}
+              />
               <div>
                 <div>Quantity</div>
                 <div className="text-xs text-muted-foreground">
@@ -233,7 +281,9 @@ export const TrainingStatus = ({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="h-3 w-3 rounded-full bg-[#007aff]" />
+              <div
+                className={`h-3 w-3 rounded-full ${VARIANCE_LEGEND_COLOR}`}
+              />
               <div>
                 <div>Variance</div>
                 <div className="text-xs text-muted-foreground">
@@ -286,12 +336,11 @@ export const TrainingStatus = ({
     );
   };
 
-  //
   return (
     <div className="relative h-screen w-full overflow-hidden">
       <div className="relative flex flex-col --h-full">
         <AsGraph factor={computeActivityFactor()} />
-        <AsTable />
+        {/* <AsTable /> */}
       </div>
     </div>
   );
