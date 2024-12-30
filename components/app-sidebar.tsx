@@ -180,6 +180,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 asChild
                 onClick={() => {
+                  setOpenMobile(false);
                   setIsFullscreen(!isFullscreen);
                 }}
                 tooltip="Toggle fullscreen"

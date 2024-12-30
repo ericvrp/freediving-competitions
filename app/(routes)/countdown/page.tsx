@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useWakeLock } from "react-screen-wake-lock";
+import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
@@ -11,6 +13,7 @@ import { CompetitionCountdownTable } from "@/components/competition-countdown/co
 import { Button } from "@/components/ui/button";
 import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import useTimeInSeconds from "@/hooks/use-time-in-seconds";
+import { useIsClient } from "@/hooks/use-is-client";
 
 //
 const SECOND = 1000;
@@ -18,12 +21,49 @@ const MINUTE = 60 * SECOND;
 
 //
 export default function CompetitionCountdownPage() {
+  const [isPreventingSleep, setIsPreventingSleep] = useState(false);
+  const { isSupported, released, request, release } = useWakeLock();
+
   const router = useRouter();
   const pathname = usePathname();
   const { user, userStateFetched } = useAuth();
-  const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
 
+  const seconds = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
   const competitionCountdown = useCompetitionCountdown();
+
+  useEffect(() => {
+    if (!isSupported) return;
+
+    let hasUpcomingOfficialTops = false;
+    for (const officialTop of competitionCountdown.officialTops) {
+      if (new Date(officialTop.timestamp) > new Date()) {
+        hasUpcomingOfficialTops = true;
+        break;
+      }
+    }
+
+    if (hasUpcomingOfficialTops) {
+      if (!isPreventingSleep) {
+        request();
+        toast.info("Preventing device sleep");
+        setIsPreventingSleep(true);
+      }
+    } else {
+      if (isPreventingSleep) {
+        release();
+        toast.info("Allowing device sleep");
+        setIsPreventingSleep(false);
+      }
+    }
+  }, [
+    isPreventingSleep,
+    seconds,
+    competitionCountdown.officialTops,
+    isSupported,
+    released,
+    request,
+    release,
+  ]);
 
   const [isAddStartsDialogOpen, setIsAddStartsDialogOpen] = useState(false);
 

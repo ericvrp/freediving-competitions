@@ -24,7 +24,7 @@ import {
 import { TrainingFeedbackEvent } from "@/types/Training";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
-import useHash from "@/hooks/use-hash";
+import { useHash } from "@/hooks/use-hash";
 
 //
 export function TrainingFeedbackSettings() {

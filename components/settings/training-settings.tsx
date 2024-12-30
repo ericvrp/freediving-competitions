@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import useHash from "@/hooks/use-hash";
+import { useHash } from "@/hooks/use-hash";
 
 export function TrainingSettings() {
   const settings = useSettings();

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useWakeLock } from "react-screen-wake-lock";
 
 import { TimerControls } from "@/components/TimerControls";
 import { Timer, TimerMode, timeToSeconds } from "@/components/Timer";
@@ -15,7 +17,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
-import { usePathname, useRouter } from "next/navigation";
+import { useIsClient } from "@/hooks/use-is-client";
 
 //
 const SECOND = 1000;
@@ -28,6 +30,9 @@ const supabase = createClient();
 
 //
 export default function AdaptiveTrainingPage() {
+  const [isPreventingSleep, setIsPreventingSleep] = useState(false);
+  const { isSupported, request, release } = useWakeLock();
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -39,6 +44,24 @@ export default function AdaptiveTrainingPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [trainingId, setTrainingId] = useState(0);
+
+  useEffect(() => {
+    if (!isSupported) return;
+
+    if (isRunning) {
+      if (!isPreventingSleep) {
+        request();
+        toast.info("Preventing device sleep");
+        setIsPreventingSleep(true);
+      }
+    } else {
+      if (isPreventingSleep) {
+        release();
+        toast.info("Allowing device sleep");
+        setIsPreventingSleep(false);
+      }
+    }
+  }, [isRunning, isSupported, isPreventingSleep, request, release]);
 
   const handleStart = useCallback(() => {
     if (!isRunning) {

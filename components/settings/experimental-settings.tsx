@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import useHash from "@/hooks/use-hash";
+import { useHash } from "@/hooks/use-hash";
 
 export function ExperimentalSettings() {
   const settings = useSettings();

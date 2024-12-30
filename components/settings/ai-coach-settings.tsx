@@ -15,7 +15,7 @@ import { SelectGeneric } from "@/components/select-generic";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AIProvider, AIProviderSelectables } from "@/types/Coach";
-import useHash from "@/hooks/use-hash";
+import { useHash } from "@/hooks/use-hash";
 
 export function AICoachSettings() {
   const settings = useSettings();

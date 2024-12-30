@@ -27,7 +27,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import VoiceSelect from "../VoiceSelect";
 import { Voice } from "@/types/Voice";
-import useHash from "@/hooks/use-hash";
+import { useHash } from "@/hooks/use-hash";
 
 //
 const N_BUILTIN_TUBE_TIMER = 7;
