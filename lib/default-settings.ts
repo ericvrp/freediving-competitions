@@ -20,15 +20,16 @@ export interface SettingsState {
   adaptiveAnnouncedPerformanceForInitialBreathhold: string;
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: number;
   countdownProtocol: CompetitionOrganization;
-  voice: Voice;
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
+
+  // User Interface
+  isFullscreen: boolean;
+  voice: Voice;
+  timerVisualType: TimerVisualType;
+  timerImagesTypeIndex: number;
 
   // AI Coach
   coach: AICoachSettings;
-
-  // UI
-  timerVisualType: TimerVisualType;
-  timerImagesTypeIndex: number;
 
   //
   experimental: Record<ExperimentalFeature, boolean>;
@@ -52,7 +53,6 @@ export const DEFAULT_SETTINGS: SettingsState = {
   adaptiveAnnouncedPerformanceForInitialBreathhold: "1:30",
   adaptiveAnnouncedPerformanceRelativeToPreviousBreathhold: -30,
   countdownProtocol: "AIDA",
-  voice: "Onyx",
   trainingFeedback: {
     "breathhold-countdown": {
       haptic: [100],
@@ -75,6 +75,12 @@ export const DEFAULT_SETTINGS: SettingsState = {
       audio: "/audio/breathhold-doubletap.mp3",
     },
   },
+
+  // User Interface
+  isFullscreen: true,
+  voice: "Onyx",
+  timerVisualType: "Text",
+  timerImagesTypeIndex: 1,
 
   // AI Coach
   coach: {
@@ -111,10 +117,6 @@ PB      = Personal Best\
       // },
     },
   },
-
-  // UI
-  timerVisualType: "Text",
-  timerImagesTypeIndex: 1,
 
   //
   experimental: {

@@ -1,7 +1,7 @@
 --- High priority
 
-1 use react-use-wake-lock
-2 add fullscreen toggle to sidebar
+1 add fullscreen toggle to sidebar
+2 use react-use-wake-lock
 
 10 replace training restart functionality with training stop. (save current session when in a breathhold). return to training-overview screen.
 

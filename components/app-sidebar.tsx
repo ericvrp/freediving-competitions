@@ -1,6 +1,12 @@
 "use client";
 
-import * as React from "react";
+import { useState, ComponentProps } from "react";
+import { useTheme } from "next-themes";
+import { useSWRConfig } from "swr";
+import { useRouter } from "next/navigation";
+import { DocumentFullScreen } from "@chiragrupani/fullscreen-react";
+import { toast } from "sonner";
+
 import {
   Home,
   CalendarClock,
@@ -16,6 +22,8 @@ import {
   ExternalLink,
   BookOpen,
   Timer,
+  Maximize,
+  Minimize,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -43,10 +51,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/use-auth";
-import { useSWRConfig } from "swr";
-import { useRouter } from "next/navigation";
+import { useSettings } from "@/hooks/use-settings";
 
 const data = {
   user: {
@@ -148,13 +154,14 @@ const data = {
   ],
 };
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
+  const settings = useSettings();
   const { theme, setTheme } = useTheme();
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
-  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = React.useState(false);
+  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
 
   const handleSignOut = async () => {
     if (!userStateFetched) return; // if user state is not fetched yet, do nothing
@@ -177,14 +184,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   };
 
-  const ThemeIcons = () => {
-    return (
-      <>
-        <Sun className="absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-        <Moon className="rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      </>
-    );
-  };
+  if (!settings) return null;
 
   return (
     <>
@@ -203,6 +203,28 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
         <SidebarFooter className="select-none">
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                onClick={() => {
+                  settings.set({
+                    ...settings,
+                    isFullscreen: !settings.isFullscreen,
+                  });
+                }}
+                tooltip="Toggle fullscreen"
+              >
+                <div className="cursor-pointer">
+                  {settings.isFullscreen ? <Minimize /> : <Maximize />}
+                  <span>Toggle fullscreen</span>
+                  <DocumentFullScreen
+                    isFullScreen={settings.isFullscreen}
+                    onChange={() => {}}
+                  />
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
