@@ -5,6 +5,14 @@ import { Badge } from "@/components/ui/badge";
 
 const versionHistory = [
   {
+    version: "0.2.16",
+    date: "2024-12-30",
+    features: [
+      "Improved device sleep prevention during active training sessions",
+      "Improved device sleep prevention during competition countdown when there are upcoming official tops",
+    ],
+  },
+  {
     version: "0.2.15",
     date: "2024-12-29",
     features: [
