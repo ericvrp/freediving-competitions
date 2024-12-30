@@ -259,7 +259,7 @@ export const TrainingStatus = ({
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 text-sm text-white">
+          <div className="flex flex-wrap gap-4 text-sm">
             <div className="flex items-center gap-2">
               <div className={`h-3 w-3 rounded-full ${QUALITY_LEGEND_COLOR}`} />
               <div>

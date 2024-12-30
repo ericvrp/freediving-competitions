@@ -50,15 +50,14 @@ export function TrainingStatusHelpDialog() {
           <section>
             <h3 className="font-semibold mb-2">Quality</h3>
             <div className="text-muted-foreground">
-              Increases the closer your breathholds are to your max within a
-              session
+              Increases with breathholds close to your max within a session
             </div>
           </section>
           <section>
             <h3 className="font-semibold mb-2">Quantity</h3>
             <div className="text-muted-foreground">
-              Increases with number of sessions, training duration and
-              breathhold durations
+              Increases with breathhold durations
+              {/* , number of sessions and training duration  */}
             </div>
           </section>
           <section>
