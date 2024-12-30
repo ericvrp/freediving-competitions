@@ -8,7 +8,7 @@ export const usePreventSleep = () => {
   const setPreventSleep = useCallback(
     async (prevent: boolean) => {
       if (!("wakeLock" in navigator)) {
-        console.warn("Wake Lock API not supported");
+        alert("Wake Lock API not supported");
         return;
       }
 
