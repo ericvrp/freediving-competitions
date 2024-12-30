@@ -1,14 +1,19 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+//
+const DEFAULT_UNLOCK_SECONDS = 1;
+const SECOND = 1000;
 
 interface LockButtonProps {
   isLocked?: boolean;
@@ -23,7 +28,7 @@ export function LockButton({
   isLocked = false,
   onSetIsLocked,
   onLockedScreenClick,
-  unlockDuration = 1000,
+  unlockDuration = DEFAULT_UNLOCK_SECONDS * SECOND,
   overlayClassName = "bg-black/30",
   className,
   ...props
@@ -54,6 +59,7 @@ export function LockButton({
         pressStartTime.current = null;
         setUnlockProgress(0);
         setIsHolding(false);
+        toast.info("Screen unlocked");
       }
     },
     [locked, unlockDuration, onSetIsLocked]
@@ -89,9 +95,14 @@ export function LockButton({
       } else {
         setLocked(true);
         onSetIsLocked?.(true);
+        toast.info(
+          `Screen locked. Hold lock button for ${
+            unlockDuration / SECOND
+          } second to unlock.`
+        );
       }
     },
-    [locked, onSetIsLocked, onLockedScreenClick]
+    [locked, onSetIsLocked, onLockedScreenClick, unlockDuration]
   );
 
   React.useEffect(() => {
@@ -175,7 +186,9 @@ export function LockButton({
         <TooltipContent>
           <p>
             {locked
-              ? `Hold for ${unlockDuration / 1000} second(s) to unlock`
+              ? `Hold for ${unlockDuration / 1000} second${
+                  unlockDuration / 1000 === 1 ? "" : "(s)"
+                } to unlock`
               : "Click to lock"}
           </p>
         </TooltipContent>
