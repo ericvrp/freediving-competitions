@@ -6,6 +6,15 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.19",
+    date: "2024-12-31",
+    features: [
+      "Added advanced timer controls with precision timing options",
+      "Implemented new visual feedback system in adaptive training page",
+      "Enhanced training session tracking with improved analytics",
+    ],
+  },
+  {
     version: "0.2.18",
     date: "2024-12-31",
     features: [

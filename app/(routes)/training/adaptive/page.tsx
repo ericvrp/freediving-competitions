@@ -18,6 +18,7 @@ import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 import { useIsClient } from "@/hooks/use-is-client";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
+import { TrainingCategory } from "@/components/TrainingCategory";
 
 //
 const SECOND = 1000;
@@ -288,7 +289,12 @@ export default function AdaptiveTrainingPage() {
   }
 
   return (
-    <div className="space-y-20  select-none">
+    <div className="space-y-20 select-none min-h-max">
+      {/* <TrainingCategory
+        recentCategories={["Category #1", "#2", "The last category"]}
+        onChange={(category: string) => alert(category)}
+      /> */}
+
       <Card
         className="w-full pt-4 pb-6 text-center flex flex-col items-center justify-center space-y-12 cursor-pointer border-none shadow-none"
         onClick={handleTimeClick}
