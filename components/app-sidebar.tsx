@@ -4,6 +4,7 @@ import { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
 import { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
+import { UAParser } from "ua-parser-js";
 
 import {
   Home,
@@ -50,6 +51,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useSettings } from "@/hooks/use-settings";
+import { detectAppleDevice } from "@/lib/detect-apple-devices";
+import { useIsClient } from "@/hooks/use-is-client";
 
 //
 const data = {
@@ -119,6 +122,8 @@ const data = {
 
 //
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
+  const isClient = useIsClient();
+
   const { theme, setTheme } = useTheme();
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
@@ -173,6 +178,10 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     }
   };
 
+  // if (isClient) {
+  //   console.log(detectAppleDevice());
+  // }
+
   return (
     <>
       <Sidebar collapsible="icon" variant="inset" {...props}>
@@ -188,30 +197,32 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
         <SidebarFooter className="select-none">
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                onClick={() => {
-                  setOpenMobile(false);
-                  setIsFullscreen(!isFullscreen);
-                }}
-                tooltip="Toggle fullscreen"
-              >
-                <div className="cursor-pointer">
-                  {isFullscreen ? (
-                    <>
-                      <Minimize />
-                      <span>Exit fullscreen</span>
-                    </>
-                  ) : (
-                    <>
-                      <Maximize />
-                      <span>Enter fullscreen</span>
-                    </>
-                  )}
-                </div>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {isClient && !detectAppleDevice().isAppleMobile && (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  onClick={() => {
+                    setOpenMobile(false);
+                    setIsFullscreen(!isFullscreen);
+                  }}
+                  tooltip="Toggle fullscreen"
+                >
+                  <div className="cursor-pointer">
+                    {isFullscreen ? (
+                      <>
+                        <Minimize />
+                        <span>Exit fullscreen</span>
+                      </>
+                    ) : (
+                      <>
+                        <Maximize />
+                        <span>Enter fullscreen</span>
+                      </>
+                    )}
+                  </div>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
 
             <SidebarMenuItem>
               <SidebarMenuButton
