@@ -289,7 +289,7 @@ export default function AdaptiveTrainingPage() {
   }
 
   return (
-    <div className="space-y-20 select-none min-h-max">
+    <div className="space-y-20 select-none">
       {/* <TrainingCategory
         recentCategories={["Category #1", "#2", "The last category"]}
         onChange={(category: string) => alert(category)}
@@ -318,6 +318,17 @@ export default function AdaptiveTrainingPage() {
         // handleReset={handleReset}
         handleTimeClick={handleTimeClick}
       />
+
+      {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
     </div>
   );
 }
