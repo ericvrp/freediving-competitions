@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useWakeLock } from "react-screen-wake-lock";
 
 import { TimerControls } from "@/components/TimerControls";
 import { Timer, TimerMode, timeToSeconds } from "@/components/Timer";
@@ -193,14 +192,18 @@ export default function AdaptiveTrainingPage() {
     setIsRunning(false);
   };
 
-  const handleReset = () => {
-    setTime(0);
-    setTotalRunningTime(0);
-    setMode("stopped");
-    setIsRunning(false);
-    setBreathholdInfo([]);
-    setTrainingId(0);
+  const handleStop = () => {
+    router.push("/training");
   };
+
+  // const handleReset = () => {
+  //   setTime(0);
+  //   setTotalRunningTime(0);
+  //   setMode("stopped");
+  //   setIsRunning(false);
+  //   setBreathholdInfo([]);
+  //   setTrainingId(0);
+  // };
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | null = null;
@@ -302,9 +305,11 @@ export default function AdaptiveTrainingPage() {
 
       <TimerControls
         isRunning={isRunning}
+        mode={mode}
         handlePause={handlePause}
         handleStart={handleStart}
-        handleReset={handleReset}
+        handleStop={handleStop}
+        // handleReset={handleReset}
         handleTimeClick={handleTimeClick}
       />
     </div>

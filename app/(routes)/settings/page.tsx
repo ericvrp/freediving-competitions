@@ -41,7 +41,9 @@ export default function SettingsPage() {
                 <AlertDialogTitle>Reset Settings</AlertDialogTitle>
                 <AlertDialogDescription>
                   Are you sure you want to reset all settings to their default
-                  values? This action cannot be undone.
+                  values?
+                  <br />
+                  This action cannot be undone!
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

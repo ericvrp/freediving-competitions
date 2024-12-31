@@ -1,14 +1,10 @@
 --- High priority
 
-10 replace training restart functionality with training stop. (save current session when in a breathhold). return to training-overview screen.
-
 20 add field for trainings category instead of expecting the user to use the first word of comments for this
 
 30 ask for category on the trainings page so we don't have to go back to the comments after a training anymore
 
 50 further improve trainings-status target algorithm
-
-90 Countdown help dialog content
 
 --- Medium priority
 

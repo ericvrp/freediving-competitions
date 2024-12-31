@@ -320,7 +320,9 @@ export function CalculatorRow({
               <AlertDialogTitle>Delete Performance Entry</AlertDialogTitle>
               <AlertDialogDescription>
                 Are you sure you want to delete this performance entry for{" "}
-                &quot;{entry.name}&quot;? This action cannot be undone.
+                &quot;{entry.name}&quot;?
+                <br />
+                This action cannot be undone!
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

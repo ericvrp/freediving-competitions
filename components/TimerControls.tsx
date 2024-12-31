@@ -1,4 +1,4 @@
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { Pause, Play, RotateCcw, Square } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -17,18 +17,23 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LockButton } from "@/components/ui/lock-button";
 import { useState } from "react";
+import { TimerMode } from "./Timer";
 
 export const TimerControls = ({
   isRunning,
+  mode,
   handleStart,
   handlePause,
-  handleReset,
+  handleStop,
+  // handleReset,
   handleTimeClick,
 }: {
   isRunning: boolean;
+  mode: TimerMode;
   handleStart: () => void;
   handlePause: () => void;
-  handleReset: () => void;
+  handleStop: () => void;
+  // handleReset: () => void;
   handleTimeClick: () => void;
 }) => {
   const [isLocked, onSetIsLocked] = useState(false);
@@ -76,6 +81,48 @@ export const TimerControls = ({
         <Tooltip>
           <TooltipTrigger asChild>
             <AlertDialogTrigger asChild>
+              <Square
+                size={64}
+                className="hover:bg-accent p-2 rounded cursor-pointer"
+              />
+            </AlertDialogTrigger>
+          </TooltipTrigger>
+          <TooltipContent>Stop Training Session</TooltipContent>
+        </Tooltip>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Stop Training Session</AlertDialogTitle>
+            <AlertDialogDescription>
+              {mode === "countUp" ? (
+                <span className="font-bold">
+                  Current Breathhold will not be saved!
+                  <br />
+                  <br />
+                </span>
+              ) : (
+                ""
+              )}
+              Are you sure you want to stop the training session?
+              <br />
+              This action cannot be undone!
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleStop}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Stop Training Session
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* <AlertDialog>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <AlertDialogTrigger asChild>
               <RotateCcw
                 size={64}
                 className="hover:bg-accent p-2 rounded cursor-pointer"
@@ -102,7 +149,7 @@ export const TimerControls = ({
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog> */}
     </div>
   );
 };

@@ -76,7 +76,9 @@ export const DayScheduleRow = ({ daySchedule }: DayScheduleRowProps) => {
               <AlertDialogTitle>Delete Day Schedule</AlertDialogTitle>
               <AlertDialogDescription>
                 Are you sure you want to delete the day schedule &quot;
-                {daySchedule.name}&quot;? This action cannot be undone.
+                {daySchedule.name}&quot;?
+                <br />
+                This action cannot be undone!
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
