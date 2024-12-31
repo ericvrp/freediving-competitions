@@ -4,7 +4,6 @@ import { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
 import { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
-import { UAParser } from "ua-parser-js";
 
 import {
   Home,

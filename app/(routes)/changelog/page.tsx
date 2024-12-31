@@ -5,6 +5,11 @@ import { Badge } from "@/components/ui/badge";
 
 const versionHistory = [
   {
+    version: "0.2.18",
+    date: "2024-12-31",
+    features: ["Maintenance release", "Code cleanup and minor bug fixes"],
+  },
+  {
     version: "0.2.17",
     date: "2024-12-31",
     features: [

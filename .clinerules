@@ -10,6 +10,7 @@ Use
 - starts with "use client"; for client components
 - import { toast } from "sonner" for toast/snackbar/notifications
 - TooltipProvider is already in the component tree
+- quotes or escape characters when working with pathnames with special characters
 
 Use these .prettierrc settings
 
