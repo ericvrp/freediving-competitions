@@ -22,9 +22,9 @@ const QUANTITY_RING_COLOR = "white";
 const QUANTITY_RING_ENDCOLOR = "gray";
 const QUANTITY_LEGEND_COLOR = "bg-white";
 
-const VARIANCE_RING_COLOR = "blue";
-const VARIANCE_RING_ENDCOLOR = "green";
-const VARIANCE_LEGEND_COLOR = "bg-blue-900";
+const VARIETY_RING_COLOR = "blue";
+const VARIETY_RING_ENDCOLOR = "green";
+const VARIETY_LEGEND_COLOR = "bg-blue-900";
 
 const TARGET_PERCENTAGE = 0.8; // make this dependend on the user's goals (training phase))
 
@@ -32,7 +32,7 @@ const TARGET_PERCENTAGE = 0.8; // make this dependend on the user's goals (train
 type ActivityFactor = {
   quality: number;
   quantity: number;
-  variance: number;
+  variety: number;
 };
 
 //
@@ -70,29 +70,26 @@ export const TrainingStatus = ({
     const targets = {
       quality: statsLast30Days.totalHighQualityBreathholdDuration,
       quantity: statsLast30Days.totalBreathholdDuration,
-      variance: statsLast30Days.nSessionTypes,
+      variety: statsLast30Days.nSessionTypes,
     };
 
     // convert to range of 30 days
     const current = {
       quality: (statsLast7Days.totalHighQualityBreathholdDuration * 30) / 7,
       quantity: (statsLast7Days.totalBreathholdDuration * 30) / 7,
-      variance: statsLast7Days.nSessionTypes,
+      variety: statsLast7Days.nSessionTypes,
     };
 
     const factor: ActivityFactor = {
-      quality: Math.min(
-        current.quality / targets.quality / TARGET_PERCENTAGE,
-        1.0
-      ),
-      quantity: Math.min(
-        current.quantity / targets.quantity / TARGET_PERCENTAGE,
-        1.0
-      ),
-      variance: Math.min(
-        current.variance / targets.variance / TARGET_PERCENTAGE,
-        1.0
-      ),
+      quality: targets.quality
+        ? Math.min(current.quality / targets.quality / TARGET_PERCENTAGE, 1.0)
+        : 0.0,
+      quantity: targets.quantity
+        ? Math.min(current.quantity / targets.quantity / TARGET_PERCENTAGE, 1.0)
+        : 0.0,
+      variety: targets.variety
+        ? Math.min(current.variety / targets.variety / TARGET_PERCENTAGE, 1.0)
+        : 0.0,
     };
 
     // console.log("targets", JSON.stringify(targets, null, 2));
@@ -135,7 +132,7 @@ export const TrainingStatus = ({
           factor.quantity,
           radius - strokeWidth - 5
         )}') , path('${calculateArcPath(
-          factor.variance,
+          factor.variety,
           radius - (strokeWidth + 5) * 2
         )}')`
       : "";
@@ -216,12 +213,12 @@ export const TrainingStatus = ({
                   <stop offset="100%" stopColor={QUANTITY_RING_ENDCOLOR} />
                 </linearGradient>
                 <linearGradient
-                  id="varianceGradient"
+                  id="varietyGradient"
                   gradientTransform="rotate(90)"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor={VARIANCE_RING_COLOR} />
-                  <stop offset="100%" stopColor={VARIANCE_RING_ENDCOLOR} />
+                  <stop offset="0%" stopColor={VARIETY_RING_COLOR} />
+                  <stop offset="100%" stopColor={VARIETY_RING_ENDCOLOR} />
                 </linearGradient>
               </defs>
 
@@ -246,11 +243,11 @@ export const TrainingStatus = ({
                 />
                 <path
                   d={calculateArcPath(
-                    factor.variance,
+                    factor.variety,
                     radius - (strokeWidth + 5) * 2
                   )}
                   fill="none"
-                  stroke="url(#varianceGradient)"
+                  stroke="url(#varietyGradient)"
                   strokeWidth={strokeWidth}
                   strokeLinecap="round"
                 />
@@ -281,13 +278,11 @@ export const TrainingStatus = ({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div
-                className={`h-3 w-3 rounded-full ${VARIANCE_LEGEND_COLOR}`}
-              />
+              <div className={`h-3 w-3 rounded-full ${VARIETY_LEGEND_COLOR}`} />
               <div>
-                <div>Variance</div>
+                <div>Variety</div>
                 <div className="text-xs text-muted-foreground">
-                  {Math.round(factor.variance * 100)}%
+                  {Math.round(factor.variety * 100)}%
                 </div>
               </div>
             </div>
@@ -336,10 +331,11 @@ export const TrainingStatus = ({
     );
   };
 
+  const factor = computeActivityFactor();
   return (
     <div className="relative h-screen w-full overflow-hidden">
       <div className="relative flex flex-col --h-full">
-        <AsGraph factor={computeActivityFactor()} />
+        <AsGraph factor={factor} />
         {/* <AsTable /> */}
       </div>
     </div>

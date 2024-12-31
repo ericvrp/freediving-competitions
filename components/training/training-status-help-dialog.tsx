@@ -42,7 +42,7 @@ export function TrainingStatusHelpDialog() {
         <DialogHeader>
           <DialogTitle>Training Status Help</DialogTitle>
           <DialogDescription>
-            Quality+Quantity+Variance = Progress
+            Quality+Quantity+Variety = Progress
           </DialogDescription>
         </DialogHeader>
 
@@ -56,12 +56,12 @@ export function TrainingStatusHelpDialog() {
           <section>
             <h3 className="font-semibold mb-2">Quantity</h3>
             <div className="text-muted-foreground">
-              Increases with breathhold durations
+              Increases with total breathhold duration
               {/* , number of sessions and training duration  */}
             </div>
           </section>
           <section>
-            <h3 className="font-semibold mb-2">Variance</h3>
+            <h3 className="font-semibold mb-2">Variety</h3>
             <div className="text-muted-foreground">
               Increases with number of session types
             </div>

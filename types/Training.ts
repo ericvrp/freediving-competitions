@@ -30,6 +30,7 @@ export type TrainingFeedback = z.infer<typeof TrainingFeedbackSchema>;
 export const TrainingSchema = z
   .object({
     type: TrainingTypeSchema,
+    category: z.string(), // Drywalk/Coach-FRC/Packing/...
     comments: z.string(),
     dataVersion: z.number().min(1),
     data: z.string(),

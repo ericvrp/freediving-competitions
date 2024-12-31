@@ -79,6 +79,7 @@ export default function AdaptiveTrainingPage() {
 
         const training: Training = {
           type: "adaptive recovery",
+          category: "",
           comments: "",
           dataVersion: ADAPTIVE_RECOVERY_TRAINING_VERSION,
           data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
