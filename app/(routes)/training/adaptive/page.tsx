@@ -50,6 +50,10 @@ export default function AdaptiveTrainingPage() {
       if (!preventSleep) {
         setPreventSleep(true);
         toast.info("Preventing device sleep");
+        setTimeout(() => {
+          // alert("here");
+          toast.info("Click the clock whenever your breathhold ends");
+        }, 5 * 1000);
       }
     } else {
       if (preventSleep) {

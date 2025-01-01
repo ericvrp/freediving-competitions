@@ -9,6 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { UpdateNotifier } from "@/components/UpdateNotifier";
 import { Toaster } from "sonner";
+import { PreloadAudioAndVoiceSamples } from "@/components/PreloadAudioAndVoiceSamples";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
@@ -48,6 +49,7 @@ export default function RootLayout({
           <TooltipProvider>
             <SidebarProvider>
               <Toaster richColors closeButton />
+              <PreloadAudioAndVoiceSamples />
               <AppSidebar />
               <SidebarInset>
                 <Header />

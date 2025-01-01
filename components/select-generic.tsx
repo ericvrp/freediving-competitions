@@ -1,4 +1,3 @@
-import { sampleFilterSubscriptions } from "@/data/sample-filtersubscriptions";
 import {
   Select,
   SelectContent,

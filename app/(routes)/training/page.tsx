@@ -27,7 +27,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { CircleHelp, Search } from "lucide-react";
+import { CircleHelp, Search, Target } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -40,6 +40,7 @@ import { Separator } from "@/components/ui/separator";
 import { WorkInProgress } from "@/components/work-in-progress";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingStatus } from "@/components/training/training-status";
+import { Selectable, SelectGeneric } from "@/components/select-generic";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -204,9 +205,8 @@ export default function TrainingPage() {
     maxCharacters: number = 12,
     ellipsis: string = "..."
   ) => {
-    if (text.length <= maxCharacters) {
-      return text;
-    }
+    if (!text) return "";
+    if (text.length <= maxCharacters) return text;
     return text.slice(0, maxCharacters) + ellipsis;
   };
 
@@ -248,6 +248,15 @@ export default function TrainingPage() {
         <Button disabled={!selectedType} className="w-fit">
           <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
         </Button>
+
+        {/* TODO: add unique categories */}
+        <SelectGeneric
+          disabled
+          placeholder="Filter by Category"
+          selectables={[{ id: "none", name: "No Category" }]}
+          onSelect={(selected: Selectable) => alert(JSON.stringify(selected))}
+        />
+
         <div className="relative flex-grow min-w-[200px]">
           <Search
             className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -260,6 +269,19 @@ export default function TrainingPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
+
+        <Tooltip>
+          <TooltipTrigger>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => router.push("/training/status")}
+            >
+              <Target />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>View training status</TooltipContent>
+        </Tooltip>
 
         <TrainingGraph trainings={filteredData} />
         <TrainingCoach trainings={filteredData} />
@@ -277,6 +299,7 @@ export default function TrainingPage() {
         <TableHeader>
           <TableRow>
             <TableHead>When</TableHead>
+            <TableHead>Category</TableHead>
             <TableHead>Comments</TableHead>
             <TableHead>#</TableHead>
             <TableHead>Total</TableHead>
@@ -303,6 +326,7 @@ export default function TrainingPage() {
                 <TableCell>
                   {new Date(training.created_at).toLocaleString()}
                 </TableCell>
+                <TableCell>{truncate(training.category)}</TableCell>
                 <TableCell>{truncate(training.comments)}</TableCell>
                 <TableCell>{trainingStats.nBreathholds}</TableCell>
                 <TableCell>
