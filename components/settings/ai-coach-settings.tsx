@@ -60,7 +60,7 @@ export function AICoachSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="ai-coach">
-        <AccordionTrigger>AI Coach</AccordionTrigger>
+        <AccordionTrigger>🤖 AI Coach</AccordionTrigger>
         <AccordionContent>
           <div className="pl-4">
             <div className="flex items-center justify-between">

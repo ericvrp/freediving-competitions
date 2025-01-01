@@ -65,7 +65,7 @@ export function UISettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="ui">
-        <AccordionTrigger>User Interface</AccordionTrigger>
+        <AccordionTrigger>🎨 User Interface</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">

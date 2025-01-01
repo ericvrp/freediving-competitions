@@ -22,7 +22,8 @@ export function TrainingSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="training">
-        <AccordionTrigger>Training</AccordionTrigger>
+        <AccordionTrigger>🫁 Training</AccordionTrigger>
+
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">

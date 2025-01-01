@@ -21,9 +21,8 @@ export default function ChangelogPage() {
           </div>
           <ul>
             {entry.features.map((feature, i) => (
-              <li key={i} className="flex items-start">
-                <span className="mr-2">•</span>
-                <span>{feature}</span>
+              <li key={i} className="flex items-start px-8">
+                {feature}
               </li>
             ))}
           </ul>

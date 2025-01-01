@@ -1,15 +1,15 @@
 --- High priority
 
-10 why did I have multiple (5000+) service_queue items with type='state'
+20 training overview page should have a filter selection based on when is available in the table below
+25 training details page should also have the option to change the training category
+30 ask for category on the trainings page so we don't have to go back to the comments after a training anymore
 
-15 preload audio with howler.js
-16 convert to PWA so we can refresh the app even when offline
-17 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
-
-20 ask for category on the trainings page so we don't have to go back to the comments after a training anymore
-30 training details page should also have the option to change the training category
+40 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
+45 convert to PWA so we can refresh the app even when offline
 
 50 further improve trainings-status target algorithm
+
+60 why did I have multiple (5000+) service_queue items with type='state'
 
 --- Medium priority
 

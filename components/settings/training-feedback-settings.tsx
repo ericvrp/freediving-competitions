@@ -80,7 +80,7 @@ export function TrainingFeedbackSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="training-feedback">
-        <AccordionTrigger>Training Feedback</AccordionTrigger>
+        <AccordionTrigger>🔔 Training Feedback</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">

@@ -199,6 +199,24 @@ export default function TrainingPage() {
     (t) => t.type === selectedType
   );
 
+  //
+  const categories = new Set<string>();
+  trainingData.forEach((training) => {
+    if (training.category) categories.add(training.category);
+  });
+
+  const selectableCategories = categories
+    .keys()
+    .map((category) => ({
+      id: category,
+      name: category,
+    }))
+    .toArray();
+  selectableCategories.push({ id: "All Categories", name: "All Categories" });
+  selectableCategories.push({ id: "No Category", name: "No Category" });
+
+  console.log(selectableCategories);
+
   // XXX use Tailwind/CSS for this
   const truncate = (
     text: string,
@@ -253,8 +271,8 @@ export default function TrainingPage() {
         <SelectGeneric
           disabled
           placeholder="Filter by Category"
-          selectables={[{ id: "none", name: "No Category" }]}
-          onSelect={(selected: Selectable) => alert(JSON.stringify(selected))}
+          selectables={selectableCategories}
+          onSelect={(selected: Selectable) => alert(selected.id)}
         />
 
         <div className="relative flex-grow min-w-[200px]">

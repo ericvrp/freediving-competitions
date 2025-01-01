@@ -34,7 +34,7 @@ export function ExperimentalSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="experimental">
-        <AccordionTrigger>Experimental Features</AccordionTrigger>
+        <AccordionTrigger>⚡ Experimental Features</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 pl-4">
             {/* <div className="flex items-center justify-between">

@@ -194,8 +194,10 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             variant="outline"
             size="icon"
             onClick={() => setIsTrainingCoachDialogOpen(true)}
+            className="flex gap-2"
           >
-            <CoachIcon />
+            🤖
+            {/* <CoachIcon /> */}
           </Button>
         </TooltipTrigger>
         <TooltipContent>
