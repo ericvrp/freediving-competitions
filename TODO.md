@@ -1,6 +1,5 @@
 --- High priority
 
-20 training overview page should have a filter selection based on when is available in the table below
 25 training details page should also have the option to change the training category
 30 ask for category on the trainings page so we don't have to go back to the comments after a training anymore
 

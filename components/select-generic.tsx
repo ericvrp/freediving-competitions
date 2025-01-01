@@ -6,6 +6,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { Separator } from "./ui/separator";
+
+//
+export const SEPERATOR_ID = "---";
 
 //
 export type Selectable = {
@@ -48,11 +52,15 @@ export const SelectGeneric = ({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {selectables.map((selectable) => (
-          <SelectItem key={selectable.id} value={selectable.id}>
-            {selectable.name}
-          </SelectItem>
-        ))}
+        {selectables.map((selectable) => {
+          return selectable.id === SEPERATOR_ID ? (
+            <Separator />
+          ) : (
+            <SelectItem key={selectable.id} value={selectable.id}>
+              {selectable.name}
+            </SelectItem>
+          );
+        })}
       </SelectContent>
     </Select>
   );

@@ -40,7 +40,11 @@ import { Separator } from "@/components/ui/separator";
 import { WorkInProgress } from "@/components/work-in-progress";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingStatus } from "@/components/training/training-status";
-import { Selectable, SelectGeneric } from "@/components/select-generic";
+import {
+  Selectable,
+  SelectGeneric,
+  SEPERATOR_ID,
+} from "@/components/select-generic";
 
 type TrainingTypeConfig = {
   type: TrainingType;
@@ -70,8 +74,14 @@ const TRAINING_TYPES: TrainingTypeConfig[] = [
   // },
 ];
 
+//
+const ALL_CATEGORIES = "All Categories";
+const WITHOUT_CATEGORY = "Without Category";
+
+//
 const supabase = createClient();
 
+//
 export default function TrainingPage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -89,7 +99,8 @@ export default function TrainingPage() {
   const [selectedType, setSelectedType] = useState<TrainingType | undefined>(
     TRAINING_TYPES[0].type
   );
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const getTrainingData = async () => {
@@ -172,9 +183,43 @@ export default function TrainingPage() {
     return null;
   }
 
+  // filter by category
+  const categories = new Set<string>();
+  trainingData.forEach((training) => {
+    if (training.category) categories.add(training.category);
+  });
+
+  const selectableCategories: Selectable[] = [
+    {
+      id: ALL_CATEGORIES,
+      name: ALL_CATEGORIES,
+    },
+    {
+      id: WITHOUT_CATEGORY,
+      name: WITHOUT_CATEGORY,
+    },
+    {
+      id: SEPERATOR_ID,
+      name: SEPERATOR_ID,
+    },
+  ];
+  categories.keys().forEach((category) => {
+    selectableCategories.push({
+      id: category,
+      name: category,
+    });
+  });
+  // console.log(selectableCategories);
+
   // some helper code...
   const filteredData = trainingData
     .filter((t) => !selectedType || t.type === selectedType)
+    .filter(
+      (t) =>
+        categoryFilter === ALL_CATEGORIES ||
+        (categoryFilter === WITHOUT_CATEGORY && !t.category) ||
+        t.category === categoryFilter
+    )
     .filter(
       (t) =>
         searchQuery === "" ||
@@ -198,24 +243,6 @@ export default function TrainingPage() {
   const selectedTrainingType = TRAINING_TYPES.find(
     (t) => t.type === selectedType
   );
-
-  //
-  const categories = new Set<string>();
-  trainingData.forEach((training) => {
-    if (training.category) categories.add(training.category);
-  });
-
-  const selectableCategories = categories
-    .keys()
-    .map((category) => ({
-      id: category,
-      name: category,
-    }))
-    .toArray();
-  selectableCategories.push({ id: "All Categories", name: "All Categories" });
-  selectableCategories.push({ id: "No Category", name: "No Category" });
-
-  console.log(selectableCategories);
 
   // XXX use Tailwind/CSS for this
   const truncate = (
@@ -267,12 +294,12 @@ export default function TrainingPage() {
           <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
         </Button>
 
-        {/* TODO: add unique categories */}
         <SelectGeneric
-          disabled
-          placeholder="Filter by Category"
+          // disabled
+          // placeholder="Filter by Category"
+          defaultValue={categoryFilter}
           selectables={selectableCategories}
-          onSelect={(selected: Selectable) => alert(selected.id)}
+          onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
         />
 
         <div className="relative flex-grow min-w-[200px]">
