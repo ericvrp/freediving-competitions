@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.20",
+    date: "2024-12-31",
+    features: ["Implemented audio preloading for smoother playback"],
+  },
+  {
     version: "0.2.19",
     date: "2024-12-31",
     features: [
