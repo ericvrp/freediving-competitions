@@ -21,7 +21,7 @@ export const scrapeCmasCompetitions = async (
   competitions: Competition[]
 ) => {
   try {
-    console.log(`Scrape from ${params.organization}`);
+    // console.log(`Scrape from ${params.organization}`);
 
     // Fetch the HTML content
     const response = await fetch(EVENT_CALENDAR_URL);

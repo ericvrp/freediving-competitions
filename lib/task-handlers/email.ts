@@ -42,11 +42,13 @@ export const handleTaskEmail = async (task: Task) => {
   );
   //   console.log(JSON.stringify(service_queue, null, 2));
 
-  console.log(
-    `Sending ${service_queue.length} email${
-      service_queue.length === 1 ? "" : "s"
-    }`
-  );
+  if (service_queue.length) {
+    console.log(
+      `Sending ${service_queue.length} email${
+        service_queue.length === 1 ? "" : "s"
+      }`
+    );
+  }
 
   if (service_queue.length === 0) return; // nothing to do
 

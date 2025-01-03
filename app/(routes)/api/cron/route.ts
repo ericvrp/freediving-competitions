@@ -43,7 +43,7 @@ const getTaskAndUpdateState = async (): Promise<Task> => {
   // console.log(data);
 
   const { next_task } = JSON.parse(data.data);
-  // const next_task = TASKS.length - 1;
+  // const next_task = 0; // DEBUG: 9 = AIDA + 3 months
   const task = TASKS[next_task % TASKS.length];
   // console.log(JSON.stringify(task));
 
@@ -86,7 +86,9 @@ export async function GET(request: NextRequest) {
         throw new Error(message);
     }
 
-    const message = `Cronjob took ${Date.now() - startTime}ms to run.`;
+    const message = `Cronjob (${JSON.stringify(task)}) took ${
+      Date.now() - startTime
+    }ms to run.`;
     console.log(message);
     return NextResponse.json({ message });
   } catch (error) {

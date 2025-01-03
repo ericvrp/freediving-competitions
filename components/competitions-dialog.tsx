@@ -1,12 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ExternalLink,
-  MapPin as GoogleMapsIcon,
-  ArrowUpDown,
-  SortAsc,
-} from "lucide-react";
+import { ExternalLink, MapPin as GoogleMapsIcon, SortAsc } from "lucide-react";
+
 import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
@@ -18,13 +14,7 @@ import {
 import { Competition } from "@/types/Competition";
 import { Badge } from "@/components/ui/badge";
 import { FilterSubscription } from "@/types/FilterSubscription";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { createGoogleMapsUrl } from "@/lib/freediving";
 
 /**
  * Formats a date string into a more readable format.
@@ -39,18 +29,6 @@ const formatDate = (dateString: string): string => {
     month: "long",
     day: "numeric",
   });
-};
-
-/**
- * Creates a Google Maps search URL for a given location
- *
- * @param {string} location - The location to search
- * @returns {string} Google Maps search URL
- */
-export const createGoogleMapsUrl = (location: string): string => {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    location
-  )}`;
 };
 
 /**

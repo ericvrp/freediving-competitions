@@ -41,3 +41,15 @@ export const officialTopWithOffsetString = (top: OfficialTop) => {
   }
   return result;
 };
+
+/**
+ * Creates a Google Maps search URL for a given location
+ *
+ * @param {string} location - The location to search
+ * @returns {string} Google Maps search URL
+ */
+export const createGoogleMapsUrl = (location: string): string => {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    location
+  )}`;
+};

@@ -5,7 +5,7 @@ import { Competition } from "@/types/Competition";
 import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { MAX_RETRIES } from "@/lib/task-handlers/email";
-import { createGoogleMapsUrl } from "@/components/competitions-dialog";
+import { createGoogleMapsUrl } from "@/lib/freediving";
 import {
   type FilterSubscription,
   FilterSubscriptionSchema,
@@ -66,7 +66,7 @@ export const getServiceQueueItem = (
     <a href="${siteUrl}/calendars?subscriptionId=${subscription.id}" style="color: gray; font-size: 0.9em; font-weight: 300;">Manage subscription</a>
   </section>
 </main>`;
-  console.log(html);
+  // console.log(html);
 
   const text = competitionsToNotifyAbout
     .map(
@@ -129,22 +129,22 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   // console.log(JSON.stringify(existingCompetitions, null, 2));
 
   // update update_at for all scraped competitions
-  if (competitions.length > 0) {
-    // console.log(
-    //   competitions.length,
-    //   "x: ",
-    //   JSON.stringify(competitions[0], null, 2)
-    // );
+  if (!competitions.length) return;
 
-    const upsertCompetitions = competitions.map((competition) => ({
-      url: competition.url,
-      data: JSON.stringify(competition),
-      updated_at: "now()",
-    }));
-    // console.log(JSON.stringify(upsertCompetitions, null, 2));
+  // console.log(
+  //   competitions.length,
+  //   "x: ",
+  //   JSON.stringify(competitions[0], null, 2)
+  // );
 
-    await serviceClient.from("competitions").upsert(upsertCompetitions);
-  }
+  const upsertCompetitions = competitions.map((competition) => ({
+    url: competition.url,
+    data: JSON.stringify(competition),
+    updated_at: "now()",
+  }));
+  // console.log(JSON.stringify(upsertCompetitions, null, 2));
+
+  await serviceClient.from("competitions").upsert(upsertCompetitions);
 
   //
   const changedCompetitions: Competition[] = [];
@@ -163,10 +163,11 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
   // TODO #10: Handle notification.include === "ALL" (early exit here maybe not possible in that case)
 
-  // console.log("changedCompetitions.length", changedCompetitions.length);
-  if (changedCompetitions.length === 0) {
-    return;
-  }
+  if (!changedCompetitions.length) return;
+
+  // console.log(
+  //   `DEBUG changedCompetitions: ${JSON.stringify(changedCompetitions, null, 2)}`
+  // );
 
   //
   const filterSubscriptions = await db.getAllFilterSubscriptions();
@@ -199,6 +200,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
     console.log(
       `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
     );
+
     newServiceQueueItems.push(
       getServiceQueueItem(filterSubscription, competitionsToNotifyAbout)
     );

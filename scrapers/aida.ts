@@ -32,7 +32,7 @@ export const scrapeAidaCompetitions = async (
     const targetMonth = currentMonth + (params?.monthsOffset || 0);
     const year = new Date().getFullYear() + Math.floor(targetMonth / 12);
     const month = (targetMonth % 12) + 1;
-    console.log(`Scrape ${year}/${month} from ${params.organization}`);
+    // console.log(`Scrape ${year}/${month} from ${params.organization}`);
 
     const html = await fetchAidaCalendar(year.toString(), month.toString());
 
