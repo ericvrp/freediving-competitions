@@ -86,9 +86,7 @@ export async function GET(request: NextRequest) {
         throw new Error(message);
     }
 
-    const message = `Cronjob (${JSON.stringify(task)}) took ${
-      Date.now() - startTime
-    }ms to run.`;
+    const message = `${Date.now() - startTime}ms: ${JSON.stringify(task)}`;
     console.log(message);
     return NextResponse.json({ message });
   } catch (error) {
