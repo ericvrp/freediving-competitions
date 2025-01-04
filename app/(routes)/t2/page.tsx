@@ -183,7 +183,7 @@ export default function TrainingPage() {
     return null;
   }
 
-  return "TEST2";
+  // return "TEST2";
 
   // filter by category
   const categories = new Set<string>();
@@ -212,6 +212,8 @@ export default function TrainingPage() {
     });
   });
   // console.log(selectableCategories);
+
+  return "TEST3";
 
   // some helper code...
   const filteredData = trainingData
