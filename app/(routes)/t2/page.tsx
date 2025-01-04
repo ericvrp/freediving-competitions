@@ -208,7 +208,7 @@ export default function TrainingPage() {
     },
   ];
 
-  return "TEST 4C";
+  // return "TEST 4C";
 
   categories.keys().forEach((category) => {
     selectableCategories.push({
