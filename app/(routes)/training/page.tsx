@@ -203,7 +203,7 @@ export default function TrainingPage() {
       name: SEPERATOR_ID,
     },
   ];
-  categories.keys().forEach((category) => {
+  categories.forEach((category) => {
     selectableCategories.push({
       id: category,
       name: category,
