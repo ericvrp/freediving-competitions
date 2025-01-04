@@ -87,7 +87,7 @@ export const TrainingStatus = ({
       quantity: targets.quantity
         ? Math.min(current.quantity / targets.quantity / TARGET_FACTOR, 1.0)
         : 0.0,
-      categories: targets.categories
+      categories: statsLast30Days.nSessions
         ? Math.min(current.categories / targets.categories / TARGET_FACTOR, 1.0)
         : 0.0,
     };
