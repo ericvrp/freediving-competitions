@@ -83,8 +83,6 @@ const supabase = createClient();
 
 //
 export default function TrainingPage() {
-  return "TEST";
-
   const router = useRouter();
   const pathname = usePathname();
 
@@ -184,6 +182,8 @@ export default function TrainingPage() {
     router.push(`/auth/login?redirect=${pathname}`);
     return null;
   }
+
+  return "TEST2";
 
   // filter by category
   const categories = new Set<string>();
