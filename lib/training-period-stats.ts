@@ -7,7 +7,7 @@ export const computeTrainingPeriodStats = (
 ): TrainingPeriodStats => {
   const trainingPeriodStats: TrainingPeriodStats = {
     nSessions: 0,
-    nSessionTypes: 0,
+    nCategories: 0,
     totalTrainingDuration: 0,
     totalBreathholdDuration: 0,
     totalHighQualityBreathholdDuration: 0,
@@ -26,7 +26,7 @@ export const computeTrainingPeriodStats = (
       sessionTypes.add(training.comments.split(" ")[0].trim());
     }
 
-    trainingPeriodStats.nSessionTypes = 0; // later
+    trainingPeriodStats.nCategories = 0;
 
     trainingPeriodStats.totalTrainingDuration += Math.floor(
       trainingStats.totalTrainingDuration
@@ -43,7 +43,7 @@ export const computeTrainingPeriodStats = (
     trainingPeriodStats.nBreathholds += trainingStats.nBreathholds;
   });
 
-  trainingPeriodStats.nSessionTypes = sessionTypes.size;
+  trainingPeriodStats.nCategories = sessionTypes.size;
   // console.log("sessionTypes", sessionTypes);
 
   return trainingPeriodStats;

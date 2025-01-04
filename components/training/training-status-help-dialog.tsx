@@ -42,7 +42,7 @@ export function TrainingStatusHelpDialog() {
         <DialogHeader>
           <DialogTitle>Training Status Help</DialogTitle>
           <DialogDescription>
-            Quality+Quantity+Variety = Progress
+            Quality+Quantity+Category = Progress
           </DialogDescription>
         </DialogHeader>
 
@@ -61,9 +61,9 @@ export function TrainingStatusHelpDialog() {
             </div>
           </section>
           <section>
-            <h3 className="font-semibold mb-2">Variety</h3>
+            <h3 className="font-semibold mb-2">Categories</h3>
             <div className="text-muted-foreground">
-              Increases with number of session types
+              Increases with number of categories
             </div>
           </section>
         </div>

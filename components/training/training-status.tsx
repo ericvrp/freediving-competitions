@@ -22,17 +22,17 @@ const QUANTITY_RING_COLOR = "white";
 const QUANTITY_RING_ENDCOLOR = "gray";
 const QUANTITY_LEGEND_COLOR = "bg-white";
 
-const VARIETY_RING_COLOR = "blue";
-const VARIETY_RING_ENDCOLOR = "green";
-const VARIETY_LEGEND_COLOR = "bg-blue-900";
+const CATEGORIES_RING_COLOR = "blue";
+const CATEGORIES_RING_ENDCOLOR = "green";
+const CATEGORIES_LEGEND_COLOR = "bg-blue-900";
 
-const TARGET_PERCENTAGE = 0.8; // make this dependend on the user's goals (training phase))
+const TARGET_FACTOR = 0.8; // make this dependend on the user's goals (training phase))
 
 //
 type ActivityFactor = {
   quality: number;
   quantity: number;
-  variety: number;
+  categories: number;
 };
 
 //
@@ -41,7 +41,7 @@ export const TrainingStatus = ({
 }: {
   trainings: TrainingWithMeta[];
 }) => {
-  const statsTrainings = computeTrainingPeriodStats(trainings);
+  // const statsTrainings = computeTrainingPeriodStats(trainings);
 
   const _7daysAgo = new Date();
   _7daysAgo.setDate(new Date().getDate() - 7);
@@ -67,30 +67,36 @@ export const TrainingStatus = ({
   //   );
 
   const computeActivityFactor = () => {
-    const targets = {
+    const targets: ActivityFactor = {
       quality: statsLast30Days.totalHighQualityBreathholdDuration,
       quantity: statsLast30Days.totalBreathholdDuration,
-      variety: statsLast30Days.nSessionTypes,
+      categories: statsLast30Days.nCategories,
     };
 
     // convert to range of 30 days
-    const current = {
+    const current: ActivityFactor = {
       quality: (statsLast7Days.totalHighQualityBreathholdDuration * 30) / 7,
       quantity: (statsLast7Days.totalBreathholdDuration * 30) / 7,
-      variety: statsLast7Days.nSessionTypes,
+      categories: statsLast7Days.nCategories,
     };
 
     const factor: ActivityFactor = {
       quality: targets.quality
-        ? Math.min(current.quality / targets.quality / TARGET_PERCENTAGE, 1.0)
+        ? Math.min(current.quality / targets.quality / TARGET_FACTOR, 1.0)
         : 0.0,
       quantity: targets.quantity
-        ? Math.min(current.quantity / targets.quantity / TARGET_PERCENTAGE, 1.0)
+        ? Math.min(current.quantity / targets.quantity / TARGET_FACTOR, 1.0)
         : 0.0,
-      variety: targets.variety
-        ? Math.min(current.variety / targets.variety / TARGET_PERCENTAGE, 1.0)
+      categories: targets.categories
+        ? Math.min(current.categories / targets.categories / TARGET_FACTOR, 1.0)
         : 0.0,
     };
+
+    console.log(
+      `Quantity: ${targets.quantity}s -> ${Math.floor(
+        current.quantity
+      )}s = ${Math.round(factor.quality * 100)}% (target: ${TARGET_FACTOR}x)`
+    );
 
     // console.log("targets", JSON.stringify(targets, null, 2));
     // console.log("current", JSON.stringify(current, null, 2));
@@ -132,7 +138,7 @@ export const TrainingStatus = ({
           factor.quantity,
           radius - strokeWidth - 5
         )}') , path('${calculateArcPath(
-          factor.variety,
+          factor.categories,
           radius - (strokeWidth + 5) * 2
         )}')`
       : "";
@@ -213,12 +219,12 @@ export const TrainingStatus = ({
                   <stop offset="100%" stopColor={QUANTITY_RING_ENDCOLOR} />
                 </linearGradient>
                 <linearGradient
-                  id="varietyGradient"
+                  id="categoriesGradient"
                   gradientTransform="rotate(90)"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor={VARIETY_RING_COLOR} />
-                  <stop offset="100%" stopColor={VARIETY_RING_ENDCOLOR} />
+                  <stop offset="0%" stopColor={CATEGORIES_RING_COLOR} />
+                  <stop offset="100%" stopColor={CATEGORIES_RING_ENDCOLOR} />
                 </linearGradient>
               </defs>
 
@@ -243,11 +249,11 @@ export const TrainingStatus = ({
                 />
                 <path
                   d={calculateArcPath(
-                    factor.variety,
+                    factor.categories,
                     radius - (strokeWidth + 5) * 2
                   )}
                   fill="none"
-                  stroke="url(#varietyGradient)"
+                  stroke="url(#categoriesGradient)"
                   strokeWidth={strokeWidth}
                   strokeLinecap="round"
                 />
@@ -278,11 +284,13 @@ export const TrainingStatus = ({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className={`h-3 w-3 rounded-full ${VARIETY_LEGEND_COLOR}`} />
+              <div
+                className={`h-3 w-3 rounded-full ${CATEGORIES_LEGEND_COLOR}`}
+              />
               <div>
-                <div>Variety</div>
+                <div>Categories</div>
                 <div className="text-xs text-muted-foreground">
-                  {Math.round(factor.variety * 100)}%
+                  {Math.round(factor.categories * 100)}%
                 </div>
               </div>
             </div>
@@ -304,10 +312,10 @@ export const TrainingStatus = ({
         </TableHeader>
 
         <TableBody>
-          <TableRow>
+          {/* <TableRow>
             <TableCell>Total</TableCell>
             <TableCell>{JSON.stringify(statsTrainings)}</TableCell>
-          </TableRow>
+          </TableRow> */}
           <TableRow>
             <TableCell>Last 30 days</TableCell>
             <TableCell>{JSON.stringify(statsLast30Days)}</TableCell>
