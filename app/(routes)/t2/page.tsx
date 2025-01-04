@@ -83,6 +83,8 @@ const supabase = createClient();
 
 //
 export default function TrainingPage() {
+  return "TEST";
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -342,7 +344,7 @@ export default function TrainingPage() {
         <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
       </div> */}
 
-      <Table>
+      {/* <Table>
         <TableHeader>
           <TableRow>
             <TableHead>When</TableHead>
@@ -389,7 +391,7 @@ export default function TrainingPage() {
             );
           })}
         </TableBody>
-      </Table>
+      </Table> */}
 
       {/* <TrainingDetailsDialog
         initial={selectedTraining}
