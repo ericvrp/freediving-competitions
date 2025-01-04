@@ -183,7 +183,7 @@ export default function TrainingPage() {
     return null;
   }
 
-  // return "TEST2";
+  return "TEST 4A";
 
   // filter by category
   const categories = new Set<string>();
@@ -191,6 +191,7 @@ export default function TrainingPage() {
     if (training.category) categories.add(training.category);
   });
 
+  return "TEST 4B";
   const selectableCategories: Selectable[] = [
     {
       id: ALL_CATEGORIES,
@@ -205,6 +206,7 @@ export default function TrainingPage() {
       name: SEPERATOR_ID,
     },
   ];
+  return "TEST 4C";
   categories.keys().forEach((category) => {
     selectableCategories.push({
       id: category,
@@ -213,7 +215,7 @@ export default function TrainingPage() {
   });
   // console.log(selectableCategories);
 
-  return "TEST3";
+  return "TEST 4D";
 
   // some helper code...
   const filteredData = trainingData
