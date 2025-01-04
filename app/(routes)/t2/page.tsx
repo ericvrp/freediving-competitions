@@ -183,7 +183,7 @@ export default function TrainingPage() {
     return null;
   }
 
-  return "TEST 4A";
+  // return "TEST 4A";
 
   // filter by category
   const categories = new Set<string>();
