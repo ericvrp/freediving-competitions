@@ -70,14 +70,14 @@ export const TrainingStatus = ({
     const targets: ActivityFactor = {
       quality: statsLast30Days.totalHighQualityBreathholdDuration,
       quantity: statsLast30Days.totalBreathholdDuration,
-      categories: statsLast30Days.nCategories,
+      categories: Math.max(1, statsLast30Days.nCategories),
     };
 
     // convert to range of 30 days
     const current: ActivityFactor = {
       quality: (statsLast7Days.totalHighQualityBreathholdDuration * 30) / 7,
       quantity: (statsLast7Days.totalBreathholdDuration * 30) / 7,
-      categories: statsLast7Days.nCategories,
+      categories: Math.max(1, statsLast7Days.nCategories),
     };
 
     const factor: ActivityFactor = {
@@ -150,6 +150,7 @@ export const TrainingStatus = ({
         <div className="absolute top-0 left-0 --z-20">
           <TrainingStatusHelpDialog />
         </div>
+
         {/* Video Background */}
         {USE_VIDEO_IFRAME && (
           <div className="absolute inset-0 z-0 overflow-hidden">
@@ -168,7 +169,7 @@ export const TrainingStatus = ({
         )}
 
         {/* Content */}
-        <div className="relative --z-10 flex flex-col items-center gap-8 p-8">
+        <div className="relative --z-10 flex flex-col items-center gap-8 p-12">
           {/* Rings */}
           <div className="relative aspect-square w-[min(500px,100%)]">
             <svg
@@ -260,7 +261,6 @@ export const TrainingStatus = ({
               </g>
             </svg>
           </div>
-
           {/* Legend */}
           <div className="flex flex-wrap gap-4 text-sm">
             <div className="flex items-center gap-2">
@@ -296,6 +296,13 @@ export const TrainingStatus = ({
             </div>
           </div>
         </div>
+
+        {/* footer info text */}
+        {statsLast30Days.nSessions === statsLast7Days.nSessions && (
+          <div className="text-sm text-muted-foreground animate-pulse">
+            * Return when after training for one week
+          </div>
+        )}
       </div>
     );
   };
