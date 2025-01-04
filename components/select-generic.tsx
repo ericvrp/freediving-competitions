@@ -54,7 +54,7 @@ export const SelectGeneric = ({
       <SelectContent>
         {selectables.map((selectable) => {
           return selectable.id === SEPERATOR_ID ? (
-            <Separator />
+            <Separator key={selectable.id} />
           ) : (
             <SelectItem key={selectable.id} value={selectable.id}>
               {selectable.name}
