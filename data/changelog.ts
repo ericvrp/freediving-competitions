@@ -8,7 +8,7 @@ export const changelog: ChangelogEntry[] = [
   {
     version: "0.2.21",
     date: "2024-01-02",
-    features: ["🔑 Fix but in select component"],
+    features: ["🔑 Fix bug in select component"],
   },
   {
     version: "0.2.20",
