@@ -191,7 +191,8 @@ export default function TrainingPage() {
     if (training.category) categories.add(training.category);
   });
 
-  return "TEST 4B";
+  // return "TEST 4B";
+
   const selectableCategories: Selectable[] = [
     {
       id: ALL_CATEGORIES,
@@ -206,7 +207,9 @@ export default function TrainingPage() {
       name: SEPERATOR_ID,
     },
   ];
+
   return "TEST 4C";
+
   categories.keys().forEach((category) => {
     selectableCategories.push({
       id: category,
