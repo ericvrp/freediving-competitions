@@ -258,8 +258,8 @@ export default function TrainingPage() {
   //
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Tooltip>
+      {/* <div className="flex flex-wrap items-center gap-2"> */}
+      {/* <Tooltip>
           <TooltipTrigger>
             <Button
               variant="outline"
@@ -270,8 +270,9 @@ export default function TrainingPage() {
             </Button>
           </TooltipTrigger>
           <TooltipContent>Help about training types</TooltipContent>
-        </Tooltip>
-        <Select
+        </Tooltip> */}
+
+      {/* <Select
           value={selectedType}
           onValueChange={(value: TrainingType) => setSelectedType(value)}
         >
@@ -289,20 +290,21 @@ export default function TrainingPage() {
               </SelectItem>
             ))}
           </SelectContent>
-        </Select>
-        <Button disabled={!selectedType} className="w-fit">
-          <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
-        </Button>
+        </Select> */}
 
-        <SelectGeneric
+      {/* <Button disabled={!selectedType} className="w-fit">
+          <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
+        </Button> */}
+
+      {/* <SelectGeneric
           // disabled
           // placeholder="Filter by Category"
           defaultValue={categoryFilter}
           selectables={selectableCategories}
           onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
-        />
+        /> */}
 
-        <div className="relative flex-grow min-w-[200px]">
+      {/* <div className="relative flex-grow min-w-[200px]">
           <Search
             className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             size={18}
@@ -313,9 +315,9 @@ export default function TrainingPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-        </div>
+        </div> */}
 
-        <Tooltip>
+      {/* <Tooltip>
           <TooltipTrigger>
             <Button
               variant="outline"
@@ -326,19 +328,19 @@ export default function TrainingPage() {
             </Button>
           </TooltipTrigger>
           <TooltipContent>View training status</TooltipContent>
-        </Tooltip>
+        </Tooltip> */}
 
-        <TrainingGraph trainings={filteredData} />
-        <TrainingCoach trainings={filteredData} />
-      </div>
+      {/* <TrainingGraph trainings={filteredData} /> */}
+      {/* <TrainingCoach trainings={filteredData} /> */}
+      {/* </div> */}
 
-      <div className="flex gap-2 text-sm text-muted-foreground">
+      {/* <div className="flex gap-2 text-sm text-muted-foreground">
         <div>Sessions: {filteredData.length}</div>
         <Separator orientation="vertical" className="h-6" />
         <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
         <Separator orientation="vertical" className="h-6" />
         <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
-      </div>
+      </div> */}
 
       <Table>
         <TableHeader>
@@ -389,18 +391,18 @@ export default function TrainingPage() {
         </TableBody>
       </Table>
 
-      <TrainingDetailsDialog
+      {/* <TrainingDetailsDialog
         initial={selectedTraining}
         open={isTrainingDetailsDialogOpen}
         onOpenChange={setIsTrainingDetailsDialogOpen}
         onSave={onSave}
         onDelete={onDelete}
-      />
+      /> */}
 
-      <TrainingHelpDialog
+      {/* <TrainingHelpDialog
         open={isHelpDialogOpen}
         onOpenChange={setIsHelpDialogOpen}
-      />
+      /> */}
     </div>
   );
 }
