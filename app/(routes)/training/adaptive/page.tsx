@@ -16,7 +16,6 @@ import { useSettings } from "@/hooks/use-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
-import { useIsClient } from "@/hooks/use-is-client";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import { TrainingCategory } from "@/components/TrainingCategory";
 
@@ -44,6 +43,8 @@ export default function AdaptiveTrainingPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
   const [trainingId, setTrainingId] = useState(0);
+  const [categories, setCategories] = useState<string[] | undefined>(undefined);
+  const [category, setCategory] = useState(""); // current selected category
 
   useEffect(() => {
     if (isRunning) {
@@ -51,7 +52,6 @@ export default function AdaptiveTrainingPage() {
         setPreventSleep(true);
         toast.info("Preventing device sleep");
         setTimeout(() => {
-          // alert("here");
           toast.info("Click the clock whenever your breathhold ends");
         }, 5 * 1000);
       }
@@ -212,6 +212,28 @@ export default function AdaptiveTrainingPage() {
   // };
 
   useEffect(() => {
+    const getTrainingData = async () => {
+      const { data, error } = await supabase
+        .from("training")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) {
+        toast.error("Error loading training data");
+        console.error(error);
+      } else {
+        // find out what categories we already use
+        const categoriesSet = new Set<string>();
+        data.forEach((training) => {
+          if (training.category) categoriesSet.add(training.category);
+        });
+        setCategories(Array.from(categoriesSet));
+      }
+    };
+    getTrainingData();
+  }, []);
+
+  // count up/down etc.
+  useEffect(() => {
     let interval: ReturnType<typeof setInterval> | null = null;
 
     if (isRunning) {
@@ -286,22 +308,19 @@ export default function AdaptiveTrainingPage() {
     };
   }, [isRunning, mode, time, handleTimeToZero, settings, breathholdInfo]);
 
-  if (!userStateFetched) return null;
+  if (!userStateFetched || !categories) return null;
 
   if (!user) {
     router.push(`/auth/login?redirect=${pathname}`);
     return null;
   }
 
+  // console.log(`categories: ${categories.join(" | ")}`);
+
   return (
     <div className="space-y-20 select-none">
-      {/* <TrainingCategory
-        recentCategories={["Category #1", "#2", "The last category"]}
-        onChange={(category: string) => alert(category)}
-      /> */}
-
       <Card
-        className="w-full pt-4 pb-6 text-center flex flex-col items-center justify-center space-y-12 cursor-pointer border-none shadow-none"
+        className="w-full --pt-4 --pb-6 text-center flex flex-col items-center justify-center space-y-8 cursor-pointer border-none shadow-none"
         onClick={handleTimeClick}
       >
         <Timer isRunning={isRunning} time={time} mode={mode} />
@@ -323,6 +342,14 @@ export default function AdaptiveTrainingPage() {
         // handleReset={handleReset}
         handleTimeClick={handleTimeClick}
       />
+
+      <div className="text-center">
+        <TrainingCategory
+          categories={categories}
+          defaultCategory={category}
+          onChange={(category: string) => setCategory(category)}
+        />
+      </div>
 
       {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
       <br />

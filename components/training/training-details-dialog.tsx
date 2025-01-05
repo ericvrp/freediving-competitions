@@ -41,9 +41,11 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
+import { TrainingCategory } from "@/components/TrainingCategory";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
+  categories: string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (editedTraining: TrainingWithMeta) => void;
@@ -52,6 +54,7 @@ interface TrainingDetailsDialogProps {
 
 export function TrainingDetailsDialog({
   initial,
+  categories,
   open,
   onOpenChange,
   onSave,
@@ -93,6 +96,15 @@ export function TrainingDetailsDialog({
     }
   };
 
+  const updateTrainingCategory = (category: string) => {
+    if (!editedTraining) return;
+
+    setEditedTraining({
+      ...editedTraining,
+      category,
+    });
+  };
+
   const updateTrainingComments = (comments: string) => {
     if (!editedTraining) return;
 
@@ -132,7 +144,7 @@ export function TrainingDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-screen-md max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-screen-md --max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex justify-between">
             <span>Training Details</span>
@@ -241,6 +253,12 @@ export function TrainingDetailsDialog({
             <div>{formatTime(trainingsStats.maxTime)}</div>
           </div>
         </div>
+
+        <TrainingCategory
+          categories={categories}
+          defaultCategory={editedTraining.category}
+          onChange={(category: string) => updateTrainingCategory(category)}
+        />
 
         <Textarea
           id="comments"

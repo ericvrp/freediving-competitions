@@ -125,6 +125,7 @@ export default function TrainingPage() {
         .from("training")
         .update({
           type: editedTraining.type,
+          category: editedTraining.category,
           comments: editedTraining.comments,
           dataVersion: editedTraining.dataVersion,
           data: editedTraining.data,
@@ -184,9 +185,9 @@ export default function TrainingPage() {
   }
 
   // filter by category
-  const categories = new Set<string>();
+  const categoriesSet = new Set<string>();
   trainingData.forEach((training) => {
-    if (training.category) categories.add(training.category);
+    if (training.category) categoriesSet.add(training.category);
   });
 
   const selectableCategories: Selectable[] = [
@@ -203,7 +204,7 @@ export default function TrainingPage() {
       name: SEPERATOR_ID,
     },
   ];
-  categories.forEach((category) => {
+  categoriesSet.forEach((category) => {
     selectableCategories.push({
       id: category,
       name: category,
@@ -391,6 +392,7 @@ export default function TrainingPage() {
 
       <TrainingDetailsDialog
         initial={selectedTraining}
+        categories={Array.from(categoriesSet)}
         open={isTrainingDetailsDialogOpen}
         onOpenChange={setIsTrainingDetailsDialogOpen}
         onSave={onSave}
