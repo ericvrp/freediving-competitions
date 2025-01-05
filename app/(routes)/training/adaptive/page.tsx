@@ -83,7 +83,7 @@ export default function AdaptiveTrainingPage() {
 
         const training: Training = {
           type: "adaptive recovery",
-          category: "",
+          category,
           comments: "",
           dataVersion: ADAPTIVE_RECOVERY_TRAINING_VERSION,
           data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
@@ -318,9 +318,9 @@ export default function AdaptiveTrainingPage() {
   // console.log(`categories: ${categories.join(" | ")}`);
 
   return (
-    <div className="space-y-20 select-none">
+    <div className="space-y-12 select-none">
       <Card
-        className="w-full --pt-4 --pb-6 text-center flex flex-col items-center justify-center space-y-8 cursor-pointer border-none shadow-none"
+        className="w-full text-center flex flex-col items-center justify-center cursor-pointer border-none shadow-none"
         onClick={handleTimeClick}
       >
         <Timer isRunning={isRunning} time={time} mode={mode} />
