@@ -14,7 +14,7 @@ export const computeTrainingPeriodStats = (
     nBreathholds: 0,
   };
 
-  const sessionTypes = new Set();
+  const categories = new Set();
 
   trainings.forEach((training) => {
     const trainingStats = computeTrainingStats(training);
@@ -22,8 +22,8 @@ export const computeTrainingPeriodStats = (
 
     trainingPeriodStats.nSessions++;
 
-    if (training.comments) {
-      sessionTypes.add(training.comments.split(" ")[0].trim());
+    if (training.category) {
+      categories.add(training.category);
     }
 
     trainingPeriodStats.nCategories = 0;
@@ -43,8 +43,8 @@ export const computeTrainingPeriodStats = (
     trainingPeriodStats.nBreathholds += trainingStats.nBreathholds;
   });
 
-  trainingPeriodStats.nCategories = sessionTypes.size;
-  // console.log("sessionTypes", sessionTypes);
+  trainingPeriodStats.nCategories = categories.size;
+  // console.log("categories", categories);
 
   return trainingPeriodStats;
 };

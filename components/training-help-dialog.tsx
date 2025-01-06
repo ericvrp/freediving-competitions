@@ -48,7 +48,7 @@ export function TrainingHelpDialog({
           </div>
           <div>
             <h3 className="font-semibold">
-              O2 Training with increasing recovery
+              O2-tables with increasing recovery
             </h3>
             <p className="text-muted-foreground">
               Not available here because our &quot;Adaptive Recovery
@@ -58,11 +58,18 @@ export function TrainingHelpDialog({
           </div>
           <div>
             <h3 className="font-semibold">
-              CO2 Training with decreasing recovery
+              CO2-tables with decreasing recovery
             </h3>
             <p className="text-muted-foreground">
               Not available here because our &quot;Minimal Recovery
               Training&quot; is more effective and efficient.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Tables in general</h3>
+            <p className="text-muted-foreground">
+              Not available here because we believe they emphasize to much on
+              time and not enough on quality.
             </p>
           </div>
         </div>

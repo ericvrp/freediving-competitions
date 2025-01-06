@@ -28,7 +28,7 @@ import Link from "next/link";
 
 //
 const SYSTEM_PROMPT =
-  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise!";
+  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise! You give breathhold and recovery times in m:ss instead of seconds whenever they are over one minute.";
 
 const CUSTOM_QUESTION = "Something else...";
 
