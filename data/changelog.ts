@@ -15,6 +15,11 @@ export const changelog: ChangelogEntry[] = [
     ],
   },
   {
+    version: "0.2.25",
+    date: "2024-01-06",
+    features: ["🧹 Initial PWA support"],
+  },
+  {
     version: "0.2.23",
     date: "2024-01-02",
     features: ["📝 Added category setting in various locations"],

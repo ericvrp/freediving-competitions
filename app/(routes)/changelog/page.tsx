@@ -1,13 +1,19 @@
 "use client";
 
 import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { changelog } from "@/data/changelog";
 
+//
+const VISIBLE_INITIALLY = 10;
+const VISIBLE_INCREMENT = 100;
+
+//
 export default function ChangelogPage() {
-  const [visibleCount, setVisibleCount] = useState(5);
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_INITIALLY);
 
   const visibleEntries = changelog.slice(0, visibleCount);
 
@@ -33,7 +39,7 @@ export default function ChangelogPage() {
         <div className="flex justify-center">
           <Button
             variant="outline"
-            onClick={() => setVisibleCount((prev) => prev + 100)}
+            onClick={() => setVisibleCount((prev) => prev + VISIBLE_INCREMENT)}
             className="mt-4"
           >
             Show More

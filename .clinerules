@@ -24,5 +24,5 @@ Use these .prettierrc settings
 
 This is the meaning of some simple commands:
 
-- bump/update changelog: Always first deploy so we have a version that we can tag. Then look at the last documented version on @data/changelog.ts (the changelog) and use git diff to see if there is any major user-facing feature that needs to be added in the changelog. If so, increase the version in @package.json, update the changelog with the new or updates features (prefix every feature with an emoji), git commit , git push and use tag the new version in git.
+- bump/update changelog: Always first deploy so we have a version that we can tag. Then look at the last documented version on @data/changelog.ts (the changelog) and use git diff to see if there is any major user-facing feature that needs to be added in the changelog. If so, increase the version in @package.json, update the changelog with the new or updates features (prefix every feature with an emoji), git commit , git push and use tag the new version in git. don't forget to do a final plain git push.
 - deploy: Use git status and ask me if all new files should be added, modified files should always be added. Use git diff to write a commit message. git push.
