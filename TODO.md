@@ -1,14 +1,17 @@
 --- High priority
 
-25 training details page should also have the option to change the training category
-30 ask for category on the trainings page so we don't have to go back to the comments after a training anymore
+5 work on PWA with https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps
 
-40 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
-45 convert to PWA so we can refresh the app even when offline
+10 see: dialog screen size on mobile request by Kars
 
-50 further improve trainings-status target algorithm
+15 add history for activity status to motivate with day/week 'streaks'
 
-60 why did I have multiple (5000+) service_queue items with type='state'
+40 convert to PWA so we can refresh the app even when offline
+45 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
+
+50 Add training phase to trainings-status target UI and algorithm
+
+60 add download page for all training data and maybe also subscription data etc..
 
 --- Medium priority
 
