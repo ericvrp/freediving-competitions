@@ -8,6 +8,11 @@ export const changelog: ChangelogEntry[] = [
   {
     version: "0.2.27",
     date: "2024-01-07",
+    features: ["🧹 Improved offline support"],
+  },
+  {
+    version: "0.2.26",
+    date: "2024-01-07",
     features: ["🧹 Offline support"],
   },
   {

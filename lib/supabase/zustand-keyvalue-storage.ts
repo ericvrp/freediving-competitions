@@ -9,14 +9,17 @@ const supabase = createClient();
 //
 export const supabaseKeyValueStorage = createJSONStorage(() => ({
   getItem: async (key: string) => {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .select("value")
-      .eq("key", key)
-      .single();
+    let value;
 
-    let value = data?.value;
-    if (error?.message === "TypeError: Failed to fetch") {
+    if (navigator.onLine) {
+      const { data } = await supabase
+        .from(TABLE)
+        .select("value")
+        .eq("key", key)
+        .single();
+
+      value = data?.value;
+    } else {
       value = localStorage[`freedivingcompetitions-${key}`]; // fallback to version for offline use
     }
 
