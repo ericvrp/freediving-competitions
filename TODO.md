@@ -1,7 +1,5 @@
 --- High priority
 
-5 work on PWA with https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps
-6 convert to PWA so we can refresh the app even when offline
 7 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
 
 15 add history for activity status to motivate with day/week 'streaks'
