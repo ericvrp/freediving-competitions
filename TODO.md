@@ -1,6 +1,6 @@
 --- High priority
 
-7 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
+10 countdown POSTs into Serwist queue?
 
 15 add history for activity status to motivate with day/week 'streaks'
 
