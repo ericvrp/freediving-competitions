@@ -49,7 +49,7 @@
     "@serwist/next": "^9.0.11",
     "@supabase/auth-helpers-nextjs": "^0.10.0",
     "@supabase/ssr": "^0.5.2",
-    "@supabase/supabase-js": "^2.47.11",
+    "@supabase/supabase-js": "^2.47.12",
     "@types/bcrypt": "^5.0.2",
     "@types/nodemailer": "^6.4.17",
     "bcrypt": "^5.1.1",
