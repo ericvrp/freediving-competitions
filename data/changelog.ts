@@ -6,6 +6,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.28",
+    date: "2024-01-07",
+    features: [
+      "🧹 Improved offline support by queueing database storage commands until online again",
+    ],
+  },
+  {
     version: "0.2.27",
     date: "2024-01-07",
     features: ["🧹 Improved offline support"],
