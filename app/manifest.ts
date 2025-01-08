@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Freediving Competitions",
     short_name: "FC",
     description:
-      "Everything to find, train for and during freediving competitions",
+      "Everything to organize, find, train for and compete during freediving competitions",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
