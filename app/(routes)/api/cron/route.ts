@@ -38,8 +38,16 @@ const getTaskAndUpdateState = async (): Promise<Task> => {
     .single();
   // console.log(JSON.stringify(result?.data, null, 2));
 
-  const data: ServiceQueueItem =
-    (result?.data as ServiceQueueItem) || DEFAULT_STATE;
+  // note: this prefends infinite type: "state" tasks in case of any errors but it also means we need to have this in the database already!
+  if (result.error || !result.data) {
+    console.log(result.error.message);
+    return {
+      type: "error-message",
+      params: { message: result.error.message },
+    };
+  }
+
+  const data = result.data as ServiceQueueItem;
   // console.log(data);
 
   const { next_task } = JSON.parse(data.data);
@@ -81,7 +89,7 @@ export async function GET(request: NextRequest) {
         break;
 
       default:
-        const message = `Error: unknown task type "${task.type}"`;
+        const message = `Error: ${JSON.stringify(task)}`;
         console.error(message);
         throw new Error(message);
     }

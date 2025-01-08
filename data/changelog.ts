@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.25",
+    date: "2024-01-06",
+    features: ["🧹 Initial PWA support"],
+  },
+  {
     version: "0.2.24",
     date: "2024-01-02",
     features: [
@@ -13,11 +18,6 @@ export const changelog: ChangelogEntry[] = [
       "⏱️ Modified AI coach to use m:ss format for times over 1 minute",
       "📊 Improved training stats category handling",
     ],
-  },
-  {
-    version: "0.2.25",
-    date: "2024-01-06",
-    features: ["🧹 Initial PWA support"],
   },
   {
     version: "0.2.23",

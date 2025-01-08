@@ -1,13 +1,12 @@
 --- High priority
 
 5 work on PWA with https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps
+6 convert to PWA so we can refresh the app even when offline
+7 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
 
 10 see: dialog screen size on mobile request by Kars
 
 15 add history for activity status to motivate with day/week 'streaks'
-
-40 convert to PWA so we can refresh the app even when offline
-45 fall back to localStorage instead of Supabase when offline (always store in localStorage as backup) see: zustand-keyvalue-storage.ts
 
 50 Add training phase to trainings-status target UI and algorithm
 

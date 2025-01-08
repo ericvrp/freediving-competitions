@@ -4,11 +4,12 @@ import { CompetitionOrganization } from "./Competition";
 //
 
 //
-export type TaskType = "scrape" | "email" | "remove-outdated";
+export type TaskType = "scrape" | "email" | "remove-outdated" | "error-message";
 
 export type TaskParams = {
   organization?: CompetitionOrganization;
   monthsOffset?: number;
+  message?: string;
 };
 
 export type Task = {
