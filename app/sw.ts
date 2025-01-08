@@ -25,29 +25,45 @@ const serwist = new Serwist({
 });
 
 // queue for failed POST requests (https://serwist.pages.dev/docs/serwist/core/background-sync-queue)
-import { BackgroundSyncQueue } from "serwist";
+// note: this seems to work on Chrome but not on Brave
+// import { BackgroundSyncQueue } from "serwist";
 
-const queue = new BackgroundSyncQueue("myQueueName");
+// const queue = new BackgroundSyncQueue("myQueueName");
 
-self.addEventListener("fetch", (event) => {
-  // Add in your own criteria here to return early if this
-  // isn't a request that should use background sync.
-  if (event.request.method !== "POST") {
-    return;
-  }
+// self.addEventListener("fetch", (event) => {
+//   // Add in your own criteria here to return early if this
+//   // isn't a request that should use background sync.
+//   if (event.request.method !== "POST") {
+//     return;
+//   }
 
-  const backgroundSync = async () => {
-    try {
-      const response = await fetch(event.request.clone());
-      return response;
-    } catch (error) {
-      await queue.pushRequest({ request: event.request });
-      return Response.error();
-    }
-  };
+//   const backgroundSync = async () => {
+//     try {
+//       const response = await fetch(event.request.clone());
+//       return response;
+//     } catch (error) {
+//       await queue.pushRequest({ request: event.request });
+//       return Response.error();
+//     }
+//   };
 
-  event.respondWith(backgroundSync());
+//   event.respondWith(backgroundSync());
+// });
+
+// another way. Let's see if this works on Brave too
+import { BackgroundSyncPlugin, NetworkOnly } from "serwist";
+
+const backgroundSync = new BackgroundSyncPlugin("myQueueName2", {
+  maxRetentionTime: 24 * 60, // Retry for a maximum of 24 Hours (specified in minutes)
 });
+
+serwist.registerCapture(
+  /.*/,
+  new NetworkOnly({
+    plugins: [backgroundSync],
+  }),
+  "POST"
+);
 
 //
 serwist.addEventListeners();
