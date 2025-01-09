@@ -187,6 +187,7 @@ export default function AdaptiveTrainingPage() {
       trainingId,
       handleStart,
       settings,
+      category,
     ]
   );
 

@@ -1,3 +1,7 @@
+--- Highest priority - because interesting or new
+
+10 push notifications. https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps and https://whatpwacando.today/ and https://serwist.pages.dev/
+
 --- High priority
 
 15 add history for activity status to motivate with day/week 'streaks'

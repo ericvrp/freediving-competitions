@@ -23,14 +23,22 @@ function HomeContent() {
 
   if (videoId) {
     return (
-      <iframe
-        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&loop=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1`}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        className="w-full h-screen"
-        title="Background video"
-        loading="eager"
-      />
+      <div className="fixed w-full h-full overflow-hidden pointer-events-none">
+        <iframe
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&showinfo=0&rel=0&enablejsapi=1&version=3&playerapiid=ytplayer`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          className="absolute w-full h-full -inset-y-14"
+        />
+      </div>
     );
+
+    // return (
+    //   <iframe
+    //     src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&showinfo=0&rel=0&enablejsapi=1&version=3&playerapiid=ytplayer`}
+    //     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    //     className="fixed w-full h-screen pointer-events-none"
+    //   />
+    // );
   }
 
   return (
