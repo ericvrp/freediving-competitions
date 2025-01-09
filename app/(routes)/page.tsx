@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useSettings } from "@/hooks/use-settings";
 import {
   Calculator,
@@ -9,19 +10,28 @@ import {
   Timer,
 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
-// import { useSidebar } from "@/components/ui/sidebar";
-// import { useState } from "react";
-
-export default function HomePage() {
-  // const [sidebarOpened, setSidebarOpened] = useState(false);
-  // const { isMobile, setOpenMobile } = useSidebar();
-  // if (isMobile && !sidebarOpened) {
-  //   setSidebarOpened(true);
-  //   setOpenMobile(true);
-  // }
-
+function HomeContent() {
   const { experimental } = useSettings();
+
+  const searchParams = useSearchParams();
+  const videoId = searchParams.has("v")
+    ? searchParams.get("v") || "enemYkm66g4"
+    : "";
+  // console.log(videoId);
+
+  if (videoId) {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&loop=1&modestbranding=1&showinfo=0&rel=0&enablejsapi=1`}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        className="w-full h-screen"
+        title="Background video"
+        loading="eager"
+      />
+    );
+  }
 
   return (
     <>
@@ -78,5 +88,13 @@ export default function HomePage() {
         * These pages require an account
       </div>
     </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense>
+      <HomeContent />
+    </Suspense>
   );
 }
