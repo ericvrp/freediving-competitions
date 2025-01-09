@@ -6,8 +6,15 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.29",
+    date: "2024-01-09",
+    features: [
+      "🌐 Countdown schedule moved from the database to the browser for better offline use",
+    ],
+  },
+  {
     version: "0.2.28",
-    date: "2024-01-07",
+    date: "2024-01-08",
     features: [
       "🧹 Improved offline support by queueing database storage commands until online again",
     ],
