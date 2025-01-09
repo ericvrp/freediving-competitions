@@ -113,9 +113,14 @@ export const useCompetitionCountdown = create<
         set({ officialTops: [] });
       },
     }),
-    {
-      name: "competition-countdown",
-      storage: supabaseKeyValueStorage,
-    }
+
+    // localStorage version
+    { name: "freedivingcompetitions-competition-countdown" }
+
+    // Supabase version
+    // {
+    //   name: "competition-countdown",
+    //   storage: supabaseKeyValueStorage,
+    // }
   )
 );

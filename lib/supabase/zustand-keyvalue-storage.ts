@@ -10,6 +10,7 @@ const supabase = createClient();
 export const supabaseKeyValueStorage = createJSONStorage(() => ({
   getItem: async (key: string) => {
     let value;
+    // console.log(`[freedivingcompetitions-${key}] online: ${navigator.onLine}`);
 
     if (navigator.onLine) {
       const { data } = await supabase
@@ -19,6 +20,7 @@ export const supabaseKeyValueStorage = createJSONStorage(() => ({
         .single();
 
       value = data?.value;
+      localStorage[`freedivingcompetitions-${key}`] = value; // store for offline use
     } else {
       value = localStorage[`freedivingcompetitions-${key}`]; // fallback to version for offline use
     }

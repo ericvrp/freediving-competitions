@@ -24,7 +24,25 @@ const serwist = new Serwist({
   disableDevLogs: true,
 });
 
-// Method 1 (less recommended)
+// Background sync of POST requests... Currently not used because of https://github.com/serwist/serwist/issues/231
+
+// Method 1 (recommended)
+// another way. Let's see if this works on Brave too
+// import { BackgroundSyncPlugin, NetworkOnly } from "serwist";
+
+// const backgroundSync = new BackgroundSyncPlugin("myQueueName2", {
+//   maxRetentionTime: 24 * 60, // Retry for a maximum of 24 Hours (specified in minutes)
+// });
+
+// serwist.registerCapture(
+//   /.*/,
+//   new NetworkOnly({
+//     plugins: [backgroundSync],
+//   }),
+//   "POST"
+// );
+
+// Method 2 (less recommended)
 // queue for failed POST requests (https://serwist.pages.dev/docs/serwist/core/background-sync-queue)
 // note: this seems to work on Chrome but not on Brave
 // import { BackgroundSyncQueue } from "serwist";
@@ -50,22 +68,6 @@ const serwist = new Serwist({
 
 //   event.respondWith(backgroundSync());
 // });
-
-// Method 2 (recommended)
-// another way. Let's see if this works on Brave too
-// import { BackgroundSyncPlugin, NetworkOnly } from "serwist";
-
-// const backgroundSync = new BackgroundSyncPlugin("myQueueName2", {
-//   maxRetentionTime: 24 * 60, // Retry for a maximum of 24 Hours (specified in minutes)
-// });
-
-// serwist.registerCapture(
-//   /.*/,
-//   new NetworkOnly({
-//     plugins: [backgroundSync],
-//   }),
-//   "POST"
-// );
 
 //
 serwist.addEventListeners();

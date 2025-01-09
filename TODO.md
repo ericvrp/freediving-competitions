@@ -1,7 +1,5 @@
 --- High priority
 
-10 countdown POSTs into Serwist queue?
-
 15 add history for activity status to motivate with day/week 'streaks'
 
 50 Add training phase to trainings-status target UI and algorithm
