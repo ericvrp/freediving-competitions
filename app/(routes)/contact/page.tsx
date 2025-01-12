@@ -3,18 +3,11 @@ export default function ContactPage() {
 
   return (
     <>
-      <div className="flex space-x-2">
-        <span>
-          You can contact us (/me/Eric van Riet Paap) about this Freediving
-          Competitions site at:
-        </span>
-        <a
-          href="mailto:info@be-water.nl"
-          className="hover:underline flex gap-2"
-        >
-          info@be-water.nl
-        </a>
-      </div>
+      You can contact us (/me/Eric van Riet Paap) about this Freediving
+      Competitions site at:{" "}
+      <a href="mailto:info@be-water.nl" className="hover:underline">
+        info@be-water.nl
+      </a>
       <br />
       <br /> © {currentYear} BeWater
     </>
