@@ -1,16 +1,22 @@
-import { Mail } from "lucide-react";
-
 export default function ContactPage() {
   const currentYear = new Date().getFullYear();
 
   return (
     <>
-      You can contact me about this Freediving Competitions site at{" "}
-      <a href="mailto:info@be-water.nl" className="hover:underline">
-        info@be-water.nl
-      </a>
+      <div className="flex space-x-2">
+        <span>
+          You can contact us (/me/Eric van Riet Paap) about this Freediving
+          Competitions site at:
+        </span>
+        <a
+          href="mailto:info@be-water.nl"
+          className="hover:underline flex gap-2"
+        >
+          info@be-water.nl
+        </a>
+      </div>
       <br />
-      <br /> © {currentYear} Eric van Riet Paap. All rights reserved.
+      <br /> © {currentYear} BeWater
     </>
   );
 }

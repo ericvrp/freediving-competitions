@@ -22,6 +22,7 @@ import {
   Timer,
   Maximize,
   Minimize,
+  GlobeLock,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -109,6 +110,11 @@ const data = {
       icon: Contact,
       title: "Contact",
       url: "/contact",
+    },
+    {
+      icon: GlobeLock,
+      title: "Privacy Policy",
+      url: "/privacy",
     },
     {
       icon: Settings,

@@ -13,7 +13,7 @@ export function Footer() {
         href="mailto:info@be-water.nl"
         className="hover:text-foreground --p-10"
       >
-        © {currentYear} Eric van Riet Paap
+        © {currentYear} BeWater (Eric van Riet Paap)
       </a>
     </footer>
   );

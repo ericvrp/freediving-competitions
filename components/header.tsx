@@ -1,44 +1,15 @@
 "use client";
 
-// import Link from "next/link";
-// import { useTheme } from "next-themes";
-// import { Home, Moon, Sun } from "lucide-react";
-
-// import { Button } from "@/components/ui/button";
-// import {
-//   Tooltip,
-//   TooltipContent,
-//   TooltipTrigger,
-// } from "@/components/ui/tooltip";
-// import { useAuth } from "@/hooks/use-auth";
-// import { createClient } from "@/lib/supabase/client";
-// import { useSWRConfig } from "swr";
-// import { ActiveLink } from "./active-link";
-import { Separator } from "@/components/ui/separator";
-import {
-  // SidebarInset,
-  // SidebarProvider,
-  SidebarTrigger,
-  // useSidebar,
-} from "@/components/ui/sidebar";
-// import { AppSidebar } from "@/components/app-sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  // BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-// import { PanelLeft, PanelLeftClose } from "lucide-react";
-// import { Button } from "@/components/ui/button";
-// import {
-//   Tooltip,
-//   TooltipContent,
-//   TooltipTrigger,
-// } from "@/components/ui/tooltip";
 
 /**
  * Header component for the Freediving Competitions application.
@@ -69,6 +40,8 @@ const PAGENAMES: Record<string, string> = {
   related: "Related Sites",
   auth: "Authentication",
   login: "Sign In",
+  contact: "Contact Information",
+  privacy: "Privacy Policy",
   countdown: "Countdown for Organizers",
   "lost-password": "Lost Password",
   "update-password": "Update Password",
