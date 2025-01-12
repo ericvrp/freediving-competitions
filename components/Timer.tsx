@@ -1,6 +1,7 @@
 "use client";
 
 import { useSettings } from "@/hooks/use-settings";
+import Image from "next/image";
 
 // import Flip from "@/lib/Flip";
 
@@ -89,27 +90,33 @@ export const Timer = ({
     if (timerVisualType === "Images") {
       return (
         <div className="flex">
-          <img
+          <Image
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
               0,
               1
             )}.png`}
-            className="pr-20"
+            className="mr-10"
             alt="1st digit"
+            width={100}
+            height={100}
           />
-          <img
+          <Image
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
               2,
               3
             )}.png`}
             alt="2nd digit"
+            width={100}
+            height={100}
           />
-          <img
+          <Image
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
               3,
               4
             )}.png`}
             alt="3rd digit"
+            width={100}
+            height={100}
           />
         </div>
       );

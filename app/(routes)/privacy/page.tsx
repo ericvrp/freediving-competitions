@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h3 className="font-bold text-xl">Definitions</h3>
       <p>For the purposes of this Privacy Policy:</p>
-      <ul className="px-4">
+      <ul>
         <li>
           <p>
             <strong>Account</strong> means a unique account created for You to
@@ -112,7 +112,7 @@ export default function PrivacyPolicyPage() {
         identify You. Personally identifiable information may include, but is
         not limited to:
       </p>
-      <ul className="px-4">
+      <ul>
         <li>
           <p>Email address</p>
         </li>
@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h3 className="font-bold text-xl">Use of Your Personal Data</h3>
       <p>The Company may use Personal Data for the following purposes:</p>
-      <ul className="px-4">
+      <ul>
         <li>
           <p>
             <strong>To provide and maintain our Service</strong>, including to
@@ -215,7 +215,7 @@ export default function PrivacyPolicyPage() {
         </li>
       </ul>
       <p>We may share Your personal information in the following situations:</p>
-      <ul className="px-4">
+      <ul>
         <li>
           <strong>With Service Providers:</strong> We may share Your personal
           information with Service Providers to monitor and analyze the use of
@@ -326,7 +326,7 @@ export default function PrivacyPolicyPage() {
         The Company may disclose Your Personal Data in the good faith belief
         that such action is necessary to:
       </p>
-      <ul className="px-4">
+      <ul>
         <li>Comply with a legal obligation</li>
         <li>Protect and defend the rights or property of the Company</li>
         <li>

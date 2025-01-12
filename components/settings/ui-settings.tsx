@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Howl } from "howler";
+import Image from "next/image";
 
 import { useSettings } from "@/hooks/use-settings";
 import {
@@ -113,10 +114,12 @@ export function UISettings() {
                         <CarouselItem key={index}>
                           <Card>
                             <CardContent className="flex aspect-square items-center justify-center --p-6">
-                              <img
+                              <Image
                                 src={`/tubes/type ${index + 1}/0.png`}
                                 className="object-scale-down select-none"
                                 alt="Timer Tube version"
+                                width={100}
+                                height={100}
                               />
                             </CardContent>
                           </Card>
