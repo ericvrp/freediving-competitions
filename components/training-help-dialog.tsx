@@ -68,7 +68,7 @@ export function TrainingHelpDialog({
           <div>
             <h3 className="font-semibold">Tables in general</h3>
             <p className="text-muted-foreground">
-              Not available here because we believe they emphasize to much on
+              Not available here because we believe they emphasize too much on
               time and not enough on quality.
             </p>
           </div>
