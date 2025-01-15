@@ -26,6 +26,7 @@ import {
 import { handleTaskScrape } from "@/lib/task-handlers/scrape";
 import { handleTaskEmail } from "@/lib/task-handlers/email";
 import { handleRemoveOutdatedCompetitions } from "@/lib/task-handlers/remove-outdated-competitions";
+import { handleTaskCronjobs } from "@/lib/task-handlers/cronjobs";
 import { serviceClient } from "@/lib/supabase/service-client";
 
 //
@@ -47,17 +48,16 @@ const getTaskAndUpdateState = async (): Promise<Task> => {
     };
   }
 
-  const data = result.data as ServiceQueueItem;
+  const row = result.data as ServiceQueueItem;
   // console.log(data);
 
-  const { next_task } = JSON.parse(data.data);
-  // const next_task = 0; // DEBUG: 9 = AIDA + 3 months
-  const task = TASKS[next_task % TASKS.length];
+  const dataField = JSON.parse(row.data);
+  const task = TASKS[dataField.next_task % TASKS.length];
   // console.log(JSON.stringify(task));
 
   await serviceClient.from("service_queue").upsert({
-    ...data,
-    data: JSON.stringify({ next_task: next_task + 1 }),
+    ...row,
+    data: JSON.stringify({ ...dataField, next_task: dataField.next_task + 1 }),
   });
 
   return task;
@@ -86,6 +86,10 @@ export async function GET(request: NextRequest) {
 
       case "remove-outdated":
         await handleRemoveOutdatedCompetitions(task);
+        break;
+
+      case "cronjobs":
+        await handleTaskCronjobs(task);
         break;
 
       default:

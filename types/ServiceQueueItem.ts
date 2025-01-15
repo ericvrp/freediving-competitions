@@ -4,7 +4,12 @@ import { CompetitionOrganization } from "./Competition";
 //
 
 //
-export type TaskType = "scrape" | "email" | "remove-outdated" | "error-message";
+export type TaskType =
+  | "scrape"
+  | "email"
+  | "remove-outdated"
+  | "error-message"
+  | "cronjobs";
 
 export type TaskParams = {
   organization?: CompetitionOrganization;
@@ -46,14 +51,14 @@ export const TASKS: Task[] = [
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +11 } },
   { type: "email" },
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +12 } }, // this month next year
-  { type: "email" },
+  { type: "cronjobs" },
   // { type: "remove-outdated" }, // be careful with this one! better to improve our Supbase queries
 ];
 
 export const DEFAULT_STATE: ServiceQueueItem = {
   type: "state",
   n_retries_remaining: 0,
-  data: '{"next_task": 0}',
+  data: '{"next_task": 0, "cronjob_updated_at": {}}',
 };
 
 //
