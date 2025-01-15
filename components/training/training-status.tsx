@@ -10,6 +10,7 @@ import {
 import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
 import { formatTime, formatTimeHHMM } from "../Timer";
+import { useState } from "react";
 
 const USE_VIDEO_IFRAME = false;
 const VIDEO_USE_CLIPPATH = true;
@@ -26,8 +27,6 @@ const QUANTITY_LEGEND_COLOR = "bg-white";
 const CATEGORIES_RING_COLOR = "blue";
 const CATEGORIES_RING_ENDCOLOR = "green";
 const CATEGORIES_LEGEND_COLOR = "bg-blue-900";
-
-const TARGET_FACTOR = 0.8; // make this dependend on the user's goals (training phase))
 
 //
 type ActivityFactor = {
@@ -67,6 +66,8 @@ export const TrainingStatus = ({
   //     trainingsLast30DaysExceptLast7Days
   //   );
 
+  const [targetFactor, setTargetFactor] = useState(0.8);
+
   const computeActivityFactor = () => {
     const targets: ActivityFactor = {
       quality: statsLast30Days.totalHighQualityBreathholdDuration,
@@ -83,24 +84,24 @@ export const TrainingStatus = ({
 
     const factor: ActivityFactor = {
       quality: targets.quality
-        ? Math.min(current.quality / targets.quality / TARGET_FACTOR, 99991.0)
+        ? Math.min(current.quality / targets.quality / targetFactor, 99991.0)
         : 0.0,
       quantity: targets.quantity
-        ? Math.min(current.quantity / targets.quantity / TARGET_FACTOR, 99991.0)
+        ? Math.min(current.quantity / targets.quantity / targetFactor, 99991.0)
         : 0.0,
       categories: statsLast30Days.nSessions
         ? Math.min(
-            current.categories / targets.categories / TARGET_FACTOR,
+            current.categories / targets.categories / targetFactor,
             999991.0
           )
         : 0.0,
     };
 
-    console.log(
-      `Quantity: ${targets.quantity}s -> ${Math.floor(
-        current.quantity
-      )}s = ${Math.round(factor.quality * 100)}% (target: ${TARGET_FACTOR}x)`
-    );
+    // console.log(
+    //   `Quantity: ${targets.quantity}s -> ${Math.floor(
+    //     current.quantity
+    //   )}s = ${Math.round(factor.quality * 100)}% (target: ${targetFactor}x)`
+    // );
 
     // console.log("targets", JSON.stringify(targets, null, 2));
     // console.log("current", JSON.stringify(current, null, 2));
@@ -173,7 +174,9 @@ export const TrainingStatus = ({
             </div>
           )}
           {/* header */}
-          <span>Last week training results relative to last month</span>
+          <span className="pt-4">
+            Last week training results relative to last month
+          </span>
           {/* Content with Rings */}
           <div className="relative --z-10 flex flex-col items-center gap-8 p-12">
             {/* Rings */}
@@ -281,7 +284,7 @@ export const TrainingStatus = ({
                       (statsLast30Days.totalHighQualityBreathholdDuration /
                         30) *
                         7 *
-                        TARGET_FACTOR
+                        targetFactor
                     )}
                     →
                     {formatTimeHHMM(
@@ -303,7 +306,7 @@ export const TrainingStatus = ({
                     {formatTimeHHMM(
                       (statsLast30Days.totalBreathholdDuration / 30) *
                         7 *
-                        TARGET_FACTOR
+                        targetFactor
                     )}
                     →{formatTimeHHMM(statsLast7Days.totalBreathholdDuration)})
                   </div>
@@ -318,16 +321,12 @@ export const TrainingStatus = ({
                   <div>Categories</div>
                   <div className="text-xs text-muted-foreground">
                     {Math.round(factor.categories * 100)}% (
-                    {(statsLast30Days.nCategories * TARGET_FACTOR).toFixed(1)}→
+                    {(statsLast30Days.nCategories * targetFactor).toFixed(1)}→
                     {statsLast7Days.nCategories}
                     /w)
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="text-sm text-muted-foreground --animate-pulse">
-              (last month&apos;s weekly average * {TARGET_FACTOR.toFixed(1)} →
-              last week)
             </div>
           </div>
 
@@ -337,6 +336,11 @@ export const TrainingStatus = ({
               * Return after training for at least one week
             </div>
           )}
+        </div>
+
+        <div className="text-center text-sm text-muted-foreground --animate-pulse">
+          (last month&apos;s weekly average * {targetFactor.toFixed(1)} → last
+          week)
         </div>
       </>
     );
@@ -386,7 +390,7 @@ export const TrainingStatus = ({
     <div className="relative h-screen w-full overflow-hidden">
       <div className="relative flex flex-col --h-full">
         <AsGraph factor={factor} />
-        <AsTable />
+        {/* <AsTable /> */}
       </div>
     </div>
   );
