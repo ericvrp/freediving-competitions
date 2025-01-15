@@ -339,8 +339,16 @@ export const TrainingStatus = ({
         </div>
 
         <div className="text-center text-sm text-muted-foreground --animate-pulse">
-          (last month&apos;s weekly average * {targetFactor.toFixed(1)} → last
-          week)
+          (last month&apos;s weekly average *{" "}
+          <input
+            value={targetFactor.toFixed(1)}
+            type="number"
+            min={0.2}
+            max={2.0}
+            step={0.1}
+            onChange={(e) => setTargetFactor(Number(e.target.value))}
+          />{" "}
+          → last week)
         </div>
       </>
     );
