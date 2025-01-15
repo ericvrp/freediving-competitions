@@ -286,7 +286,7 @@ export const TrainingStatus = ({
                         7 *
                         targetFactor
                     )}
-                    →
+                    {" ⇨ "}
                     {formatTimeHHMM(
                       statsLast7Days.totalHighQualityBreathholdDuration
                     )}
@@ -308,7 +308,8 @@ export const TrainingStatus = ({
                         7 *
                         targetFactor
                     )}
-                    →{formatTimeHHMM(statsLast7Days.totalBreathholdDuration)})
+                    {" ⇨ "}
+                    {formatTimeHHMM(statsLast7Days.totalBreathholdDuration)})
                   </div>
                 </div>
               </div>
@@ -321,9 +322,9 @@ export const TrainingStatus = ({
                   <div>Categories</div>
                   <div className="text-xs text-muted-foreground">
                     {Math.round(factor.categories * 100)}% (
-                    {(statsLast30Days.nCategories * targetFactor).toFixed(1)}→
-                    {statsLast7Days.nCategories}
-                    /w)
+                    {(statsLast30Days.nCategories * targetFactor).toFixed(1)}
+                    {" ⇨ "}
+                    {statsLast7Days.nCategories})
                   </div>
                 </div>
               </div>
@@ -348,7 +349,7 @@ export const TrainingStatus = ({
             step={0.1}
             onChange={(e) => setTargetFactor(Number(e.target.value))}
           />{" "}
-          → last week)
+          ⇨ last week)
         </div>
       </>
     );
