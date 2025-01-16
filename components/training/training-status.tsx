@@ -152,10 +152,12 @@ export const TrainingStatus = ({
 
     return (
       <>
-        {/* <div className="absolute top-0 left-0 --z-20"> */}
-        <TrainingStatusHelpDialog />
-        {/* </div> */}
-
+        <div className="flex flex-col items-center">
+          <div className="absolute top-0 left-0">
+            <TrainingStatusHelpDialog />
+          </div>
+          This week&apos;s training status
+        </div>
         <div className="relative h-full flex flex-col items-center --justify-center">
           {/* Video Background */}
           {USE_VIDEO_IFRAME && (
@@ -173,14 +175,10 @@ export const TrainingStatus = ({
               />
             </div>
           )}
-          {/* header */}
-          <span className="pt-4">
-            Last week training results relative to last month
-          </span>
           {/* Content with Rings */}
           <div className="relative --z-10 flex flex-col items-center gap-8 p-12">
             {/* Rings */}
-            <div className="relative aspect-square w-[min(500px,100%)]">
+            <div className="relative aspect-square w-[min(400px,100%)]">
               <svg
                 viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
                 className="h-full w-full --rotate-[-90deg]"
