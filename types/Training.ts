@@ -3,6 +3,14 @@ import { z } from "zod";
 import { BreathholdInfoSchema } from "./BreathholdInfo";
 
 //
+export type TrainingPhase =
+  | "base"
+  | "build"
+  | "specialization"
+  | "competition"
+  | "recovery";
+
+//
 export const TrainingTypeSchema = z.enum([
   "adaptive recovery",
   "minimal recovery",

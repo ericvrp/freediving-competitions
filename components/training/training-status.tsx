@@ -1,4 +1,4 @@
-import { TrainingWithMeta } from "@/types/Training";
+import { TrainingPhase, TrainingWithMeta } from "@/types/Training";
 import {
   Table,
   TableBody,
@@ -9,9 +9,67 @@ import {
 } from "@/components/ui/table";
 import { computeTrainingPeriodStats } from "@/lib/training-period-stats";
 import { TrainingStatusHelpDialog } from "./training-status-help-dialog";
-import { formatTime, formatTimeHHMM } from "../Timer";
-import { useState } from "react";
+import { formatTimeHHMM } from "../Timer";
+import { SelectGeneric } from "../select-generic";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
+/*
+  Claude:
+
+  1. Base/Foundation Phase (8-12 weeks)
+
+    Focus on building aerobic capacity and general strength
+    Higher volume, lower intensity workouts
+    Emphasis on proper form and technique development
+
+  2. Build Phase (6-8 weeks)
+
+    Increasing workout intensity while maintaining volume
+    Introduction of sport-specific training
+    More complex movement patterns and exercises
+
+  3. Peak/Specialization Phase (4-6 weeks)
+
+    Highest intensity training
+    Reduced volume to prevent fatigue
+    Sport-specific skill refinement
+    Competition preparation
+
+  4. Competition Phase (varies by sport)
+
+    Maintenance of peak fitness
+    Focus on race/game strategy
+    Tapering before key events
+    Recovery between competitions
+
+  5. Recovery/Transition Phase (2-4 weeks)
+
+    Active rest and light training
+    Mental refreshment
+    Injury rehabilitation if needed
+    Planning for next season
+*/
+const TRAINING_PHASES = [
+  { id: "base", name: "Base/Foundation Phase" },
+  { id: "build", name: "Build Phase" },
+  { id: "specialization", name: "Peak/Specialization Phase" },
+  { id: "competition", name: "Competition Phase" },
+  { id: "recovery", name: "Recovery/Transition Phase" },
+];
+
+const TRAINING_PHASE_FACTOR: Record<TrainingPhase, number> = {
+  base: 0.5,
+  build: 0.7,
+  specialization: 0.9,
+  competition: 1.2,
+  recovery: 0.3,
+};
+
+//
+const STATUS_DAYS = 7;
+const REFERENCE_DAYS = 30 - STATUS_DAYS;
+
+//
 const USE_VIDEO_IFRAME = false;
 const VIDEO_USE_CLIPPATH = true;
 // const VIDEO_OPACITY = 1.0;
@@ -41,71 +99,72 @@ export const TrainingStatus = ({
 }: {
   trainings: TrainingWithMeta[];
 }) => {
+  const { trainingPhase, setTrainingPhase } = useLocalStorage();
+  const targetFactor = TRAINING_PHASE_FACTOR[trainingPhase];
+
   // const statsTrainings = computeTrainingPeriodStats(trainings);
 
-  const _7daysAgo = new Date();
-  _7daysAgo.setDate(new Date().getDate() - 7);
-  const trainingsLast7Days = trainings.filter(
-    (training) => new Date(training.created_at) >= _7daysAgo
+  //
+  const _startOfStatusDays = new Date();
+  _startOfStatusDays.setDate(new Date().getDate() - STATUS_DAYS);
+  const trainingsStatusDays = trainings.filter(
+    (training) => new Date(training.created_at) >= _startOfStatusDays
   );
-  const statsLast7Days = computeTrainingPeriodStats(trainingsLast7Days);
+  const statsStatusDays = computeTrainingPeriodStats(trainingsStatusDays);
 
-  const _30daysAgo = new Date();
-  _30daysAgo.setDate(new Date().getDate() - 30);
-  const trainingsLast30Days = trainings.filter(
-    (training) => new Date(training.created_at) >= _30daysAgo
+  //
+  const _startOfReferenceDays = new Date();
+  _startOfReferenceDays.setDate(
+    new Date().getDate() - STATUS_DAYS - REFERENCE_DAYS
   );
-  const statsLast30Days = computeTrainingPeriodStats(trainingsLast30Days);
+  const trainingsReferenceDays = trainings.filter(
+    (training) =>
+      new Date(training.created_at) >= _startOfReferenceDays &&
+      new Date(training.created_at) < _startOfStatusDays
+  );
+  const statsReferenceDays = computeTrainingPeriodStats(trainingsReferenceDays);
 
-  //   const trainingsLast30DaysExceptLast7Days = trainings.filter(
-  //     (training) =>
-  //       new Date(training.created_at) >= _30daysAgo &&
-  //       new Date(training.created_at) < _7daysAgo
-  //   );
-  //   const statsLast30DaysExceptLast7Days = computeTrainingPeriodStats(
-  //     trainingsLast30DaysExceptLast7Days
-  //   );
-
-  const [targetFactor, setTargetFactor] = useState(0.8);
-
+  //
   const computeActivityFactor = () => {
     const targets: ActivityFactor = {
-      quality: statsLast30Days.totalHighQualityBreathholdDuration,
-      quantity: statsLast30Days.totalBreathholdDuration,
-      categories: Math.max(1, statsLast30Days.nCategories),
+      quality: statsReferenceDays.totalHighQualityBreathholdDuration,
+      quantity: statsReferenceDays.totalBreathholdDuration,
+      categories: Math.max(1, statsReferenceDays.nCategories),
     };
 
-    // convert to range of 30 days
+    // convert to range of reference days
     const current: ActivityFactor = {
-      quality: (statsLast7Days.totalHighQualityBreathholdDuration * 30) / 7,
-      quantity: (statsLast7Days.totalBreathholdDuration * 30) / 7,
-      categories: Math.max(1, statsLast7Days.nCategories),
+      quality:
+        (statsStatusDays.totalHighQualityBreathholdDuration * REFERENCE_DAYS) /
+        STATUS_DAYS,
+      quantity:
+        (statsStatusDays.totalBreathholdDuration * REFERENCE_DAYS) /
+        STATUS_DAYS,
+      categories: Math.max(1, statsStatusDays.nCategories),
     };
 
+    //
     const factor: ActivityFactor = {
       quality: targets.quality
-        ? Math.min(current.quality / targets.quality / targetFactor, 99991.0)
+        ? current.quality / targets.quality / targetFactor
         : 0.0,
       quantity: targets.quantity
-        ? Math.min(current.quantity / targets.quantity / targetFactor, 99991.0)
+        ? current.quantity / targets.quantity / targetFactor
         : 0.0,
-      categories: statsLast30Days.nSessions
-        ? Math.min(
-            current.categories / targets.categories / targetFactor,
-            999991.0
-          )
+      categories: targets.categories
+        ? current.categories / targets.categories / targetFactor
         : 0.0,
     };
 
-    // console.log(
-    //   `Quantity: ${targets.quantity}s -> ${Math.floor(
-    //     current.quantity
-    //   )}s = ${Math.round(factor.quality * 100)}% (target: ${targetFactor}x)`
-    // );
-
-    // console.log("targets", JSON.stringify(targets, null, 2));
+    // console.clear();
+    // console.log("statsStatusDays", JSON.stringify(statsStatusDays, null, 2));
     // console.log("current", JSON.stringify(current, null, 2));
-    // console.log("factor", JSON.stringify(factor, null, 2));
+    // console.log("-------------");
+    // console.log(
+    //   "statsReferenceDays",
+    //   JSON.stringify(statsReferenceDays, null, 2)
+    // );
+    // console.log("targets", JSON.stringify(targets, null, 2));
 
     return factor;
   };
@@ -157,6 +216,15 @@ export const TrainingStatus = ({
             <TrainingStatusHelpDialog />
           </div>
           This week&apos;s training status
+          <SelectGeneric
+            placeholder="Select training phase"
+            defaultValue={trainingPhase}
+            selectables={TRAINING_PHASES}
+            onSelect={(selectable) =>
+              setTrainingPhase(selectable.id as TrainingPhase)
+            }
+            className="mt-2"
+          />
         </div>
         <div className="relative h-full flex flex-col items-center --justify-center">
           {/* Video Background */}
@@ -276,17 +344,18 @@ export const TrainingStatus = ({
                 />
                 <div>
                   <div>Quality</div>
+                  <div>{Math.round(factor.quality * 100)}%</div>
                   <div className="text-xs text-muted-foreground">
-                    {Math.round(factor.quality * 100)}% (
+                    (
                     {formatTimeHHMM(
-                      (statsLast30Days.totalHighQualityBreathholdDuration /
-                        30) *
-                        7 *
-                        targetFactor
+                      statsStatusDays.totalHighQualityBreathholdDuration
                     )}
-                    {" ⇨ "}
+                    /
                     {formatTimeHHMM(
-                      statsLast7Days.totalHighQualityBreathholdDuration
+                      (statsReferenceDays.totalHighQualityBreathholdDuration /
+                        REFERENCE_DAYS) *
+                        STATUS_DAYS *
+                        targetFactor
                     )}
                     )
                   </div>
@@ -299,15 +368,16 @@ export const TrainingStatus = ({
                 />
                 <div>
                   <div>Quantity</div>
+                  <div>{Math.round(factor.quantity * 100)}%</div>
                   <div className="text-xs text-muted-foreground">
-                    {Math.round(factor.quantity * 100)}% (
+                    ({formatTimeHHMM(statsStatusDays.totalBreathholdDuration)}/
                     {formatTimeHHMM(
-                      (statsLast30Days.totalBreathholdDuration / 30) *
-                        7 *
+                      (statsReferenceDays.totalBreathholdDuration /
+                        REFERENCE_DAYS) *
+                        STATUS_DAYS *
                         targetFactor
                     )}
-                    {" ⇨ "}
-                    {formatTimeHHMM(statsLast7Days.totalBreathholdDuration)})
+                    )
                   </div>
                 </div>
               </div>
@@ -318,36 +388,26 @@ export const TrainingStatus = ({
                 />
                 <div>
                   <div>Categories</div>
+                  <div> {Math.round(factor.categories * 100)}%</div>
                   <div className="text-xs text-muted-foreground">
-                    {Math.round(factor.categories * 100)}% (
-                    {(statsLast30Days.nCategories * targetFactor).toFixed(1)}
-                    {" ⇨ "}
-                    {statsLast7Days.nCategories})
+                    ({statsStatusDays.nCategories.toFixed(1)}/
+                    {(statsReferenceDays.nCategories * targetFactor).toFixed(1)}
+                    )
                   </div>
                 </div>
               </div>
             </div>
+            <div className="text-center text-sm text-muted-foreground --animate-pulse">
+              (this week&apos;s workload/target workload)
+            </div>
           </div>
 
           {/* footer info text */}
-          {statsLast30Days.nSessions === statsLast7Days.nSessions && (
+          {statsReferenceDays.nSessions === statsStatusDays.nSessions && (
             <div className="text-sm text-muted-foreground animate-pulse">
               * Return after training for at least one week
             </div>
           )}
-        </div>
-
-        <div className="text-center text-sm text-muted-foreground --animate-pulse">
-          (last month&apos;s weekly average *{" "}
-          <input
-            value={targetFactor.toFixed(1)}
-            type="number"
-            min={0.2}
-            max={2.0}
-            step={0.1}
-            onChange={(e) => setTargetFactor(Number(e.target.value))}
-          />{" "}
-          ⇨ last week)
         </div>
       </>
     );
@@ -365,27 +425,14 @@ export const TrainingStatus = ({
         </TableHeader>
 
         <TableBody>
-          {/* <TableRow>
-            <TableCell>Total</TableCell>
-            <TableCell>{JSON.stringify(statsTrainings)}</TableCell>
-          </TableRow> */}
           <TableRow>
-            <TableCell>Last 30 days</TableCell>
-            <TableCell>{JSON.stringify(statsLast30Days)}</TableCell>
+            <TableCell>{REFERENCE_DAYS} reference days</TableCell>
+            <TableCell>{JSON.stringify(statsReferenceDays)}</TableCell>
           </TableRow>
 
-          {/* <TableRow>
-            <TableCell>
-              Last 30 days except last 7 days
-            </TableCell>
-            <TableCell>
-              {JSON.stringify(statsLast30DaysExceptLast7Days)}
-            </TableCell>
-          </TableRow> */}
-
           <TableRow>
-            <TableCell>Last 7 days</TableCell>
-            <TableCell>{JSON.stringify(statsLast7Days)}</TableCell>
+            <TableCell>{STATUS_DAYS} status days</TableCell>
+            <TableCell>{JSON.stringify(statsStatusDays)}</TableCell>
           </TableRow>
         </TableBody>
       </Table>

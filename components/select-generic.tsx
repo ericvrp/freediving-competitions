@@ -31,7 +31,7 @@ export const SelectGeneric = ({
   defaultValue?: string;
   selectables: Selectable[];
   className?: string;
-  onSelect: (dayScheduleTemplate: Selectable) => void;
+  onSelect: (selectable: Selectable) => void;
 }) => {
   return (
     <Select
