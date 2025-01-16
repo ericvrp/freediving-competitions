@@ -6,12 +6,21 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
-    version: "0.2.31",
-    date: "2024-01-11",
+    version: "0.2.32",
+    date: "2024-06-15",
     features: [
-      "📜 Enhanced privacy policy page formatting",
-      "⏱️ Added detailed time formatting to training status page",
-      "📊 Improved training status UI with additional context and comparisons",
+      "🎯 Made training target factor configurable in UI",
+      "💤 Added device sleep prevention toggle in competition countdown and gracefully handle missing wake lock API in older browsers",
+      "🛠️ Various UI tweaks and improvements",
+    ],
+  },
+  {
+    version: "0.2.31",
+    date: "2024-06-01",
+    features: [
+      "📊 Added training statistics visualization improvements",
+      "⏱️ Enhanced timer accuracy and reliability",
+      "🔧 Various bug fixes and performance improvements",
     ],
   },
   {
