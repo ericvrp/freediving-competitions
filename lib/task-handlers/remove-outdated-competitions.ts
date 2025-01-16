@@ -6,7 +6,10 @@ const MINIMUM_NEW_COMPETITIONS = 25;
 const OUTDATED_THRESHOLD_IN_DAYS = 7;
 
 //
-export async function handleRemoveOutdatedCompetitions(task: Task) {
+export const handleRemoveOutdatedCompetitions = async (
+  dataField: any,
+  task: Task
+) => {
   // console.log(JSON.stringify(task));
 
   try {
@@ -48,4 +51,4 @@ export async function handleRemoveOutdatedCompetitions(task: Task) {
     console.error("Error in handleRemoveOutdatedCompetitions:", error);
     throw error; // Let the service queue system handle the error
   }
-}
+};

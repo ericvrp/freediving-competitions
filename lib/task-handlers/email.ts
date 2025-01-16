@@ -23,7 +23,7 @@ const transporter = nodemailer.createTransport({
 });
 
 //
-export const handleTaskEmail = async (task: Task) => {
+export const handleTaskEmail = async (dataField: any, task: Task) => {
   // console.log(JSON.stringify(task));
 
   const { data } = await serviceClient

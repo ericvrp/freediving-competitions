@@ -13,6 +13,7 @@ type CompetitionCountdownState = {
   isMuted: boolean;
   hidePastOfficialTops: boolean;
   showOfficialTopOffsets: boolean;
+  preventDeviceSleep: boolean;
   officialTops: OfficialTop[];
 };
 
@@ -20,6 +21,7 @@ type CompetitionCountdownActions = {
   setIsMuted: (isMuted: boolean) => void;
   setHidePastOfficialTops: (hidePastOfficialTops: boolean) => void;
   setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) => void;
+  setPreventDeviceSleep: (preventDeviceSleep: boolean) => void;
   setOfficialTops: (officialTops: OfficialTop[]) => void;
   addStarts: (
     firstOfficialTop: string,
@@ -41,6 +43,7 @@ export const useCompetitionCountdown = create<
       isMuted: false,
       hidePastOfficialTops: true,
       showOfficialTopOffsets: true,
+      preventDeviceSleep: true,
       officialTops: [],
 
       // actions
@@ -51,6 +54,9 @@ export const useCompetitionCountdown = create<
 
       setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) =>
         set({ showOfficialTopOffsets }),
+
+      setPreventDeviceSleep: (preventDeviceSleep: boolean) =>
+        set({ preventDeviceSleep }),
 
       setOfficialTops: (officialTops: OfficialTop[]) => set({ officialTops }),
 

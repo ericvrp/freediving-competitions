@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
@@ -40,12 +39,10 @@ export default function CompetitionCountdownPage() {
     if (hasUpcomingOfficialTops) {
       if (!preventSleep) {
         setPreventSleep(true);
-        toast.info("Preventing device sleep");
       }
     } else {
       if (preventSleep) {
         setPreventSleep(false);
-        toast.info("Allowing device sleep");
       }
     }
   }, [

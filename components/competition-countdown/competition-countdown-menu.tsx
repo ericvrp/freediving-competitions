@@ -92,16 +92,20 @@ export const CompetitionCountdownMenu = () => {
               Show Official Top Offsets
             </DropdownMenuCheckboxItem>
 
-            {/* <DropdownMenuCheckboxItem
-              checked={competitionCountdown.hidePastOfficialTops}
+            <DropdownMenuCheckboxItem
+              disabled={!("wakeLock" in navigator)}
+              checked={
+                competitionCountdown.preventDeviceSleep &&
+                "wakeLock" in navigator
+              }
               onCheckedChange={() =>
-                competitionCountdown.setHidePastOfficialTops(
-                  !competitionCountdown.hidePastOfficialTops
+                competitionCountdown.setPreventDeviceSleep(
+                  !competitionCountdown.preventDeviceSleep
                 )
               }
             >
-              Show Time to Official Top Column
-            </DropdownMenuCheckboxItem> */}
+              Prevent Device Sleep
+            </DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator />

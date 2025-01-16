@@ -1,14 +1,29 @@
 "use client";
 
 import { useEffect, useCallback, useState } from "react";
+import { toast } from "sonner";
+
+import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
+
+// let nAlerts = 0;
 
 export const usePreventSleep = () => {
   const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
 
+  const competitionCountdown = useCompetitionCountdown();
+  // console.log("preventDeviceSleep", competitionCountdown.preventDeviceSleep);
+
   const setPreventSleep = useCallback(
     async (prevent: boolean) => {
+      if (!competitionCountdown.preventDeviceSleep) {
+        return;
+      }
+
       if (!("wakeLock" in navigator)) {
-        alert("Wake Lock API not supported");
+        // if (nAlerts === 0) {
+        //   alert("Wake Lock API not supported");
+        //   nAlerts++;
+        // }
         return;
       }
 
@@ -18,15 +33,17 @@ export const usePreventSleep = () => {
         if (prevent) {
           const lock = await navigator.wakeLock.request("screen");
           setWakeLock(lock);
+          toast.info("Preventing device sleep");
         } else {
           wakeLock?.release();
           setWakeLock(null);
+          toast.info("Allowing device sleep");
         }
       } catch (err) {
         console.error("Failed to set wake lock:", err);
       }
     },
-    [wakeLock]
+    [wakeLock, competitionCountdown.preventDeviceSleep]
   );
 
   useEffect(() => {
@@ -44,5 +61,8 @@ export const usePreventSleep = () => {
     };
   }, [setPreventSleep, wakeLock]);
 
-  return { preventSleep: wakeLock !== null, setPreventSleep };
+  return {
+    preventSleep: wakeLock !== null,
+    setPreventSleep,
+  };
 };

@@ -30,7 +30,10 @@ import { handleTaskCronjobs } from "@/lib/task-handlers/cronjobs";
 import { serviceClient } from "@/lib/supabase/service-client";
 
 //
-const getTaskAndUpdateState = async (): Promise<Task> => {
+const getDataFieldAndTaskAndUpdateState = async (): Promise<{
+  dataField: any;
+  task: Task;
+}> => {
   // get our next task from service_queue row where type === "state"
   const result = await serviceClient
     .from("service_queue")
@@ -43,8 +46,11 @@ const getTaskAndUpdateState = async (): Promise<Task> => {
   if (result.error || !result.data) {
     console.log(result.error.message);
     return {
-      type: "error-message",
-      params: { message: result.error.message },
+      dataField: {},
+      task: {
+        type: "error-message",
+        params: { message: result.error.message },
+      },
     };
   }
 
@@ -60,7 +66,7 @@ const getTaskAndUpdateState = async (): Promise<Task> => {
     data: JSON.stringify({ ...dataField, next_task: dataField.next_task + 1 }),
   });
 
-  return task;
+  return { dataField, task };
 };
 
 //
@@ -74,26 +80,28 @@ export async function GET(request: NextRequest) {
 
     const startTime = Date.now();
 
-    const task = await getTaskAndUpdateState();
+    const { dataField, task } = await getDataFieldAndTaskAndUpdateState();
     switch (task.type) {
       case "scrape":
-        await handleTaskScrape(task);
+        await handleTaskScrape(dataField, task);
         break;
 
       case "email":
-        await handleTaskEmail(task);
+        await handleTaskEmail(dataField, task);
         break;
 
       case "remove-outdated":
-        await handleRemoveOutdatedCompetitions(task);
+        await handleRemoveOutdatedCompetitions(dataField, task);
         break;
 
       case "cronjobs":
-        await handleTaskCronjobs(task);
+        await handleTaskCronjobs(dataField, task);
         break;
 
       default:
-        const message = `Error: ${JSON.stringify(task)}`;
+        const message = `Error: ${JSON.stringify(task)} (${JSON.stringify(
+          dataField
+        )})`;
         console.error(message);
         throw new Error(message);
     }

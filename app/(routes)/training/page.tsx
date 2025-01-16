@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { Training, TrainingType, TrainingWithMeta } from "@/types/Training";
+import { TrainingType, TrainingWithMeta } from "@/types/Training";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
 import {
@@ -37,9 +37,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { TrainingGraph } from "@/components/training/training-graph";
 import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
-import { WorkInProgress } from "@/components/work-in-progress";
 import { useSettings } from "@/hooks/use-settings";
-import { TrainingStatus } from "@/components/training/training-status";
 import {
   Selectable,
   SelectGeneric,
