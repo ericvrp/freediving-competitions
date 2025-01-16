@@ -22,9 +22,7 @@ export const computeTrainingPeriodStats = (
 
     trainingPeriodStats.nSessions++;
 
-    if (training.category) {
-      categories.add(training.category);
-    }
+    categories.add(training.category || "unspecified-category");
 
     trainingPeriodStats.nCategories = 0;
 

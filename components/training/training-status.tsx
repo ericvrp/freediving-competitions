@@ -102,8 +102,6 @@ export const TrainingStatus = ({
   const { trainingPhase, setTrainingPhase } = useLocalStorage();
   const targetFactor = TRAINING_PHASE_FACTOR[trainingPhase];
 
-  // const statsTrainings = computeTrainingPeriodStats(trainings);
-
   //
   const _startOfStatusDays = new Date();
   _startOfStatusDays.setDate(new Date().getDate() - STATUS_DAYS);
@@ -129,7 +127,7 @@ export const TrainingStatus = ({
     const targets: ActivityFactor = {
       quality: statsReferenceDays.totalHighQualityBreathholdDuration,
       quantity: statsReferenceDays.totalBreathholdDuration,
-      categories: Math.max(1, statsReferenceDays.nCategories),
+      categories: statsReferenceDays.nCategories,
     };
 
     // convert to range of reference days
@@ -140,7 +138,7 @@ export const TrainingStatus = ({
       quantity:
         (statsStatusDays.totalBreathholdDuration * REFERENCE_DAYS) /
         STATUS_DAYS,
-      categories: Math.max(1, statsStatusDays.nCategories),
+      categories: statsStatusDays.nCategories,
     };
 
     //
