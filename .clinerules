@@ -25,16 +25,16 @@ Use these .prettierrc settings
 This is the meaning of some simple commands:
 
 - deploy
-  1. Use git status and ask me if all new files should be added, modified files should always be added
-  2. Use git diff to write a commit message
-  3. git push.
-- bump
   1. run "bun backup"
-  2. deploy
-  3. increase the version in package.json
-  4. use git to figure out what changes were made since the last tagged version
-  5. prepend the new user-facing features (start with a relevent emoji) in the changelog
-  6. git commit
-  7. git push
-  8. git tag the new version in git
-  9. git push
+  2. Use git status and ask me if all new files should be added, modified files should always be added
+  3. Use git diff to write a commit message
+  4. git push.
+- bump
+  1. deploy
+  2. increase the version in package.json
+  3. use git to figure out what changes were made since the last tagged version
+  4. prepend the new user-facing features (start with a relevent emoji) in the changelog
+  5. git commit
+  6. git push
+  7. git tag the new version in git
+  8. git push

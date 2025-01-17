@@ -181,12 +181,10 @@ async function runBackup(): Promise<void> {
 
     const backupPath = await createBackupDirectory(timestamp);
 
-    await Promise.all([
-      backupDatabase(backupPath),
-      backupSchema(backupPath),
-      backupRoles(backupPath),
-      createBackupManifest(backupPath),
-    ]);
+    await createBackupManifest(backupPath);
+    await backupSchema(backupPath);
+    await backupRoles(backupPath);
+    await backupDatabase(backupPath);
 
     console.log("🎉 All backups completed successfully at  ${backupPath}!");
   } catch (error) {
