@@ -3,11 +3,19 @@ import { z } from "zod";
 import { BreathholdInfoSchema } from "./BreathholdInfo";
 
 //
+export type ActivityFactor = {
+  quality: number;
+  quantity: number;
+  categories: number;
+};
+
+//
 export type TrainingPhase =
   | "base"
   | "build"
   | "specialization"
   | "competition"
+  | "tapering"
   | "recovery";
 
 //

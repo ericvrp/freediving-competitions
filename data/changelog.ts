@@ -17,8 +17,8 @@ export const changelog: ChangelogEntry[] = [
     version: "0.2.32",
     date: "2024-06-15",
     features: [
-      "🎯 Made training target factor configurable in UI",
-      "💤 Added device sleep prevention toggle in competition countdown and gracefully handle missing wake lock API in older browsers",
+      "� Made training target factor configurable in UI",
+      "� Added device sleep prevention toggle in competition countdown and gracefully handle missing wake lock API in older browsers",
       "🛠️ Various UI tweaks and improvements",
     ],
   },

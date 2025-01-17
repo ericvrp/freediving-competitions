@@ -1,4 +1,8 @@
-import { TrainingPhase, TrainingWithMeta } from "@/types/Training";
+import {
+  TrainingPhase,
+  TrainingWithMeta,
+  type ActivityFactor,
+} from "@/types/Training";
 import {
   Table,
   TableBody,
@@ -54,15 +58,17 @@ const TRAINING_PHASES = [
   { id: "build", name: "Build Phase" },
   { id: "specialization", name: "Peak/Specialization Phase" },
   { id: "competition", name: "Competition Phase" },
+  { id: "tapering", name: "Tapering Phase" },
   { id: "recovery", name: "Recovery/Transition Phase" },
 ];
 
-const TRAINING_PHASE_FACTOR: Record<TrainingPhase, number> = {
-  base: 0.5,
-  build: 0.7,
-  specialization: 0.9,
-  competition: 1.2,
-  recovery: 0.3,
+const TRAINING_PHASE_FACTOR: Record<TrainingPhase, ActivityFactor> = {
+  base: { quality: 0.5, quantity: 0.5, categories: 0.5 },
+  build: { quality: 0.7, quantity: 0.7, categories: 0.7 },
+  specialization: { quality: 0.9, quantity: 1.0, categories: 0.8 },
+  competition: { quality: 1.2, quantity: 1.2, categories: 1.0 },
+  tapering: { quality: 1.1, quantity: 0.5, categories: 0.1 },
+  recovery: { quality: 0.3, quantity: 0.4, categories: 1.0 },
 };
 
 //
@@ -85,13 +91,6 @@ const QUANTITY_LEGEND_COLOR = "bg-white";
 const CATEGORIES_RING_COLOR = "blue";
 const CATEGORIES_RING_ENDCOLOR = "green";
 const CATEGORIES_LEGEND_COLOR = "bg-blue-900";
-
-//
-type ActivityFactor = {
-  quality: number;
-  quantity: number;
-  categories: number;
-};
 
 //
 export const TrainingStatus = ({
@@ -144,13 +143,13 @@ export const TrainingStatus = ({
     //
     const factor: ActivityFactor = {
       quality: targets.quality
-        ? current.quality / targets.quality / targetFactor
+        ? current.quality / targets.quality / targetFactor.quality
         : 0.0,
       quantity: targets.quantity
-        ? current.quantity / targets.quantity / targetFactor
+        ? current.quantity / targets.quantity / targetFactor.quantity
         : 0.0,
       categories: targets.categories
-        ? current.categories / targets.categories / targetFactor
+        ? current.categories / targets.categories / targetFactor.categories
         : 0.0,
     };
 
@@ -353,7 +352,7 @@ export const TrainingStatus = ({
                       (statsReferenceDays.totalHighQualityBreathholdDuration /
                         REFERENCE_DAYS) *
                         STATUS_DAYS *
-                        targetFactor
+                        targetFactor.quality
                     )}
                     )
                   </div>
@@ -373,7 +372,7 @@ export const TrainingStatus = ({
                       (statsReferenceDays.totalBreathholdDuration /
                         REFERENCE_DAYS) *
                         STATUS_DAYS *
-                        targetFactor
+                        targetFactor.quantity
                     )}
                     )
                   </div>
@@ -389,7 +388,9 @@ export const TrainingStatus = ({
                   <div> {Math.round(factor.categories * 100)}%</div>
                   <div className="text-xs text-muted-foreground">
                     ({statsStatusDays.nCategories.toFixed(1)}/
-                    {(statsReferenceDays.nCategories * targetFactor).toFixed(1)}
+                    {(
+                      statsReferenceDays.nCategories * targetFactor.categories
+                    ).toFixed(1)}
                     )
                   </div>
                 </div>

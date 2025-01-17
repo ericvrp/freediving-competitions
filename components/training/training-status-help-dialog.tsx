@@ -66,6 +66,7 @@ export function TrainingStatusHelpDialog() {
               Increases with number of categories
             </div>
           </section>
+          <section>Training phases </section>
         </div>
       </DialogContent>
     </Dialog>

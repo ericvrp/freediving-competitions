@@ -11,7 +11,7 @@ interface TrainingStats {
   maxTime: number;
 }
 
-export const HIGH_QUALITY = 0.9; // converted high quality when breathhold duration of this * max in session
+export const HIGH_QUALITY = 0.9; // considered high quality when breathhold duration at least this factor of max in session
 
 export const calculateAdaptiveRecoveryStats = (
   data: AdaptiveRecoveryTraining
