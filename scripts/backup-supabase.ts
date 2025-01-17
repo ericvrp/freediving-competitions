@@ -186,7 +186,7 @@ async function runBackup(): Promise<void> {
     await backupRoles(backupPath);
     await backupDatabase(backupPath);
 
-    console.log("🎉 All backups completed successfully at  ${backupPath}!");
+    console.log(`🎉 All backups completed successfully at ${backupPath}!`);
   } catch (error) {
     console.error("❌ Backup process failed:", (error as any).stderr);
     process.exit(1);
