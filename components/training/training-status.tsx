@@ -18,7 +18,6 @@ import { SelectGeneric } from "../select-generic";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 
 /*
-  Claude:
 
   1. Base/Foundation Phase (8-12 weeks)
 
@@ -46,7 +45,13 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
     Tapering before key events
     Recovery between competitions
 
-  5. Recovery/Transition Phase (2-4 weeks)
+  5. Tapering Phase 
+
+    Maintain high quality (intense) training
+    Reduce training volume
+    Focus on race/game strategy categories
+
+  6. Recovery/Transition Phase (2-4 weeks)
 
     Active rest and light training
     Mental refreshment
