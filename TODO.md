@@ -1,5 +1,7 @@
 --- Highest priority - because interesting or new
 
+1 experiment with https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+
 5 integrate filmladder scraper in cronjobs task handler
 
 10 push notifications. https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps and https://whatpwacando.today/ and https://serwist.pages.dev/

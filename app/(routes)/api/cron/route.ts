@@ -18,7 +18,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
-  // DEFAULT_STATE,
+  DEFAULT_STATE,
   ServiceQueueItem,
   Task,
   TASKS,
@@ -30,9 +30,12 @@ import { handleTaskCronjobs } from "@/lib/task-handlers/cronjobs";
 import { serviceClient } from "@/lib/supabase/service-client";
 
 //
-const getDataFieldAndTaskAndUpdateState = async (): Promise<{
+const getDataFieldAndTaskAndUpdateState = async (
+  next_task: number
+): Promise<{
   dataField: any;
   task: Task;
+  row: ServiceQueueItem;
 }> => {
   // get our next task from service_queue row where type === "state"
   const result = await serviceClient
@@ -51,6 +54,7 @@ const getDataFieldAndTaskAndUpdateState = async (): Promise<{
         type: "error-message",
         params: { message: result.error.message },
       },
+      row: DEFAULT_STATE,
     };
   }
 
@@ -58,15 +62,21 @@ const getDataFieldAndTaskAndUpdateState = async (): Promise<{
   // console.log(data);
 
   const dataField = JSON.parse(row.data);
-  const task = TASKS[dataField.next_task % TASKS.length];
+  const task = TASKS[(next_task || dataField.next_task) % TASKS.length];
   // console.log(JSON.stringify(task));
 
-  await serviceClient.from("service_queue").upsert({
-    ...row,
-    data: JSON.stringify({ ...dataField, next_task: dataField.next_task + 1 }),
-  });
+  // update the service_queue state only when we did not hardcode supply next_state for debugging
+  if (!next_task) {
+    await serviceClient.from("service_queue").upsert({
+      ...row,
+      data: JSON.stringify({
+        ...dataField,
+        next_task: dataField.next_task + 1,
+      }),
+    });
+  }
 
-  return { dataField, task };
+  return { dataField, task, row };
 };
 
 //
@@ -80,7 +90,10 @@ export async function GET(request: NextRequest) {
 
     const startTime = Date.now();
 
-    const { dataField, task } = await getDataFieldAndTaskAndUpdateState();
+    const { dataField, task, row } = await getDataFieldAndTaskAndUpdateState(
+      Number(request.nextUrl.searchParams.get("next_step"))
+    );
+
     switch (task.type) {
       case "scrape":
         await handleTaskScrape(dataField, task);
@@ -95,7 +108,7 @@ export async function GET(request: NextRequest) {
         break;
 
       case "cronjobs":
-        await handleTaskCronjobs(dataField, task);
+        await handleTaskCronjobs(dataField, task, row);
         break;
 
       default:
