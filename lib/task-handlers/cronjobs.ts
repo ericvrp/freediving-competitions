@@ -1,7 +1,11 @@
 import parser from "cron-parser"; // https://github.com/harrisiirak/cron-parser
-import { serviceClient } from "@/lib/supabase/service-client";
 
+import { serviceClient } from "@/lib/supabase/service-client";
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
+
+import { CronjobLog } from "@/lib/cronjob-handlers/log";
+import { CronjobTestMail } from "@/lib/cronjob-handlers/testmail";
+import { CronjobFilmladder } from "@/lib/cronjob-handlers/filmladder";
 
 // *    *    *    *    *    *
 // ┬    ┬    ┬    ┬    ┬    ┬
@@ -14,46 +18,54 @@ import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 // └───────────────────────── second (0 - 59, optional)
 
 //
-type CronjobFunctionName = "ping" | "testmail" | "filmladder";
+export type CronjobFunctionParams = (string | string[])[];
 
 //
 type Cronjob = {
   id: string;
-  functionName: CronjobFunctionName;
-  functionParams: (string | string[])[];
+  fn: (params: CronjobFunctionParams) => Promise<void>;
+  fnParams: CronjobFunctionParams;
   cronTime: string;
 };
 
+const ALWAYS =
+  process.env.NODE_ENV === "development" ? "* * * * * *" : undefined;
+
 const CRONJOBS: Cronjob[] = [
   {
-    id: "ping-id",
-    functionName: "ping",
-    functionParams: [],
-    cronTime: "0 0 8 * * *", // every dat at 8:00
+    id: "log-hourly-id",
+    fn: CronjobLog,
+    fnParams: ["Another hour has passed!"],
+    cronTime: ALWAYS || "0 0 * * * *", // every hour
+  },
+  {
+    id: "log-midnight-id",
+    fn: CronjobLog,
+    fnParams: ["It's midnight and all is well!"],
+    cronTime: ALWAYS || "0 0 0 * * *", // every midnight
   },
   {
     id: "testmail-id",
-    functionName: "testmail",
-    functionParams: [
+    fn: CronjobTestMail,
+    fnParams: [
       "Freediving Competitions test email",
       "Status: email system is working",
       ["ericvrp@gmail.com"],
     ],
-    // cronTime: "0 0 9 * * 6", // every saturday at 9:00
-    cronTime: "0 */30 * * * *", // every 30 minutes
+    cronTime: ALWAYS || "0 0 9 * * 6", // every saturday at 9:00
   },
   {
     id: "filmladder-id",
-    functionName: "filmladder",
-    functionParams: ["utrecht", ["ericvrp@gmail.com"]],
-    cronTime: "0 0 10 * * 1", // every monday at 10:00
+    fn: CronjobFilmladder,
+    fnParams: ["utrecht", ["ericvrp@gmail.com"]],
+    cronTime: ALWAYS || "0 0 10 * * 1", // every monday at 10:00
   },
 ];
 
 //
 export const handleTaskCronjobs = async (
   dataField: any,
-  task: Task,
+  _task: Task,
   row: ServiceQueueItem
 ) => {
   // console.log(`BEFORE dataField: ${JSON.stringify(dataField)}`);
@@ -62,6 +74,7 @@ export const handleTaskCronjobs = async (
   for (const cronjob of CRONJOBS) {
     const next = parser
       .parseExpression(cronjob.cronTime, {
+        tz: "Europe/Amsterdam",
         currentDate: new Date(
           dataField?.cronjob_updated_at[cronjob.id] || null
         ),
@@ -69,45 +82,23 @@ export const handleTaskCronjobs = async (
       .next()
       .toISOString();
 
-    // console.log(
-    //   `TEST ${next} ${cronjob.id} ${
-    //     cronjob.functionName
-    //   }([${cronjob.functionParams.join(",")}])`
-    // );
-
     if (new Date() >= new Date(next)) {
-      console.log(
-        `${next} : RUN ${cronjob.id}: ${
-          cronjob.functionName
-        }([${cronjob.functionParams.join(",")}])`
-      );
+      // console.log(
+      //   `Run cronjob ${cronjob.id} ${JSON.stringify(cronjob.fnParams)}`
+      // );
 
+      // remember that we ran the cronjob now
       dataField.cronjob_updated_at = {
         ...dataField?.cronjob_updated_at,
         [cronjob.id]: new Date().toISOString(),
       };
-      // console.log(`AFTER  dataField: ${JSON.stringify(dataField)}`);
-
       await serviceClient.from("service_queue").upsert({
         ...row,
         data: JSON.stringify(dataField),
       });
 
-      // const mailOptions = {
-      //     from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-      //     to: subscription.ownerEmail,
-      //     subject: `Updates for ${subscription.name}`,
-      //     text,
-      //     html,
-      //   };
-
-      //   const newServiceQueueItem: ServiceQueueItem = {
-      //     type: "email",
-      //     data: JSON.stringify(mailOptions),
-      //     n_retries_remaining: MAX_RETRIES,
-      //   };
-
-      // await serviceClient.from("service_queue").insert(newServiceQueueItem);
+      // actually run the cronjob
+      await cronjob.fn(cronjob.fnParams);
     }
   }
 };
