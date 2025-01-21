@@ -46,6 +46,8 @@ const PAGENAMES: Record<string, string> = {
   "lost-password": "Lost Password",
   "update-password": "Update Password",
   "work-in-progress": "Work In Progress",
+  "adaptive-recovery": "Adaptive Recovery",
+  "minimal-recovery": "Minimal Recovery",
 };
 
 export function Header() {

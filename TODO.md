@@ -1,6 +1,14 @@
 --- Highest priority - because interesting or new
 
-1 experiment with https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+1
+(DONE) Geen schaling animatie in progress graph. Voor ipad.
+(WIP) cronjobs mails / filmladder
+Dayschedule Badhoevedorp
+(WIP) Minimal recovery
+Maak accounts aan op YouTube, Instagram en X
+(DONE) Experimenteer met Carroussel met YouTube videos
+push notificaties
+simpel betaald taalmodel aan de server kant als alternatief op gratis taalmodel aan de client kant
 
 5 integrate filmladder scraper in cronjobs task handler
 
@@ -31,6 +39,8 @@
 800 Implement notification.include === ALL where ALL is changed into UPDATED after notify
 
 900 When notifying about updated competitions also include unchanged competitions that match the filters
+
+1000 experiment with https://github.com/hexgrad/kokoro/tree/main/kokoro.js
 
 --- Low priority
 

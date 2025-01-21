@@ -54,13 +54,13 @@ type TrainingTypeConfig = {
 const TRAINING_TYPES: TrainingTypeConfig[] = [
   {
     type: "adaptive recovery",
-    path: "/training/adaptive",
+    path: "/training/adaptive-recovery",
     title: "Adaptive Recovery",
     disabled: false,
   },
   {
     type: "minimal recovery",
-    path: "/training/minimal",
+    path: "/training/minimal-recovery",
     title: "Minimal Recovery",
     disabled: true,
   },

@@ -176,6 +176,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                     dot={false}
                     stroke={chartConfig.nBreathholds.color}
                     name="Number of Breathholds"
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -184,6 +185,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                     dot={false}
                     stroke={chartConfig.minTime.color}
                     name="Minimum Breathhold Time"
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -192,6 +194,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                     // activeDot={{ r: 8 }}
                     dot={false}
                     name="Average Breathhold Duration"
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -200,6 +203,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                     // activeDot={{ r: 8 }}
                     dot={false}
                     name="Maximum Breathhold Time"
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
