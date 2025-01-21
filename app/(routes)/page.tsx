@@ -11,15 +11,24 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { VideoCarousel } from "@/components/video-carousel";
 
 function HomeContent() {
   const { experimental } = useSettings();
 
   const searchParams = useSearchParams();
+
+  const videoCarousel = searchParams.has("c");
+  // console.log(videoCarousel);
+
   const videoId = searchParams.has("v")
     ? searchParams.get("v") || "enemYkm66g4"
     : "";
   // console.log(videoId);
+
+  if (videoCarousel) {
+    return <VideoCarousel />;
+  }
 
   if (videoId) {
     return (
