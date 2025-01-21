@@ -67,12 +67,14 @@ const getDataFieldAndTaskAndUpdateState = async (
 
   // update the service_queue state only when we did not hardcode supply next_state for debugging
   if (!next_task) {
+    dataField.next_task++; // increment before upsert to make sure dataField can be used later (for instance in cronjobs.ts)
     await serviceClient.from("service_queue").upsert({
       ...row,
-      data: JSON.stringify({
-        ...dataField,
-        next_task: dataField.next_task + 1,
-      }),
+      data: JSON.stringify(dataField),
+      // data: JSON.stringify({
+      //     ...dataField,
+      //   next_task: dataField.next_task + 1,
+      // }),
     });
   }
 
