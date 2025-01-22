@@ -64,7 +64,7 @@ export function SelectTrainingTypeForTraining({
             }
           }}
         />
-        <DialogFooter className="mt-4">
+        <DialogFooter className="flex gap-2">
           <Button
             variant="secondary"
             onClick={() =>

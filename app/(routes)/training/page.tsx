@@ -325,7 +325,7 @@ export default function TrainingPage() {
               size={18}
             />
             <Input
-              placeholder="Search Comments..."
+              placeholder="Search"
               className="pl-10 --w-full"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
