@@ -2,6 +2,7 @@
 
 3
 (WIP) cronjobs mails / filmladder
+Store training phase as part of a training session? We do not it somewhere we can later show the correct training status (activity rings)
 Dayschedule Badhoevedorp
 Maak accounts aan op YouTube, Instagram en X
 push notificaties
