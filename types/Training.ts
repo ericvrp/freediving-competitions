@@ -22,6 +22,9 @@ export type TrainingPhase =
 export const TrainingTypeSchema = z.enum([
   "adaptive recovery",
   "minimal recovery",
+  "CO2",
+  "O2",
+  "interval",
 ]);
 export type TrainingType = z.infer<typeof TrainingTypeSchema>;
 

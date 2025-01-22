@@ -54,7 +54,10 @@ export const computeTrainingStats = (
 ): TrainingStats | null => {
   try {
     const data = JSON.parse(training.data);
-    if (training.type === "adaptive recovery") {
+    if (
+      training.type === "adaptive recovery" ||
+      training.type === "minimal recovery"
+    ) {
       return calculateAdaptiveRecoveryStats(data);
     }
     return null;

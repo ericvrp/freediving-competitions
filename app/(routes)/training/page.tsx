@@ -43,13 +43,13 @@ import {
   SelectGeneric,
   SEPERATOR_ID,
 } from "@/components/select-generic";
+import {
+  SelectTrainingTypeForTraining,
+  TrainingTypeConfig,
+} from "@/components/training/SelectTrainingTypeForTraining";
 
-type TrainingTypeConfig = {
-  type: TrainingType;
-  path: string;
-  title: string;
-  disabled: boolean;
-};
+//
+const ALL_TRAINING_TYPES = "all-training-types";
 
 const TRAINING_TYPES: TrainingTypeConfig[] = [
   {
@@ -62,14 +62,26 @@ const TRAINING_TYPES: TrainingTypeConfig[] = [
     type: "minimal recovery",
     path: "/training/minimal-recovery",
     title: "Minimal Recovery",
-    disabled: true,
+    disabled: false,
   },
   // {
-  //   type: "interval",
-  //   path: "/training/interval",
-  //   title: "Interval Training",
-  //   disabled: false,
+  //   type: "CO2",
+  //   path: "/training/co2",
+  //   title: "CO2 Training",
+  //   disabled: true,
   // },
+  // {
+  //   type: "O2",
+  //   path: "/training/o2",
+  //   title: "O2 Training",
+  //   disabled: true,
+  // },
+  {
+    type: "interval",
+    path: "/training/interval",
+    title: "Interval Training",
+    disabled: true,
+  },
 ];
 
 //
@@ -94,9 +106,7 @@ export default function TrainingPage() {
   const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
 
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
-  const [selectedType, setSelectedType] = useState<TrainingType | undefined>(
-    TRAINING_TYPES[0].type
-  );
+  const [selectedType, setSelectedType] = useState<string>(ALL_TRAINING_TYPES);
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -182,6 +192,12 @@ export default function TrainingPage() {
     return null;
   }
 
+  //
+  const selectedTrainingType = TRAINING_TYPES.find(
+    (t) => t.type === selectedType
+  );
+  // console.log("selectedType", selectedType, selectedTrainingType);
+
   // filter by category
   const categoriesSet = new Set<string>();
   trainingData.forEach((training) => {
@@ -212,7 +228,7 @@ export default function TrainingPage() {
 
   // some helper code...
   const filteredData = trainingData
-    .filter((t) => !selectedType || t.type === selectedType)
+    .filter((t) => !selectedTrainingType || t.type === selectedType)
     .filter(
       (t) =>
         categoryFilter === ALL_CATEGORIES ||
@@ -238,11 +254,6 @@ export default function TrainingPage() {
   // console.log(`Total Training Time: ${formatTime(totalTrainingTime)}`);
   // console.log(`Total Breathhold Time: ${formatTime(totalBreathholdTime)}`);
 
-  //
-  const selectedTrainingType = TRAINING_TYPES.find(
-    (t) => t.type === selectedType
-  );
-
   // XXX use Tailwind/CSS for this
   const truncate = (
     text: string,
@@ -257,80 +268,92 @@ export default function TrainingPage() {
   //
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setIsHelpDialogOpen(true)}
-            >
-              <CircleHelp />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Help about training types</TooltipContent>
-        </Tooltip>
-        <Select
-          value={selectedType}
-          onValueChange={(value: TrainingType) => setSelectedType(value)}
-        >
-          <SelectTrigger className="w-fit">
-            <SelectValue placeholder="Select training type" />
-          </SelectTrigger>
-          <SelectContent>
-            {TRAINING_TYPES.map((training_type) => (
-              <SelectItem
-                key={training_type.path}
-                value={training_type.type}
-                disabled={training_type.disabled}
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        {/* help and start buttons */}
+        <div className="flex gap-2">
+          <Tooltip>
+            <TooltipTrigger>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setIsHelpDialogOpen(true)}
               >
-                {training_type.title}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button disabled={!selectedType} className="w-fit">
-          <Link href={selectedTrainingType?.path || "#"}>Start Training</Link>
-        </Button>
+                <CircleHelp />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Help about training types</TooltipContent>
+          </Tooltip>
 
-        <SelectGeneric
-          // disabled
-          // placeholder="Filter by Category"
-          defaultValue={categoryFilter}
-          selectables={selectableCategories}
-          onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
-        />
-
-        <div className="relative flex-grow min-w-[200px]">
-          <Search
-            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-            size={18}
-          />
-          <Input
-            placeholder="Search Comments..."
-            className="pl-10 w-full"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <SelectTrainingTypeForTraining trainingTypes={TRAINING_TYPES} />
         </div>
 
-        <Tooltip>
-          <TooltipTrigger>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => router.push("/training/status")}
-            >
-              <Target />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>View training status</TooltipContent>
-        </Tooltip>
+        {/* filtering */}
+        <div className="flex gap-2">
+          <Select
+            value={selectedType}
+            onValueChange={(value: TrainingType) => setSelectedType(value)}
+          >
+            <SelectTrigger className="w-fit">
+              <SelectValue placeholder="Select training type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_TRAINING_TYPES}>
+                All Training Types
+              </SelectItem>
+              <Separator />
+              {TRAINING_TYPES.map((training_type) => (
+                <SelectItem
+                  key={training_type.path}
+                  value={training_type.type}
+                  disabled={training_type.disabled}
+                >
+                  {training_type.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <TrainingGraph trainings={filteredData} />
-        <TrainingCoach trainings={filteredData} />
+          <SelectGeneric
+            defaultValue={categoryFilter}
+            selectables={selectableCategories}
+            onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
+          />
+
+          <div className="relative">
+            <Search
+              className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+              size={18}
+            />
+            <Input
+              placeholder="Search Comments..."
+              className="pl-10 --w-full"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* actions */}
+        <div className="flex gap-2">
+          <Tooltip>
+            <TooltipTrigger>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => router.push("/training/status")}
+              >
+                <Target />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>View training status</TooltipContent>
+          </Tooltip>
+
+          <TrainingGraph trainings={filteredData} />
+          <TrainingCoach trainings={filteredData} />
+        </div>
       </div>
 
+      {/* table information */}
       <div className="flex gap-2 text-sm text-muted-foreground">
         <div>Sessions: {filteredData.length}</div>
         <Separator orientation="vertical" className="h-6" />
@@ -339,10 +362,12 @@ export default function TrainingPage() {
         <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
       </div>
 
+      {/* table with filtered training sessions */}
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>When</TableHead>
+            <TableHead>Training Type</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Comments</TableHead>
             <TableHead>#</TableHead>
@@ -370,6 +395,7 @@ export default function TrainingPage() {
                 <TableCell>
                   {new Date(training.created_at).toLocaleString()}
                 </TableCell>
+                <TableCell>{truncate(training.type.split(" ")[0])}</TableCell>
                 <TableCell>{truncate(training.category)}</TableCell>
                 <TableCell>{truncate(training.comments)}</TableCell>
                 <TableCell>{trainingStats.nBreathholds}</TableCell>
@@ -388,6 +414,7 @@ export default function TrainingPage() {
         </TableBody>
       </Table>
 
+      {/* dialogs */}
       <TrainingDetailsDialog
         initial={selectedTraining}
         categories={Array.from(categoriesSet)}

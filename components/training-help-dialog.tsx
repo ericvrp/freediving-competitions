@@ -42,8 +42,16 @@ export function TrainingHelpDialog({
             <p className="text-muted-foreground">
               Uses shorter recovery times between breath holds (preferably a
               single exhale and inhale). This type of training helps build CO2
-              tolerance and mental resilience. Currently in development and will
-              be available soon.
+              tolerance and mental resilience.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">
+              CO2-tables with decreasing recovery
+            </h3>
+            <p className="text-muted-foreground">
+              Not available here because our &quot;Minimal Recovery
+              Training&quot; is more effective and efficient.
             </p>
           </div>
           <div>
@@ -57,19 +65,18 @@ export function TrainingHelpDialog({
             </p>
           </div>
           <div>
-            <h3 className="font-semibold">
-              CO2-tables with decreasing recovery
-            </h3>
-            <p className="text-muted-foreground">
-              Not available here because our &quot;Minimal Recovery
-              Training&quot; is more effective and efficient.
-            </p>
-          </div>
-          <div>
             <h3 className="font-semibold">Tables in general</h3>
             <p className="text-muted-foreground">
               Not available here because we believe they emphasize too much on
               time and not enough on quality.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Interval Training</h3>
+            <p className="text-muted-foreground">
+              For all your High Intensity Interval Training (HIIT) needs.
+              Currently in development. ETA unknown - don&apos;t hold your
+              breath for it!
             </p>
           </div>
         </div>

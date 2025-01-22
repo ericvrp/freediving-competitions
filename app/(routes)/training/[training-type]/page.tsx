@@ -9,7 +9,11 @@ import { Timer, TimerMode, timeToSeconds } from "@/components/Timer";
 import { Card } from "@/components/ui/card";
 import { BreathholdStats } from "@/components/BreathholdStats";
 import { createClient } from "@/lib/supabase/client";
-import { AdaptiveRecoveryTraining, type Training } from "@/types/Training";
+import {
+  AdaptiveRecoveryTraining,
+  TrainingType,
+  type Training,
+} from "@/types/Training";
 import { type BreathholdInfo } from "@/types/BreathholdInfo";
 import { useAuth } from "@/hooks/use-auth";
 import { useSettings } from "@/hooks/use-settings";
@@ -29,7 +33,11 @@ const ADAPTIVE_RECOVERY_TRAINING_VERSION = 1;
 const supabase = createClient();
 
 //
-export default function AdaptiveTrainingPage() {
+export default function AdaptiveTrainingPage({
+  params,
+}: {
+  params: { "training-type": string };
+}) {
   const { preventSleep, setPreventSleep } = usePreventSleep();
 
   const router = useRouter();
@@ -45,6 +53,21 @@ export default function AdaptiveTrainingPage() {
   const [trainingId, setTrainingId] = useState(0);
   const [categories, setCategories] = useState<string[] | undefined>(undefined);
   const [category, setCategory] = useState(""); // current selected category
+
+  let trainingType: TrainingType = "adaptive recovery";
+  switch (params["training-type"]) {
+    case "adaptive-recovery":
+      trainingType = "adaptive recovery";
+      break;
+
+    case "minimal-recovery":
+      trainingType = "minimal recovery";
+      break;
+
+    default:
+      console.error(`Unknown training-type: ${params["training-type"]}`);
+      break;
+  }
 
   useEffect(() => {
     if (isRunning) {
@@ -80,7 +103,7 @@ export default function AdaptiveTrainingPage() {
         };
 
         const training: Training = {
-          type: "adaptive recovery",
+          type: trainingType,
           category,
           comments: "",
           dataVersion: ADAPTIVE_RECOVERY_TRAINING_VERSION,
@@ -140,11 +163,23 @@ export default function AdaptiveTrainingPage() {
         // If already running, toggle direction
 
         if (mode === "countUp") {
-          if (!triggeredByCode) {
+          if (!triggeredByCode && trainingType !== "minimal recovery") {
             trainingFeedback("breathhold-finish", settings);
           }
 
-          setTime(time * settings.adaptiveRecoveryFactor);
+          switch (trainingType) {
+            case "adaptive recovery":
+              setTime(time * settings.adaptiveRecoveryFactor);
+              break;
+
+            case "minimal recovery":
+              setTime(0);
+              break;
+
+            default:
+              console.error(`Unknown trainingType: ${trainingType}`);
+              break;
+          }
         }
 
         if (mode === "countDown") {
@@ -183,6 +218,7 @@ export default function AdaptiveTrainingPage() {
       time,
       totalRunningTime,
       trainingId,
+      trainingType,
       handleStart,
       settings,
       category,

@@ -1,14 +1,12 @@
 --- Highest priority - because interesting or new
 
-1
-(DONE) Geen schaling animatie in progress graph. Voor ipad.
+3
 (WIP) cronjobs mails / filmladder
-Dayschedule Badhoevedorp
 (WIP) Minimal recovery
+Dayschedule Badhoevedorp
 Maak accounts aan op YouTube, Instagram en X
-(DONE) Experimenteer met Carroussel met YouTube videos
 push notificaties
-simpel betaald taalmodel aan de server kant als alternatief op gratis taalmodel aan de client kant
+val terug op simpel betaald taalmodel aan de serverkant als alternatief voor gratis taalmodel aan de client kant (die vaak niet werkt bij demonstraties)
 
 5 integrate filmladder scraper in cronjobs task handler
 
@@ -29,8 +27,6 @@ simpel betaald taalmodel aan de server kant als alternatief op gratis taalmodel 
 100 Planner day-schedules (templates) page with basic editing functionality (see: use-calculator-store.ts)
 
 200 Planner page with basic notification functionality (see: use-calculator-store.ts)
-
-300 1-adem training/minimal recovery training toevoegen.
 
 400 start supabase locally for development
 500 copy production database to local supabase

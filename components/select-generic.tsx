@@ -15,6 +15,7 @@ export const SEPERATOR_ID = "---";
 export type Selectable = {
   id: string;
   name: string;
+  disabled?: boolean;
 };
 
 //
@@ -56,7 +57,11 @@ export const SelectGeneric = ({
           return selectable.id === SEPERATOR_ID ? (
             <Separator key={selectable.id} />
           ) : (
-            <SelectItem key={selectable.id} value={selectable.id}>
+            <SelectItem
+              key={selectable.id}
+              value={selectable.id}
+              disabled={selectable.disabled}
+            >
               {selectable.name}
             </SelectItem>
           );
