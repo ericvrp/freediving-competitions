@@ -2,7 +2,6 @@
 
 3
 (WIP) cronjobs mails / filmladder
-(WIP) Minimal recovery
 Dayschedule Badhoevedorp
 Maak accounts aan op YouTube, Instagram en X
 push notificaties

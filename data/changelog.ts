@@ -14,7 +14,7 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.34",
-    date: "2024-06-17",
+    date: "2025-01-17",
     features: [
       "🏃‍♂️ Added Tapering Phase to training phases",
       "⚖️ Enhanced training phase factors with separate quality, quantity, and categories metrics",
@@ -23,7 +23,7 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.33",
-    date: "2024-06-16",
+    date: "2025-01-16",
     features: [
       "🏋️‍♂️ Introduced training phases to training status page",
       "📊 Enhanced training phase visualization and tracking",
@@ -31,16 +31,16 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.32",
-    date: "2024-06-15",
+    date: "2025-01-16",
     features: [
-      "� Made training target factor configurable in UI",
-      "� Added device sleep prevention toggle in competition countdown and gracefully handle missing wake lock API in older browsers",
+      " Made training target factor configurable in UI",
+      " Added device sleep prevention toggle in competition countdown and gracefully handle missing wake lock API in older browsers",
       "🛠️ Various UI tweaks and improvements",
     ],
   },
   {
     version: "0.2.31",
-    date: "2024-06-01",
+    date: "2025-01-15",
     features: [
       "📊 Added training statistics visualization improvements",
       "⏱️ Enhanced timer accuracy and reliability",
@@ -49,7 +49,7 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.30",
-    date: "2024-01-10",
+    date: "2025-01-12",
     features: [
       "📜 Enhanced privacy policy page with detailed explanations",
       "📞 Improved contact page with better form handling",
@@ -59,36 +59,36 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.29",
-    date: "2024-01-09",
+    date: "2025-01-09",
     features: [
       "🌐 Countdown schedule moved from the database to the browser for better offline use",
     ],
   },
   {
     version: "0.2.28",
-    date: "2024-01-08",
+    date: "2025-01-07",
     features: [
       "🧹 Improved offline support by queueing database storage commands until online again",
     ],
   },
   {
     version: "0.2.27",
-    date: "2024-01-07",
+    date: "2025-01-07",
     features: ["🧹 Improved offline support"],
   },
   {
     version: "0.2.26",
-    date: "2024-01-07",
+    date: "2025-01-07",
     features: ["🧹 Offline support"],
   },
   {
     version: "0.2.25",
-    date: "2024-01-06",
+    date: "2025-01-07",
     features: ["🧹 Initial PWA support"],
   },
   {
     version: "0.2.24",
-    date: "2024-01-02",
+    date: "2025-01-06",
     features: [
       "📝 Updated training help dialog explanations",
       "⏱️ Modified AI coach to use m:ss format for times over 1 minute",
@@ -97,22 +97,22 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.23",
-    date: "2024-01-02",
+    date: "2025-01-05",
     features: ["📝 Added category setting in various locations"],
   },
   {
     version: "0.2.22",
-    date: "2024-01-02",
+    date: "2025-01-04",
     features: ["🐛 Fixed categories iteration in training page"],
   },
   {
     version: "0.2.21",
-    date: "2024-01-02",
+    date: "2025-01-04",
     features: ["🔑 Fix bug in select component"],
   },
   {
     version: "0.2.20",
-    date: "2024-12-31",
+    date: "2025-01-01",
     features: ["🎵 Implemented audio preloading for smoother playback"],
   },
   {
@@ -135,7 +135,7 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.17",
-    date: "2024-12-31",
+    date: "2024-12-30",
     features: [
       "🌊 Added high quality breathhold tracking and visualization",
       "🌈 Improved training status activity rings with gradients and better color scheme",
@@ -152,7 +152,7 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     version: "0.2.15",
-    date: "2024-12-29",
+    date: "2024-12-30",
     features: [
       "🖥️ Changed fullscreen implementation to use native browser API",
       "❌ Removed fullscreen setting from default settings",
