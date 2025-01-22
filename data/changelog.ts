@@ -6,6 +6,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.35",
+    date: "2025-01-22",
+    features: [
+      "✨ Add minimal recovery training type and training type selector",
+    ],
+  },
+  {
     version: "0.2.34",
     date: "2024-06-17",
     features: [
