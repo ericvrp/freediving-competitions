@@ -14,7 +14,15 @@ const config = {
 };
 
 async function createBackupDirectory(timestamp: string): Promise<string> {
-  const backupPath = join(config.backupDir, timestamp);
+  // Get latest git tag
+  let gitTag = "unknown-tag";
+  try {
+    gitTag = execSync("git describe --tags --abbrev=0").toString().trim();
+  } catch (error) {
+    console.warn("⚠️  Could not get git tag, using default");
+  }
+
+  const backupPath = join(config.backupDir, gitTag, timestamp);
   await mkdir(backupPath, { recursive: true });
   return backupPath;
 }
@@ -177,9 +185,8 @@ async function runBackup(): Promise<void> {
     }
 
     const timestamp = format(new Date(), "yyyy-MM-dd_HH-mm-ss");
-    console.log(`→  Starting backup at ${timestamp}`);
-
     const backupPath = await createBackupDirectory(timestamp);
+    console.log(`→  Starting backup to ${backupPath}`);
 
     await createBackupManifest(backupPath);
     await backupSchema(backupPath);
