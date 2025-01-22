@@ -6,7 +6,6 @@ import { getUser } from "@/lib/supabase/get-user";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -28,7 +27,19 @@ export default async function AdminPage() {
     // return null; // unreachable
   }
 
-  const users = (await serviceClient.auth.admin.listUsers()).data.users.length;
+  const MAX_LISTED_USERS = 1000;
+  const listedUsers = await serviceClient.auth.admin.listUsers({
+    perPage: MAX_LISTED_USERS,
+  });
+  // console.log("listedUsers", JSON.stringify(listedUsers, null, 2));
+
+  const verified_users = listedUsers.data.users.filter(
+    (user) => user.user_metadata.email_verified
+  ).length;
+
+  const non_verified_users = listedUsers.data.users.filter(
+    (user) => !user.user_metadata.email_verified
+  ).length;
 
   const { count: competitions } = await serviceClient
     .from("competitions")
@@ -51,7 +62,8 @@ export default async function AdminPage() {
     .select("*", { count: "exact" });
 
   const adminData = {
-    users,
+    verified_users,
+    non_verified_users,
     competitions,
     subscriptions,
     keyvalues,
@@ -70,7 +82,12 @@ export default async function AdminPage() {
       </TableHeader>
       <TableBody>
         {Object.entries(adminData).map(([key, value]) => (
-          <TableRow key={key}>
+          <TableRow
+            key={key}
+            className={
+              key === "service_queue" && value !== 1 ? "text-red-500" : ""
+            }
+          >
             <TableCell className="font-medium">{key}</TableCell>
             <TableCell className="text-right">{value}</TableCell>
           </TableRow>
