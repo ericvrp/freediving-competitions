@@ -89,7 +89,7 @@ export const Timer = ({
 
     if (timerVisualType === "Images") {
       return (
-        <div className="flex">
+        <div className="flex pb-10">
           <Image
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
               0,
@@ -99,6 +99,7 @@ export const Timer = ({
             alt="1st digit"
             width={100}
             height={100}
+            priority
           />
           <Image
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
@@ -108,6 +109,7 @@ export const Timer = ({
             alt="2nd digit"
             width={100}
             height={100}
+            priority
           />
           <Image
             src={`/tubes/type ${timerImagesTypeIndex}/${formattedTime.slice(
@@ -117,6 +119,7 @@ export const Timer = ({
             alt="3rd digit"
             width={100}
             height={100}
+            priority
           />
         </div>
       );
