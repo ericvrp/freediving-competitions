@@ -27,7 +27,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { CircleHelp, Search, Target } from "lucide-react";
+import { CircleHelp, Search, Goal } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -343,7 +343,7 @@ export default function TrainingPage() {
                 size="icon"
                 onClick={() => router.push("/training/status")}
               >
-                <Target />
+                <Goal />
               </Button>
             </TooltipTrigger>
             <TooltipContent>View training status</TooltipContent>

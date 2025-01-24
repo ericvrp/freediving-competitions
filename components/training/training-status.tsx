@@ -77,6 +77,7 @@ const TRAINING_PHASE_FACTOR: Record<TrainingPhase, ActivityFactor> = {
 };
 
 //
+const STATUS_OFFSET_HOURS = 4; // we pretend it's already this many hours later so the user can see what they needs to do in their upcoming training
 const STATUS_DAYS = 7;
 const REFERENCE_DAYS = 30 - STATUS_DAYS;
 
@@ -108,7 +109,10 @@ export const TrainingStatus = ({
 
   //
   const _startOfStatusDays = new Date();
-  _startOfStatusDays.setDate(new Date().getDate() - STATUS_DAYS);
+  _startOfStatusDays.setDate(_startOfStatusDays.getDate() - STATUS_DAYS);
+  _startOfStatusDays.setHours(
+    _startOfStatusDays.getHours() + STATUS_OFFSET_HOURS
+  );
   const trainingsStatusDays = trainings.filter(
     (training) => new Date(training.created_at) >= _startOfStatusDays
   );
@@ -117,7 +121,10 @@ export const TrainingStatus = ({
   //
   const _startOfReferenceDays = new Date();
   _startOfReferenceDays.setDate(
-    new Date().getDate() - STATUS_DAYS - REFERENCE_DAYS
+    _startOfReferenceDays.getDate() - STATUS_DAYS - REFERENCE_DAYS
+  );
+  _startOfReferenceDays.setHours(
+    _startOfReferenceDays.getHours() + STATUS_OFFSET_HOURS
   );
   const trainingsReferenceDays = trainings.filter(
     (training) =>

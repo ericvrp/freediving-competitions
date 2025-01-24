@@ -1,12 +1,10 @@
 --- Highest priority - because interesting or new
 
-5 Got /kokoro working in the browser! Now see if we can get the webworker working. see: https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+10 Double check sessie en breathold tijden. Met name bij minimal recovery. Maybe time and timestamps get out of sync because "const newTime = time + TIMER_INCREMENT;" is not accurate!!
 
-10 Padding training info onder plaatjes
+15 Got /kokoro working in the browser! Now see if we can get the webworker working. see: https://github.com/hexgrad/kokoro/tree/main/kokoro.js
 
-15 Double check sessie en breathold tijden. Met name bij minimal recovery
-
-20 (WIP) cronjobs mails / filmladder
+20 (WIP) cronjobs testmail & filmladder
 
 25 Store training phase as part of a training session? We do not it somewhere we can later show the correct training status (activity rings)
 
@@ -14,9 +12,7 @@
 
 35 Push notificaties
 
-40 Val terug op simpel betaald taalmodel aan de serverkant als alternatief voor gratis taalmodel aan de client kant (die vaak niet werkt bij demonstraties)
-
-45 integrate filmladder scraper in cronjobs task handler
+40 Val terug op simpel betaald taalmodel aan de serverkant als alternatief voor gratis taalmodel aan de client kant (die vaak niet werkt bij demonstraties) (transformers.js met 1.5B deepseek/qwn model?)
 
 50 push notifications. https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps and https://whatpwacando.today/ and https://serwist.pages.dev/
 
@@ -32,7 +28,7 @@
 
 90 Google OAuth login
 
-100 Planner day-schedules (templates) page with basic editing functionality (see: use-calculator-store.ts)
+100 Planner day-schedules (templates) page with basic editing functionality (see: use-calculator-store.ts) (dependency graph)
 
 200 Planner page with basic notification functionality (see: use-calculator-store.ts)
 
