@@ -123,11 +123,13 @@ export default function AdaptiveTrainingPage({
             console.error(error);
           } else {
             setTrainingId(data.id); // store this the generated id for subsequent updates (below)
-            // console.log(
-            //   `inserted data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-            //     error
-            //   )}`
-            // );
+            console.log(
+              `inserted trainingId: ${data.id}: ${JSON.stringify(
+                training,
+                null,
+                2
+              )}`
+            );
           }
         } else {
           if (!trainingId) {
@@ -145,14 +147,15 @@ export default function AdaptiveTrainingPage({
             if (error) {
               toast.error("Error updating training");
               console.error(error);
+            } else {
+              console.log(
+                `updated trianingId ${trainingId}: ${JSON.stringify(
+                  training,
+                  null,
+                  2
+                )}`
+              );
             }
-            // else {
-            //   console.log(
-            //     `updated data: ${JSON.stringify(data)}, error: ${JSON.stringify(
-            //       error
-            //     )}`
-            //   );
-            // }
           }
         }
       };
@@ -165,6 +168,28 @@ export default function AdaptiveTrainingPage({
         if (mode === "countUp") {
           if (!triggeredByCode && trainingType !== "minimal recovery") {
             trainingFeedback("breathhold-finish", settings);
+          }
+
+          if (
+            time >= settings.minimumBreathholdDurationInSecondsBeforeStoring
+          ) {
+            const newBreathholdInfo = [
+              ...breathholdInfo,
+              {
+                duration: time,
+                timestamp: new Date().toISOString(),
+                comments: "",
+              },
+            ];
+            setBreathholdInfo(newBreathholdInfo);
+            // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
+
+            if (
+              totalRunningTime >=
+              settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
+            ) {
+              /*await*/ saveTraining(newBreathholdInfo);
+            }
           }
 
           switch (trainingType) {
@@ -180,32 +205,10 @@ export default function AdaptiveTrainingPage({
               console.error(`Unknown trainingType: ${trainingType}`);
               break;
           }
-        }
-
-        if (mode === "countDown") {
+        } else if (mode === "countDown") {
           if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
           trainingFeedback("breathhold-start", settings, "official_top");
-        } else if (
-          time >= settings.minimumBreathholdDurationInSecondsBeforeStoring
-        ) {
-          const newBreathholdInfo = [
-            ...breathholdInfo,
-            {
-              duration: time,
-              timestamp: new Date().toISOString(),
-              comments: "",
-            },
-          ];
-          setBreathholdInfo(newBreathholdInfo);
-          // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
-
-          if (
-            totalRunningTime >=
-            settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
-          ) {
-            /*await*/ saveTraining(newBreathholdInfo);
-          }
         }
 
         setMode(mode === "countUp" ? "countDown" : "countUp");

@@ -241,6 +241,7 @@ export default function TrainingPage() {
         t.comments.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
+  console.log(filteredData[0]?.data);
   const totalTrainingTime = filteredData.reduce((total, training) => {
     const trainingStats = computeTrainingStats(training);
     return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
