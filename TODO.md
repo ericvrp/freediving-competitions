@@ -1,8 +1,6 @@
 --- Highest priority - because interesting or new
 
-10 Double check sessie en breathold tijden. Met name bij minimal recovery. Maybe time and timestamps get out of sync because "const newTime = time + TIMER_INCREMENT;" is not accurate!!
-
-15 Got /kokoro working in the browser! Now see if we can get the webworker working. see: https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+15 Got /kokoro working in the browser! Now see if we can get the webworker working. see: https://github.com/hexgrad/kokoro/tree/main/kokoro.js or create a script so we can split text files and create audiobook out of them
 
 20 (WIP) cronjobs testmail & filmladder
 
