@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ChartLine } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -111,7 +110,7 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
             size="icon"
             onClick={() => setIsTrainingGraphDialogOpen(true)}
           >
-            <ChartLine />
+            📈
           </Button>
         </TooltipTrigger>
         <TooltipContent>
