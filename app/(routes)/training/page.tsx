@@ -23,11 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TrainingDetailsDialog } from "@/components/training/training-details-dialog";
 import { TrainingHelpDialog } from "@/components/training-help-dialog";
-import Link from "next/link";
+// import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { CircleHelp, Search, Goal } from "lucide-react";
+import { CircleHelp, Search } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -37,7 +37,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { TrainingGraph } from "@/components/training/training-graph";
 import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
-import { useSettings } from "@/hooks/use-settings";
+// import { useSettings } from "@/hooks/use-settings";
 import {
   Selectable,
   SelectGeneric,
@@ -98,7 +98,7 @@ export default function TrainingPage() {
 
   const { user, userStateFetched } = useAuth();
 
-  const { experimental } = useSettings();
+  // const { experimental } = useSettings();
 
   const [isTrainingDetailsDialogOpen, setIsTrainingDetailsDialogOpen] =
     useState(false);
@@ -241,7 +241,7 @@ export default function TrainingPage() {
         t.comments.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-  console.log(filteredData[0]?.data);
+  // console.log(filteredData[0]?.data);
   const totalTrainingTime = filteredData.reduce((total, training) => {
     const trainingStats = computeTrainingStats(training);
     return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
@@ -285,8 +285,25 @@ export default function TrainingPage() {
             <TooltipContent>Help about training types</TooltipContent>
           </Tooltip>
 
-          <SelectTrainingTypeForTraining trainingTypes={TRAINING_TYPES} />
+          {/* actions */}
+          <Tooltip>
+            <TooltipTrigger>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => router.push("/training/status")}
+              >
+                🎯
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>View training status</TooltipContent>
+          </Tooltip>
+
+          <TrainingGraph trainings={filteredData} />
+          <TrainingCoach trainings={filteredData} />
         </div>
+
+        <SelectTrainingTypeForTraining trainingTypes={TRAINING_TYPES} />
 
         {/* filtering */}
         <div className="flex gap-2">
@@ -327,30 +344,11 @@ export default function TrainingPage() {
             />
             <Input
               placeholder="Search"
-              className="pl-10 --w-full"
+              className="pl-10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-        </div>
-
-        {/* actions */}
-        <div className="flex gap-2">
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => router.push("/training/status")}
-              >
-                <Goal />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>View training status</TooltipContent>
-          </Tooltip>
-
-          <TrainingGraph trainings={filteredData} />
-          <TrainingCoach trainings={filteredData} />
         </div>
       </div>
 
