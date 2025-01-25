@@ -226,18 +226,18 @@ export default function App() {
                 <option value="bm_lewis">Lewis (British Male)</option>
               </select>
               <input
-                placeholder="Enter speed..."
+                placeholder="Speed..."
                 type="number"
                 min={MIN_SPEED}
                 max={MAX_SPEED}
                 step={0.1}
                 value={selectedSpeed}
                 onChange={(e) => setSelectedSpeed(e.target.value)}
-                className="w-full bg-gray-700/50 backdrop-blur-sm border-2 border-gray-600 rounded-xl text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-3/12 bg-gray-700/50 backdrop-blur-sm border-2 border-gray-600 rounded-xl text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
               <button
                 type="submit"
-                className="w-full --px-6 text-lg font-semibold bg-gradient-to-t from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-colors duration-300 rounded-xl text-white disabled:opacity-50"
+                className="w-9/12 text-lg font-semibold bg-gradient-to-t from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-colors duration-300 rounded-xl text-white disabled:opacity-50"
                 disabled={status !== "ready" || inputText.trim() === ""}
               >
                 {
