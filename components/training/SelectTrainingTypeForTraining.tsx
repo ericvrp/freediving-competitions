@@ -54,12 +54,12 @@ export function SelectTrainingTypeForTraining({
           selectables={selectables}
           defaultValue={lastTrainingType}
           onSelect={(selectable) => {
-            console.log("selectable", selectable);
+            // console.log("selectable", selectable);
             const selectedType = trainingTypes.find(
               (t) => t.type === selectable.id
             );
             if (selectedType) {
-              console.log("new selectedType.type", selectedType.type);
+              // console.log("new selectedType.type", selectedType.type);
               setLastTrainingType(selectedType.type);
             }
           }}
