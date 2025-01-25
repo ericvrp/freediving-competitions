@@ -54,7 +54,7 @@ export default function App() {
   const [inputText, setInputText] = useState(
     "Life is like a box of chocolates. You never know what you're gonna get."
   );
-  const [selectedSpeaker, setSelectedSpeaker] = useState("af");
+  const [selectedSpeaker, setSelectedSpeaker] = useState("af_sky");
   const [selectedSpeed, setSelectedSpeed] = useState("1.0");
 
   const [status, setStatus] = useState<PageStatus>("loading");
@@ -189,10 +189,10 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-700 flex flex-col items-center justify-center p-4 overflow-hidden font-sans">
-      <div className="max-w-3xl w-full space-y-8 relative z-[2]">
-        <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-700 flex flex-col items-center justify-center overflow-hidden">
+      <div className="max-w-3xl w-full space-y-4">
+        <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-4">
+          <form onSubmit={handleSubmit} className="--space-y-4">
             <textarea
               placeholder="Enter text..."
               value={inputText}
@@ -200,13 +200,13 @@ export default function App() {
               className="w-full min-h-[100px] max-h-[300px] bg-gray-700/50 backdrop-blur-sm border-2 border-gray-600 rounded-xl resize-y text-gray-100 placeholder-gray-400 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               rows={Math.min(8, inputText.split("\n").length)}
             />
-            <div className="flex flex-col items-center space-y-4">
+            <div className="flex gap-2">
               <select
                 value={selectedSpeaker}
                 onChange={(e) => setSelectedSpeaker(e.target.value)}
                 className="w-full bg-gray-700/50 backdrop-blur-sm border-2 border-gray-600 rounded-xl text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
-                <option value="af">Default (American Female)</option>
+                {/* <option value="af">Default (American Female)</option> */}
                 <option value="af_bella">Bella (American Female)</option>
                 <option value="af_nicole">Nicole (American Female)</option>
                 <option value="af_sarah">Sarah (American Female)</option>
@@ -219,6 +219,7 @@ export default function App() {
                 <option value="bm_lewis">Lewis (British Male)</option>
               </select>
               <input
+                placeholder="Enter speed..."
                 type="number"
                 min={MIN_SPEED}
                 max={MAX_SPEED}
@@ -229,7 +230,7 @@ export default function App() {
               />
               <button
                 type="submit"
-                className="inline-flex justify-center items-center px-6 py-2 text-lg font-semibold bg-gradient-to-t from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-colors duration-300 rounded-xl text-white disabled:opacity-50"
+                className="w-full --px-6 text-lg font-semibold bg-gradient-to-t from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-colors duration-300 rounded-xl text-white disabled:opacity-50"
                 disabled={status !== "ready" || inputText.trim() === ""}
               >
                 {
@@ -245,17 +246,21 @@ export default function App() {
         </div>
 
         {results.length > 0 && (
-          <div className="max-h-[250px] overflow-y-auto px-2 mt-4 space-y-6 relative z-[2]">
+          <div className="max-h-[400px] overflow-y-auto">
             {results.map((result, i) => (
               <div key={i}>
-                <div className="text-white bg-gray-800/70 backdrop-blur-sm border border-gray-700 rounded-lg p-4 z-10">
-                  <span className="absolute right-5 font-bold">
-                    #{results.length - i} ({result.generateDuration.toFixed(1)}
-                    s) {result.speed !== 1.0 && result.speed.toFixed(1) + "x"}
-                  </span>
-                  <p className="mb-3 max-w-[95%]">
-                    {VOICES[result.voice].name}: {result.text}
-                  </p>
+                <div className="text-white bg-gray-800/70 backdrop-blur-sm border border-gray-700 rounded-lg p-4 space-y-4">
+                  <div className="flex justify-between">
+                    <div className="font-bold">
+                      [{VOICES[result.voice].name}]
+                    </div>
+                    <div className="text-muted-foreground text-sm">
+                      #{results.length - i} (
+                      {result.generateDuration.toFixed(1)}
+                      s) {result.speed !== 1.0 && result.speed.toFixed(1) + "x"}
+                    </div>
+                  </div>
+                  <div className="max-w-[95%]">{result.text}</div>
                   <audio controls src={result.src} className="w-full">
                     Your browser does not support the audio element.
                   </audio>
@@ -264,11 +269,6 @@ export default function App() {
             ))}
           </div>
         )}
-      </div>
-
-      <div className="bg-[#015871] pointer-events-none absolute left-0 w-full h-[5%] bottom-[-50px]">
-        <div className="wave"></div>
-        <div className="wave"></div>
       </div>
     </div>
   );
