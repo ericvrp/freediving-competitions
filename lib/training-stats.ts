@@ -30,15 +30,10 @@ export const calculateAdaptiveRecoveryStats = (
   // }
 
   //
-  // 1:10, total 1:10
-  // 0:30, total 1:40
-  // 0:20, total 2:00
-  // stop bij    2:10 (by minimal), m:ss (bij adaptive)
-  //
-  // timestamps en durations lijken niet gelijk te lopen. misschien wordt er een seconde te laat gesaved?
-  //    ja moet waarschijnlijk in de countUp ipv countDown gebeuren! (nu aangepast)
-  // Gaat nog niet goed. Misschien is het ophogen van 'time' niet nauwkeuring genoeg.
-  //    !!! voor debugging... sla beginttijd op het beeld continue af wat 'time' en (timestamp-begin) zijn.
+  // 1:10, total 2:20
+  // 0:30, total 3:20
+  // 0:20, total 3:40
+  // stop bij    2:10 (by minimal), 3:40 (bij adaptive)
   //
   const breathholds = data.breathholdInfo;
   const durations = breathholds.map((b) => b.duration);
