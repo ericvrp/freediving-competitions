@@ -138,9 +138,9 @@ export default function App() {
   //   };
   // }, []);
 
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
-    setStatus("generating");
+  const handleSubmit = async () => {
+    // e.preventDefault();
+    // setStatus("generating");
 
     if (USE_WEBWORKER) {
       // worker.current?.postMessage({
@@ -192,7 +192,14 @@ export default function App() {
     <div className="w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-700 flex flex-col items-center justify-center overflow-hidden">
       <div className="max-w-3xl w-full space-y-4">
         <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-4">
-          <form onSubmit={handleSubmit} className="--space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setStatus("generating");
+              // delay the handleSubmit call to make sure the UI is updated first. (not required when using a Webwork later)
+              setTimeout(handleSubmit, 0);
+            }}
+          >
             <textarea
               placeholder="Enter text..."
               value={inputText}
