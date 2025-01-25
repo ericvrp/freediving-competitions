@@ -26,9 +26,8 @@ import { TrainingCategory } from "@/components/TrainingCategory";
 //
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
-const TIMER_INCREMENT = TIMER_INTERVAL / SECOND;
 
-const ADAPTIVE_RECOVERY_TRAINING_VERSION = 1;
+const TRAINING_VERSION = 1;
 
 const supabase = createClient();
 
@@ -46,6 +45,7 @@ export default function AdaptiveTrainingPage({
   const { user, userStateFetched } = useAuth();
   const settings = useSettings();
   const [time, setTime] = useState(0);
+  const [lastTimestamp, setLastTimestamp] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");
   const [isRunning, setIsRunning] = useState(false);
@@ -75,7 +75,7 @@ export default function AdaptiveTrainingPage({
         setPreventSleep(true);
         setTimeout(() => {
           toast.info("Click the clock whenever your breathhold ends");
-        }, 5 * 1000);
+        }, 5 * SECOND);
       }
     } else {
       if (preventSleep) {
@@ -85,14 +85,15 @@ export default function AdaptiveTrainingPage({
   }, [isRunning, preventSleep, setPreventSleep]);
 
   const handleStart = useCallback(() => {
-    if (!isRunning) {
-      // First time starting or after reset
-      if (mode === "stopped") {
-        trainingFeedback("breathhold-start", settings);
-        setMode("countUp");
-      }
-      setIsRunning(true);
+    if (isRunning) return;
+
+    // First time starting or after reset
+    if (mode === "stopped") {
+      trainingFeedback("breathhold-start", settings);
+      setMode("countUp");
     }
+    setIsRunning(true);
+    setLastTimestamp(Date.now());
   }, [isRunning, mode, settings]);
 
   const handleTimeToZero = useCallback(
@@ -106,7 +107,7 @@ export default function AdaptiveTrainingPage({
           type: trainingType,
           category,
           comments: "",
-          dataVersion: ADAPTIVE_RECOVERY_TRAINING_VERSION,
+          dataVersion: TRAINING_VERSION,
           data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
         };
 
@@ -123,13 +124,13 @@ export default function AdaptiveTrainingPage({
             console.error(error);
           } else {
             setTrainingId(data.id); // store this the generated id for subsequent updates (below)
-            console.log(
-              `inserted trainingId: ${data.id}: ${JSON.stringify(
-                training,
-                null,
-                2
-              )}`
-            );
+            // console.log(
+            //   `inserted trainingId: ${data.id}: ${JSON.stringify(
+            //     training,
+            //     null,
+            //     2
+            //   )}`
+            // );
           }
         } else {
           if (!trainingId) {
@@ -148,13 +149,13 @@ export default function AdaptiveTrainingPage({
               toast.error("Error updating training");
               console.error(error);
             } else {
-              console.log(
-                `updated trianingId ${trainingId}: ${JSON.stringify(
-                  training,
-                  null,
-                  2
-                )}`
-              );
+              // console.log(
+              //   `updated trianingId ${trainingId}: ${JSON.stringify(
+              //     training,
+              //     null,
+              //     2
+              //   )}`
+              // );
             }
           }
         }
@@ -276,8 +277,18 @@ export default function AdaptiveTrainingPage({
 
     if (isRunning) {
       interval = setInterval(() => {
+        const d = (Date.now() - lastTimestamp) / SECOND;
+        const lastTimestampDelta = d < 1.0 ? d : 0;
+        setLastTimestamp(Date.now());
+
         if (mode === "countUp") {
-          const newTime = time + TIMER_INCREMENT;
+          const newTime = time + lastTimestampDelta;
+
+          // console.log(
+          //   `newTime=${newTime.toFixed(
+          //     1
+          //   )}, lastTimestampDelta=${lastTimestampDelta.toFixed(3)}`
+          // );
           const t = Math.floor(newTime);
 
           if (settings.adaptiveAnnouncedPerformance && t !== Math.floor(time)) {
@@ -321,7 +332,8 @@ export default function AdaptiveTrainingPage({
 
           setTime(newTime);
         } else if (mode === "countDown") {
-          const newTime = time - TIMER_INCREMENT;
+          const newTime = time - lastTimestampDelta;
+
           const t = Math.floor(newTime);
           if (t !== Math.floor(time) && AIDA_COUNTDOWN_PROTOCOL.includes(t)) {
             // console.log(`t: ${t}`);
@@ -337,14 +349,22 @@ export default function AdaptiveTrainingPage({
         }
 
         // Only increment total running time when timer is running
-        setTotalRunningTime((prevTotal) => prevTotal + TIMER_INCREMENT);
+        setTotalRunningTime((prevTotal) => prevTotal + lastTimestampDelta);
       }, TIMER_INTERVAL);
     }
 
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, mode, time, handleTimeToZero, settings, breathholdInfo]);
+  }, [
+    isRunning,
+    mode,
+    time,
+    handleTimeToZero,
+    settings,
+    breathholdInfo,
+    lastTimestamp,
+  ]);
 
   if (!userStateFetched || !categories) return null;
 
@@ -362,7 +382,6 @@ export default function AdaptiveTrainingPage({
         onClick={handleTimeClick}
       >
         <Timer isRunning={isRunning} time={time} mode={mode} />
-
         <BreathholdStats
           breathholdInfo={breathholdInfo}
           totalRunningTime={totalRunningTime}
