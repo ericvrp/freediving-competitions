@@ -42,7 +42,8 @@ export function NavMain({
 }) {
   const { setOpenMobile } = useSidebar();
   const { experimental } = useSettings();
-  const pathname = usePathname();
+  const pathname = "/" + usePathname().split("/")[1];
+  // console.log("pathname:", pathname);
 
   return (
     <>
