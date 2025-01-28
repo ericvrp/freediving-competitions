@@ -1,28 +1,26 @@
 --- Highest priority - because interesting or new
 
-15 Got /kokoro working in the browser! Now see if we can get the webworker working. see: https://github.com/hexgrad/kokoro/tree/main/kokoro.js or create a script so we can split text files and create audiobook out of them
+10 (WIP) cronjobs CronjobTestMail & CronjobFilmladder
 
-20 (WIP) cronjobs testmail & filmladder
+20 push notifications. https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps and https://whatpwacando.today/ and https://serwist.pages.dev/
 
 25 Store training phase as part of a training session? We do not it somewhere we can later show the correct training status (activity rings)
 
 30 Maak accounts aan op YouTube, Instagram en X
 
-35 Push notificaties
-
 40 Val terug op simpel betaald taalmodel aan de serverkant als alternatief voor gratis taalmodel aan de client kant (die vaak niet werkt bij demonstraties) (transformers.js met 1.5B deepseek/qwn model?)
-
-50 push notifications. https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps and https://whatpwacando.today/ and https://serwist.pages.dev/
 
 --- High priority
 
 55 Add history for activity status to motivate with day/week 'streaks'
 
-60 Add training phase to trainings-status target UI and algorithm
-
 65 Add download page for all training data and maybe also subscription data etc..
 
+70 Augment data to AI Coach with training help page and min, avg and max
+
 --- Medium priority
+
+80 Got /kokoro working in the browser! Now see if we can get the webworker working. see: https://github.com/hexgrad/kokoro/tree/main/kokoro.js or create a script so we can split text files and create audiobook out of them
 
 90 Google OAuth login
 

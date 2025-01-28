@@ -1,21 +1,20 @@
-// const mailOptions = {
-//     from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-//     to: subscription.ownerEmail,
-//     subject: `Updates for ${subscription.name}`,
-//     text,
-//     html,
-//   };
-
-//   const newServiceQueueItem: ServiceQueueItem = {
-//     type: "email",
-//     data: JSON.stringify(mailOptions),
-//     n_retries_remaining: MAX_RETRIES,
-//   };
-
-// await serviceClient.from("service_queue").insert(newServiceQueueItem);
-
 import { CronjobFunctionParams } from "@/lib/task-handlers/cronjobs";
+import { addToServiceQueue, type MailOptions } from "@/lib/notify";
 
 export const CronjobTestMail = async (params: CronjobFunctionParams) => {
-  console.log(`TODO: CronjobTestMail ${JSON.stringify(params)}`);
+  const [from, subject, text, recipients] = params;
+
+  // console.log(`CronjobTestMail ${JSON.stringify(params)}`);
+
+  for (const recipient of recipients) {
+    const mailOptions: MailOptions = {
+      from: `${from} <${process.env.EMAIL_FROM}>`,
+      to: recipient,
+      subject: subject as string,
+      text: text as string,
+      html: text as string,
+    };
+
+    await addToServiceQueue(mailOptions);
+  }
 };

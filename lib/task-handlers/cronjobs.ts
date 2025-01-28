@@ -32,32 +32,40 @@ const ALWAYS =
   process.env.NODE_ENV === "development" ? "* * * * * *" : undefined;
 
 const CRONJOBS: Cronjob[] = [
-  {
-    id: "log-hourly-id",
-    fn: CronjobLog,
-    fnParams: ["Another hour has passed!"],
-    cronTime: ALWAYS || "0 0 * * * *", // every hour
-  },
-  {
-    id: "log-midnight-id",
-    fn: CronjobLog,
-    fnParams: ["It's midnight and all is well!"],
-    cronTime: ALWAYS || "0 0 0 * * *", // every midnight
-  },
+  // {
+  //   id: "log-hourly-id",
+  //   fn: CronjobLog,
+  //   fnParams: ["Another hour has passed!"],
+  //   cronTime: ALWAYS || "0 0 * * * *", // every hour
+  // },
+  // {
+  //   id: "log-midnight-id",
+  //   fn: CronjobLog,
+  //   fnParams: ["It's midnight and all is well!"],
+  //   cronTime: ALWAYS || "0 0 0 * * *", // every midnight
+  // },
   {
     id: "testmail-id",
     fn: CronjobTestMail,
     fnParams: [
-      "Freediving Competitions test email",
-      "Status: email system is working",
-      ["ericvrp@gmail.com"],
+      "System status", // from
+      "✅ Freediving Competitions", // subject
+      "Status: email system is working", // text
+      ["ericvrp@gmail.com"], // recipients
     ],
     cronTime: ALWAYS || "0 0 9 * * 6", // every saturday at 9:00
   },
   {
     id: "filmladder-id",
     fn: CronjobFilmladder,
-    fnParams: ["utrecht", ["ericvrp@gmail.com"]],
+    fnParams: [
+      "Movie night", // from
+      "🍿 Popcorn time in Utrecht", // subject
+      "Utrecht", // city
+      "8.1", // minimum score
+      "19:00", // earliest screening
+      ["ericvrp@gmail.com"], // recipients
+    ],
     cronTime: ALWAYS || "0 0 10 * * 1", // every monday at 10:00
   },
 ];

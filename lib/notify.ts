@@ -2,7 +2,11 @@ import { createDatabaseUtils } from "@/lib/db";
 import { scrapeCompetitions } from "@/scrapers";
 import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { Competition } from "@/types/Competition";
-import { ServiceQueueItem, TaskParams } from "@/types/ServiceQueueItem";
+import {
+  ServiceQueueItem,
+  ServiceQueueItemType,
+  TaskParams,
+} from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { MAX_RETRIES } from "@/lib/task-handlers/email";
 import { createGoogleMapsUrl } from "@/lib/freediving";
@@ -10,6 +14,15 @@ import {
   type FilterSubscription,
   FilterSubscriptionSchema,
 } from "@/types/FilterSubscription";
+
+//
+export type MailOptions = {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+};
 
 //
 export const getServiceQueueItem = (
@@ -92,7 +105,7 @@ Details       ${comp.url}
   //   )} -> ${message}`
   // );
 
-  const mailOptions = {
+  const mailOptions: MailOptions = {
     from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
     to: subscription.ownerEmail,
     subject: `Updates for ${subscription.name}`,
@@ -100,13 +113,31 @@ Details       ${comp.url}
     html,
   };
 
+  return serviceQueueItem(mailOptions);
+};
+
+//
+export const serviceQueueItem = (
+  mailOptions: MailOptions,
+  type: ServiceQueueItemType = "email"
+) => {
   const item: ServiceQueueItem = {
-    type: "email",
+    type,
     data: JSON.stringify(mailOptions),
     n_retries_remaining: MAX_RETRIES,
   };
 
   return item;
+};
+
+//
+export const addToServiceQueue = async (
+  mailOptions: MailOptions,
+  type: ServiceQueueItemType = "email"
+) => {
+  await serviceClient
+    .from("service_queue")
+    .insert(serviceQueueItem(mailOptions, type));
 };
 
 //
