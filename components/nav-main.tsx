@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 
 import {
@@ -22,6 +23,7 @@ import {
 import Link from "next/link";
 import { useSettings } from "@/hooks/use-settings";
 import { ExperimentalFeature } from "@/lib/default-settings";
+import { cn } from "@/lib/utils";
 
 export function NavMain({
   items,
@@ -40,6 +42,7 @@ export function NavMain({
 }) {
   const { setOpenMobile } = useSidebar();
   const { experimental } = useSettings();
+  const pathname = usePathname();
 
   return (
     <>
@@ -73,12 +76,20 @@ export function NavMain({
                       </CollapsibleTrigger>
                     </>
                   ) : (
-                    <SidebarMenuButton asChild tooltip={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={item.title}
+                      className={cn(
+                        item.url === pathname && "font-extrabold bg-accent"
+                      )}
+                    >
                       <Link
                         href={item.url}
                         onClick={() => setOpenMobile(false)}
                       >
-                        <item.icon />
+                        <item.icon
+                          strokeWidth={item.url === pathname ? 3 : undefined}
+                        />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
