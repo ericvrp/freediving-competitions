@@ -22,6 +22,7 @@ export type CronjobFunctionParams = (string | string[])[];
 
 //
 type Cronjob = {
+  disabled: boolean;
   id: string;
   fn: (params: CronjobFunctionParams) => Promise<void>;
   fnParams: CronjobFunctionParams;
@@ -32,19 +33,22 @@ const ALWAYS =
   process.env.NODE_ENV === "development" ? "* * * * * *" : undefined;
 
 const CRONJOBS: Cronjob[] = [
-  // {
-  //   id: "log-hourly-id",
-  //   fn: CronjobLog,
-  //   fnParams: ["Another hour has passed!"],
-  //   cronTime: ALWAYS || "0 0 * * * *", // every hour
-  // },
-  // {
-  //   id: "log-midnight-id",
-  //   fn: CronjobLog,
-  //   fnParams: ["It's midnight and all is well!"],
-  //   cronTime: ALWAYS || "0 0 0 * * *", // every midnight
-  // },
   {
+    disabled: true,
+    id: "log-hourly-id",
+    fn: CronjobLog,
+    fnParams: ["Another hour has passed!"],
+    cronTime: ALWAYS || "0 0 * * * *", // every hour
+  },
+  {
+    disabled: true,
+    id: "log-midnight-id",
+    fn: CronjobLog,
+    fnParams: ["It's midnight and all is well!"],
+    cronTime: ALWAYS || "0 0 0 * * *", // every midnight
+  },
+  {
+    disabled: false,
     id: "testmail-id",
     fn: CronjobTestMail,
     fnParams: [
@@ -56,13 +60,14 @@ const CRONJOBS: Cronjob[] = [
     cronTime: ALWAYS || "0 0 9 * * 6", // every saturday at 9:00
   },
   {
+    disabled: false,
     id: "filmladder-id",
     fn: CronjobFilmladder,
     fnParams: [
-      "Movie night", // from
+      "Movie Night", // from
       "🍿 Popcorn time in Utrecht", // subject
       "Utrecht", // city
-      "8.1", // minimum score
+      "7.5", // minimum score
       "19:00", // earliest screening
       ["ericvrp@gmail.com"], // recipients
     ],
@@ -80,6 +85,8 @@ export const handleTaskCronjobs = async (
   // console.log(`BEFORE task: ${JSON.stringify(task)}`);
 
   for (const cronjob of CRONJOBS) {
+    if (cronjob.disabled) continue; // oh no
+
     const next = parser
       .parseExpression(cronjob.cronTime, {
         tz: "Europe/Amsterdam",
@@ -90,23 +97,22 @@ export const handleTaskCronjobs = async (
       .next()
       .toISOString();
 
-    if (new Date() >= new Date(next)) {
-      // console.log(
-      //   `Run cronjob ${cronjob.id} ${JSON.stringify(cronjob.fnParams)}`
-      // );
+    if (new Date() < new Date(next)) continue; // not yet
 
-      // remember that we ran the cronjob now
-      dataField.cronjob_updated_at = {
-        ...dataField?.cronjob_updated_at,
-        [cronjob.id]: new Date().toISOString(),
-      };
-      await serviceClient.from("service_queue").upsert({
-        ...row,
-        data: JSON.stringify(dataField),
-      });
+    // console.log(
+    //   `Run cronjob ${cronjob.id} ${JSON.stringify(cronjob.fnParams)}`
+    // );
 
-      // actually run the cronjob
-      await cronjob.fn(cronjob.fnParams);
-    }
+    // remember that we run the cronjob now
+    dataField.cronjob_updated_at = {
+      ...dataField?.cronjob_updated_at,
+      [cronjob.id]: new Date().toISOString(),
+    };
+    await serviceClient.from("service_queue").upsert({
+      ...row,
+      data: JSON.stringify(dataField),
+    });
+
+    await cronjob.fn(cronjob.fnParams); // actually run the cronjob
   }
 };

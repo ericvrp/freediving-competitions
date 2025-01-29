@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Training, TrainingWithMeta } from "@/types/Training";
+import { TrainingWithMeta } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
 import { formatTime } from "@/components/Timer";
 import {
@@ -42,6 +42,7 @@ import { Switch } from "@/components/ui/switch";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingCategory } from "@/components/TrainingCategory";
+import { CopyButton } from "@/components/copy-button";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -116,9 +117,8 @@ export function TrainingDetailsDialog({
 
   // Parse breathhold data for the chart
   const breathholdData = JSON.parse(editedTraining.data).breathholdInfo.map(
-    (bh: BreathholdInfo, index: number) => ({
-      // name: formatTime(bh.duration),
-      name: `${index + 1}`,
+    (bh: BreathholdInfo) => ({
+      name: formatTime(bh.duration),
       duration: bh.duration,
     })
   );
@@ -142,12 +142,34 @@ export function TrainingDetailsDialog({
     },
   };
 
+  const trainingSessionText = `Created At : ${new Date(
+    editedTraining.created_at
+  ).toLocaleString()}
+Type       : ${editedTraining.type}
+Minimum    : ${formatTime(trainingsStats.minTime)}
+Average    : ${formatTime(trainingsStats.avgTime)}
+Maximum    : ${formatTime(trainingsStats.maxTime)}
+Category   : ${editedTraining.category}
+Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
+Breathholds: ${trainingsStats.nBreathholds}
+${breathholdData
+  .map(
+    (breathhold: any, index: number) => `    ${index + 1}. ${breathhold.name}`
+  )
+  .join("\n")}
+`;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-screen-md --max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex justify-between">
+          <DialogTitle className="flex justify-between pr-6">
             <span>Training Details</span>
+
+            <CopyButton
+              text={trainingSessionText}
+              tooltipText="Copy training session to clipboard"
+            />
 
             {false && experimental?.["ui-improvements"] && (
               <span className="space-x-2 pr-6">

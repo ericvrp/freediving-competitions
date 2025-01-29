@@ -1,6 +1,6 @@
 --- Highest priority - because interesting or new
 
-10 (WIP) cronjobs CronjobTestMail & CronjobFilmladder
+10 Provide links (in email) to IMDB, cinemas and movies in CronjobFilmladder and fix the date names (shold not be today, tomorrow, actual day of week + date)
 
 20 push notifications. https://nextjs.org/docs/app/building-your-application/configuring/progressive-web-apps and https://whatpwacando.today/ and https://serwist.pages.dev/
 

@@ -12,6 +12,7 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
 
   const { html, text } = generateEmail(
     cinemas,
+    city as string,
     Number(minimumScore),
     earliestScreening as string
   );
@@ -144,6 +145,7 @@ export const scrapeFilmladderCity = async (city: string) => {
 // earliestScreening in format "hh:mm"
 const generateEmail = (
   cinemas: Cinema[],
+  city: string,
   minimumScore: number,
   earliestScreening: string
 ) => {
@@ -191,7 +193,7 @@ const generateEmail = (
 
   // Generate text version
   const text =
-    `Summary of movies with minimum score of ${minimumScore} and earliest screening time of ${earliestScreening}\n\n` +
+    ` Movies in ${city} with score >= ${minimumScore} and start >= ${earliestScreening}\n\n` +
     filteredCinemas
       .map(
         (cinema) =>
@@ -214,10 +216,11 @@ const generateEmail = (
       .join("\n\n");
 
   // Generate HTML version
+  // max-width: 600px;
   const html = `
-  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="font-family: Arial, sans-serif; margin: 0 auto;">
     <h1 style="color: #333; margin-bottom: 1rem;">
-      Summary of movies with minimum score of ${minimumScore} and earliest screening time of ${earliestScreening}
+       Movies in ${city} with score >= ${minimumScore} and start >= ${earliestScreening}
     </h1>
     ${filteredCinemas
       .map(
@@ -227,25 +230,19 @@ const generateEmail = (
         .map(
           (movie) => `
         <div style="margin-bottom: 1.5rem;">
-          <h3 style="color: #555; margin: 0.5rem 0;">
+          <h3 style="color: #555; margin: 0.5rem 0; padding-left: 1.0rem;">
             ${movie.title} <span style="color: #888;">(${movie.rating}★)</span>
           </h3>
           ${movie.days
             .map(
               (day) => `
             <div style="margin: 0.5rem 0;">
-              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding-left: 2.0rem;">
                 <strong style="margin-right: 0.5rem;">${day.name}:</strong>
                 ${day.showtimes
                   .map(
                     (st) => `
-                  <a href="${st.ticketUrl || "#"}" 
-                     style="display: inline-block; 
-                            padding: 0.25rem 0.5rem; 
-                            background-color: #f0f0f0; 
-                            border-radius: 4px; 
-                            text-decoration: none; 
-                            color: #333;">
+                  <a href="${st.ticketUrl || "#"}">
                     ${st.time}
                   </a>
                 `
