@@ -47,11 +47,14 @@ interface Movie {
   posterUrl?: string;
   rating?: string;
   days: MovieDay[];
+  movieUrl?: string;
+  imdbUrl?: string;
 }
 
 interface Cinema {
   name: string;
   movies: Movie[];
+  cinemaUrl?: string;
 }
 
 export const scrapeFilmladderHtml = (html: string): Cinema[] => {
@@ -59,7 +62,12 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
 
   const cinemas = $(".cinema")
     .map((_, cinemaEl) => {
-      const name = $(cinemaEl).find(".cinema-name h3").text().trim();
+      const cinemaNameEl = $(cinemaEl).find(".cinema-name");
+      const name = cinemaNameEl.find("h3").text().trim();
+      let cinemaUrl = cinemaNameEl.find("a").attr("href");
+      if (cinemaUrl && !cinemaUrl.startsWith("http")) {
+        cinemaUrl = `https://www.filmladder.nl${cinemaUrl}`;
+      }
 
       // Check if cinema has no movies
       const noMoviesMessage = $(cinemaEl).find(".movies h4").text().trim();
@@ -69,19 +77,26 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
         return {
           name,
           movies: [],
+          cinemaUrl,
         };
       }
 
       const movies = $(cinemaEl)
         .find(".movies .hall")
         .map((_, movieEl) => {
-          const title = $(movieEl).find("h4 .movie-link").text().trim();
+          const movieLinkEl = $(movieEl).find("h4 a.movie-link");
+          const title = movieLinkEl.text().trim();
+          let movieUrl = movieLinkEl.attr("href");
+          if (movieUrl && !movieUrl.startsWith("http")) {
+            movieUrl = `https://www.filmladder.nl${movieUrl}`;
+          }
           const posterUrl = $(movieEl).find("img.poster").attr("data-src");
           const rating = $(movieEl)
             .find(".star-rating .movie-link")
             .text()
             .trim()
             .replace("★", "");
+          const imdbUrl = $(movieEl).find("a[href*='imdb.com']").attr("href");
 
           const days = $(movieEl)
             .find(".week .day")
@@ -93,7 +108,10 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
                 .find("[itemprop='startDate']")
                 .map((_, timeEl) => {
                   const time = $(timeEl).text().trim();
-                  const ticketUrl = $(timeEl).find("a.ticket").attr("href");
+                  let ticketUrl = $(timeEl).find("a.ticket").attr("href");
+                  if (ticketUrl && !ticketUrl.startsWith("http")) {
+                    ticketUrl = `https://www.filmladder.nl${ticketUrl}`;
+                  }
 
                   return {
                     time,
@@ -115,6 +133,8 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
             posterUrl,
             rating,
             days,
+            movieUrl,
+            imdbUrl,
           };
         })
         .get();
@@ -122,6 +142,7 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
       return {
         name,
         movies,
+        cinemaUrl,
       };
     })
     .get();
@@ -216,7 +237,6 @@ const generateEmail = (
       .join("\n\n");
 
   // Generate HTML version
-  // max-width: 600px;
   const html = `
   <div style="font-family: Arial, sans-serif; margin: 0 auto;">
     <h1 style="color: #333; margin-bottom: 1rem;">
@@ -225,13 +245,36 @@ const generateEmail = (
     ${filteredCinemas
       .map(
         (cinema) => `
-      <h2 style="color: #333; margin-bottom: 0.5rem;">${cinema.name}</h2>
+      <h2 style="color: #333; margin-bottom: 0.5rem;">
+        ${
+          cinema.cinemaUrl
+            ? `<a href="${cinema.cinemaUrl}" style="color: inherit; text-decoration: none;">`
+            : ""
+        }
+        ${cinema.name}
+        ${cinema.cinemaUrl ? `</a>` : ""}
+      </h2>
       ${cinema.movies
         .map(
           (movie) => `
         <div style="margin-bottom: 1.5rem;">
           <h3 style="color: #555; margin: 0.5rem 0; padding-left: 1.0rem;">
-            ${movie.title} <span style="color: #888;">(${movie.rating}★)</span>
+            ${
+              movie.movieUrl
+                ? `<a href="${movie.movieUrl}" style="color: inherit; text-decoration: none;">`
+                : ""
+            }
+            ${movie.title}
+            ${movie.movieUrl ? `</a>` : ""}
+            <span style="color: #888;">(${
+              movie.imdbUrl || movie.movieUrl
+                ? `<a href="${
+                    movie.imdbUrl || movie.movieUrl
+                  }" style="color: inherit;">`
+                : ""
+            }${movie.rating}★${
+            movie.imdbUrl || movie.movieUrl ? `</a>` : ""
+          })</span>
           </h3>
           ${movie.days
             .map(
