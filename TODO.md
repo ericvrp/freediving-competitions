@@ -1,3 +1,15 @@
+--- Jeroen feedback
+
+- training help pagina heeft nu een tabel met 6 items. Dat moeten er twee zijn en een lijstje met dingen die er niet zijn.
+
+- Beginscherm moet niet het menu nogmaals tonen maar moet (met video?) duidelijk maken wat het doel van deze site is.
+
+- help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.
+
+- ik heb een transcript gemaakt van deze videocall
+
+-
+
 --- Highest priority - because interesting or new
 
 10 Provide links (in email) to IMDB, cinemas and movies in CronjobFilmladder and fix the date names (shold not be today, tomorrow, actual day of week + date)

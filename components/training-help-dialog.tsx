@@ -7,6 +7,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "./ui/accordion";
 
 interface TrainingHelpDialogProps {
   open: boolean;
@@ -26,6 +32,7 @@ export function TrainingHelpDialog({
             {/* Learn about the different types of freediving training available. */}
           </DialogDescription>
         </DialogHeader>
+
         <div className="space-y-4">
           <div>
             <h3 className="font-semibold">Adaptive Recovery Training</h3>
@@ -45,40 +52,52 @@ export function TrainingHelpDialog({
               tolerance and mental resilience.
             </p>
           </div>
-          <div>
-            <h3 className="font-semibold">
-              CO2-tables with decreasing recovery
-            </h3>
-            <p className="text-muted-foreground">
-              Not available here because our &quot;Minimal Recovery
-              Training&quot; is more effective and efficient.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold">
-              O2-tables with increasing recovery
-            </h3>
-            <p className="text-muted-foreground">
-              Not available here because our &quot;Adaptive Recovery
-              Training&quot; allows you to better focus and pay less attention
-              to the time.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold">Tables in general</h3>
-            <p className="text-muted-foreground">
-              Not available here because we believe they emphasize too much on
-              time and not enough on quality.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold">Interval Training</h3>
-            <p className="text-muted-foreground">
-              For all your High Intensity Interval Training (HIIT) needs.
-              Currently in development. ETA unknown - don&apos;t hold your
-              breath for it!
-            </p>
-          </div>
+
+          <Accordion type="single" collapsible>
+            <AccordionItem value="not-supported-training-types">
+              <AccordionTrigger>
+                Training types you will not find here (currently)
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="pl-8 flex flex-col gap-4">
+                  <div>
+                    <h3 className="font-semibold">
+                      CO2-tables with decreasing recovery
+                    </h3>
+                    <p className="text-muted-foreground">
+                      Not available here because our &quot;Minimal Recovery
+                      Training&quot; is more effective and efficient.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">
+                      O2-tables with increasing recovery
+                    </h3>
+                    <p className="text-muted-foreground">
+                      Not available here because our &quot;Adaptive Recovery
+                      Training&quot; allows you to better focus and pay less
+                      attention to the time.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Tables in general</h3>
+                    <p className="text-muted-foreground">
+                      Not available here because we believe they emphasize too
+                      much on time and not enough on quality.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Interval Training</h3>
+                    <p className="text-muted-foreground">
+                      For all your High Intensity Interval Training (HIIT)
+                      needs. Currently in development. ETA unknown - don&apos;t
+                      hold your breath for it!
+                    </p>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </DialogContent>
     </Dialog>

@@ -27,7 +27,7 @@ export function TrainingSettings() {
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">
-              <Label>Minimum Breathhold Duration (Before Storing)</Label>
+              <Label>Minimum Breathhold Duration (before Storing)</Label>
               <Input
                 type="number"
                 min="0"
@@ -45,7 +45,7 @@ export function TrainingSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label>Minimum Total Breathhold Duration (Before Saving)</Label>
+              <Label>Minimum Total Breathhold Duration (before Saving)</Label>
               <Input
                 type="number"
                 min="0"
@@ -65,7 +65,7 @@ export function TrainingSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label>Adaptive Recovery Factor</Label>
+              <Label>Adaptive Recovery (factor)</Label>
               <div className="flex items-center space-x-2">
                 <Slider
                   min={0.1}
@@ -91,6 +91,39 @@ export function TrainingSettings() {
                     settings.set({
                       ...settings,
                       adaptiveRecoveryFactor: parseFloat(e.target.value),
+                    });
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Minimal Recovery (in seconds)</Label>
+              <div className="flex items-center space-x-2">
+                <Slider
+                  min={0}
+                  max={5 * 60}
+                  step={1}
+                  className="w-32"
+                  value={[settings.minimalRecoveryDuration]}
+                  onValueChange={(value) => {
+                    settings.set({
+                      ...settings,
+                      minimalRecoveryDuration: value[0],
+                    });
+                  }}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  max="300"
+                  step="1"
+                  className="w-16"
+                  value={settings.minimalRecoveryDuration}
+                  onChange={(e) => {
+                    settings.set({
+                      ...settings,
+                      minimalRecoveryDuration: Number(e.target.value),
                     });
                   }}
                 />
