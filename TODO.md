@@ -8,9 +8,7 @@
 
 - help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.
 
-- ik heb een transcript gemaakt van deze videocall. laat AI hier een stappenplan uit halen.
-
-- ...
+- (DONE) ik heb een transcript gemaakt van deze videocall. AI heeft hier met mijn hulp een stappenplan uit gehaald en in @/data/feedback/jeroen.roadmap.md gezet
 
 --- Highest priority - because interesting or new
 
