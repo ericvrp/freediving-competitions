@@ -167,7 +167,11 @@ export default function AdaptiveTrainingPage({
         // If already running, toggle direction
 
         if (mode === "countUp") {
-          if (!triggeredByCode && trainingType !== "minimal recovery") {
+          if (
+            !triggeredByCode /*&&
+            (trainingType !== "minimal recovery" ||
+              settings.minimalRecoveryDuration > 0)*/
+          ) {
             trainingFeedback("breathhold-finish", settings);
           }
 
@@ -199,7 +203,7 @@ export default function AdaptiveTrainingPage({
               break;
 
             case "minimal recovery":
-              setTime(0);
+              setTime(settings.minimalRecoveryDuration);
               break;
 
             default:

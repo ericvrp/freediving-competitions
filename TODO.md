@@ -1,14 +1,16 @@
 --- Jeroen feedback
 
-- training help pagina heeft nu een tabel met 6 items. Dat moeten er twee zijn en een lijstje met dingen die er niet zijn.
+- (DONE) minimal recovery tijd moet instelbaar worden
+
+- (DONE) training help pagina heeft nu een tabel met 6 items. Dat moeten er twee zijn en een lijstje met dingen die er niet zijn.
 
 - Beginscherm moet niet het menu nogmaals tonen maar moet (met video?) duidelijk maken wat het doel van deze site is.
 
 - help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.
 
-- ik heb een transcript gemaakt van deze videocall
+- ik heb een transcript gemaakt van deze videocall. laat AI hier een stappenplan uit halen.
 
--
+- ...
 
 --- Highest priority - because interesting or new
 

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { TrainingType } from "@/types/Training";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useSettings } from "@/hooks/use-settings";
 
 export type TrainingTypeConfig = {
   type: TrainingType;
@@ -31,6 +32,7 @@ export function SelectTrainingTypeForTraining({
   trainingTypes,
 }: SelectTrainingTypeForTrainingProps) {
   const router = useRouter();
+  const settings = useSettings();
 
   const { lastTrainingType, setLastTrainingType } = useLocalStorage();
 
@@ -82,8 +84,12 @@ export function SelectTrainingTypeForTraining({
                 (t) => t.type === lastTrainingType
               );
               if (trainingTypeConfig) {
+                const msg =
+                  lastTrainingType === "minimal recovery"
+                    ? `Start training with ${settings.minimalRecoveryDuration} seconds recovery`
+                    : `Starting ${trainingTypeConfig.title} training`;
                 router.push(trainingTypeConfig.path);
-                toast.success(`Starting ${trainingTypeConfig.title} training`);
+                toast.success(msg);
               }
             }}
           >
