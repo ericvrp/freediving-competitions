@@ -168,6 +168,7 @@ export function AICoachSettings() {
             <div className="flex items-center justify-between">
               <Label className="w-32">API Key</Label>
               <Input
+                type="password"
                 placeholder={`API Key...${
                   settings.coach.provider === "OpenRouter"
                     ? " (empty to use a free model)"

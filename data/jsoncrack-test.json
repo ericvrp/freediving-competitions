@@ -1,0 +1,158 @@
+[
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440005",
+    "name": "Depth competition",
+    "comments": "Bring pool noodles and airplane pillow",
+    "events": [
+      {
+        "id": "550e8400-e29b-41d4-a716-446655440006",
+        "name": "Taxi",
+        "comments": "Travel to competition venue",
+        "type": "relative",
+        "offsetMinutes": -55,
+        "events": [
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440007",
+            "name": "SpO2% Check",
+            "comments": "Registration and oxygen saturation check",
+            "type": "relative",
+            "offsetMinutes": -20,
+            "events": [
+              {
+                "id": "550e8400-e29b-41d4-a716-446655440008",
+                "name": "Change",
+                "comments": "Get dressed and go to the water",
+                "type": "relative",
+                "offsetMinutes": -45,
+                "events": [
+                  {
+                    "id": "550e8400-e29b-41d4-a716-446655440009",
+                    "name": "Official Time (OT)",
+                    "comments": "Relax",
+                    "type": "absolute"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "150e8400-e29b-41d4-a716-446655440123",
+    "name": "Static competition (simplified)",
+    "comments": "",
+    "events": [
+      {
+        "id": "150e8400-e29b-41d4-a716-446655440102",
+        "name": "Start warmup",
+        "comments": "",
+        "type": "relative",
+        "offsetMinutes": -10,
+        "events": [
+          {
+            "id": "150e8400-e29b-41d4-a716-446655440101",
+            "name": "Put suit on",
+            "comments": "",
+            "type": "relative",
+            "offsetMinutes": -40,
+            "events": [
+              {
+                "id": "150e8400-e29b-41d4-a716-446655440100",
+                "name": "Official Time (OT)",
+                "comments": "Relax",
+                "type": "absolute"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "250e8400-e29b-41d4-a716-446655440000",
+    "name": "Static competition (5 warmups)",
+    "comments": "Countdown: 2min,1:30,1:30,20,10,5,4,3,2,1,OT,+1,2,3... | Warmup: AP 2:30 (tik 1:30,2:00,2:30,2:45,3:00...)",
+    "events": [
+      {
+        "id": "250e8400-e29b-41d4-a716-446655440001",
+        "name": "Water entry",
+        "comments": "Water (30.3C) in with 3mm suit",
+        "type": "relative",
+        "offsetMinutes": -2,
+        "events": [
+          {
+            "id": "250e8400-e29b-41d4-a716-446655440002",
+            "name": "Warmup 1",
+            "comments": "5 minutes warmup (incl. recovery)",
+            "type": "relative",
+            "offsetMinutes": -5,
+            "events": [
+              {
+                "id": "250e8400-e29b-41d4-a716-446655440003",
+                "name": "Warmup 2",
+                "comments": "5 minutes warmup (incl. recovery)",
+                "type": "relative",
+                "offsetMinutes": -5,
+                "events": [
+                  {
+                    "id": "250e8400-e29b-41d4-a716-446655440004",
+                    "name": "Warmup 3",
+                    "comments": "6 minutes warmup (incl. recovery)",
+                    "type": "relative",
+                    "offsetMinutes": -6,
+                    "events": [
+                      {
+                        "id": "250e8400-e29b-41d4-a716-446655440005",
+                        "name": "Warmup 4",
+                        "comments": "7 minutes warmup (incl. recovery)",
+                        "type": "relative",
+                        "offsetMinutes": -7,
+                        "events": [
+                          {
+                            "id": "250e8400-e29b-41d4-a716-446655440006",
+                            "name": "Warmup 5",
+                            "comments": "4 minutes warmup (incl. recovery)",
+                            "type": "relative",
+                            "offsetMinutes": -4,
+                            "events": [
+                              {
+                                "id": "250e8400-e29b-41d4-a716-446655440007",
+                                "name": "Competition zone",
+                                "comments": "Remove watch, bring pool noodle",
+                                "type": "relative",
+                                "offsetMinutes": -1,
+                                "events": [
+                                  {
+                                    "id": "250e8400-e29b-41d4-a716-446655440009",
+                                    "name": "Breathe",
+                                    "comments": "",
+                                    "type": "relative",
+                                    "offsetMinutes": -4,
+                                    "events": [
+                                      {
+                                        "id": "250e8400-e29b-41d4-a716-446655440008",
+                                        "name": "Official Time (OT)",
+                                        "comments": "AP 4:30 (tik 3:30, 4:00, 4:30, 4:45, 5:00...)",
+                                        "type": "absolute"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

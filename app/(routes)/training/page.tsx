@@ -76,12 +76,12 @@ const TRAINING_TYPES: TrainingTypeConfig[] = [
   //   title: "O2 Training",
   //   disabled: true,
   // },
-  {
-    type: "interval",
-    path: "/training/interval",
-    title: "Interval Training",
-    disabled: true,
-  },
+  // {
+  //   type: "interval",
+  //   path: "/training/interval",
+  //   title: "Interval Training",
+  //   disabled: true,
+  // },
 ];
 
 //
@@ -270,7 +270,7 @@ export default function TrainingPage() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        {/* help and start buttons */}
+        {/* help buttons */}
         <div className="flex gap-2">
           <Tooltip>
             <TooltipTrigger>

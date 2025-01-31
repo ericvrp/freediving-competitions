@@ -38,7 +38,7 @@ interface Showtime {
 
 interface MovieDay {
   name: string;
-  shortName: string;
+  // shortName: string;
   showtimes: Showtime[];
 }
 
@@ -102,7 +102,7 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
             .find(".week .day")
             .map((_, dayEl) => {
               const name = $(dayEl).find(".name.full").text().trim();
-              const shortName = $(dayEl).find(".name.short").text().trim();
+              // const shortName = $(dayEl).find(".name.short").text().trim();
 
               const showtimes = $(dayEl)
                 .find("[itemprop='startDate']")
@@ -122,11 +122,13 @@ export const scrapeFilmladderHtml = (html: string): Cinema[] => {
 
               return {
                 name,
-                shortName,
+                // shortName,
                 showtimes,
               };
             })
             .get();
+
+          // TODO: name convert: vandaag -> Thursday, January 29th 2025
 
           return {
             title,
