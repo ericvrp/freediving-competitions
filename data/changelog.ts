@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.38",
+    date: "2025-01-31",
+    features: [
+      "🔧 Support for minimal recovery duration",
+      "💬 Show individual breathhold comment in graph bar tooltip",
+    ],
+  },
+  {
     version: "0.2.37",
     date: "2025-01-29",
     features: [
@@ -33,7 +41,7 @@ export const changelog: ChangelogEntry[] = [
     features: [
       "🏃‍♂️ Added Tapering Phase to training phases",
       "⚖️ Enhanced training phase factors with separate quality, quantity, and categories metrics",
-      "📝 Improved training documentation and help dialogs",
+      "� Improved training documentation and help dialogs",
     ],
   },
   {
@@ -67,7 +75,7 @@ export const changelog: ChangelogEntry[] = [
     date: "2025-01-12",
     features: [
       "📜 Enhanced privacy policy page with detailed explanations",
-      "📞 Improved contact page with better form handling",
+      "� Improved contact page with better form handling",
       "🖼️ Updated app sidebar and header UI components",
       "📦 Updated dependencies for improved security and performance",
     ],
@@ -135,8 +143,8 @@ export const changelog: ChangelogEntry[] = [
     date: "2024-12-31",
     features: [
       "⏱️ Added advanced timer controls with precision timing options",
-      "📊 Implemented new visual feedback system in adaptive training page",
-      "📈 Enhanced training session tracking with improved analytics",
+      "� Implemented new visual feedback system in adaptive training page",
+      "� Enhanced training session tracking with improved analytics",
     ],
   },
   {
@@ -187,7 +195,7 @@ export const changelog: ChangelogEntry[] = [
     version: "0.2.13",
     date: "2024-12-27",
     features: [
-      "📧 Improved subscriptions email",
+      "� Improved subscriptions email",
       "📑 Enhanced competition countdown row details dialog",
       "⏭️ Added Next (<name>) in m:ss format",
     ],
@@ -205,7 +213,7 @@ export const changelog: ChangelogEntry[] = [
     version: "0.2.10",
     date: "2024-12-19",
     features: [
-      "📱 Made calendar mobile friendly",
+      "� Made calendar mobile friendly",
       "🏁 Moved competitions-countdown out of experimental",
       "❓ Added help dialogs for key features",
       "ℹ️ Implemented context-sensitive help system",
