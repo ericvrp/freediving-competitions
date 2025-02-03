@@ -6,6 +6,18 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.39",
+    date: "2025-02-03",
+    features: [
+      "🎠 Added landing page carousel with auto-play feature",
+      "⏱️ Added configurable initial timer setting for training sessions",
+      "💪 Enhanced breathhold details with edit/delete/duplicate capabilities",
+      "⚡️ Improved training help page with clearer structure",
+      "🔧 Made minimal recovery time configurable",
+      "🎯 Added toasts for training session actions (delete/duplicate/save)",
+    ],
+  },
+  {
     version: "0.2.38",
     date: "2025-01-31",
     features: [
