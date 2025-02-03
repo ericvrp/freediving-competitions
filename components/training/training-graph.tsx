@@ -129,8 +129,8 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
             <DialogDescription className="flex gap-2">
               Sessions: {trainings.length}
               <Separator orientation="vertical" className="h-6" />
-              Total: {formatTimeHHMM(totalTrainingTime)}
-              <Separator orientation="vertical" className="h-6" />
+              {/* Total: {formatTimeHHMM(totalTrainingTime)}
+              <Separator orientation="vertical" className="h-6" /> */}
               Breathhold: {formatTimeHHMM(totalBreathholdTime)}
             </DialogDescription>
           </DialogHeader>

@@ -15,6 +15,8 @@ interface CopyButtonProps {
   tooltipText?: string;
 }
 
+const SHOW_HAS_COPIED_ICON_DURATION = 2 * 1000;
+
 export function CopyButton({
   text,
   tooltipText = "Copy to clipboard",
@@ -25,7 +27,7 @@ export function CopyButton({
     await navigator.clipboard.writeText(text);
     setHasCopied(true);
     toast.success("Copied to clipboard");
-    setTimeout(() => setHasCopied(false), 1000);
+    setTimeout(() => setHasCopied(false), SHOW_HAS_COPIED_ICON_DURATION);
   };
 
   return (

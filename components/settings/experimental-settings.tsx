@@ -37,8 +37,8 @@ export function ExperimentalSettings() {
         <AccordionTrigger>⚡ Experimental Features</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 pl-4">
-            {/* <div className="flex items-center justify-between">
-              <Label>General UI Improvements</Label>
+            <div className="flex items-center justify-between">
+              <Label>UI Improvements</Label>
               <Switch
                 checked={settings.experimental["ui-improvements"]}
                 onCheckedChange={(checked) => {
@@ -47,7 +47,7 @@ export function ExperimentalSettings() {
                   settings.set(newSettings);
                 }}
               />
-            </div> */}
+            </div>
 
             <div className="flex items-center justify-between">
               <Label>Day Schedule</Label>

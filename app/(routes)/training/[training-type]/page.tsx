@@ -69,6 +69,14 @@ export default function AdaptiveTrainingPage({
       break;
   }
 
+  // initialize the timer
+  useEffect(() => {
+    setTime(
+      settings.initialTimerSetting ? settings.initialTimerSetting + 0.99 : 0
+    );
+  }, [settings.initialTimerSetting]);
+
+  // update the timer
   useEffect(() => {
     if (isRunning) {
       if (!preventSleep) {
@@ -90,7 +98,7 @@ export default function AdaptiveTrainingPage({
     // First time starting or after reset
     if (mode === "stopped") {
       trainingFeedback("breathhold-start", settings);
-      setMode("countUp");
+      setMode(settings.initialTimerSetting ? "countDown" : "countUp"); // immidiately start counting up unless the user choose an initial delay
     }
     setIsRunning(true);
     setLastTimestamp(Date.now());
@@ -203,7 +211,11 @@ export default function AdaptiveTrainingPage({
               break;
 
             case "minimal recovery":
-              setTime(settings.minimalRecoveryDuration);
+              setTime(
+                settings.minimalRecoveryDuration
+                  ? settings.minimalRecoveryDuration + 0.99
+                  : 0
+              ); // these 0.99 seem odd, maybe we set the "offical top" words at the incorrect time
               break;
 
             default:

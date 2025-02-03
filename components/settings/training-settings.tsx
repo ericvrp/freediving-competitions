@@ -65,6 +65,39 @@ export function TrainingSettings() {
             </div>
 
             <div className="flex items-center justify-between">
+              <Label>Initial timer setting</Label>
+              <div className="flex items-center space-x-2">
+                <Slider
+                  min={0}
+                  max={300}
+                  step={1}
+                  className="w-32"
+                  value={[settings.initialTimerSetting]}
+                  onValueChange={(value) => {
+                    settings.set({
+                      ...settings,
+                      initialTimerSetting: value[0],
+                    });
+                  }}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  max="300"
+                  step="1"
+                  className="w-16"
+                  value={settings.initialTimerSetting}
+                  onChange={(e) => {
+                    settings.set({
+                      ...settings,
+                      initialTimerSetting: Number(e.target.value),
+                    });
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
               <Label>Adaptive Recovery (factor)</Label>
               <div className="flex items-center space-x-2">
                 <Slider

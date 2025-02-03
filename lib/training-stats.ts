@@ -41,12 +41,12 @@ export const calculateAdaptiveRecoveryStats = (
   const nBreathholds = breathholds.length;
   const totalBreathholdDuration = durations.reduce((a, b) => a + b, 0);
   const totalTrainingDuration =
-    trainingType === "minimal recovery"
+    /*trainingType === "minimal recovery"
       ? totalBreathholdDuration
-      : (new Date(breathholds[breathholds.length - 1].timestamp).getTime() -
-          new Date(breathholds[0].timestamp).getTime()) /
-          1000 +
-        durations[0]; // because timestamp is actually when we save at the end of a breathhold, not the start
+      :*/ (new Date(breathholds[breathholds.length - 1].timestamp).getTime() -
+      new Date(breathholds[0].timestamp).getTime()) /
+      1000 +
+    durations[0]; // because timestamp is actually when we save at the end of a breathhold, not the start
   const minTime = Math.min(...durations);
   const maxTime = Math.max(...durations);
   const avgTime = durations.reduce((a, b) => a + b, 0) / durations.length;

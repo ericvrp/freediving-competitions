@@ -5,7 +5,23 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { formatTime } from "../Timer";
 
 interface BreathholdDetailsDialogProps {
   open: boolean;
@@ -14,13 +30,32 @@ interface BreathholdDetailsDialogProps {
     duration: number;
     comments: string;
   };
+  onDeleteBreathhold: () => void;
+  onDuplicateBreathhold: () => void;
+  onSaveBreathhold: (breathhold: {
+    duration: number;
+    comments: string;
+  }) => void;
 }
 
 export function BreathholdDetailsDialog({
   open,
   onOpenChange,
   breathhold,
+  onDeleteBreathhold,
+  onDuplicateBreathhold,
+  onSaveBreathhold,
 }: BreathholdDetailsDialogProps) {
+  const [editedBreathhold, setEditedBreathhold] = useState({
+    ...breathhold,
+    duration: formatTime(breathhold.duration),
+  });
+
+  const getDuration = () => {
+    const [minutes, seconds] = editedBreathhold.duration.split(":");
+    return (parseInt(minutes) || 0) * 60 + (parseInt(seconds) || 0);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-screen-md max-h-[80vh] overflow-y-auto">
@@ -31,27 +66,93 @@ export function BreathholdDetailsDialog({
         <div className="space-y-4">
           <div>
             <h3 className="font-semibold">Duration</h3>
-            <p className="text-muted-foreground">
-              {formatTime(breathhold.duration)}
-            </p>
+            <Input
+              type="text"
+              value={editedBreathhold.duration}
+              onChange={(e) => {
+                setEditedBreathhold({
+                  ...editedBreathhold,
+                  duration: e.target.value,
+                });
+              }}
+            />
           </div>
 
-          {breathhold.comments && (
-            <div>
-              <h3 className="font-semibold">Comments</h3>
-              <p className="text-muted-foreground whitespace-pre-wrap">
-                {breathhold.comments}
-              </p>
-            </div>
-          )}
+          <div>
+            <h3 className="font-semibold">Comments</h3>
+            <Input
+              value={editedBreathhold.comments}
+              onChange={(e) =>
+                setEditedBreathhold({
+                  ...editedBreathhold,
+                  comments: e.target.value,
+                })
+              }
+            />
+          </div>
         </div>
+
+        <DialogFooter className="mt-4">
+          <>
+            <Button
+              variant="outline"
+              onClick={() => {
+                onDuplicateBreathhold();
+                onOpenChange(false);
+              }}
+            >
+              Duplicate
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button disabled={getDuration() <= 0} variant="destructive">
+                  Delete Breathhold
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Breathhold</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete this breathhold?
+                    <br />
+                    This action cannot be undone!
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() => {
+                      onDeleteBreathhold();
+                      onOpenChange(false);
+                    }}
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </>
+
+          <>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={getDuration() <= 0}
+              onClick={() => {
+                onSaveBreathhold({
+                  duration: getDuration(),
+                  comments: editedBreathhold.comments,
+                });
+                onOpenChange(false);
+              }}
+            >
+              Save Breathhold
+            </Button>
+          </>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
-}
-
-function formatTime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${minutes}:${secs.toString().padStart(2, "0")}`;
 }

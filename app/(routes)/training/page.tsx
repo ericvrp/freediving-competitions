@@ -356,8 +356,8 @@ export default function TrainingPage() {
       <div className="flex gap-2 text-sm text-muted-foreground">
         <div>Sessions: {filteredData.length}</div>
         <Separator orientation="vertical" className="h-6" />
-        <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
-        <Separator orientation="vertical" className="h-6" />
+        {/* <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
+        <Separator orientation="vertical" className="h-6" /> */}
         <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
       </div>
 
@@ -370,7 +370,7 @@ export default function TrainingPage() {
             <TableHead>Category</TableHead>
             <TableHead>Comments</TableHead>
             <TableHead>#</TableHead>
-            <TableHead>Total</TableHead>
+            {/* <TableHead>Total</TableHead> */}
             <TableHead>Breathhold</TableHead>
             <TableHead>Min</TableHead>
             <TableHead>Avg</TableHead>
@@ -383,31 +383,41 @@ export default function TrainingPage() {
             if (!trainingStats) return null;
 
             return (
-              <TableRow
-                key={training.id}
-                onClick={() => {
-                  setSelectedTraining(training);
-                  setIsTrainingDetailsDialogOpen(true);
-                }}
-                className="cursor-pointer"
-              >
-                <TableCell>
-                  {new Date(training.created_at).toLocaleString()}
-                </TableCell>
-                <TableCell>{truncate(training.type.split(" ")[0])}</TableCell>
-                <TableCell>{truncate(training.category)}</TableCell>
-                <TableCell>{truncate(training.comments)}</TableCell>
-                <TableCell>{trainingStats.nBreathholds}</TableCell>
-                <TableCell>
-                  {formatTime(trainingStats.totalTrainingDuration)}
-                </TableCell>
-                <TableCell>
-                  {formatTime(trainingStats.totalBreathholdDuration)}
-                </TableCell>
-                <TableCell>{formatTime(trainingStats.minTime)}</TableCell>
-                <TableCell>{formatTime(trainingStats.avgTime)}</TableCell>
-                <TableCell>{formatTime(trainingStats.maxTime)}</TableCell>
-              </TableRow>
+              <Tooltip key={training.id}>
+                <TooltipTrigger asChild>
+                  <TableRow
+                    onClick={() => {
+                      setSelectedTraining(training);
+                      setIsTrainingDetailsDialogOpen(true);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <TableCell>
+                      {new Date(training.created_at).toLocaleString()}
+                    </TableCell>
+                    <TableCell>
+                      {truncate(training.type.split(" ")[0])}
+                    </TableCell>
+                    <TableCell>{truncate(training.category)}</TableCell>
+                    <TableCell>{truncate(training.comments)}</TableCell>
+                    <TableCell>{trainingStats.nBreathholds}</TableCell>
+                    {/* <TableCell>
+                      {formatTime(trainingStats.totalTrainingDuration)}
+                    </TableCell> */}
+                    <TableCell>
+                      {formatTime(trainingStats.totalBreathholdDuration)}
+                    </TableCell>
+                    <TableCell>{formatTime(trainingStats.minTime)}</TableCell>
+                    <TableCell>{formatTime(trainingStats.avgTime)}</TableCell>
+                    <TableCell>{formatTime(trainingStats.maxTime)}</TableCell>
+                  </TableRow>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {`Click for ${new Date(
+                    training.created_at
+                  ).toLocaleString()} session details`}
+                </TooltipContent>
+              </Tooltip>
             );
           })}
         </TableBody>

@@ -12,6 +12,7 @@ export interface SettingsState {
   // training
   minimumBreathholdDurationInSecondsBeforeStoring: number;
   minimumTotalBreathholdDurationInSecondsBeforeSaving: number;
+  initialTimerSetting: number;
   adaptiveRecoveryFactor: number;
   minimalRecoveryDuration: number;
   autoPilotDuringTraining: boolean;
@@ -45,8 +46,9 @@ export const DEFAULT_SETTINGS: SettingsState = {
   // training
   minimumBreathholdDurationInSecondsBeforeStoring: 15,
   minimumTotalBreathholdDurationInSecondsBeforeSaving: 60,
+  initialTimerSetting: 10,
   adaptiveRecoveryFactor: 1.0,
-  minimalRecoveryDuration: 5,
+  minimalRecoveryDuration: 10,
   autoPilotDuringTraining: true,
 
   // training feedback

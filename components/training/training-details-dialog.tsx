@@ -62,7 +62,7 @@ export function TrainingDetailsDialog({
   onSave,
   onDelete,
 }: TrainingDetailsDialogProps) {
-  const { experimental } = useSettings();
+  const settings = useSettings();
 
   const [editedTraining, setEditedTraining] = useState<
     TrainingWithMeta | undefined
@@ -73,10 +73,9 @@ export function TrainingDetailsDialog({
     setShowBreathingPhaseInTrainingDetails,
   } = useLocalStorage();
 
-  const [selectedBreathhold, setSelectedBreathhold] = useState<{
-    duration: number;
-    comments: string;
-  } | null>(null);
+  const [selectedBreathholdIndex, setSelectedBreathholdIndex] = useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     setEditedTraining(initial);
@@ -132,7 +131,7 @@ export function TrainingDetailsDialog({
 
   const chartConfig = {
     duration: {
-      label: "Duration",
+      label: "Breathhold",
       color: "rgb(99, 102, 241)",
     },
     min: {
@@ -153,21 +152,29 @@ export function TrainingDetailsDialog({
     // },
   };
 
+  // TODO: storing this in the training data and not (only) in settings.minimalRecoveryDuration
+  const recoveryType =
+    editedTraining.type === "minimal recovery"
+      ? `${formatTime(settings.minimalRecoveryDuration)} recovery time`
+      : editedTraining.type;
+
   const trainingSessionText = `Created At : ${new Date(
     editedTraining.created_at
   ).toLocaleString()}
-Type       : ${editedTraining.type}
+Type       : ${recoveryType}
 Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
 Category   : ${editedTraining.category}
+Breathholds: ${breathholdData
+    .map(
+      (breathhold: any, index: number) =>
+        `${index + 1}. ${breathhold.name}${
+          breathhold.comments ? ` (${breathhold.comments})` : ``
+        }`
+    )
+    .join("\n             ")}
 Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
-Breathholds: ${trainingsStats.nBreathholds}
-${breathholdData
-  .map(
-    (breathhold: any, index: number) => `    ${index + 1}. ${breathhold.name}`
-  )
-  .join("\n")}
 `;
 
   return (
@@ -183,7 +190,7 @@ ${breathholdData
                 tooltipText="Copy training session to clipboard"
               />
 
-              {false && experimental?.["ui-improvements"] && (
+              {false && settings.experimental?.["ui-improvements"] && (
                 <span className="space-x-2 pr-6">
                   <span>Show breathing phase</span>
                   <Switch
@@ -219,12 +226,10 @@ ${breathholdData
                   style={{ transform: "none" }}
                   isAnimationActive={false}
                   activeBar={true}
-                  // onClick={(bar) =>
-                  //   setSelectedBreathhold({
-                  //     duration: bar.duration,
-                  //     comments: bar.comments,
-                  //   })
-                  // }
+                  onClick={(_bar, index) => {
+                    if (!settings.experimental["ui-improvements"]) return;
+                    setSelectedBreathholdIndex(index);
+                  }}
                 />
                 <ReferenceLine
                   y={trainingsStats.minTime}
@@ -250,6 +255,8 @@ ${breathholdData
                       return (
                         <ChartTooltipContent
                           active={active}
+                          hideLabel={true}
+                          className="w-40"
                           payload={[
                             {
                               ...payload[0],
@@ -257,11 +264,11 @@ ${breathholdData
                             },
                             {
                               ...payload[0],
-                              name: "...",
-                              value: payload[0].payload.comments,
+                              color: "", // hide the colored square in front
+                              name: payload[0].payload.comments || "...",
+                              value: "", // no value to display
                             },
                           ]}
-                          labelKey="name"
                         />
                       );
                     }
@@ -279,7 +286,7 @@ ${breathholdData
             </div>
             <div>
               <div className="font-medium">Type</div>
-              <div className="capitalize">{editedTraining.type}</div>
+              <div className="capitalize">{recoveryType}</div>
             </div>
             <div>
               <div className="font-medium">Breathholds</div>
@@ -315,14 +322,14 @@ ${breathholdData
           <DialogFooter>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive">Delete</Button>
+                <Button variant="destructive">Delete Session</Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete Training</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to delete this training? This action
-                    cannot be undone.
+                    Are you sure you want to delete this training
+                    sessions?\nThis action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -339,16 +346,73 @@ ${breathholdData
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSave}>Save changes</Button>
+            <Button onClick={handleSave}>Save Session</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <BreathholdDetailsDialog
-        open={!!selectedBreathhold}
-        onOpenChange={(open) => !open && setSelectedBreathhold(null)}
-        breathhold={selectedBreathhold || { duration: 0, comments: "" }}
-      />
+      {selectedBreathholdIndex !== null && (
+        <BreathholdDetailsDialog
+          open={selectedBreathholdIndex !== null}
+          onOpenChange={(open) => !open && setSelectedBreathholdIndex(null)}
+          breathhold={
+            selectedBreathholdIndex !== null
+              ? JSON.parse(editedTraining.data).breathholdInfo[
+                  selectedBreathholdIndex
+                ]
+              : { duration: 0, comments: "" }
+          }
+          onDeleteBreathhold={() => {
+            if (!editedTraining || selectedBreathholdIndex === null) return;
+
+            const breathholdInfo = JSON.parse(
+              editedTraining.data
+            ).breathholdInfo;
+            breathholdInfo.splice(selectedBreathholdIndex, 1);
+
+            setEditedTraining({
+              ...editedTraining,
+              data: JSON.stringify({ breathholdInfo }),
+            });
+
+            setSelectedBreathholdIndex(null);
+          }}
+          onSaveBreathhold={(updatedBreathhold) => {
+            if (!editedTraining || selectedBreathholdIndex === null) return;
+
+            const breathholdInfo = JSON.parse(
+              editedTraining.data
+            ).breathholdInfo;
+            breathholdInfo[selectedBreathholdIndex] = updatedBreathhold;
+
+            setEditedTraining({
+              ...editedTraining,
+              data: JSON.stringify({ breathholdInfo }),
+            });
+
+            setSelectedBreathholdIndex(null);
+          }}
+          onDuplicateBreathhold={() => {
+            if (!editedTraining || selectedBreathholdIndex === null) return;
+
+            const breathholdInfo = JSON.parse(
+              editedTraining.data
+            ).breathholdInfo;
+            const breathholdToDuplicate =
+              breathholdInfo[selectedBreathholdIndex];
+            breathholdInfo.splice(selectedBreathholdIndex + 1, 0, {
+              ...breathholdToDuplicate,
+            });
+
+            setEditedTraining({
+              ...editedTraining,
+              data: JSON.stringify({ breathholdInfo }),
+            });
+
+            setSelectedBreathholdIndex(null);
+          }}
+        />
+      )}
     </>
   );
 }
