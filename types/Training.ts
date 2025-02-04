@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { BreathholdInfoSchema } from "./BreathholdInfo";
 
+export const TRAINING_VERSION = 1;
+
 //
 export type ActivityFactor = {
   quality: number;
@@ -22,9 +24,10 @@ export type TrainingPhase =
 export const TrainingTypeSchema = z.enum([
   "adaptive recovery",
   "minimal recovery",
-  "CO2",
-  "O2",
-  "interval",
+  "manual",
+  // "CO2",
+  // "O2",
+  // "interval",
 ]);
 export type TrainingType = z.infer<typeof TrainingTypeSchema>;
 

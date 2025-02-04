@@ -25,20 +25,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Training, AdaptiveRecoveryTraining } from "@/types/Training";
+import { TrainingWithMeta } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
-import { Separator } from "../ui/separator";
+import { Separator } from "@/components/ui/separator";
 
-export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
+export const TrainingGraph = ({
+  trainings,
+}: {
+  trainings: TrainingWithMeta[];
+}) => {
+  // console.log(JSON.stringify(trainings, null, 2));
+
   const [isTrainingGraphDialogOpen, setIsTrainingGraphDialogOpen] =
     useState(false);
 
-  const totalTrainingTime = trainings.reduce((total, training) => {
-    const trainingStats = computeTrainingStats(training);
-    return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
-  }, 0);
+  // const totalTrainingTime = trainings.reduce((total, training) => {
+  //   const trainingStats = computeTrainingStats(training);
+  //   return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
+  // }, 0);
 
   const totalBreathholdTime = trainings.reduce((total, training) => {
     const trainingStats = computeTrainingStats(training);
@@ -51,23 +57,23 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
       const stats = computeTrainingStats(training);
 
       // Extract timestamp from the first breathhold
-      let timestamp = 0;
-      let date = `Training ${index + 1}`;
-      try {
-        const parsedData: AdaptiveRecoveryTraining = JSON.parse(training.data);
-        if (parsedData.breathholdInfo && parsedData.breathholdInfo.length > 0) {
-          const firstBreathhold = parsedData.breathholdInfo[0];
-          timestamp = new Date(firstBreathhold.timestamp).getTime();
-          date = new Date(firstBreathhold.timestamp).toLocaleDateString();
-        }
-      } catch (e) {
-        console.error("Error parsing training data timestamp", e);
-      }
+      // let timestamp = 0;
+      // let date = `Training ${index + 1}`;
+      // try {
+      //   const parsedData: AdaptiveRecoveryTraining = JSON.parse(training.data);
+      //   if (parsedData.breathholdInfo && parsedData.breathholdInfo.length > 0) {
+      //     // const firstBreathhold = parsedData.breathholdInfo[0];
+      //     // timestamp = new Date(firstBreathhold.timestamp).getTime();
+      //     // date = new Date(firstBreathhold.timestamp).toLocaleDateString();
+      //   }
+      // } catch (e) {
+      //   console.error("Error parsing training data timestamp", e);
+      // }
 
       return stats
         ? {
-            timestamp,
-            date,
+            // timestamp,
+            // date,
             avgTime: stats.avgTime,
             nBreathholds: stats.nBreathholds,
             minTime: stats.minTime,
@@ -75,11 +81,13 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
             formattedMinTime: formatTime(stats.minTime),
             formattedAvgTime: formatTime(stats.avgTime),
             formattedMaxTime: formatTime(stats.maxTime),
+            comments: stats.comments,
+            created_at: stats.created_at,
           }
         : null;
     })
     .filter((item): item is NonNullable<typeof item> => item !== null) // Type-safe filter
-    .sort((a, b) => a.timestamp - b.timestamp); // Sort by timestamp
+    .reverse(); // .sort((a, b) => a.timestamp - b.timestamp); // Sort by timestamp
 
   // Chart configuration
   const chartConfig = {
@@ -140,7 +148,12 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
               <ResponsiveContainer width="100%" height={500}>
                 <LineChart data={graphData}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
+                  <XAxis
+                    dataKey="created_at"
+                    tickFormatter={(created_at) =>
+                      new Date(created_at).toLocaleDateString()
+                    }
+                  />
                   <YAxis
                     tickFormatter={(value) => formatTime(value)}
                     label={{
@@ -152,16 +165,29 @@ export const TrainingGraph = ({ trainings }: { trainings: Training[] }) => {
                   <Tooltip
                     content={
                       <ChartTooltipContent
+                        labelFormatter={(created_at, payload) => {
+                          // console.log(JSON.stringify(payload[0], null, 2));
+                          return (
+                            <>
+                              <div className="font-bold">
+                                {new Date(created_at).toLocaleString()}
+                              </div>
+                              <div className="text-muted-foreground">
+                                {payload[0].payload.comments}
+                              </div>
+                            </>
+                          );
+                        }}
                         formatter={(value, name, payload) => {
                           const dataPoint = payload?.payload;
                           if (name === "Minimum Breathhold Time")
-                            return `${dataPoint?.formattedMinTime} (Minimum breathhold)`;
+                            return `${dataPoint?.formattedMinTime} (Minimum)`;
                           if (name === "Average Breathhold Duration")
-                            return `${dataPoint?.formattedAvgTime} (Average breathhold)`;
+                            return `${dataPoint?.formattedAvgTime} (Average)`;
                           if (name === "Maximum Breathhold Time")
-                            return `${dataPoint?.formattedMaxTime} (Longest breathhold)`;
+                            return `${dataPoint?.formattedMaxTime} (Maximum)`;
                           if (name === "Number of Breathholds")
-                            return `${value} (Total breathholds in session)`;
+                            return `${value} (Breathholds)`;
                           return value;
                         }}
                       />

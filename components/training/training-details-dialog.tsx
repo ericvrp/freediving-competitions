@@ -44,6 +44,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { CopyButton } from "@/components/copy-button";
+import { toast } from "sonner";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -328,8 +329,9 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete Training</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to delete this training
-                    sessions?\nThis action cannot be undone.
+                    Are you sure you want to delete this training sessions?
+                    <br />
+                    This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -362,6 +364,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
                 ]
               : { duration: 0, comments: "" }
           }
+          allowBreathholdDelete={breathholdData.length > 1}
           onDeleteBreathhold={() => {
             if (!editedTraining || selectedBreathholdIndex === null) return;
 
@@ -376,6 +379,10 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
             });
 
             setSelectedBreathholdIndex(null);
+
+            toast.success(
+              "Breathhold deleted. Don't forget to save the training session!"
+            );
           }}
           onSaveBreathhold={(updatedBreathhold) => {
             if (!editedTraining || selectedBreathholdIndex === null) return;
@@ -391,6 +398,10 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
             });
 
             setSelectedBreathholdIndex(null);
+
+            toast.success(
+              "Breathhold saved. Don't forget to save the training session!"
+            );
           }}
           onDuplicateBreathhold={() => {
             if (!editedTraining || selectedBreathholdIndex === null) return;
@@ -410,6 +421,10 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
             });
 
             setSelectedBreathholdIndex(null);
+
+            toast.success(
+              "Breathhold duplicated. Don't forget to save the training session!"
+            );
           }}
         />
       )}

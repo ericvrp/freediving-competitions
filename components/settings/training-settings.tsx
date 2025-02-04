@@ -163,7 +163,7 @@ export function TrainingSettings() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
+            {/* always assume true: <div className="flex items-center justify-between">
               <Label>Autopilot</Label>
               <Switch
                 checked={settings.autoPilotDuringTraining}
@@ -174,7 +174,7 @@ export function TrainingSettings() {
                   });
                 }}
               />
-            </div>
+            </div> */}
           </div>
         </AccordionContent>
       </AccordionItem>

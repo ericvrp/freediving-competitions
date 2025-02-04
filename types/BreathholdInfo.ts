@@ -3,7 +3,7 @@ import { z } from "zod";
 export const BreathholdInfoSchema = z
   .object({
     duration: z.number(),
-    timestamp: z.string().datetime(),
+    // timestamp: z.string().datetime(),
     comments: z.string(),
   })
   .strict();

@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { TrainingType, TrainingWithMeta } from "@/types/Training";
+import { Training, TrainingType, TrainingWithMeta } from "@/types/Training";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
 import {
@@ -62,6 +62,12 @@ const TRAINING_TYPES: TrainingTypeConfig[] = [
     type: "minimal recovery",
     path: "/training/minimal-recovery",
     title: "Minimal Recovery",
+    disabled: false,
+  },
+  {
+    type: "manual",
+    path: "/training",
+    title: "Manual Session",
     disabled: false,
   },
   // {
@@ -127,6 +133,20 @@ export default function TrainingPage() {
   }, []);
 
   //
+  const onAdd = async (newTraining: Training) => {
+    const { data, error } = await supabase
+      .from("training")
+      .insert([newTraining])
+      .select("*")
+      .single();
+
+    // Update local state
+    setTrainingData([data, ...trainingData]);
+
+    toast.success("Session added");
+  };
+
+  //
   const onSave = async (editedTraining: TrainingWithMeta) => {
     try {
       const { error } = await supabase
@@ -153,7 +173,7 @@ export default function TrainingPage() {
         )
       );
 
-      toast.success("Training saved successfully");
+      toast.success("Training session saved successfully");
       setIsTrainingDetailsDialogOpen(false);
     } catch (error) {
       toast.error("An unexpected error occurred");
@@ -242,10 +262,10 @@ export default function TrainingPage() {
     );
 
   // console.log(filteredData[0]?.data);
-  const totalTrainingTime = filteredData.reduce((total, training) => {
-    const trainingStats = computeTrainingStats(training);
-    return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
-  }, 0);
+  // const totalTrainingTime = filteredData.reduce((total, training) => {
+  //   const trainingStats = computeTrainingStats(training);
+  //   return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
+  // }, 0);
 
   const totalBreathholdTime = filteredData.reduce((total, training) => {
     const trainingStats = computeTrainingStats(training);
@@ -303,7 +323,10 @@ export default function TrainingPage() {
           <TrainingCoach trainings={filteredData} />
         </div>
 
-        <SelectTrainingTypeForTraining trainingTypes={TRAINING_TYPES} />
+        <SelectTrainingTypeForTraining
+          trainingTypes={TRAINING_TYPES}
+          onAdd={onAdd}
+        />
 
         {/* filtering */}
         <div className="flex gap-2">

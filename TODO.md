@@ -1,18 +1,30 @@
 --- Eric
 
-- some toasts after delete, duplicate, save, etc.
-- toast to help to not forget to save the session also
+- in "Training Details" make created_at and training.type editable
 
-- store initial createdAt, table, minimalRecoveryTime, etc. together with training type in the session.
-- remove createdAt from breathholdInfo (in database)
+- set in "Select Training Type" dialog:
+
+* Initial timer setting
+* Adaptive Recovery (factor)
+* Minimal Recovery (in seconds)
+
+- (DONE) add feature to add manual sessions
+
+- (DONE) remove autopilot from settings (always assume true for now)
+
+- (DONE) remove createdAt from breathholdInfo (in database)
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
 - make landingpage slideshow more compact by having the buttons and text over it
 - add play/pause button instead of using mouseLeave/Enter
 
-- bump
+- decide on what to take out of experimental (edit breathholds for instance)
 
---- Sam feedback
+--- Jeroen's feedback
+
+- help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.
+
+--- Sam's feedback
 
 - Working on a slideshow/video right now for the landing page
   • On the homepage, I felt it wasn’t very clear what the app is all about. But I’m sure you have plans to make it clearer. A short video would be nice.
@@ -50,20 +62,6 @@
 - Another question... With the app you created with you brother (did I understand that correctly?) did user perceive the app difference when it changed from a webapp to an app in the app/play stores? For me personally it makes no difference but people I talk to seem to have a different fealing with apps they install themselves.
 
 Thanks for your feedback! It was a busy week for me with Dive4life, 2 dry and 2 wet training sessions so a reply took a while.
-
---- Jeroen feedback
-
-- (DONE) minimal recovery tijd moet instelbaar worden
-
-- (DONE) training help pagina heeft nu een tabel met 6 items. Dat moeten er twee zijn en een lijstje met dingen die er niet zijn.
-
-- (DONE, 1e versie onder experiments ui-improvements) Beginscherm moet niet het menu nogmaals tonen maar moet (met video?) duidelijk maken wat het doel van deze site is.
-
-- help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.
-
-- (DONE) training begintijd instelbaar maken om bijvoorbeeld te beginnen met 10 seconde inademing
-
-- (DONE) ik heb een transcript gemaakt van deze videocall. AI heeft hier met mijn hulp een stappenplan uit gehaald en in @/data/feedback/jeroen.roadmap.md gezet
 
 --- Highest priority - because interesting or new
 

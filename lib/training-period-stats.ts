@@ -1,14 +1,14 @@
-import { Training } from "@/types/Training";
+import { TrainingWithMeta } from "@/types/Training";
 import { TrainingPeriodStats } from "@/types/TrainingPeriodStats";
 import { computeTrainingStats } from "./training-stats";
 
 export const computeTrainingPeriodStats = (
-  trainings: Training[]
+  trainings: TrainingWithMeta[]
 ): TrainingPeriodStats => {
   const trainingPeriodStats: TrainingPeriodStats = {
     nSessions: 0,
     nCategories: 0,
-    totalTrainingDuration: 0,
+    // totalTrainingDuration: 0,
     totalBreathholdDuration: 0,
     totalHighQualityBreathholdDuration: 0,
     nBreathholds: 0,
@@ -28,9 +28,9 @@ export const computeTrainingPeriodStats = (
 
     trainingPeriodStats.nCategories = 0;
 
-    trainingPeriodStats.totalTrainingDuration += Math.floor(
-      trainingStats.totalTrainingDuration
-    );
+    // trainingPeriodStats.totalTrainingDuration += Math.floor(
+    //   trainingStats.totalTrainingDuration
+    // );
 
     trainingPeriodStats.totalBreathholdDuration += Math.floor(
       trainingStats.totalBreathholdDuration

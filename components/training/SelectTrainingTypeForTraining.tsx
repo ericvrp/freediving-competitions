@@ -13,10 +13,11 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { TrainingType } from "@/types/Training";
+import { Training, TRAINING_VERSION, TrainingType } from "@/types/Training";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
 
+//
 export type TrainingTypeConfig = {
   type: TrainingType;
   path: string;
@@ -26,10 +27,13 @@ export type TrainingTypeConfig = {
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
+  onAdd: (newTraining: Training) => void;
 }
 
+//
 export function SelectTrainingTypeForTraining({
   trainingTypes,
+  onAdd,
 }: SelectTrainingTypeForTrainingProps) {
   const router = useRouter();
   const settings = useSettings();
@@ -45,7 +49,7 @@ export function SelectTrainingTypeForTraining({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="default">Start Training</Button>
+        <Button variant="default">💪🏻 Train</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -79,15 +83,34 @@ export function SelectTrainingTypeForTraining({
           </Button>
           <Button
             variant="default"
-            onClick={() => {
+            onClick={async () => {
               const trainingTypeConfig = trainingTypes.find(
                 (t) => t.type === lastTrainingType
               );
               if (trainingTypeConfig) {
+                if (lastTrainingType === "manual") {
+                  const newManualTraining: Training = {
+                    type: "manual",
+                    category: "",
+                    comments: "",
+                    dataVersion: TRAINING_VERSION,
+                    data: JSON.stringify(
+                      { breathholdInfo: [{ duration: 1, comments: "" }] }, // minimal duration to keep everyone happy
+                      null,
+                      2
+                    ),
+                  };
+                  onAdd(newManualTraining);
+                  document.dispatchEvent(
+                    new KeyboardEvent("keydown", { key: "Escape" })
+                  ); // close this dialog
+                  return;
+                }
+
                 const msg =
                   lastTrainingType === "minimal recovery"
-                    ? `Start training with ${settings.minimalRecoveryDuration} seconds recovery`
-                    : `Starting ${trainingTypeConfig.title} training`;
+                    ? `Train with ${settings.minimalRecoveryDuration} seconds recovery`
+                    : `Train with ${trainingTypeConfig.title}`;
                 router.push(trainingTypeConfig.path);
                 toast.success(msg);
               }

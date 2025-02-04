@@ -11,6 +11,7 @@ import { BreathholdStats } from "@/components/BreathholdStats";
 import { createClient } from "@/lib/supabase/client";
 import {
   AdaptiveRecoveryTraining,
+  TRAINING_VERSION,
   TrainingType,
   type Training,
 } from "@/types/Training";
@@ -26,8 +27,6 @@ import { TrainingCategory } from "@/components/TrainingCategory";
 //
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
-
-const TRAINING_VERSION = 1;
 
 const supabase = createClient();
 
@@ -190,7 +189,7 @@ export default function AdaptiveTrainingPage({
               ...breathholdInfo,
               {
                 duration: time,
-                timestamp: new Date().toISOString(),
+                // timestamp: new Date().toISOString(),
                 comments: "",
               },
             ];

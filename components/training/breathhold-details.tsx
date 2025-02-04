@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "sonner";
+
 import {
   Dialog,
   DialogContent,
@@ -20,7 +23,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
 import { formatTime } from "../Timer";
 
 interface BreathholdDetailsDialogProps {
@@ -30,6 +32,7 @@ interface BreathholdDetailsDialogProps {
     duration: number;
     comments: string;
   };
+  allowBreathholdDelete: boolean;
   onDeleteBreathhold: () => void;
   onDuplicateBreathhold: () => void;
   onSaveBreathhold: (breathhold: {
@@ -42,6 +45,7 @@ export function BreathholdDetailsDialog({
   open,
   onOpenChange,
   breathhold,
+  allowBreathholdDelete,
   onDeleteBreathhold,
   onDuplicateBreathhold,
   onSaveBreathhold,
@@ -123,6 +127,12 @@ export function BreathholdDetailsDialog({
                   <AlertDialogAction
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     onClick={() => {
+                      if (!allowBreathholdDelete) {
+                        toast.warning(
+                          "Can't delete the last training of this session. Delete the entire training session instead!"
+                        );
+                        return;
+                      }
                       onDeleteBreathhold();
                       onOpenChange(false);
                     }}

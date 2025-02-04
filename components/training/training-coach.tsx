@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Speech as CoachIcon, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import OpenAI from "openai";
 import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
+import Link from "next/link";
 
 import {
   Tooltip,
@@ -22,9 +24,7 @@ import { Training } from "@/types/Training";
 import { useSettings } from "@/hooks/use-settings";
 import { Selectable, SelectGeneric } from "../select-generic";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
-import { toast } from "sonner";
-import { Input } from "../ui/input";
-import Link from "next/link";
+import { Input } from "@/components/ui/input";
 
 //
 const SYSTEM_PROMPT =
