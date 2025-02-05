@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
+import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -217,9 +218,9 @@ export function TrainingDetailsDialog({
     disabled: type.disabled,
   }));
 
-  const trainingSessionText = `Training   : ${created_at
-    .toLocaleString()
-    .slice(0, -3)}
+  const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
+    created_at
+  )}
 Type       : ${editedTraining.type}
 Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
@@ -332,7 +333,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-fit">
                   <CalendarIcon />
-                  {created_at.toLocaleString().slice(0, -3)}
+                  {DateTimetoLocaleStringWithoutSeconds(created_at)}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">

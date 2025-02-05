@@ -45,6 +45,7 @@ import {
 } from "@/components/select-generic";
 import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
 import { TRAINING_TYPES } from "@/lib/training-types";
+import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
@@ -376,9 +377,9 @@ export default function TrainingPage() {
                     className="cursor-pointer"
                   >
                     <TableCell>
-                      {new Date(training.created_at)
-                        .toLocaleString()
-                        .slice(0, -3)}
+                      {DateTimeStringtoLocaleStringWithoutSeconds(
+                        training.created_at
+                      )}
                     </TableCell>
                     <TableCell>
                       {truncate(training.type.split(" ")[0])}
@@ -398,9 +399,9 @@ export default function TrainingPage() {
                   </TableRow>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {`Click for ${new Date(training.created_at)
-                    .toLocaleString()
-                    .slice(0, -3)} session details`}
+                  {`Click for ${DateTimeStringtoLocaleStringWithoutSeconds(
+                    training.created_at
+                  )} session details`}
                 </TooltipContent>
               </Tooltip>
             );

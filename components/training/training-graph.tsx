@@ -30,6 +30,7 @@ import { computeTrainingStats } from "@/lib/training-stats";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { Separator } from "@/components/ui/separator";
+import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
 
 export const TrainingGraph = ({
   trainings,
@@ -170,9 +171,9 @@ export const TrainingGraph = ({
                           return (
                             <>
                               <div className="font-bold">
-                                {new Date(created_at)
-                                  .toLocaleString()
-                                  .slice(0, -3)}
+                                {DateTimetoLocaleStringWithoutSeconds(
+                                  created_at
+                                )}
                               </div>
                               <div className="text-muted-foreground">
                                 {payload[0].payload.comments}
