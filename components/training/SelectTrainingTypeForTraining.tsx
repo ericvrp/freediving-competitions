@@ -13,17 +13,10 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Training, TRAINING_VERSION, TrainingType } from "@/types/Training";
+import { Training, TRAINING_VERSION } from "@/types/Training";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
-
-//
-export type TrainingTypeConfig = {
-  type: TrainingType;
-  path: string;
-  title: string;
-  disabled: boolean;
-};
+import { TrainingTypeConfig } from "@/lib/training-types";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];

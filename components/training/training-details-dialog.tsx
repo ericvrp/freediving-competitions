@@ -47,7 +47,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { CopyButton } from "@/components/copy-button";
 import { Selectable, SelectGeneric } from "@/components/select-generic";
-import { TRAINING_TYPES } from "@/app/(routes)/training/page";
+import { TRAINING_TYPES } from "@/lib/training-types";
 import {
   Popover,
   PopoverContent,

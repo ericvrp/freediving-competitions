@@ -43,52 +43,11 @@ import {
   SelectGeneric,
   SEPERATOR_ID,
 } from "@/components/select-generic";
-import {
-  SelectTrainingTypeForTraining,
-  TrainingTypeConfig,
-} from "@/components/training/SelectTrainingTypeForTraining";
+import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
+import { TRAINING_TYPES } from "@/lib/training-types";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
-
-export const TRAINING_TYPES: TrainingTypeConfig[] = [
-  {
-    type: "adaptive recovery",
-    path: "/training/adaptive-recovery",
-    title: "Adaptive Recovery",
-    disabled: false,
-  },
-  {
-    type: "minimal recovery",
-    path: "/training/minimal-recovery",
-    title: "Minimal Recovery",
-    disabled: false,
-  },
-  {
-    type: "manual",
-    path: "/training",
-    title: "Manual Session",
-    disabled: false,
-  },
-  // {
-  //   type: "CO2",
-  //   path: "/training/co2",
-  //   title: "CO2 Training",
-  //   disabled: true,
-  // },
-  // {
-  //   type: "O2",
-  //   path: "/training/o2",
-  //   title: "O2 Training",
-  //   disabled: true,
-  // },
-  // {
-  //   type: "interval",
-  //   path: "/training/interval",
-  //   title: "Interval Training",
-  //   disabled: true,
-  // },
-];
 
 //
 const ALL_CATEGORIES = "All Categories";
