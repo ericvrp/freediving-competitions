@@ -1,8 +1,10 @@
 --- Eric
 
-- in "Training Details" make created_at and training.type editable
+- (DONE) in "Training Details" make created_at editable
+- (DONE) in "Training Details" make training.type editable
+- (DONE) strip of :<seconds> mostly everywhere during training
 
-- set in "Select Training Type" dialog:
+- set in "Select Training Type" dialog: (remove from settings -> training)
 
 * Initial timer setting
 * Adaptive Recovery (factor)
@@ -17,8 +19,6 @@
 
 - make landingpage slideshow more compact by having the buttons and text over it
 - add play/pause button instead of using mouseLeave/Enter
-
-- decide on what to take out of experimental (edit breathholds for instance)
 
 --- Jeroen's feedback
 

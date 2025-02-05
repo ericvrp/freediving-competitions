@@ -1,6 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import {
+  BarChart,
+  YAxis,
+  XAxis,
+  Bar,
+  ReferenceLine,
+  ResponsiveContainer,
+} from "recharts";
+import { CalendarIcon } from "lucide-react";
+import { toast } from "sonner";
+
 import { BreathholdDetailsDialog } from "./breathhold-details";
 import {
   Dialog,
@@ -31,20 +42,19 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { BreathholdInfo } from "@/types/BreathholdInfo";
-import {
-  BarChart,
-  YAxis,
-  XAxis,
-  Bar,
-  ReferenceLine,
-  ResponsiveContainer,
-} from "recharts";
-import { Switch } from "@/components/ui/switch";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { CopyButton } from "@/components/copy-button";
-import { toast } from "sonner";
+import { Selectable, SelectGeneric } from "@/components/select-generic";
+import { TRAINING_TYPES } from "@/app/(routes)/training/page";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -69,11 +79,6 @@ export function TrainingDetailsDialog({
     TrainingWithMeta | undefined
   >(initial);
 
-  const {
-    showBreathingPhaseInTrainingDetails,
-    setShowBreathingPhaseInTrainingDetails,
-  } = useLocalStorage();
-
   const [selectedBreathholdIndex, setSelectedBreathholdIndex] = useState<
     number | null
   >(null);
@@ -82,6 +87,7 @@ export function TrainingDetailsDialog({
     setEditedTraining(initial);
   }, [initial]);
 
+  //
   const trainingsStats = editedTraining
     ? computeTrainingStats(editedTraining)
     : null;
@@ -103,6 +109,46 @@ export function TrainingDetailsDialog({
     }
   };
 
+  const updateTrainingCreatedAtDate = (date: Date | undefined) => {
+    if (!editedTraining || !date) return;
+
+    date.setHours(Number(hours), Number(minutes));
+
+    setEditedTraining({
+      ...editedTraining,
+      created_at: date.toISOString(),
+    });
+  };
+
+  const updateTrainingCreatedAtTime = (time: string) => {
+    if (!editedTraining || !time) return;
+
+    const [hours, minutes] = time.split(":").map(Number);
+    created_at.setHours(hours, minutes, 0);
+
+    setEditedTraining({
+      ...editedTraining,
+      created_at: created_at.toISOString(),
+    });
+  };
+
+  const updateTrainingType = (selectable: Selectable) => {
+    if (!editedTraining) return;
+
+    const selectedType = TRAINING_TYPES.find((t) => t.type === selectable.id);
+
+    if (selectedType) {
+      console.log(
+        `updateTrainingType ${editedTraining.type} -> (${selectedType.type})}`
+      );
+
+      setEditedTraining({
+        ...editedTraining,
+        type: selectedType.type,
+      });
+    }
+  };
+
   const updateTrainingCategory = (category: string) => {
     if (!editedTraining) return;
 
@@ -120,6 +166,12 @@ export function TrainingDetailsDialog({
       comments,
     });
   };
+
+  //
+  const created_at = new Date(editedTraining?.created_at || "");
+  const hours = created_at.getHours().toString().padStart(2, "0");
+  const minutes = created_at.getMinutes().toString().padStart(2, "0");
+  const hhmm = `${hours}:${minutes}`;
 
   // Parse breathhold data for the chart
   const breathholdData = JSON.parse(editedTraining.data).breathholdInfo.map(
@@ -154,15 +206,21 @@ export function TrainingDetailsDialog({
   };
 
   // TODO: storing this in the training data and not (only) in settings.minimalRecoveryDuration
-  const recoveryType =
-    editedTraining.type === "minimal recovery"
-      ? `${formatTime(settings.minimalRecoveryDuration)} recovery time`
-      : editedTraining.type;
+  // const type =
+  //   editedTraining.type === "minimal recovery"
+  //     ? `${formatTime(settings.minimalRecoveryDuration)} recovery time`
+  //     : editedTraining.type;
 
-  const trainingSessionText = `Created At : ${new Date(
-    editedTraining.created_at
-  ).toLocaleString()}
-Type       : ${recoveryType}
+  const selectableTrainingTypes = TRAINING_TYPES.map((type) => ({
+    id: type.type,
+    name: type.title,
+    disabled: type.disabled,
+  }));
+
+  const trainingSessionText = `Training   : ${created_at
+    .toLocaleString()
+    .slice(0, -3)}
+Type       : ${editedTraining.type}
 Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
@@ -175,13 +233,12 @@ Breathholds: ${breathholdData
         }`
     )
     .join("\n             ")}
-Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
-`;
+Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-screen-md --max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-screen-md --max-h-[80vh] overflow-y-auto select-none">
           <DialogHeader>
             <DialogTitle className="flex justify-between pr-6">
               <span>Training Details</span>
@@ -190,16 +247,6 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
                 text={trainingSessionText}
                 tooltipText="Copy training session to clipboard"
               />
-
-              {false && settings.experimental?.["ui-improvements"] && (
-                <span className="space-x-2 pr-6">
-                  <span>Show breathing phase</span>
-                  <Switch
-                    checked={showBreathingPhaseInTrainingDetails}
-                    onCheckedChange={setShowBreathingPhaseInTrainingDetails}
-                  />
-                </span>
-              )}
             </DialogTitle>
           </DialogHeader>
 
@@ -228,9 +275,9 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
                   isAnimationActive={false}
                   activeBar={true}
                   onClick={(_bar, index) => {
-                    if (!settings.experimental["ui-improvements"]) return;
                     setSelectedBreathholdIndex(index);
                   }}
+                  className="cursor-pointer"
                 />
                 <ReferenceLine
                   y={trainingsStats.minTime}
@@ -280,19 +327,44 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
             </ResponsiveContainer>
           </ChartContainer>
 
-          <div className="grid grid-cols-3 gap-2 text-sm">
-            <div>
-              <div className="font-medium">Created At</div>
-              <div>{new Date(editedTraining.created_at).toLocaleString()}</div>
-            </div>
-            <div>
-              <div className="font-medium">Type</div>
-              <div className="capitalize">{recoveryType}</div>
-            </div>
-            <div>
+          <div className="flex flex-wrap gap-2 text-sm justify-around">
+            <Popover modal={true}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="w-fit">
+                  <CalendarIcon />
+                  {created_at.toLocaleString().slice(0, -3)}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={created_at}
+                  onSelect={updateTrainingCreatedAtDate}
+                  initialFocus
+                />
+                <Input
+                  type="time"
+                  value={hhmm}
+                  onChange={(e) => updateTrainingCreatedAtTime(e.target.value)}
+                />
+              </PopoverContent>
+            </Popover>
+            <SelectGeneric
+              placeholder="Select..."
+              selectables={selectableTrainingTypes}
+              defaultValue={editedTraining.type}
+              onSelect={updateTrainingType}
+            />
+            <TrainingCategory
+              categories={categories}
+              defaultCategory={editedTraining.category}
+              onChange={(category: string) => updateTrainingCategory(category)}
+            />
+            <div className="w-full"></div> {/* Forces line break */}
+            {/* <div>
               <div className="font-medium">Breathholds</div>
               <div>{trainingsStats.nBreathholds}</div>
-            </div>
+            </div> */}
             <div>
               <div className="font-medium">Minimum</div>
               <div>{formatTime(trainingsStats.minTime)}</div>
@@ -306,12 +378,6 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}
               <div>{formatTime(trainingsStats.maxTime)}</div>
             </div>
           </div>
-
-          <TrainingCategory
-            categories={categories}
-            defaultCategory={editedTraining.category}
-            onChange={(category: string) => updateTrainingCategory(category)}
-          />
 
           <Textarea
             id="comments"

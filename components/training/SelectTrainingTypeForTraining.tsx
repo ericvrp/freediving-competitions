@@ -40,7 +40,7 @@ export function SelectTrainingTypeForTraining({
 
   const { lastTrainingType, setLastTrainingType } = useLocalStorage();
 
-  const selectables = trainingTypes.map((type) => ({
+  const selectableTrainingTypes = trainingTypes.map((type) => ({
     id: type.type,
     name: type.title,
     disabled: type.disabled,
@@ -57,7 +57,7 @@ export function SelectTrainingTypeForTraining({
         </DialogHeader>
         <SelectGeneric
           placeholder="Select..."
-          selectables={selectables}
+          selectables={selectableTrainingTypes}
           defaultValue={lastTrainingType}
           onSelect={(selectable) => {
             // console.log("selectable", selectable);

@@ -51,7 +51,7 @@ import {
 //
 const ALL_TRAINING_TYPES = "all-training-types";
 
-const TRAINING_TYPES: TrainingTypeConfig[] = [
+export const TRAINING_TYPES: TrainingTypeConfig[] = [
   {
     type: "adaptive recovery",
     path: "/training/adaptive-recovery",
@@ -152,6 +152,7 @@ export default function TrainingPage() {
       const { error } = await supabase
         .from("training")
         .update({
+          created_at: editedTraining.created_at,
           type: editedTraining.type,
           category: editedTraining.category,
           comments: editedTraining.comments,
@@ -416,7 +417,9 @@ export default function TrainingPage() {
                     className="cursor-pointer"
                   >
                     <TableCell>
-                      {new Date(training.created_at).toLocaleString()}
+                      {new Date(training.created_at)
+                        .toLocaleString()
+                        .slice(0, -3)}
                     </TableCell>
                     <TableCell>
                       {truncate(training.type.split(" ")[0])}
@@ -436,9 +439,9 @@ export default function TrainingPage() {
                   </TableRow>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {`Click for ${new Date(
-                    training.created_at
-                  ).toLocaleString()} session details`}
+                  {`Click for ${new Date(training.created_at)
+                    .toLocaleString()
+                    .slice(0, -3)} session details`}
                 </TooltipContent>
               </Tooltip>
             );

@@ -170,7 +170,9 @@ export const TrainingGraph = ({
                           return (
                             <>
                               <div className="font-bold">
-                                {new Date(created_at).toLocaleString()}
+                                {new Date(created_at)
+                                  .toLocaleString()
+                                  .slice(0, -3)}
                               </div>
                               <div className="text-muted-foreground">
                                 {payload[0].payload.comments}

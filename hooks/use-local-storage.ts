@@ -7,15 +7,11 @@ import { persist } from "zustand/middleware";
 // This file contains state that is homeless
 
 type LocalStorageState = {
-  showBreathingPhaseInTrainingDetails: boolean;
   trainingPhase: TrainingPhase;
   lastTrainingType: TrainingType;
 };
 
 type LocalStorageActions = {
-  setShowBreathingPhaseInTrainingDetails: (
-    showBreathingPhaseInTrainingDetails: boolean
-  ) => void;
   setTrainingPhase: (trainingPhase: TrainingPhase) => void;
   setLastTrainingType: (trainingType: TrainingType) => void;
 };
@@ -26,15 +22,10 @@ export const useLocalStorage = create<
   persist(
     (set) => ({
       // state defaults
-      showBreathingPhaseInTrainingDetails: false,
       trainingPhase: "base",
       lastTrainingType: "adaptive recovery",
 
       // actions
-      setShowBreathingPhaseInTrainingDetails: (
-        showBreathingPhaseInTrainingDetails: boolean
-      ) => set({ showBreathingPhaseInTrainingDetails }),
-
       setTrainingPhase: (trainingPhase: TrainingPhase) =>
         set({ trainingPhase }),
 
