@@ -37,7 +37,12 @@ export function DayScheduleHelpDialog() {
         <TooltipContent>Help about Competition Day Schedule</TooltipContent>
       </Tooltip>
 
-      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>Competition Day Schedule</DialogTitle>
           <DialogDescription>

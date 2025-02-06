@@ -38,6 +38,7 @@ next-env.d.ts
 # ericvrp
 /logs
 backups
+/data/feedback
 
 # Serwist
 public/sw*

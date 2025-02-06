@@ -62,7 +62,12 @@ export function BreathholdDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-screen-md max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-md max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>Breathhold Details</DialogTitle>
         </DialogHeader>

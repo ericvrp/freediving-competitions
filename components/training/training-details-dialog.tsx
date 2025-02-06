@@ -1,14 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  BarChart,
-  YAxis,
-  XAxis,
-  Bar,
-  ReferenceLine,
-  ResponsiveContainer,
-} from "recharts";
+import { BarChart, YAxis, XAxis, Bar, ReferenceLine } from "recharts";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -239,7 +232,12 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-screen-md --max-h-[80vh] overflow-y-auto select-none">
+        <DialogContent
+          onPointerDownOutside={(e) => {
+            e.preventDefault();
+          }}
+          className="max-w-screen-md --max-h-[80vh] overflow-y-auto select-none"
+        >
           <DialogHeader>
             <DialogTitle className="flex justify-between pr-6">
               <span>Training Details</span>
@@ -252,84 +250,87 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
           </DialogHeader>
 
           <ChartContainer config={chartConfig}>
-            <ResponsiveContainer>
-              <BarChart data={breathholdData}>
-                <XAxis
-                  dataKey="name"
-                  label={{
-                    value: "Breathhold Number",
-                    position: "bottom",
-                  }}
-                />
-                <YAxis
-                  label={{
-                    value: "Duration",
-                    angle: -90,
-                    position: "insideLeft",
-                  }}
-                  tickFormatter={(value) => formatTime(value)}
-                />
-                <Bar
-                  dataKey="duration"
-                  fill="var(--color-duration)"
-                  style={{ transform: "none" }}
-                  isAnimationActive={false}
-                  activeBar={true}
-                  onClick={(_bar, index) => {
-                    setSelectedBreathholdIndex(index);
-                  }}
-                  className="cursor-pointer"
-                />
-                <ReferenceLine
-                  y={trainingsStats.minTime}
-                  stroke="var(--color-min)"
-                  strokeDasharray="3 3"
-                  label="Min"
-                />
-                <ReferenceLine
-                  y={trainingsStats.avgTime}
-                  stroke="var(--color-avg)"
-                  strokeDasharray="3 3"
-                  label="Avg"
-                />
-                <ReferenceLine
-                  y={trainingsStats.maxTime}
-                  stroke="var(--color-max)"
-                  strokeDasharray="3 3"
-                  label="Max"
-                />
-                <ChartTooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <ChartTooltipContent
-                          active={active}
-                          hideLabel={true}
-                          className="w-40"
-                          payload={[
-                            {
-                              ...payload[0],
-                              value: formatTime(payload[0].value as number),
-                            },
-                            {
-                              ...payload[0],
-                              color: "", // hide the colored square in front
-                              name: payload[0].payload.comments || "...",
-                              value: "", // no value to display
-                            },
-                          ]}
-                        />
-                      );
-                    }
-                    return null;
-                  }}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {/* <ResponsiveContainer> */}
+            <BarChart
+              data={breathholdData}
+              // handleClick={() => alert("handleClick")}
+            >
+              <XAxis
+                dataKey="name"
+                label={{
+                  value: "Breathhold Number",
+                  position: "bottom",
+                }}
+              />
+              <YAxis
+                label={{
+                  value: "Duration",
+                  angle: -90,
+                  position: "insideLeft",
+                }}
+                tickFormatter={(value) => formatTime(value)}
+              />
+              <Bar
+                dataKey="duration"
+                fill="var(--color-duration)"
+                style={{ transform: "none" }}
+                isAnimationActive={false}
+                // activeBar={true}
+                onClick={(_bar, index) => {
+                  setSelectedBreathholdIndex(index);
+                }}
+                className="cursor-pointer"
+              />
+              <ReferenceLine
+                y={trainingsStats.minTime}
+                stroke="var(--color-min)"
+                strokeDasharray="3 3"
+                label="Min"
+              />
+              <ReferenceLine
+                y={trainingsStats.avgTime}
+                stroke="var(--color-avg)"
+                strokeDasharray="3 3"
+                label="Avg"
+              />
+              <ReferenceLine
+                y={trainingsStats.maxTime}
+                stroke="var(--color-max)"
+                strokeDasharray="3 3"
+                label="Max"
+              />
+              <ChartTooltip
+                content={({ active, payload }) => {
+                  if (active && payload && payload.length) {
+                    return (
+                      <ChartTooltipContent
+                        active={active}
+                        hideLabel={true}
+                        className="w-40"
+                        payload={[
+                          {
+                            ...payload[0],
+                            value: formatTime(payload[0].value as number),
+                          },
+                          {
+                            ...payload[0],
+                            color: "", // hide the colored square in front
+                            name: payload[0].payload.comments || "...",
+                            value: "", // no value to display
+                          },
+                        ]}
+                      />
+                    );
+                  }
+                  return null;
+                }}
+              />
+            </BarChart>
+            {/* </ResponsiveContainer> */}
           </ChartContainer>
 
           <div className="flex flex-wrap gap-2 text-sm justify-around">
-            <Popover modal={true}>
+            <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-fit">
                   <CalendarIcon />

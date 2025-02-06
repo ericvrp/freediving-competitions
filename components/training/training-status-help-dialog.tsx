@@ -38,7 +38,12 @@ export function TrainingStatusHelpDialog() {
         <TooltipContent>Help about Training Status</TooltipContent>
       </Tooltip>
 
-      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>Training Status Help</DialogTitle>
           <DialogDescription>

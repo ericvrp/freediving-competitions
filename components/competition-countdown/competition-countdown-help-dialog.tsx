@@ -38,7 +38,12 @@ export function CompetitionCountdownHelpDialog() {
         <TooltipContent>Help about Competition Countdown</TooltipContent>
       </Tooltip>
 
-      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>Countdown Help</DialogTitle>
           <DialogDescription>

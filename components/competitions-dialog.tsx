@@ -109,7 +109,12 @@ export function CompetitionsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>{subscription.name}</DialogTitle>
 
@@ -216,7 +221,7 @@ export function CompetitionsDialog({
                     href={competition.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline block flex items-center gap-1"
+                    className="hover:underline --block flex items-center gap-1"
                   >
                     More Information
                     <ExternalLink size={14} className="inline-block" />

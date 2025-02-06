@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   ChartContainer,
-  ChartTooltip,
   ChartTooltipContent,
   ChartConfig,
 } from "@/components/ui/chart";
@@ -17,7 +16,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
 } from "recharts";
 
 interface ParsedFitFile {
@@ -156,27 +154,27 @@ export default function FitPage() {
           {heartRateData.length > 0 && (
             <div className="max-w-screen-lg">
               <ChartContainer config={chartConfig}>
-                <ResponsiveContainer>
-                  <LineChart data={heartRateData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="timestamp" />
-                    <YAxis
-                      label={{
-                        value: "Heart Rate (bpm)",
-                        angle: -90,
-                        position: "insideLeft",
-                      }}
-                    />
-                    <Tooltip content={<ChartTooltipContent />} />
-                    <Line
-                      type="monotone"
-                      dataKey="heart_rate"
-                      stroke="#8884d8"
-                      activeDot={{ r: 8 }}
-                      dot={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                {/* <ResponsiveContainer> */}
+                <LineChart data={heartRateData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="timestamp" />
+                  <YAxis
+                    label={{
+                      value: "Heart Rate (bpm)",
+                      angle: -90,
+                      position: "insideLeft",
+                    }}
+                  />
+                  <Tooltip content={<ChartTooltipContent />} />
+                  <Line
+                    type="monotone"
+                    dataKey="heart_rate"
+                    stroke="#8884d8"
+                    activeDot={{ r: 8 }}
+                    dot={false}
+                  />
+                </LineChart>
+                {/* </ResponsiveContainer> */}
               </ChartContainer>
             </div>
           )}

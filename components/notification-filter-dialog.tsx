@@ -144,8 +144,8 @@ const FilterInput = memo(
               className={`flex-1 ${!isValid ? "border-red-500" : ""}`}
             />
             <Popover
-              modal={true}
               open={calendarOpen}
+              modal={true}
               onOpenChange={setCalendarOpen}
             >
               <PopoverTrigger asChild>
@@ -447,7 +447,12 @@ export function NotificationFilterDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>Notification Filters</DialogTitle>
           <DialogDescription>

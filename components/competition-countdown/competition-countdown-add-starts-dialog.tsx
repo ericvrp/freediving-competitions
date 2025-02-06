@@ -91,7 +91,12 @@ export function CompetitionCountdownAddStartsDialog({
 
   return (
     <Dialog open={true} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-sm"
+      >
         <DialogHeader>
           <DialogTitle>Add Starts</DialogTitle>
         </DialogHeader>

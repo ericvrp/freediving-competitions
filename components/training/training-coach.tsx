@@ -209,7 +209,12 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         open={isTrainingCoachDialogOpen}
         onOpenChange={setIsTrainingCoachDialogOpen}
       >
-        <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+        <DialogContent
+          onPointerDownOutside={(e) => {
+            e.preventDefault();
+          }}
+          className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+        >
           <DialogHeader>
             <DialogTitle>
               AI Coach {coach.coachName} at your service

@@ -1,20 +1,11 @@
 --- Eric
 
-- (DONE) in "Training Details" make created_at editable
-- (DONE) in "Training Details" make training.type editable
-- (DONE) strip of :<seconds> mostly everywhere during training
-
-- set in "Select Training Type" dialog: (remove from settings -> training)
+- (WIP) set in "Select Training Type" dialog: (remove from settings -> training)
 
 * Initial timer setting
 * Adaptive Recovery (factor)
 * Minimal Recovery (in seconds)
 
-- (DONE) add feature to add manual sessions
-
-- (DONE) remove autopilot from settings (always assume true for now)
-
-- (DONE) remove createdAt from breathholdInfo (in database)
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
 - make landingpage slideshow more compact by having the buttons and text over it

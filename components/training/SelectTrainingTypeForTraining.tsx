@@ -44,7 +44,11 @@ export function SelectTrainingTypeForTraining({
       <DialogTrigger asChild>
         <Button variant="default">💪🏻 Train</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Select Training Type</DialogTitle>
         </DialogHeader>

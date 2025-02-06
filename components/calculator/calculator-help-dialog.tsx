@@ -37,7 +37,12 @@ export function CalculatorHelpDialog() {
         <TooltipContent>Help about Points Calculator</TooltipContent>
       </Tooltip>
 
-      <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>Points Calculator Help</DialogTitle>
           <DialogDescription>

@@ -8,7 +8,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
 } from "recharts";
 
@@ -32,7 +31,7 @@ import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { Separator } from "@/components/ui/separator";
 import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
 
-export const TrainingGraph = ({
+export const TrainingProgressDialog = ({
   trainings,
 }: {
   trainings: TrainingWithMeta[];
@@ -131,7 +130,12 @@ export const TrainingGraph = ({
         open={isTrainingGraphDialogOpen}
         onOpenChange={setIsTrainingGraphDialogOpen}
       >
-        <DialogContent className="max-w-screen-lg max-h-[80vh] overflow-y-auto">
+        <DialogContent
+          onPointerDownOutside={(e) => {
+            e.preventDefault();
+          }}
+          className="max-w-screen-lg max-h-[80vh] overflow-y-auto"
+        >
           <DialogHeader>
             <DialogTitle>Training Progress</DialogTitle>
 
@@ -146,95 +150,93 @@ export const TrainingGraph = ({
 
           {graphData.length > 0 ? (
             <ChartContainer config={chartConfig}>
-              <ResponsiveContainer width="100%" height={500}>
-                <LineChart data={graphData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="created_at"
-                    tickFormatter={(created_at) =>
-                      new Date(created_at).toLocaleDateString()
-                    }
-                  />
-                  <YAxis
-                    tickFormatter={(value) => formatTime(value)}
-                    label={{
-                      value: "Duration",
-                      angle: -90,
-                      position: "insideLeft",
-                    }}
-                  />
-                  <Tooltip
-                    content={
-                      <ChartTooltipContent
-                        labelFormatter={(created_at, payload) => {
-                          // console.log(JSON.stringify(payload[0], null, 2));
-                          return (
-                            <>
-                              <div className="font-bold">
-                                {DateTimetoLocaleStringWithoutSeconds(
-                                  created_at
-                                )}
-                              </div>
-                              <div className="text-muted-foreground">
-                                {payload[0].payload.comments}
-                              </div>
-                            </>
-                          );
-                        }}
-                        formatter={(value, name, payload) => {
-                          const dataPoint = payload?.payload;
-                          if (name === "Minimum Breathhold Time")
-                            return `${dataPoint?.formattedMinTime} (Minimum)`;
-                          if (name === "Average Breathhold Duration")
-                            return `${dataPoint?.formattedAvgTime} (Average)`;
-                          if (name === "Maximum Breathhold Time")
-                            return `${dataPoint?.formattedMaxTime} (Maximum)`;
-                          if (name === "Number of Breathholds")
-                            return `${value} (Breathholds)`;
-                          return value;
-                        }}
-                      />
-                    }
-                  />
-                  <Legend />
-                  <Line
-                    type="monotone"
-                    dataKey="nBreathholds"
-                    // activeDot={{ r: 8 }}
-                    dot={false}
-                    stroke={chartConfig.nBreathholds.color}
-                    name="Number of Breathholds"
-                    isAnimationActive={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="minTime"
-                    // activeDot={{ r: 8 }}
-                    dot={false}
-                    stroke={chartConfig.minTime.color}
-                    name="Minimum Breathhold Time"
-                    isAnimationActive={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="avgTime"
-                    stroke={chartConfig.avgTime.color}
-                    // activeDot={{ r: 8 }}
-                    dot={false}
-                    name="Average Breathhold Duration"
-                    isAnimationActive={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="maxTime"
-                    stroke={chartConfig.maxTime.color}
-                    // activeDot={{ r: 8 }}
-                    dot={false}
-                    name="Maximum Breathhold Time"
-                    isAnimationActive={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              {/* <ResponsiveContainer width="100%" height={500}> */}
+              <LineChart data={graphData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="created_at"
+                  tickFormatter={(created_at) =>
+                    new Date(created_at).toLocaleDateString()
+                  }
+                />
+                <YAxis
+                  tickFormatter={(value) => formatTime(value)}
+                  label={{
+                    value: "Duration",
+                    angle: -90,
+                    position: "insideLeft",
+                  }}
+                />
+                <Tooltip
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(created_at, payload) => {
+                        // console.log(JSON.stringify(payload[0], null, 2));
+                        return (
+                          <>
+                            <div className="font-bold">
+                              {DateTimetoLocaleStringWithoutSeconds(created_at)}
+                            </div>
+                            <div className="text-muted-foreground">
+                              {payload[0].payload.comments}
+                            </div>
+                          </>
+                        );
+                      }}
+                      formatter={(value, name, payload) => {
+                        const dataPoint = payload?.payload;
+                        if (name === "Minimum Breathhold Time")
+                          return `${dataPoint?.formattedMinTime} (Minimum)`;
+                        if (name === "Average Breathhold Duration")
+                          return `${dataPoint?.formattedAvgTime} (Average)`;
+                        if (name === "Maximum Breathhold Time")
+                          return `${dataPoint?.formattedMaxTime} (Maximum)`;
+                        if (name === "Number of Breathholds")
+                          return `${value} (Breathholds)`;
+                        return value;
+                      }}
+                    />
+                  }
+                />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="nBreathholds"
+                  // activeDot={{ r: 8 }}
+                  dot={false}
+                  stroke={chartConfig.nBreathholds.color}
+                  name="Number of Breathholds"
+                  isAnimationActive={false}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="minTime"
+                  // activeDot={{ r: 8 }}
+                  dot={false}
+                  stroke={chartConfig.minTime.color}
+                  name="Minimum Breathhold Time"
+                  isAnimationActive={false}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="avgTime"
+                  stroke={chartConfig.avgTime.color}
+                  // activeDot={{ r: 8 }}
+                  dot={false}
+                  name="Average Breathhold Duration"
+                  isAnimationActive={false}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="maxTime"
+                  stroke={chartConfig.maxTime.color}
+                  // activeDot={{ r: 8 }}
+                  dot={false}
+                  name="Maximum Breathhold Time"
+                  isAnimationActive={false}
+                />
+              </LineChart>
+              {/* </ResponsiveContainer> */}
             </ChartContainer>
           ) : (
             <div className="text-center text-muted-foreground">

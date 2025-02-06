@@ -109,7 +109,12 @@ export function CompetitionCountdownRowDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+        }}
+        className="max-w-sm"
+      >
         <DialogHeader>
           <DialogTitle>Edit Official Top Details</DialogTitle>
         </DialogHeader>

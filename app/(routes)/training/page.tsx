@@ -34,7 +34,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePathname, useRouter } from "next/navigation";
-import { TrainingGraph } from "@/components/training/training-graph";
+import { TrainingProgressDialog } from "@/components/training/training-progress-dialog";
 import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
 // import { useSettings } from "@/hooks/use-settings";
@@ -280,7 +280,7 @@ export default function TrainingPage() {
             <TooltipContent>View training status</TooltipContent>
           </Tooltip>
 
-          <TrainingGraph trainings={filteredData} />
+          <TrainingProgressDialog trainings={filteredData} />
           <TrainingCoach trainings={filteredData} />
         </div>
 
