@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BarChart, YAxis, XAxis, Bar, ReferenceLine } from "recharts";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -80,6 +80,19 @@ export function TrainingDetailsDialog({
   useEffect(() => {
     setEditedTraining(initial);
   }, [initial]);
+
+  //
+  const focusRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    // Focus the textarea when dialog opens
+    if (open) {
+      // Small delay to ensure dialog is fully mounted
+      setTimeout(() => {
+        focusRef.current?.focus();
+      }, 0);
+    }
+  }, [open]);
 
   //
   const trainingsStats = editedTraining
@@ -330,7 +343,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
           </ChartContainer>
 
           <div className="flex flex-wrap gap-2 text-sm justify-around">
-            <Popover>
+            <Popover modal={true}>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-fit">
                   <CalendarIcon />
@@ -382,10 +395,10 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
           </div>
 
           <Textarea
+            ref={focusRef}
             id="comments"
             value={editedTraining.comments}
             onChange={(e) => updateTrainingComments(e.target.value)}
-            // rows={2}
           />
 
           <DialogFooter>
