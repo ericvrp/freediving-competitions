@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -56,19 +56,6 @@ export function BreathholdDetailsDialog({
   });
 
   //
-  const focusRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    // Focus the textarea when dialog opens
-    if (open) {
-      // Small delay to ensure dialog is fully mounted
-      setTimeout(() => {
-        focusRef.current?.focus();
-      }, 0);
-    }
-  }, [open]);
-
-  //
   const getDuration = () => {
     const [minutes, seconds] = editedBreathhold.duration.split(":");
     return (parseInt(minutes) || 0) * 60 + (parseInt(seconds) || 0);
@@ -77,6 +64,7 @@ export function BreathholdDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()} // Prevents auto-focus
         onPointerDownOutside={(e) => {
           e.preventDefault();
         }}
@@ -104,7 +92,6 @@ export function BreathholdDetailsDialog({
           <div>
             <h3 className="font-semibold">Comments</h3>
             <Input
-              ref={focusRef}
               value={editedBreathhold.comments}
               onChange={(e) =>
                 setEditedBreathhold({

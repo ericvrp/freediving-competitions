@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Settings } from "lucide-react";
 import OpenAI from "openai";
 import ReactMarkdown from "react-markdown";
@@ -186,19 +186,6 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
   }, [isTrainingCoachDialogOpen, trainings, userQuestion, coach, model]);
 
   //
-  const focusRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    // Focus the textarea when dialog opens
-    if (isTrainingCoachDialogOpen) {
-      // Small delay to ensure dialog is fully mounted
-      setTimeout(() => {
-        focusRef.current?.focus();
-      }, 0);
-    }
-  }, [isTrainingCoachDialogOpen]);
-
-  //
   return (
     <>
       <Tooltip>
@@ -223,6 +210,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         onOpenChange={setIsTrainingCoachDialogOpen}
       >
         <DialogContent
+          onOpenAutoFocus={(e) => e.preventDefault()} // Prevents auto-focus
           onPointerDownOutside={(e) => {
             e.preventDefault();
           }}
@@ -275,7 +263,6 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
               className="flex gap-2 w-full md:w-1/2"
             >
               <Input
-                ref={focusRef}
                 placeholder="Custom question..."
                 value={customUserQuestion}
                 onChange={(e) => setCustomUserQuestion(e.target.value)}
