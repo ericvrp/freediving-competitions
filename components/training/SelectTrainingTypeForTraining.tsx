@@ -17,9 +17,10 @@ import { Training, TRAINING_VERSION } from "@/types/Training";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingTypeConfig } from "@/lib/training-types";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import { Slider } from "../ui/slider";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
@@ -53,7 +54,12 @@ export function SelectTrainingTypeForTraining({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Select Training Type</DialogTitle>
+          <DialogTitle>
+            <div className="flex items-center gap-2">
+              <TrainingTypesHelpDialog />
+              Select Training Type
+            </div>
+          </DialogTitle>
         </DialogHeader>
         <SelectGeneric
           placeholder="Select..."

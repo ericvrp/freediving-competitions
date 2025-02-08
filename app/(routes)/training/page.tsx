@@ -22,8 +22,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TrainingDetailsDialog } from "@/components/training/training-details-dialog";
-import { TrainingHelpDialog } from "@/components/training-help-dialog";
-// import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -37,7 +35,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { TrainingProgressDialog } from "@/components/training/training-progress-dialog";
 import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
-// import { useSettings } from "@/hooks/use-settings";
 import {
   Selectable,
   SelectGeneric,
@@ -46,6 +43,7 @@ import {
 import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
 import { TRAINING_TYPES } from "@/lib/training-types";
 import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
+import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
@@ -68,7 +66,6 @@ export default function TrainingPage() {
 
   const [isTrainingDetailsDialogOpen, setIsTrainingDetailsDialogOpen] =
     useState(false);
-  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
 
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
@@ -253,18 +250,7 @@ export default function TrainingPage() {
       <div className="flex flex-wrap justify-between items-center gap-2">
         {/* help buttons */}
         <div className="flex gap-2">
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setIsHelpDialogOpen(true)}
-              >
-                <CircleHelp />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Help about training types</TooltipContent>
-          </Tooltip>
+          <TrainingTypesHelpDialog />
 
           {/* actions */}
           <Tooltip>
@@ -417,11 +403,6 @@ export default function TrainingPage() {
         onOpenChange={setIsTrainingDetailsDialogOpen}
         onSave={onSave}
         onDelete={onDelete}
-      />
-
-      <TrainingHelpDialog
-        open={isHelpDialogOpen}
-        onOpenChange={setIsHelpDialogOpen}
       />
     </div>
   );

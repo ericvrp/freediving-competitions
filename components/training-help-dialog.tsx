@@ -57,6 +57,14 @@ export function TrainingHelpDialog({
               tolerance and mental resilience.
             </p>
           </div>
+          <div>
+            <h3 className="font-semibold">Manual Training Session</h3>
+            <p className="text-muted-foreground">
+              Whenever your session is not typical or you didn&apos;t have your
+              phone with you (happens often in the water) you can use this to
+              manually enter your breathhold data.
+            </p>
+          </div>
 
           <Accordion type="single" collapsible>
             <AccordionItem value="not-supported-training-types">

@@ -3,7 +3,7 @@
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
 - make landingpage slideshow more compact by having the buttons and text over it
-- add play/pause button instead of using mouseLeave/Enter
+- add play/pause button instead of using mouseLeave/Enter in the slideshow
 
 --- Jeroen's feedback
 
