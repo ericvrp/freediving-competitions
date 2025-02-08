@@ -63,7 +63,8 @@ export default function App() {
   // inline the worker code here until we get the webworker file to work
   useEffect(() => {
     const loadModel = async () => {
-      const model_id = "onnx-community/Kokoro-82M-ONNX"; // https://huggingface.co/onnx-community/Kokoro-82M-ONNX
+      // const model_id = "onnx-community/Kokoro-82M-ONNX"; // https://huggingface.co/onnx-community/Kokoro-82M-ONNX
+      const model_id = "onnx-community/Kokoro-82M-v1.0-ONNX";
       console.log(`Loading ${model_id}`);
       const start = Date.now();
 
@@ -72,7 +73,8 @@ export default function App() {
       // setTTSInstance(instance);
 
       tts = await KokoroTTS.from_pretrained(model_id, {
-        dtype: "q8", // Options: "fp32", "fp16", "q8", "q4", "q4f16"
+        dtype: "fp32", // "q8", // Options: "fp32", "fp16", "q8", "q4", "q4f16"
+        device: "webgpu", // for webgpu fp32 is recommended by https://www.npmjs.com/package/kokoro-js
       });
 
       const duration = (Date.now() - start) / 1000;

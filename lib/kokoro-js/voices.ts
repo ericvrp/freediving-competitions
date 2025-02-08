@@ -2,9 +2,8 @@
 // import fs from "fs/promises";
 
 export const VOICES = Object.freeze({
-  af: {
-    // Default voice is a 50-50 mix of Bella & Sarah
-    name: "Default",
+  af_heart: {
+    name: "Heart",
     language: "en-us",
     gender: "Female",
   },
@@ -64,7 +63,7 @@ export const VOICES = Object.freeze({
 export type VOICES_TYPE = keyof typeof VOICES;
 
 const VOICE_DATA_URL =
-  "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/main/voices";
+  "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices";
 
 /**
  *

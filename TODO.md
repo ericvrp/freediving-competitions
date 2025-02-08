@@ -9,7 +9,48 @@
 
 - help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.
 
---- Sam's feedback
+--- Sam's feedback 2
+
+- Working on a slideshow/video right now for the landing page
+  • On the homepage, I felt it wasn’t very clear what the app is all about. But I’m sure you have plans to make it clearer. A short video would be nice.
+
+- Yeah - or maybe remove all these links or hide the sidebar links that require an account until signed in?
+
+That’s what we did on our platform. Maybe just have a landing page with value proposition, testimonials, etc.
+
+- Not sure what version you looked at but the phase you now select in the dropdown between "This week's training status" and the actual graph on https://freedivingcompetitions.be-water.nl/training/status .
+
+Oh yes, I see it now.
+
+Ok, for someone who likes to keep things as simple as possible, there are a lot of phases and I would be uncertain about which one to choose. Even for the easier-to-understand “competition phase”, I wouldn’t necessarily know when to start logging results in that phase: 2 months before competition? 2 weeks before?
+
+When does “base phase” become “build phase”? When should I switch to “tapering phase”? How long should the “recovery/transition” phase be? Even with the "Training Status Help” pop-up (which is helpful up to a point), these are all questions I would ask myself if I was using the app exclusively for my training.
+
+Have you considered some kind of “recommended training structure” that the app generates automatically based on a series of goals or targets that the user inputs? Perhaps experienced freedivers would know exactly what their training should consist of e.g. in the run-up to a competition and afterwards, but a newbie would need a lot more guidance.
+
+- Thank you. I think it is 70% towards were I want it. The recovery times options are deliberately limited because in my arrogance I think what I offer now is better. But having people run away is not better at all. I better offer something they are looking for and then gently confince them that some other training is more effective.
+
+Nice idea. I think this links to what I just mentioned about a "recommended training structure”.
+
+A small step but last week I worked on 'minimal recovery' (that I will rename to 'fixed recovery duration' or something similar) where the user can select how many seconds they want for recovery (0 being a one breath (single exhale+inhale) table).
+
+:)
+
+Once I also add a feature to have a fixed breathhold period the path is open have a proper table where these constants will be editable per breathhold/recovery. Does this answer your question?
+
+Yes. Sounds good!
+
+- BTW I have a question to you. On some pages (mostly the training page) there are buttons for help, training status, progress reports, AI Coach, and "Start Training". From a UX point of view - do these have the right amount of visibility? I was thinking maybe these (except maybe for the help-icon) need to be seperate pages behind a tab bar.
+
+They look good, but I think they’re not visible enough (it took me quite a while to find the training status graph initially; I was looking for a prominent link in the top menu). Good idea about the tab bar.
+
+- Another question... With the app you created with you brother (did I understand that correctly?) did user perceive the app difference when it changed from a webapp to an app in the app/play stores? For me personally it makes no difference but people I talk to seem to have a different fealing with apps they install themselves.
+
+Ours is an online platform. We customised it for mobile but there’s no app. Because most of the user activity involves uploading big PDFs and viewing illustrated books, most of the activity happens on computers not smartphones.
+
+I think for what you’ve made, a downloadable app for smartphones would be a good idea. I also have a different feeling about apps I install. Indeed, I’ve done all the testing of your app on my MacBook and haven’t even opened it on my phone yet, whereas if it was a downloadable app you asked me to test, I would have gone straight to my phone and downloaded it.
+
+--- Sam's feedback 1
 
 - Working on a slideshow/video right now for the landing page
   • On the homepage, I felt it wasn’t very clear what the app is all about. But I’m sure you have plans to make it clearer. A short video would be nice.
