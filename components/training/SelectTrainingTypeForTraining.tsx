@@ -17,6 +17,9 @@ import { Training, TRAINING_VERSION } from "@/types/Training";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingTypeConfig } from "@/lib/training-types";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Slider } from "../ui/slider";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
@@ -67,6 +70,112 @@ export function SelectTrainingTypeForTraining({
             }
           }}
         />
+
+        {lastTrainingType !== "manual" && (
+          <div className="flex items-center justify-between">
+            <Label>Initial Recovery time (in seconds)</Label>
+            <div className="flex items-center space-x-2">
+              <Slider
+                min={0}
+                max={300}
+                step={1}
+                className="w-32"
+                value={[settings.initialTimerSetting]}
+                onValueChange={(value) => {
+                  settings.set({
+                    ...settings,
+                    initialTimerSetting: value[0],
+                  });
+                }}
+              />
+              <Input
+                type="number"
+                min="0"
+                max="300"
+                step="1"
+                className="w-16"
+                value={settings.initialTimerSetting}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    initialTimerSetting: Number(e.target.value),
+                  });
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {lastTrainingType === "adaptive recovery" && (
+          <div className="flex items-center justify-between">
+            <Label>Adaptive Recovery (factor)</Label>
+            <div className="flex items-center space-x-2">
+              <Slider
+                min={0.1}
+                max={10}
+                step={0.1}
+                className="w-32"
+                value={[settings.adaptiveRecoveryFactor]}
+                onValueChange={(value) => {
+                  settings.set({
+                    ...settings,
+                    adaptiveRecoveryFactor: value[0],
+                  });
+                }}
+              />
+              <Input
+                type="number"
+                min="0.1"
+                max="10"
+                step="0.1"
+                className="w-16"
+                value={settings.adaptiveRecoveryFactor.toFixed(1)}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    adaptiveRecoveryFactor: parseFloat(e.target.value),
+                  });
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {lastTrainingType === "minimal recovery" && (
+          <div className="flex items-center justify-between">
+            <Label>Recovery time (in seconds)</Label>
+            <div className="flex items-center space-x-2">
+              <Slider
+                min={0}
+                max={5 * 60}
+                step={1}
+                className="w-32"
+                value={[settings.minimalRecoveryDuration]}
+                onValueChange={(value) => {
+                  settings.set({
+                    ...settings,
+                    minimalRecoveryDuration: value[0],
+                  });
+                }}
+              />
+              <Input
+                type="number"
+                min="0"
+                max="300"
+                step="1"
+                className="w-16"
+                value={settings.minimalRecoveryDuration}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    minimalRecoveryDuration: Number(e.target.value),
+                  });
+                }}
+              />
+            </div>
+          </div>
+        )}
+
         <DialogFooter className="flex gap-2">
           <Button
             variant="secondary"

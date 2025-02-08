@@ -1,11 +1,5 @@
 --- Eric
 
-- (WIP) set in "Select Training Type" dialog: (remove from settings -> training)
-
-* Initial timer setting
-* Adaptive Recovery (factor)
-* Minimal Recovery (in seconds)
-
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
 - make landingpage slideshow more compact by having the buttons and text over it

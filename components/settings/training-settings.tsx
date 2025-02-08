@@ -64,7 +64,7 @@ export function TrainingSettings() {
               />
             </div>
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <Label>Initial timer setting</Label>
               <div className="flex items-center space-x-2">
                 <Slider
@@ -95,9 +95,9 @@ export function TrainingSettings() {
                   }}
                 />
               </div>
-            </div>
+            </div> */}
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <Label>Adaptive Recovery (factor)</Label>
               <div className="flex items-center space-x-2">
                 <Slider
@@ -128,9 +128,9 @@ export function TrainingSettings() {
                   }}
                 />
               </div>
-            </div>
+            </div> */}
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <Label>Minimal Recovery (in seconds)</Label>
               <div className="flex items-center space-x-2">
                 <Slider
@@ -161,7 +161,7 @@ export function TrainingSettings() {
                   }}
                 />
               </div>
-            </div>
+            </div> */}
 
             {/* always assume true: <div className="flex items-center justify-between">
               <Label>Autopilot</Label>
