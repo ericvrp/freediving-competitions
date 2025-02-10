@@ -223,7 +223,7 @@ Breathholds: ${breathholdData
     .map(
       (breathhold: any, index: number) =>
         `${index + 1}. ${breathhold.name}${
-          breathhold.comments ? ` (${breathhold.comments})` : ``
+          breathhold.comments ? ` - ${breathhold.comments}` : ``
         }`
     )
     .join("\n             ")}

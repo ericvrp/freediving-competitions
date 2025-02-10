@@ -86,7 +86,7 @@ export function TrainingCategory({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="w-[200px] justify-between"
+            className="w-[200px] justify-between truncate"
           >
             {value || "Select category"}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -120,7 +120,7 @@ export function TrainingCategory({
                   value === category ? "opacity-100" : "opacity-0"
                 )}
               />
-              {category}
+              <span className="truncate">{category}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
