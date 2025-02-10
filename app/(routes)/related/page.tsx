@@ -36,7 +36,7 @@ export default function RelatedSitesPage() {
     <ul className="space-y-12">
       {RELATED.map((related) => (
         <div key={related.category}>
-          <div className="text-bold text-2xl">{related.category}</div>
+          <div className="font-bold text-xl">{related.category}</div>
           <div className="space-y-4 px-8 pt-4">
             {related.links.map((link) => (
               <li key={link.path} className="hover:underline">

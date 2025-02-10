@@ -6,28 +6,16 @@ import { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
 
 import {
-  Home,
-  CalendarClock,
-  CalendarSearch,
-  Calculator,
   Sun,
   Moon,
   UserIcon,
   UserCheck,
-  Hammer,
-  Settings,
-  Contact,
-  ExternalLink,
-  BookOpen,
-  Timer,
   Maximize,
   Minimize,
-  GlobeLock,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 import { NavMain } from "@/components/nav-main";
-import { NavProjects } from "@/components/nav-projects";
 import { NavSecondary } from "@/components/nav-secondary";
 import {
   Sidebar,
@@ -50,80 +38,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/use-auth";
-import { useSettings } from "@/hooks/use-settings";
 import { detectAppleDevice } from "@/lib/detect-apple-devices";
 import { useIsClient } from "@/hooks/use-is-client";
-
-//
-const data = {
-  user: {
-    email: "m@example.com",
-  },
-  navMain: [
-    {
-      icon: Home,
-      title: "Home",
-      url: "/",
-    },
-    {
-      icon: CalendarSearch,
-      title: "Calendars",
-      url: "/calendars",
-    },
-    {
-      icon: CalendarClock,
-      title: "Day Schedule",
-      url: "/dayschedule",
-      experimentalFeature: "dayschedule",
-    },
-    {
-      icon: Calculator,
-      title: "Points",
-      url: "/points",
-    },
-    {
-      icon: Hammer,
-      title: "Training",
-      url: "/training",
-      isActive: true,
-      items: [],
-    },
-    {
-      icon: Timer,
-      title: "Countdown",
-      url: "/countdown",
-      isActive: true,
-    },
-  ],
-  navSecondary: [
-    {
-      icon: ExternalLink,
-      title: "Related Sites",
-      url: "/related",
-    },
-    {
-      icon: BookOpen,
-      title: "Changelog",
-      url: "/changelog",
-    },
-    {
-      icon: Contact,
-      title: "Contact",
-      url: "/contact",
-    },
-    {
-      icon: GlobeLock,
-      title: "Privacy Policy",
-      url: "/privacy",
-    },
-    {
-      icon: Settings,
-      title: "Settings",
-      url: "/settings",
-    },
-  ],
-  projects: [],
-};
+import { sidebarContent } from "@/data/sidebar-content";
 
 //
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
@@ -183,6 +100,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     }
   };
 
+  if (!userStateFetched) return null;
+
   // if (isClient) {
   //   console.log(detectAppleDevice());
   // }
@@ -193,10 +112,12 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
         <SidebarHeader>&nbsp;</SidebarHeader>
 
         <SidebarContent>
-          {data.navMain.length > 0 && <NavMain items={data.navMain} />}
-          {data.projects.length > 0 && <NavProjects projects={data.projects} />}
-          {data.navSecondary.length > 0 && (
-            <NavSecondary items={data.navSecondary} className="mt-auto" />
+          {sidebarContent.navMain.length > 0 && (
+            <NavMain isAuthenticated={!!user} />
+          )}
+          {/* {data.projects.length > 0 && isAuthenticated={!!user} />} */}
+          {sidebarContent.navSecondary.length > 0 && (
+            <NavSecondary isAuthenticated={!!user} className="mt-auto" />
           )}
         </SidebarContent>
 

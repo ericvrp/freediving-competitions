@@ -5,7 +5,10 @@ import { CompetitionOrganization } from "@/types/Competition";
 import { Voice } from "@/types/Voice";
 
 //
-export type ExperimentalFeature = "dayschedule" | "ui-improvements";
+export type ExperimentalFeature =
+  | "dayschedule"
+  | "ui-improvements"
+  | "points-page";
 
 //
 export interface SettingsState {
@@ -124,5 +127,6 @@ PB      = Personal Best\
   experimental: {
     dayschedule: false,
     "ui-improvements": false,
+    "points-page": false,
   },
 };

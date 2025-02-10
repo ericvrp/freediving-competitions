@@ -1,5 +1,4 @@
 import * as React from "react";
-import { type LucideIcon } from "lucide-react";
 
 import {
   SidebarGroup,
@@ -12,17 +11,16 @@ import {
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
+import { sidebarContent } from "@/data/sidebar-content";
 
 export function NavSecondary({
-  items,
+  isAuthenticated,
   ...props
 }: {
-  items: {
-    title: string;
-    url: string;
-    icon: LucideIcon;
-  }[];
+  isAuthenticated: boolean;
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+  const items = sidebarContent.navSecondary;
+
   const { setOpenMobile } = useSidebar();
   const pathname = usePathname();
 

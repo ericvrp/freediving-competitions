@@ -60,6 +60,18 @@ export function ExperimentalSettings() {
                 }}
               />
             </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Point Page</Label>
+              <Switch
+                checked={settings.experimental["points-page"]}
+                onCheckedChange={(checked) => {
+                  const newSettings = { ...settings };
+                  newSettings.experimental["points-page"] = checked;
+                  settings.set(newSettings);
+                }}
+              />
+            </div>
           </div>
         </AccordionContent>
       </AccordionItem>
