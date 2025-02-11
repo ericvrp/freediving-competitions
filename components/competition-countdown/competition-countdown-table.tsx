@@ -12,11 +12,9 @@ import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { CompetitionCountdownRow } from "./competition-countdown-row";
 import { CompetitionCountdownRowDetailsDialog } from "./competition-countdown-row-details-dialog";
 import { useState } from "react";
+import { MINUTE } from "@/lib/constants";
 
 //
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
 const BREAK_DETECTION_MINUTES = 4; // note: 5 minute interval will be detected. Time between starts can increase up to 4 minutes, after that they will be considered breaks.
 
 const PAST_OFFICIALTOPS_MINUTES = 10; // items that started longer ago then this will not be shown

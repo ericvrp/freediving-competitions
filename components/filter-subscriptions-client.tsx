@@ -47,6 +47,14 @@ export default function FilterSubscriptionsClient({
     "/api/filtersubscriptions",
     fetcher
   );
+
+  if (!userStateFetched || isLoading) return null;
+
+  if (!user) {
+    router.push(`/auth/login?redirect=${pathname}`);
+    return null;
+  }
+
   const myFilterSubscriptions =
     isLoading || error || (data as unknown as ErrorResponse).error
       ? []
@@ -55,14 +63,6 @@ export default function FilterSubscriptionsClient({
           a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
         )
       : [];
-
-  if (!userStateFetched) return null;
-
-  if (!user) {
-    router.push(`/auth/login?redirect=${pathname}`);
-    return null;
-  }
-
   // console.log(myFilterSubscriptions);
 
   return (

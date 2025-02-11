@@ -4,13 +4,15 @@ import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
 import { DayScheduleHelpDialog } from "@/components/dayschedule/dayschedule-help-dialog";
-import { WorkInProgress } from "@/components/work-in-progress";
 import { useDayScheduleTemplates } from "@/hooks/use-dayschedule-templates";
 import { SelectGeneric } from "@/components/select-generic";
 import { useDaySchedules } from "@/hooks/use-dayschedules";
 import { DaySchedule } from "@/types/DaySchedule";
 import { DayScheduleTable } from "@/components/dayschedule/dayschedule-table";
+import { SECOND } from "@/lib/constants";
+import Delay from "@/components/delay";
 
+//
 export default function DaySchedulePage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -27,7 +29,6 @@ export default function DaySchedulePage() {
 
   return (
     <div className="space-y-4">
-      <WorkInProgress />
       <div className="flex items-center gap-2">
         <DayScheduleHelpDialog />
 
@@ -45,7 +46,16 @@ export default function DaySchedulePage() {
           }
         />
       </div>
-      <DayScheduleTable />
+
+      {daySchedules.daySchedules.length > 0 ? (
+        <DayScheduleTable />
+      ) : (
+        <Delay ms={SECOND / 10}>
+          <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
+            Help you get everywhere in time for your competition.
+          </div>
+        </Delay>
+      )}
     </div>
   );
 }

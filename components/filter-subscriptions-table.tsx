@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, X, CircleHelp } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -33,6 +33,8 @@ import { SubscriptionsHelpDialog } from "@/components/subscriptions-help-dialog"
 import { Input } from "@/components/ui/input";
 import { CalendarsActionsMenu } from "./calendars/calendars-actions-menu";
 import { cn } from "@/lib/utils";
+import { EMOJI, SECOND } from "@/lib/constants";
+import Delay from "@/components/delay";
 
 /**
  * Renders a table of filter subscriptions with comprehensive management capabilities.
@@ -302,7 +304,7 @@ export function FilterSubscriptionsTable({
               size="icon"
               onClick={() => setIsHelpDialogOpen(true)}
             >
-              <CircleHelp />
+              {EMOJI.HELP}
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -315,94 +317,103 @@ export function FilterSubscriptionsTable({
         />
       </div>
 
-      {filterSubscriptions.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filterSubscriptions.map((subscription) => (
-              <TableRow key={subscription.id}>
-                <TableCell>
-                  {isEditingName &&
-                  editingSubscription?.id === subscription.id ? (
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="text"
-                        value={editingNameValue}
-                        onChange={(e) => setEditingNameValue(e.target.value)}
-                        onKeyDown={handleNameEditKeyDown}
-                        className="border rounded px-2 py-1 w-full"
-                        autoFocus
-                      />
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={handleNameEditSave}
-                            className="text-green-600 hover:text-green-700 border-green-600 hover:border-green-700"
-                          >
-                            <Check />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Save Name</TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={handleNameEditCancel}
-                            className="text-red-600 hover:text-red-700 border-red-600 hover:border-red-700"
-                          >
-                            <X />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Cancel Edit</TooltipContent>
-                      </Tooltip>
-                    </div>
-                  ) : (
-                    <div
-                      onClick={() => {
-                        if (subscription.include !== "NOTHING")
-                          handleNameEditStart(subscription);
-                      }}
-                      className={cn(
-                        "rounded px-2 py-1",
-                        subscription.include === "NOTHING"
-                          ? "cursor-not-allowed text-muted-foreground"
-                          : "cursor-pointer"
-                      )}
-                      title={subscription.name}
-                    >
-                      {subscription.name}
-                    </div>
-                  )}
-                </TableCell>
-
-                <TableCell>
-                  <CalendarsActionsMenu
-                    subscription={subscription}
-                    matchingCompetitions={matchingCompetitions}
-                    handleIncludeChange={handleIncludeChange}
-                    handleEditClick={handleEditClick}
-                    openCompetitionsList={openCompetitionsList}
-                    handleDeleteSubscription={handleDeleteSubscription}
-                  />
-                </TableCell>
+      {filterSubscriptions.length > 0 ? (
+        <>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
+            </TableHeader>
+            <TableBody>
+              {filterSubscriptions.map((subscription) => (
+                <TableRow key={subscription.id}>
+                  <TableCell>
+                    {isEditingName &&
+                    editingSubscription?.id === subscription.id ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="text"
+                          value={editingNameValue}
+                          onChange={(e) => setEditingNameValue(e.target.value)}
+                          onKeyDown={handleNameEditKeyDown}
+                          className="border rounded px-2 py-1 w-full"
+                          autoFocus
+                        />
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={handleNameEditSave}
+                              className="text-green-600 hover:text-green-700 border-green-600 hover:border-green-700"
+                            >
+                              <Check />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Save Name</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={handleNameEditCancel}
+                              className="text-red-600 hover:text-red-700 border-red-600 hover:border-red-700"
+                            >
+                              <X />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Cancel Edit</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    ) : (
+                      <div
+                        onClick={() => {
+                          if (subscription.include !== "NOTHING")
+                            handleNameEditStart(subscription);
+                        }}
+                        className={cn(
+                          "rounded px-2 py-1",
+                          subscription.include === "NOTHING"
+                            ? "cursor-not-allowed text-muted-foreground"
+                            : "cursor-pointer"
+                        )}
+                        title={subscription.name}
+                      >
+                        {subscription.name}
+                      </div>
+                    )}
+                  </TableCell>
 
-      <div className="pt-2 text-sm text-muted-foreground">
-        * When enabled you will receive emails about competition updates
-      </div>
+                  <TableCell>
+                    <CalendarsActionsMenu
+                      subscription={subscription}
+                      matchingCompetitions={matchingCompetitions}
+                      handleIncludeChange={handleIncludeChange}
+                      handleEditClick={handleEditClick}
+                      openCompetitionsList={openCompetitionsList}
+                      handleDeleteSubscription={handleDeleteSubscription}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          <div className="pt-2 text-sm text-muted-foreground">
+            * When enabled you will receive emails about competition updates
+          </div>
+        </>
+      ) : (
+        <Delay ms={SECOND / 10}>
+          <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
+            Receive emails about competition announcements using the example
+            subscriptions above.
+          </div>
+        </Delay>
+      )}
 
       {isHelpDialogOpen && (
         <SubscriptionsHelpDialog

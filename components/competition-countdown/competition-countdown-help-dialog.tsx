@@ -14,9 +14,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { CircleHelp } from "lucide-react";
+import { EMOJI } from "@/lib/constants";
 import { useState } from "react";
-import { WorkInProgress } from "../work-in-progress";
 
 export function CompetitionCountdownHelpDialog() {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
@@ -31,7 +30,7 @@ export function CompetitionCountdownHelpDialog() {
               size="icon"
               onClick={() => setIsHelpDialogOpen(true)}
             >
-              <CircleHelp className="h-4 w-4" />
+              {EMOJI.HELP}
             </Button>
           </DialogTrigger>
         </TooltipTrigger>

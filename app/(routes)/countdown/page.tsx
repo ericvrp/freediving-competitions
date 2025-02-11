@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
+import Delay from "@/components/delay";
 
 //
 const SECOND = 1000;
@@ -71,10 +72,12 @@ export default function CompetitionCountdownPage() {
 
   return (
     <div className="space-y-4">
+      {/* {competitionCountdown.officialTops.length > 0 && ( */}
       <CompetitionCountdownAnnouncer />
-
-      <CompetitionCountdownTable />
-
+      {/* )} */}
+      {competitionCountdown.officialTops.length > 0 && (
+        <CompetitionCountdownTable />
+      )}
       {!hasUpcomingOfficialTops && (
         <div className="text-center">
           <Button
@@ -91,6 +94,14 @@ export default function CompetitionCountdownPage() {
             />
           )}
         </div>
+      )}
+
+      {competitionCountdown.officialTops.length === 0 && (
+        <Delay ms={SECOND / 10}>
+          <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
+            Countdown system for competition organizers.
+          </div>
+        </Delay>
       )}
     </div>
   );

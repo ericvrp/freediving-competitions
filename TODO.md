@@ -5,6 +5,10 @@
 - make landingpage slideshow more compact by having the buttons and text over it
 - add play/pause button instead of using mouseLeave/Enter in the slideshow
 
+- confetti for uses that log in after registration or lost password (include a toast message)
+
+- confetti for (within category) new highest minimum, average or maximum (personal best)
+
 --- Jeroen's feedback
 
 - help schermen worden niet meteen gevonden. Geef daarom elk scherm een goede uitleg zonder dat er extra knoppen hoeven te worden gevonden. Vertel duidelijk waar deze pagina voor bedoeld is en maak eventueel korte video's met duidelijk wat deze pagina doet als hij in gebruik is.

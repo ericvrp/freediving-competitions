@@ -30,6 +30,7 @@ import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { Separator } from "@/components/ui/separator";
 import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
+import { EMOJI } from "@/lib/constants";
 
 export const TrainingProgressDialog = ({
   trainings,
@@ -118,7 +119,7 @@ export const TrainingProgressDialog = ({
             size="icon"
             onClick={() => setIsTrainingGraphDialogOpen(true)}
           >
-            📈
+            {EMOJI.TRAINING_PROGRESS}
           </Button>
         </TooltipTrigger>
         <TooltipContent>

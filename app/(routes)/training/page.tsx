@@ -25,7 +25,7 @@ import { TrainingDetailsDialog } from "@/components/training/training-details-di
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { CircleHelp, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -43,7 +43,9 @@ import {
 import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
 import { TRAINING_TYPES } from "@/lib/training-types";
 import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
-import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
+import { TrainingHelpDialog } from "@/components/training/training-help-dialog";
+import { EMOJI, SECOND } from "@/lib/constants";
+import Delay from "@/components/delay";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
@@ -250,7 +252,7 @@ export default function TrainingPage() {
       <div className="flex flex-wrap justify-between items-center gap-2">
         {/* help buttons */}
         <div className="flex gap-2">
-          <TrainingTypesHelpDialog />
+          <TrainingHelpDialog />
 
           {/* actions */}
           <Tooltip>
@@ -260,7 +262,7 @@ export default function TrainingPage() {
                 size="icon"
                 onClick={() => router.push("/training/status")}
               >
-                🎯
+                {EMOJI.TRAINING_STATUS}
               </Button>
             </TooltipTrigger>
             <TooltipContent>View training status</TooltipContent>
@@ -278,6 +280,7 @@ export default function TrainingPage() {
         {/* filtering */}
         <div className="flex gap-2">
           <Select
+            disabled={trainingData.length === 0}
             value={selectedType}
             onValueChange={(value: TrainingType) => setSelectedType(value)}
           >
@@ -302,19 +305,20 @@ export default function TrainingPage() {
           </Select>
 
           <SelectGeneric
+            disabled={trainingData.length === 0}
             defaultValue={categoryFilter}
             selectables={selectableCategories}
             onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
           />
 
           <div className="relative">
-            <Search
-              className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-              size={18}
-            />
+            <div className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hidden md:block">
+              <Search size={18} />
+            </div>
             <Input
+              disabled={trainingData.length === 0}
               placeholder="Search"
-              className="pl-10"
+              className="pl-3 md:pl-8"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -323,87 +327,103 @@ export default function TrainingPage() {
       </div>
 
       {/* table information */}
-      <div className="flex gap-2 text-sm text-muted-foreground">
-        <div>Sessions: {filteredData.length}</div>
-        <Separator orientation="vertical" className="h-6" />
-        {/* <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
+      {trainingData.length > 0 ? (
+        <>
+          <div className="flex gap-2 text-sm text-muted-foreground">
+            <div>Sessions: {filteredData.length}</div>
+            <Separator orientation="vertical" className="h-6" />
+            {/* <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
         <Separator orientation="vertical" className="h-6" /> */}
-        <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
-      </div>
+            <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
+          </div>
 
-      {/* table with filtered training sessions */}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>When</TableHead>
-            <TableHead>Training Type</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Comments</TableHead>
-            <TableHead>#</TableHead>
-            {/* <TableHead>Total</TableHead> */}
-            <TableHead>Breathhold</TableHead>
-            <TableHead>Min</TableHead>
-            <TableHead>Avg</TableHead>
-            <TableHead>Max</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {filteredData.map((training) => {
-            const trainingStats = computeTrainingStats(training);
-            if (!trainingStats) return null;
+          {/* table with filtered training sessions */}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>When</TableHead>
+                <TableHead>Training Type</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Comments</TableHead>
+                <TableHead>#</TableHead>
+                {/* <TableHead>Total</TableHead> */}
+                <TableHead>Breathhold</TableHead>
+                <TableHead>Min</TableHead>
+                <TableHead>Avg</TableHead>
+                <TableHead>Max</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredData.map((training) => {
+                const trainingStats = computeTrainingStats(training);
+                if (!trainingStats) return null;
 
-            return (
-              <Tooltip key={training.id}>
-                <TooltipTrigger asChild>
-                  <TableRow
-                    onClick={() => {
-                      setSelectedTraining(training);
-                      setIsTrainingDetailsDialogOpen(true);
-                    }}
-                    className="cursor-pointer"
-                  >
-                    <TableCell>
-                      {DateTimeStringtoLocaleStringWithoutSeconds(
-                        training.created_at
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {truncate(training.type.split(" ")[0])}
-                    </TableCell>
-                    <TableCell>{truncate(training.category)}</TableCell>
-                    <TableCell>{truncate(training.comments)}</TableCell>
-                    <TableCell>{trainingStats.nBreathholds}</TableCell>
-                    {/* <TableCell>
+                return (
+                  <Tooltip key={training.id}>
+                    <TooltipTrigger asChild>
+                      <TableRow
+                        onClick={() => {
+                          setSelectedTraining(training);
+                          setIsTrainingDetailsDialogOpen(true);
+                        }}
+                        className="cursor-pointer"
+                      >
+                        <TableCell>
+                          {DateTimeStringtoLocaleStringWithoutSeconds(
+                            training.created_at
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {truncate(training.type.split(" ")[0])}
+                        </TableCell>
+                        <TableCell>{truncate(training.category)}</TableCell>
+                        <TableCell>{truncate(training.comments)}</TableCell>
+                        <TableCell>{trainingStats.nBreathholds}</TableCell>
+                        {/* <TableCell>
                       {formatTime(trainingStats.totalTrainingDuration)}
                     </TableCell> */}
-                    <TableCell>
-                      {formatTime(trainingStats.totalBreathholdDuration)}
-                    </TableCell>
-                    <TableCell>{formatTime(trainingStats.minTime)}</TableCell>
-                    <TableCell>{formatTime(trainingStats.avgTime)}</TableCell>
-                    <TableCell>{formatTime(trainingStats.maxTime)}</TableCell>
-                  </TableRow>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {`Click for ${DateTimeStringtoLocaleStringWithoutSeconds(
-                    training.created_at
-                  )} session details`}
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </TableBody>
-      </Table>
+                        <TableCell>
+                          {formatTime(trainingStats.totalBreathholdDuration)}
+                        </TableCell>
+                        <TableCell>
+                          {formatTime(trainingStats.minTime)}
+                        </TableCell>
+                        <TableCell>
+                          {formatTime(trainingStats.avgTime)}
+                        </TableCell>
+                        <TableCell>
+                          {formatTime(trainingStats.maxTime)}
+                        </TableCell>
+                      </TableRow>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {`Click for ${DateTimeStringtoLocaleStringWithoutSeconds(
+                        training.created_at
+                      )} session details`}
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </TableBody>
+          </Table>
 
-      {/* dialogs */}
-      <TrainingDetailsDialog
-        initial={selectedTraining}
-        categories={Array.from(categoriesSet)}
-        open={isTrainingDetailsDialogOpen}
-        onOpenChange={setIsTrainingDetailsDialogOpen}
-        onSave={onSave}
-        onDelete={onDelete}
-      />
+          {/* dialogs */}
+          <TrainingDetailsDialog
+            initial={selectedTraining}
+            categories={Array.from(categoriesSet)}
+            open={isTrainingDetailsDialogOpen}
+            onOpenChange={setIsTrainingDetailsDialogOpen}
+            onSave={onSave}
+            onDelete={onDelete}
+          />
+        </>
+      ) : (
+        <Delay ms={SECOND / 10}>
+          <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
+            For all your training needs!
+          </div>
+        </Delay>
+      )}
     </div>
   );
 }

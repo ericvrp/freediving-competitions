@@ -12,9 +12,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 const MultipleDisciplinesSelector = ({
   selectedDisciplines,
   onSelectedDisciplinesChange,
+  disabled = false,
 }: {
   selectedDisciplines: string[];
   onSelectedDisciplinesChange: (selectedDisciplines: string[]) => void;
+  disabled?: boolean;
 }) => {
   const disciplines = {
     time: [{ id: "STA", name: "Static Apnea (STA)" }],
@@ -40,7 +42,7 @@ const MultipleDisciplinesSelector = ({
   };
 
   return (
-    <Select>
+    <Select disabled={disabled}>
       <SelectTrigger className="w-fit">
         <SelectValue placeholder="Disciplines" />
       </SelectTrigger>

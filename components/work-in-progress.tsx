@@ -1,3 +1,5 @@
+import { EMOJI } from "@/lib/constants";
+
 export const WorkInProgress = ({
   text,
   className = "",
@@ -5,5 +7,9 @@ export const WorkInProgress = ({
   text?: string;
   className?: string;
 }) => {
-  return <div className={className}>{text} 🛠️ Work in Progress</div>;
+  return (
+    <div className={className}>
+      {text} {EMOJI.WORK_IN_PROGRESS} Work in Progress
+    </div>
+  );
 };

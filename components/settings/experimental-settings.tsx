@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useHash } from "@/hooks/use-hash";
+import { EMOJI } from "@/lib/constants";
 
 export function ExperimentalSettings() {
   const settings = useSettings();
@@ -34,7 +35,9 @@ export function ExperimentalSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="experimental">
-        <AccordionTrigger>⚡ Experimental Features</AccordionTrigger>
+        <AccordionTrigger>
+          {EMOJI.SETTINGS_EXPERIMENTAL_FEATURES} Experimental Features
+        </AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 pl-4">
             <div className="flex items-center justify-between">

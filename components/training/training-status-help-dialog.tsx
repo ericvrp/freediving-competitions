@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { CircleHelp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { EMOJI } from "@/lib/constants";
 
 export function TrainingStatusHelpDialog() {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
@@ -31,7 +31,7 @@ export function TrainingStatusHelpDialog() {
               size="icon"
               onClick={() => setIsHelpDialogOpen(true)}
             >
-              <CircleHelp className="h-4 w-4" />
+              {EMOJI.HELP}
             </Button>
           </DialogTrigger>
         </TooltipTrigger>

@@ -13,11 +13,8 @@ import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
 import { timeToOfficialTop } from "@/lib/freediving";
 import { OfficialTop } from "@/types/OfficialTop";
-
-//
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-const HOUR = 60 * MINUTE;
+import { HOUR, SECOND } from "@/lib/constants";
+import Delay from "../delay";
 
 //
 export const CompetitionCountdownAnnouncer = () => {
@@ -93,26 +90,28 @@ export const CompetitionCountdownAnnouncer = () => {
     <div className="flex text-center justify-between">
       <CompetitionCountdownHelpDialog />
 
-      <div className="flex flex-col font-extrabold font-mono text-center gap-4">
-        <div
-          className={cn(
-            "text-5xl md:text-8xl lg:text-9xl",
-            competitionCountdown.isMuted
-              ? "text-muted-foreground animate-pulse"
-              : ""
-          )}
-        >
-          {officialTime.toLocaleTimeString()}
-        </div>
+      {competitionCountdown.officialTops.length > 0 && (
+        <div className="flex flex-col font-extrabold font-mono text-center gap-4">
+          <div
+            className={cn(
+              "text-5xl md:text-8xl lg:text-9xl",
+              competitionCountdown.isMuted
+                ? "text-muted-foreground animate-pulse"
+                : ""
+            )}
+          >
+            {officialTime.toLocaleTimeString()}
+          </div>
 
-        <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
-          {nextOfficialTop
-            ? `Next (${nextOfficialTop.name}) in ${timeToOfficialTop(
-                nextOfficialTop.timestamp
-              )}`
-            : "No Upcoming Starts"}
+          <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
+            {nextOfficialTop
+              ? `Next (${nextOfficialTop.name}) in ${timeToOfficialTop(
+                  nextOfficialTop.timestamp
+                )}`
+              : "No Upcoming Starts"}
+          </div>
         </div>
-      </div>
+      )}
 
       <CompetitionCountdownMenu />
     </div>

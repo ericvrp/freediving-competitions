@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { useHash } from "@/hooks/use-hash";
+import { EMOJI } from "@/lib/constants";
 
 export function TrainingSettings() {
   const settings = useSettings();
@@ -22,7 +23,7 @@ export function TrainingSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="training">
-        <AccordionTrigger>🫁 Training</AccordionTrigger>
+        <AccordionTrigger>{EMOJI.SETTINGS_TRAINING} Training</AccordionTrigger>
 
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">

@@ -25,6 +25,7 @@ import { TrainingFeedbackEvent } from "@/types/Training";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { trainingFeedback } from "@/lib/training-feedback";
 import { useHash } from "@/hooks/use-hash";
+import { EMOJI } from "@/lib/constants";
 
 //
 export function TrainingFeedbackSettings() {
@@ -80,7 +81,9 @@ export function TrainingFeedbackSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="training-feedback">
-        <AccordionTrigger>🔔 Training Feedback</AccordionTrigger>
+        <AccordionTrigger>
+          {EMOJI.SETTINGS_TRAINING_FEEDBACK} Training Feedback
+        </AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">

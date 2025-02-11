@@ -1,17 +1,17 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense /*, useEffect, useState*/ } from "react";
 
 import { useSettings } from "@/hooks/use-settings";
 import { useStable } from "@/hooks/use-stable";
-import {
-  Calculator,
-  CalendarClock,
-  CalendarSearch,
-  Hammer,
-  Timer,
-} from "lucide-react";
-import Link from "next/link";
+// import {
+//   Calculator,
+//   CalendarClock,
+//   CalendarSearch,
+//   Hammer,
+//   Timer,
+// } from "lucide-react";
+// import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { VideoCarousel } from "@/components/video-carousel";
 import { LandingPageCarousel } from "@/components/landing-page-carousel";
@@ -64,7 +64,8 @@ function HomeContent() {
 
   if (!user) {
     return (
-      <div className="flex flex-col gap-12 text-center">
+      // <div className="flex flex-col gap-12 text-center">
+      <div className="min-h-[80vh] flex flex-col items-center justify-center text-center gap-12">
         <div className="flex flex-col gap-4">
           <div className="font-bold text-xl">Welcome!</div>
           <div>
@@ -96,78 +97,22 @@ function HomeContent() {
 
   // user is authenticated
 
+  if (experimental["ui-improvements"]) {
+    return (
+      <div className="flex flex-col gap-4 text-center">
+        <div className="font-bold text-xl">What to expect...</div>
+        <div className="px-12">
+          <LandingPageCarousel />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-4 text-center">
-      {experimental["ui-improvements"] ? (
-        <>
-          <div className="font-bold text-xl">What to expect...</div>
-          <div className="px-12">
-            <LandingPageCarousel />
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="font-bold text-xl">Welcome!</div>
-          <div>
-            This webapp is for everything related to freediving competitions.
-          </div>
-          <div>Select your main interest in the sidebar.</div>
-
-          {/* <div className="font-bold text-xl">Freediving Competitions</div>
-          <div className="space-y-4 p-8">
-            <div>
-              <Link href="/calendars" className="hover:underline">
-                <div className="flex gap-4">
-                  <CalendarSearch />
-                  Be the first to know about upcoming competitions
-                </div>
-              </Link>
-            </div>
-
-            {experimental["dayschedule"] && (
-              <div>
-                <Link href="/dayschedule" className="hover:underline">
-                  <div className="flex gap-4">
-                    <CalendarClock />
-                    Relax knowing you have planned your competition
-                  </div>
-                </Link>
-              </div>
-            )}
-
-            {experimental["points-page"] && (
-              <div>
-                <Link href="/points" className="hover:underline">
-                  <div className="flex gap-4">
-                    <Calculator />
-                    Take the guessing out of calculating points
-                  </div>
-                </Link>
-              </div>
-            )}
-
-            <div>
-              <Link href="/training" className="hover:underline">
-                <div className="flex gap-4">
-                  <Hammer />
-                  Train hard, dive easy
-                </div>
-              </Link>
-            </div>
-            <div>
-              <Link href="/countdown" className="hover:underline">
-                <div className="flex gap-4">
-                  <Timer />
-                  Competition Countdown for Organizers
-                </div>
-              </Link>
-            </div>
-          </div>
-          <div className="text-sm text-muted-foreground">
-            * These pages require an account
-          </div> */}
-        </>
-      )}
+    <div className="min-h-[80vh] flex flex-col items-center justify-center">
+      <div className="font-bold text-xl pb-8">Welcome!</div>
+      <div>Everything related to freediving competitions.</div>
+      <div>Select your main interest in the sidebar on the left.</div>
     </div>
   );
 }

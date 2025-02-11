@@ -29,6 +29,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import VoiceSelect from "../VoiceSelect";
 import { Voice } from "@/types/Voice";
 import { useHash } from "@/hooks/use-hash";
+import { EMOJI } from "@/lib/constants";
 
 //
 const N_BUILTIN_TUBE_TIMER = 7;
@@ -66,7 +67,9 @@ export function UISettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="ui">
-        <AccordionTrigger>🎨 User Interface</AccordionTrigger>
+        <AccordionTrigger>
+          {EMOJI.SETTINGS_USER_INTERFACE} User Interface
+        </AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">

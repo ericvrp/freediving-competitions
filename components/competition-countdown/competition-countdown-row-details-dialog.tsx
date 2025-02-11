@@ -25,10 +25,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { officialTopString } from "@/lib/freediving";
+import { MINUTE } from "@/lib/constants";
 
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
+//
 interface CompetitionCountdownRowDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

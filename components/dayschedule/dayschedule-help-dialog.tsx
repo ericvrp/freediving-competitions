@@ -14,10 +14,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { CircleHelp } from "lucide-react";
+import { EMOJI } from "@/lib/constants";
 import { useState } from "react";
 
-export function DayScheduleHelpDialog() {
+//
+export function DayScheduleHelpDialog({}: {}) {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
 
   return (
@@ -30,7 +31,7 @@ export function DayScheduleHelpDialog() {
               size="icon"
               onClick={() => setIsHelpDialogOpen(true)}
             >
-              <CircleHelp className="h-4 w-4" />
+              {EMOJI.HELP}
             </Button>
           </DialogTrigger>
         </TooltipTrigger>

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
+import { EMOJI } from "@/lib/constants";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
@@ -46,7 +47,7 @@ export function SelectTrainingTypeForTraining({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="default">💪🏻 Train</Button>
+        <Button variant="outline">{EMOJI.TRAINING_START} Train</Button>
       </DialogTrigger>
       <DialogContent
         onPointerDownOutside={(e) => {

@@ -25,6 +25,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { Selectable, SelectGeneric } from "../select-generic";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { Input } from "@/components/ui/input";
+import { EMOJI } from "@/lib/constants";
 
 //
 const SYSTEM_PROMPT =
@@ -196,8 +197,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
             onClick={() => setIsTrainingCoachDialogOpen(true)}
             className="flex gap-2"
           >
-            🤖
-            {/* <CoachIcon /> */}
+            {EMOJI.TRAINING_AI_COACH}
           </Button>
         </TooltipTrigger>
         <TooltipContent>

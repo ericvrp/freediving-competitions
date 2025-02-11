@@ -4,11 +4,10 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { type OfficialTop } from "@/types/OfficialTop";
-import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
+import { MINUTE } from "@/lib/constants";
+// import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
+//
 type CompetitionCountdownState = {
   isMuted: boolean;
   hidePastOfficialTops: boolean;

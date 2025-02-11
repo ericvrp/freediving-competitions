@@ -2,11 +2,9 @@ import nodemailer from "nodemailer";
 
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
+import { MINUTE } from "../constants";
 
 //
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
 export const MAX_SIMULTANEOUS_EMAILS = 10;
 export const MAX_RETRIES = 3;
 export const RETRY_INTERVAL_MINUTES = 60;
