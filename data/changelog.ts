@@ -6,6 +6,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.40",
+    date: "2025-02-11",
+    features: [
+      "🏠 Added value proposition to home page",
+      "🔒 Hide some sidebar items when not authenticated",
+      "⚡️ Added manual training type",
+      "🔧 Moved recovery time controls to training type selection",
+      "💪 Made training details more editable",
+      "❓ Enhanced training types help dialog",
+      "🎯 Improved dialog behavior and focus management",
+      "🧪 Points page now behind experimental flag",
+    ],
+  },
+  {
     version: "0.2.39",
     date: "2025-02-03",
     features: [
