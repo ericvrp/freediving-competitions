@@ -1,5 +1,9 @@
 --- Eric
 
+- (WIP) add include initial breathup & recovery times to the database training record.
+
+- prefer the database fields for initial breathup & recovery times over the settings values.
+
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
 - make landingpage slideshow more compact by having the buttons and text over it

@@ -162,25 +162,58 @@ export function TrainingDetailsDialog({
   };
 
   //
+  const getRecoveryTime = (breathhold: number) => {
+    switch (editedTraining.type) {
+      case "adaptive recovery":
+        // console.log(`${editedTraining.type}: ${breathhold} -> ${breathhold * settings.adaptiveRecoveryFactor}`);
+        return breathhold * settings.adaptiveRecoveryFactor;
+
+      case "minimal recovery":
+        // console.log(`${editedTraining.type}: ${breathhold} -> ${settings.minimalRecoveryDuration}`);
+        return settings.minimalRecoveryDuration;
+
+      default:
+        console.error(`unknown training type: ${editedTraining.type}`);
+        return 0;
+    }
+  };
+
+  //
   const created_at = new Date(editedTraining?.created_at || "");
   const hours = created_at.getHours().toString().padStart(2, "0");
   const minutes = created_at.getMinutes().toString().padStart(2, "0");
   const hhmm = `${hours}:${minutes}`;
 
   // Parse breathhold data for the chart
-  const breathholdData = JSON.parse(editedTraining.data).breathholdInfo.map(
-    (bh: BreathholdInfo) => ({
+  const breathholdData: any = [
+    {
+      name: "",
+      breathhold: 0,
+      recovery: settings.initialTimerSetting,
+    },
+  ];
+
+  const breatholds = JSON.parse(editedTraining.data).breathholdInfo;
+  breatholds.forEach((bh: BreathholdInfo, index: number) =>
+    breathholdData.push({
       name: formatTime(bh.duration),
-      duration: bh.duration,
+      breathhold: bh.duration,
+      recovery:
+        index === breatholds.length - 1 ? 0 : getRecoveryTime(bh.duration),
       comments: bh.comments,
     })
   );
 
   const chartConfig = {
-    duration: {
+    breathhold: {
       label: "Breathhold",
       color: "rgb(99, 102, 241)",
     },
+    recovery: {
+      label: "Recovery",
+      color: "rgb(128, 128, 128)",
+    },
+    //
     min: {
       label: "Minimum",
       color: "rgb(59, 130, 246)",
@@ -251,17 +284,13 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
           </DialogHeader>
 
           <ChartContainer config={chartConfig}>
-            {/* <ResponsiveContainer> */}
-            <BarChart
-              data={breathholdData}
-              // handleClick={() => alert("handleClick")}
-            >
+            <BarChart data={breathholdData}>
               <XAxis
                 dataKey="name"
-                label={{
-                  value: "Breathhold Number",
-                  position: "bottom",
-                }}
+                // label={{
+                //   value: "Breathhold Number",
+                //   position: "bottom",
+                // }}
               />
               <YAxis
                 label={{
@@ -272,15 +301,20 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
                 tickFormatter={(value) => formatTime(value)}
               />
               <Bar
-                dataKey="duration"
-                fill="var(--color-duration)"
+                dataKey="breathhold"
+                fill="var(--color-breathhold)"
                 style={{ transform: "none" }}
                 isAnimationActive={false}
-                // activeBar={true}
                 onClick={(_bar, index) => {
                   setSelectedBreathholdIndex(index);
                 }}
                 className="cursor-pointer"
+              />
+              <Bar
+                dataKey="recovery"
+                fill="var(--color-recovery)"
+                style={{ transform: "none" }}
+                isAnimationActive={false}
               />
               <ReferenceLine
                 y={trainingsStats.minTime}
@@ -311,7 +345,17 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
                         payload={[
                           {
                             ...payload[0],
-                            value: formatTime(payload[0].value as number),
+                            value: payload[0].value
+                              ? formatTime(payload[0].value as number)
+                              : "-",
+                          },
+                          {
+                            ...payload[0],
+                            color: "var(--color-recovery)",
+                            name: "Recovery",
+                            value: payload[0].payload.recovery
+                              ? formatTime(payload[0].payload.recovery)
+                              : "-",
                           },
                           {
                             ...payload[0],
@@ -327,7 +371,6 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
                 }}
               />
             </BarChart>
-            {/* </ResponsiveContainer> */}
           </ChartContainer>
 
           <div className="flex flex-wrap gap-2 text-sm justify-around">
@@ -364,10 +407,6 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
               onChange={(category: string) => updateTrainingCategory(category)}
             />
             <div className="w-full"></div> {/* Forces line break */}
-            {/* <div>
-              <div className="font-medium">Breathholds</div>
-              <div>{trainingsStats.nBreathholds}</div>
-            </div> */}
             <div>
               <div className="font-medium">Minimum</div>
               <div>{formatTime(trainingsStats.minTime)}</div>
@@ -430,7 +469,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
               ? JSON.parse(editedTraining.data).breathholdInfo[
                   selectedBreathholdIndex
                 ]
-              : { duration: 0, comments: "" }
+              : { breathhold: 0, recovery: 0, comments: "" }
           }
           allowBreathholdDelete={breathholdData.length > 1}
           onDeleteBreathhold={() => {

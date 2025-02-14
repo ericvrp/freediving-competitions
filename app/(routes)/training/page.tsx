@@ -418,7 +418,7 @@ export default function TrainingPage() {
           />
         </>
       ) : (
-        <Delay ms={SECOND / 10}>
+        <Delay ms={SECOND / 2}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             For all your training needs!
           </div>

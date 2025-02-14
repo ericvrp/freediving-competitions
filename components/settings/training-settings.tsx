@@ -103,7 +103,7 @@ export function TrainingSettings() {
               <div className="flex items-center space-x-2">
                 <Slider
                   min={0.1}
-                  max={10}
+                  max={2}
                   step={0.1}
                   className="w-32"
                   value={[settings.adaptiveRecoveryFactor]}
@@ -117,7 +117,7 @@ export function TrainingSettings() {
                 <Input
                   type="number"
                   min="0.1"
-                  max="10"
+                  max="2"
                   step="0.1"
                   className="w-16"
                   value={settings.adaptiveRecoveryFactor.toFixed(1)}

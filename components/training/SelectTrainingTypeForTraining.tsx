@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
 import { EMOJI } from "@/lib/constants";
+import { TrainingExampleASessionGraph } from "./training-example-session-graph";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
@@ -78,6 +79,8 @@ export function SelectTrainingTypeForTraining({
           }}
         />
 
+        {lastTrainingType !== "manual" && <TrainingExampleASessionGraph />}
+
         {lastTrainingType !== "manual" && (
           <div className="flex items-center justify-between">
             <Label>Initial Recovery time (in seconds)</Label>
@@ -119,7 +122,7 @@ export function SelectTrainingTypeForTraining({
             <div className="flex items-center space-x-2">
               <Slider
                 min={0.1}
-                max={10}
+                max={2}
                 step={0.1}
                 className="w-32"
                 value={[settings.adaptiveRecoveryFactor]}
@@ -133,7 +136,7 @@ export function SelectTrainingTypeForTraining({
               <Input
                 type="number"
                 min="0.1"
-                max="10"
+                max="2"
                 step="0.1"
                 className="w-16"
                 value={settings.adaptiveRecoveryFactor.toFixed(1)}
