@@ -211,7 +211,7 @@ export function SelectTrainingTypeForTraining({
                     comments: "",
                     dataVersion: TRAINING_VERSION,
                     data: JSON.stringify(
-                      { breathholdInfo: [{ duration: 1, comments: "" }] }, // minimal duration to keep everyone happy
+                      { breathholdInfo: [{ duration: 60, comments: "" }] }, // minimal duration to keep everyone happy
                       null,
                       2
                     ),

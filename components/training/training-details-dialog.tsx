@@ -306,7 +306,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
                 style={{ transform: "none" }}
                 isAnimationActive={false}
                 onClick={(_bar, index) => {
-                  setSelectedBreathholdIndex(index);
+                  setSelectedBreathholdIndex(index - 1);
                 }}
                 className="cursor-pointer"
               />
