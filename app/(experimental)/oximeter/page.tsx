@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 
 const MAX_DISPLAYED_OXIMETER_SAMPLES = 100;
 
+// https://www.alexwhittemore.com/reverse-engineering-cheap-ble-devices/
+
 // type OximeterSample = {
 //   timestamp: number;
 //   data: any;
@@ -57,16 +59,24 @@ export default function OximeterPage() {
   };
 
   const handleOximeterData = (event: any) => {
-    const value = event.target.value;
-    // console.log(event);
-    const dataView = new DataView(value.buffer);
-    if (dataView.byteLength !== 11) return;
+    const dataView = new DataView(event.target.value.buffer);
+    if (dataView.getUint8(0) != 129) return; // not the data we are interested in
 
     let s = "";
-    for (let i = 0; i < dataView.byteLength; i++) {
-      s += dataView.getUint8(i).toString().padStart(3, " ");
-      if (i < dataView.byteLength - 1) s += " | ";
-    }
+    // for (let i = 0; i < dataView.byteLength; i++) {
+    //   s += dataView.getUint8(i).toString().padStart(3, " ");
+    //   if (i < dataView.byteLength - 1) s += " | ";
+    // }
+
+    const spo2 = dataView.getUint8(2);
+    const hr = dataView.getUint8(1);
+    const pi = dataView.getUint8(3) / 10;
+
+    if (spo2 <= 0 || spo2 > 100 || hr <= 10 || hr > 200 || pi <= 0) return; // not a correct sample (yet)
+
+    s += `SpO2=${spo2.toString().padStart(3, " ")}`;
+    s += ` | HR=${hr.toString().padStart(3, " ")}`;
+    s += ` | PI=${pi.toFixed(1)}`;
     setOximeterSamples((prev) => [s, ...prev]);
     return;
 
