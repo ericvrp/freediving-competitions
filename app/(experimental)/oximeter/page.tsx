@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 const MAX_DISPLAYED_OXIMETER_SAMPLES = 100;
 
-// type OximeterSample = {
+//  type OximeterSample = {
 //   timestamp: number;
 //   data: any;
 // };
