@@ -32,7 +32,10 @@ export default function OximeterPage() {
       device.addEventListener("gattserverdisconnected", handleDisconnection);
 
       const server = await device.gatt?.connect();
-      if (!server) throw new Error("Failed to connect to GATT server");
+      if (!server) {
+        alert("Failed to connect to GATT server");
+        return;
+      }
 
       // Get the Pulse Oximeter service
       const service = await server.getPrimaryService(
@@ -51,8 +54,7 @@ export default function OximeterPage() {
 
       console.log("Connected to oximeter");
     } catch (error) {
-      console.error("Error connecting to oximeter:", error);
-      console.error("Failed to connect to oximeter");
+      alert(`Error (Failed to connect to oximeter): ${error}`);
     } finally {
       setIsConnecting(false);
     }
@@ -93,7 +95,7 @@ export default function OximeterPage() {
   };
 
   const handleDisconnection = () => {
-    console.error("Oximeter disconnected");
+    alert("Oximeter disconnected");
     setDevice(null);
   };
 
