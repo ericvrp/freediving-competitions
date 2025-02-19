@@ -76,7 +76,7 @@ export default function OximeterPage() {
 
     if (spo2 <= 0 || spo2 > 100 || hr <= 10 || hr > 200 || pi <= 0) return; // not a correct sample (yet)
 
-    s += `SpO2=${spo2.toString().padStart(3, " ")}`;
+    s += `SpO2=${spo2.toString().padStart(3, " ")}%`;
     s += ` | HR=${hr.toString().padStart(3, " ")}`;
     s += ` | PI=${pi.toFixed(1)}`;
     setOximeterSamples((prev) => [s, ...prev]);
