@@ -1,6 +1,8 @@
 --- Eric
 
-- (WIP) add include initial breathup & recovery times to the database training record.
+- (WIP) oximeter support through bluetoothe for supported devices (Android & Desktop)
+
+- add include initial breathup & recovery times to the database training record.
 
 - prefer the database fields for initial breathup & recovery times over the settings values.
 

@@ -23,6 +23,7 @@ import { AIDA_COUNTDOWN_PROTOCOL } from "@/data/countdown-protocols";
 import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import { TrainingCategory } from "@/components/TrainingCategory";
+import { Oximeter } from "@/components/oximeter";
 
 //
 const SECOND = 1000;
@@ -415,12 +416,13 @@ export default function AdaptiveTrainingPage({
         handleTimeClick={handleTimeClick}
       />
 
-      <div className="text-center">
+      <div className="flex flex-col items-center text-center gap-4">
         <TrainingCategory
           categories={categories}
           defaultCategory={category}
           onChange={(category: string) => setCategory(category)}
         />
+        <Oximeter />
       </div>
 
       {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
