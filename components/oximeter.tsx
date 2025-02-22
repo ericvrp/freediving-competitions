@@ -4,6 +4,7 @@ import {
   Bluetooth,
   BluetoothSearching,
   BluetoothConnected,
+  Infinity,
 } from "lucide-react";
 
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
@@ -12,11 +13,21 @@ import { Button } from "@/components/ui/button";
 // https://www.alexwhittemore.com/reverse-engineering-cheap-ble-devices/
 const MAX_DISPLAYED_OXIMETER_SAMPLES = 1;
 
-type OximeterData = {
-  timestamp: Date;
+type OximeterSample = {
   spo2: number;
   hr: number;
   pi: number;
+};
+
+const NO_SAMPLE = 1000;
+const NO_EXIMETER_SAMPLE: OximeterSample = {
+  spo2: NO_SAMPLE,
+  hr: NO_SAMPLE,
+  pi: NO_SAMPLE,
+};
+
+type OximeterData = OximeterSample & {
+  timestamp: Date;
 };
 
 //
@@ -24,11 +35,16 @@ export const Oximeter = () => {
   const [oximeterSamples, setOximeterSamples] = useState<Array<OximeterData>>(
     []
   );
+  const [lowestOximeterSample, setLowestOximeterSample] =
+    useState<OximeterSample>(NO_EXIMETER_SAMPLE);
+
   const [isConnecting, setIsConnecting] = useState(false);
   const [device, setDevice] = useState<BluetoothDevice | null>(null);
 
   const connectToOximeter = async () => {
     try {
+      setLowestOximeterSample(NO_EXIMETER_SAMPLE);
+
       setIsConnecting(true);
       const device = await navigator.bluetooth.requestDevice({
         filters: [
@@ -80,14 +96,20 @@ export const Oximeter = () => {
 
     if (spo2 <= 0 || spo2 > 100 || hr <= 10 || hr > 200 || pi <= 0) return; // not a correct sample (yet)
 
-    setOximeterSamples((prev) => [
+    setLowestOximeterSample({
+      spo2: Math.min(lowestOximeterSample.spo2, spo2),
+      hr: Math.min(lowestOximeterSample.hr, hr),
+      pi: Math.min(lowestOximeterSample.pi, pi),
+    });
+
+    setOximeterSamples([
       {
         timestamp: new Date(),
         spo2,
         hr,
         pi,
       },
-      ...prev,
+      ...oximeterSamples,
     ]);
   };
 
@@ -143,19 +165,22 @@ export const Oximeter = () => {
                   <TableRow className="border-hidden hover:bg-transparent">
                     <TableCell className="text-right">SpO2</TableCell>
                     <TableCell className="text-left">
-                      {latestOximeterSamples[0].spo2}%
+                      {latestOximeterSamples[0].spo2}% (
+                      {lowestOximeterSample.spo2}% lowest)
                     </TableCell>
                   </TableRow>
                   <TableRow className="border-hidden hover:bg-transparent">
                     <TableCell className="text-right">BPM</TableCell>
                     <TableCell className="text-left">
-                      {latestOximeterSamples[0].hr}
+                      {latestOximeterSamples[0].hr} ({lowestOximeterSample.hr}{" "}
+                      lowest)
                     </TableCell>
                   </TableRow>
                   <TableRow className="border-hidden hover:bg-transparent">
                     <TableCell className="text-right">PI</TableCell>
                     <TableCell className="text-left">
-                      {latestOximeterSamples[0].pi}%
+                      {latestOximeterSamples[0].pi}% ({lowestOximeterSample.pi}%
+                      lowest)
                     </TableCell>
                   </TableRow>
                 </TableBody>

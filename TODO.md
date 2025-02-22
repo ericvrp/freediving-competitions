@@ -1,6 +1,8 @@
 --- Eric
 
-- (WIP) oximeter support through bluetoothe for supported devices (Android & Desktop)
+- (WIP) Store (Oximeter) measurements in the database. Make sure we can also collect samples after the breathhold is finished because we want to also keep track of recovery plus SpO2 values are often 30 seconds late because of averaging. Do we need timestamps? (maybe offset relative to start of breathhold?)
+
+- Visualize measurements in breathhold details page.
 
 - add include initial breathup & recovery times to the database training record.
 
