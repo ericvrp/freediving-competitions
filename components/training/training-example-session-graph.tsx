@@ -40,13 +40,15 @@ export const TrainingExampleASessionGraph = () => {
 
   const breathholds = [60, 70, 80, 90, 100, 110, 100, 90, 80, 70, 60];
 
-  const exampleData: any = [
-    {
+  const exampleData: any = [];
+
+  if (settings.initialTimerSetting) {
+    exampleData.push({
       name: "",
       breathhold: 0,
       recovery: settings.initialTimerSetting,
-    },
-  ];
+    });
+  }
 
   breathholds.forEach((breathhold, index) =>
     exampleData.push({

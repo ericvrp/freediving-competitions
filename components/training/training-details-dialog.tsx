@@ -185,13 +185,15 @@ export function TrainingDetailsDialog({
   const hhmm = `${hours}:${minutes}`;
 
   // Parse breathhold data for the chart
-  const breathholdData: any = [
-    {
+  const breathholdData: any = [];
+
+  if (settings.initialTimerSetting > 0) {
+    breathholdData.push({
       name: "",
       breathhold: 0,
       recovery: settings.initialTimerSetting,
-    },
-  ];
+    });
+  }
 
   const breatholds = JSON.parse(editedTraining.data).breathholdInfo;
   breatholds.forEach((bh: BreathholdInfo, index: number) =>
