@@ -6,6 +6,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.43",
+    date: "2025-02-26",
+    features: [
+      "🫁 Enhanced oximeter with breathhold tracking and UI improvements",
+    ],
+  },
+  {
     version: "0.2.42",
     date: "2025-02-20",
     features: ["🫁 Added Oximeter support for training sessions"],
