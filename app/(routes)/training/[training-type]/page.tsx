@@ -53,6 +53,7 @@ export default function AdaptiveTrainingPage({
   const [trainingId, setTrainingId] = useState(0);
   const [categories, setCategories] = useState<string[] | undefined>(undefined);
   const [category, setCategory] = useState(""); // current selected category
+  const [breathholdId, setBreathholdId] = useState(0); // track current breathhold for oximeter reset
 
   let trainingType: TrainingType = "adaptive recovery";
   switch (params["training-type"]) {
@@ -226,6 +227,11 @@ export default function AdaptiveTrainingPage({
           if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
           trainingFeedback("breathhold-start", settings, "official_top");
+        }
+
+        // If transitioning to countUp mode, increment breathholdId to trigger oximeter reset
+        if (mode === "countDown" || mode === "stopped") {
+          setBreathholdId((prev) => prev + 1);
         }
 
         setMode(mode === "countUp" ? "countDown" : "countUp");
@@ -422,7 +428,7 @@ export default function AdaptiveTrainingPage({
           defaultCategory={category}
           onChange={(category: string) => setCategory(category)}
         />
-        <Oximeter />
+        <Oximeter breathholdId={breathholdId} />
       </div>
 
       {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
