@@ -185,19 +185,11 @@ export function TrainingDetailsDialog({
   const hhmm = `${hours}:${minutes}`;
 
   // Parse breathhold data for the chart
-  const breathholdData: any = [];
-
-  if (settings.initialTimerSetting > 0) {
-    breathholdData.push({
-      name: "",
-      breathhold: 0,
-      recovery: settings.initialTimerSetting,
-    });
-  }
-
   const breatholds = JSON.parse(editedTraining.data).breathholdInfo;
+
+  const breathholdDataWithoutInitialTimerSetting: any = [];
   breatholds.forEach((bh: BreathholdInfo, index: number) =>
-    breathholdData.push({
+    breathholdDataWithoutInitialTimerSetting.push({
       name: formatTime(bh.duration),
       breathhold: bh.duration,
       recovery:
@@ -206,6 +198,19 @@ export function TrainingDetailsDialog({
     })
   );
 
+  const breathholdData: any = [];
+  if (settings.initialTimerSetting > 0) {
+    breathholdData.push({
+      name: "",
+      breathhold: 0,
+      recovery: settings.initialTimerSetting,
+    });
+  }
+  breathholdDataWithoutInitialTimerSetting.forEach((b: any) =>
+    breathholdData.push(b)
+  );
+
+  //
   const chartConfig = {
     breathhold: {
       label: "Breathhold",
@@ -246,15 +251,20 @@ export function TrainingDetailsDialog({
     disabled: type.disabled,
   }));
 
+  const trainingType =
+    editedTraining.type === "minimal recovery" && getRecoveryTime(0) > 0
+      ? `fixed recovery time of ${formatTime(getRecoveryTime(0))}`
+      : editedTraining.type;
+
   const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
     created_at
   )}
-Type       : ${editedTraining.type}
+Type       : ${trainingType}
 Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
 Category   : ${editedTraining.category}
-Breathholds: ${breathholdData
+Breathholds: ${breathholdDataWithoutInitialTimerSetting
     .map(
       (breathhold: any, index: number) =>
         `${index + 1}. ${breathhold.name}${
