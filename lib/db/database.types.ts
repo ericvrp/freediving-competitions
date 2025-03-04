@@ -98,6 +98,7 @@ export type Database = {
       }
       training: {
         Row: {
+          category: string | null
           comments: string
           created_at: string
           data: string
@@ -107,6 +108,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          category?: string | null
           comments: string
           created_at?: string
           data: string
@@ -116,6 +118,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          category?: string | null
           comments?: string
           created_at?: string
           data?: string

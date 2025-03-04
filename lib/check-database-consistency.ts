@@ -43,14 +43,14 @@ export const checkDatabaseConsistency = async () => {
       continue;
     }
 
-    // if (typeof row.category !== "string") {
-    //   result.push({
-    //     table: "training",
-    //     id: row.id,
-    //     error: `category is a ${typeof row.category} instead of string`,
-    //   });
-    //   continue;
-    // }
+    if (typeof row.category !== "string") {
+      result.push({
+        table: "training",
+        id: row.id,
+        error: `category is a ${typeof row.category} instead of string`,
+      });
+      continue;
+    }
 
     // TODO: check data.data
 
