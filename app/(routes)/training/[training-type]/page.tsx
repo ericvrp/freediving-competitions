@@ -24,6 +24,8 @@ import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { Oximeter } from "@/components/oximeter";
+import { record } from "zod";
+import { mean } from "@huggingface/transformers";
 
 //
 const SECOND = 1000;
@@ -109,6 +111,7 @@ export default function AdaptiveTrainingPage({
     async (triggeredByCode: boolean) => {
       const saveTraining = async (newBreathholdInfo: BreathholdInfo[]) => {
         const adaptiveRecoveryTraining: AdaptiveRecoveryTraining = {
+          initialTimerSetting: settings.initialTimerSetting,
           breathholdInfo: newBreathholdInfo,
         };
 
@@ -184,6 +187,25 @@ export default function AdaptiveTrainingPage({
             trainingFeedback("breathhold-finish", settings);
           }
 
+          // compute the recovery duration
+          let recovery: number;
+          switch (trainingType) {
+            case "adaptive recovery":
+              recovery = time * settings.adaptiveRecoveryFactor;
+              break;
+
+            case "minimal recovery":
+              recovery = settings.minimalRecoveryDuration
+                ? settings.minimalRecoveryDuration + 0.99
+                : 0; // these 0.99 seem odd, maybe we set the "offical top" words at the incorrect time
+              break;
+
+            default:
+              console.error(`Unknown trainingType: ${trainingType}`);
+              recovery = 120; // some default
+              break;
+          }
+
           if (
             time >= settings.minimumBreathholdDurationInSecondsBeforeStoring
           ) {
@@ -191,6 +213,8 @@ export default function AdaptiveTrainingPage({
               ...breathholdInfo,
               {
                 duration: time,
+                recovery,
+                measurements: [], // TODO
                 // timestamp: new Date().toISOString(),
                 comments: "",
               },
@@ -206,23 +230,7 @@ export default function AdaptiveTrainingPage({
             }
           }
 
-          switch (trainingType) {
-            case "adaptive recovery":
-              setTime(time * settings.adaptiveRecoveryFactor);
-              break;
-
-            case "minimal recovery":
-              setTime(
-                settings.minimalRecoveryDuration
-                  ? settings.minimalRecoveryDuration + 0.99
-                  : 0
-              ); // these 0.99 seem odd, maybe we set the "offical top" words at the incorrect time
-              break;
-
-            default:
-              console.error(`Unknown trainingType: ${trainingType}`);
-              break;
-          }
+          setTime(recovery); // set the timer to the recovery duration
         } else if (mode === "countDown") {
           if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);

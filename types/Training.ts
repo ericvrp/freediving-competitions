@@ -65,9 +65,14 @@ export type TrainingWithMeta = Training & {
   created_at: string;
 };
 
+export const LEGACY_DEFAULT_INITIAL_TIMER_SETTING = 10;
+
 // XXX The following should be renamed because it is shared by multiple types (manual/adaptive recovery/minimal recovery)
 export const AdaptiveRecoveryTrainingSchema = z
   .object({
+    initialTimerSetting: z
+      .number()
+      .default(LEGACY_DEFAULT_INITIAL_TIMER_SETTING),
     breathholdInfo: z.array(BreathholdInfoSchema),
   })
   .strict();

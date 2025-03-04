@@ -24,12 +24,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatTime } from "../Timer";
+import { LEGACY_DEFAULT_RECOVERY } from "@/types/BreathholdInfo";
 
 interface BreathholdDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   breathhold: {
     duration: number;
+    recovery: number;
     comments: string;
   };
   allowBreathholdDelete: boolean;
@@ -37,6 +39,7 @@ interface BreathholdDetailsDialogProps {
   onDuplicateBreathhold: () => void;
   onSaveBreathhold: (breathhold: {
     duration: number;
+    recovery: number;
     comments: string;
   }) => void;
 }
@@ -53,11 +56,16 @@ export function BreathholdDetailsDialog({
   const [editedBreathhold, setEditedBreathhold] = useState({
     ...breathhold,
     duration: formatTime(breathhold.duration),
+    recovery: formatTime(
+      typeof breathhold.recovery === "undefined"
+        ? LEGACY_DEFAULT_RECOVERY
+        : breathhold.recovery
+    ),
   });
 
   //
-  const getDuration = () => {
-    const [minutes, seconds] = editedBreathhold.duration.split(":");
+  const timeStringToSeconds = (timeString: string) => {
+    const [minutes, seconds] = timeString.split(":");
     return (parseInt(minutes) || 0) * 60 + (parseInt(seconds) || 0);
   };
 
@@ -90,6 +98,20 @@ export function BreathholdDetailsDialog({
           </div>
 
           <div>
+            <h3 className="font-semibold">Recovery</h3>
+            <Input
+              type="text"
+              value={editedBreathhold.recovery}
+              onChange={(e) => {
+                setEditedBreathhold({
+                  ...editedBreathhold,
+                  recovery: e.target.value,
+                });
+              }}
+            />
+          </div>
+
+          <div>
             <h3 className="font-semibold">Comments</h3>
             <Input
               value={editedBreathhold.comments}
@@ -116,7 +138,10 @@ export function BreathholdDetailsDialog({
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button disabled={getDuration() <= 0} variant="destructive">
+                <Button
+                  disabled={timeStringToSeconds(editedBreathhold.duration) <= 0}
+                  variant="destructive"
+                >
                   Delete Breathhold
                 </Button>
               </AlertDialogTrigger>
@@ -156,10 +181,11 @@ export function BreathholdDetailsDialog({
               Cancel
             </Button>
             <Button
-              disabled={getDuration() <= 0}
+              disabled={timeStringToSeconds(editedBreathhold.duration) <= 0}
               onClick={() => {
                 onSaveBreathhold({
-                  duration: getDuration(),
+                  duration: timeStringToSeconds(editedBreathhold.duration),
+                  recovery: timeStringToSeconds(editedBreathhold.recovery),
                   comments: editedBreathhold.comments,
                 });
                 onOpenChange(false);
