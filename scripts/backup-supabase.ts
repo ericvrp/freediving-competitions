@@ -201,7 +201,7 @@ async function runBackup(): Promise<void> {
 }
 
 if (require.main === module) {
-  console.log("‼️ docker (desktop) should be running!");
+  console.log("‼️ docker-desktop or OrbStack should be running!");
   console.log('‼️ "bunx supabase link" should have been run!');
   // console.log(config);
 

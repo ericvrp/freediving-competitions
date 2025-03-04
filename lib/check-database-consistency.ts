@@ -1,5 +1,9 @@
 import { serviceClient } from "@/lib/supabase/service-client";
-import { TRAINING_VERSION, TrainingTypeSchema } from "@/types/Training";
+import {
+  AdaptiveRecoveryTrainingSchema,
+  TRAINING_VERSION,
+  TrainingTypeSchema,
+} from "@/types/Training";
 
 type InconsistentData = {
   table: string;
@@ -10,10 +14,11 @@ type InconsistentData = {
 export const checkDatabaseConsistency = async () => {
   const result: InconsistentData[] = [];
 
-  const { data: rows } = await serviceClient.from("training").select("*");
-  if (!rows) return [];
+  const { data: trainingRows } = await serviceClient
+    .from("training")
+    .select("*");
 
-  for (const row of rows) {
+  for (const row of trainingRows || []) {
     if (row.dataVersion !== TRAINING_VERSION) {
       result.push({
         table: "training",
@@ -52,12 +57,24 @@ export const checkDatabaseConsistency = async () => {
       continue;
     }
 
-    // TODO: check data.data
+    try {
+      AdaptiveRecoveryTrainingSchema.parse(JSON.parse(row.data));
+    } catch (error) {
+      const errorJSON = JSON.parse((error as any).message);
+      result.push({
+        table: "training",
+        id: row.id,
+        error: errorJSON, // error: errorJSON[0].message,
+      });
+    }
 
     // console.log(JSON.stringify(row, null, 2));
-  }
+  } // next training row
 
-  // TODO: check other tables
+  // TODO: competitions table
+  // TODO: filtersubscriptions table
+  // TODO: keyvalue table
+  // TODO: service_queue table
 
   return result;
 };

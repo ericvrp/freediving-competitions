@@ -65,7 +65,7 @@ export type TrainingWithMeta = Training & {
   created_at: string;
 };
 
-//
+// XXX The following should be renamed because it is shared by multiple types (manual/adaptive recovery/minimal recovery)
 export const AdaptiveRecoveryTrainingSchema = z
   .object({
     breathholdInfo: z.array(BreathholdInfoSchema),
