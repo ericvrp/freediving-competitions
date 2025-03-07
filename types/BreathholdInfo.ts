@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MeasurementSchema } from "./Measurement";
+import { OximeterSampleSchema } from "./Oximeter";
 
 export const LEGACY_DEFAULT_RECOVERY = 120;
 
@@ -8,7 +8,7 @@ export const BreathholdInfoSchema = z
     duration: z.number(),
     comments: z.string(),
     recovery: z.number().default(LEGACY_DEFAULT_RECOVERY),
-    measurements: z.array(MeasurementSchema).default([]),
+    samples: z.array(OximeterSampleSchema).default([]),
 
     // unused but still in some old training records...
     timestamp: z.string().datetime().optional(),

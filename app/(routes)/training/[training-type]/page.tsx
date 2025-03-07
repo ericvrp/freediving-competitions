@@ -24,8 +24,7 @@ import { AIDA_TAP_BEFORE_AP } from "@/data/tap-protocols";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { Oximeter } from "@/components/oximeter";
-import { record } from "zod";
-import { mean } from "@huggingface/transformers";
+import { OximeterMeasurement, OximeterSample } from "@/types/Oximeter";
 
 //
 const SECOND = 1000;
@@ -56,6 +55,7 @@ export default function AdaptiveTrainingPage({
   const [categories, setCategories] = useState<string[] | undefined>(undefined);
   const [category, setCategory] = useState(""); // current selected category
   const [breathholdId, setBreathholdId] = useState(0); // track current breathhold for oximeter reset
+  const [samples, setSamples] = useState<OximeterSample[]>([]);
 
   let trainingType: TrainingType = "adaptive recovery";
   switch (params["training-type"]) {
@@ -197,7 +197,7 @@ export default function AdaptiveTrainingPage({
             case "minimal recovery":
               recovery = settings.minimalRecoveryDuration
                 ? settings.minimalRecoveryDuration + 0.99
-                : 0; // these 0.99 seem odd, maybe we set the "offical top" words at the incorrect time
+                : 0; // these 0.99 looks like a bug, maybe we set the "offical top" words at the incorrect time
               break;
 
             default:
@@ -209,13 +209,12 @@ export default function AdaptiveTrainingPage({
           if (
             time >= settings.minimumBreathholdDurationInSecondsBeforeStoring
           ) {
-            const newBreathholdInfo = [
+            const newBreathholdInfo: BreathholdInfo[] = [
               ...breathholdInfo,
               {
                 duration: time,
                 recovery,
-                measurements: [], // TODO
-                // timestamp: new Date().toISOString(),
+                samples, // oximeter samples
                 comments: "",
               },
             ];
@@ -240,6 +239,7 @@ export default function AdaptiveTrainingPage({
         // If transitioning to countUp mode, increment breathholdId to trigger oximeter reset
         if (mode === "countDown" || mode === "stopped") {
           setBreathholdId((prev) => prev + 1);
+          setSamples([]);
         }
 
         setMode(mode === "countUp" ? "countDown" : "countUp");
@@ -256,6 +256,7 @@ export default function AdaptiveTrainingPage({
       handleStart,
       settings,
       category,
+      samples,
     ]
   );
 
@@ -279,6 +280,29 @@ export default function AdaptiveTrainingPage({
   //   setBreathholdInfo([]);
   //   setTrainingId(0);
   // };
+
+  // note: we are having an issue here where no new handleMeasurement(...) is created or used when time they are changing.
+  //       That is why we are using setTime(...) to fetch the latest time directly.
+  const handleMeasurement = useCallback(
+    (measurement: OximeterMeasurement) => {
+      // if (!isRunning) return;
+
+      // Use a function state updater to access the current time value
+      setTime((currentTime) => {
+        const newSample = {
+          timeFromBeathholdStart: currentTime,
+          measurement,
+        };
+        // console.log(JSON.stringify(newSample));
+        setSamples((prev) => [...prev, newSample]);
+        return currentTime; // Return unchanged time (this doesn't modify state)
+      });
+    },
+    [
+      // isRunning,
+      setSamples, // Only depend on the setter functions and mode
+    ]
+  );
 
   useEffect(() => {
     const getTrainingData = async () => {
@@ -436,7 +460,10 @@ export default function AdaptiveTrainingPage({
           defaultCategory={category}
           onChange={(category: string) => setCategory(category)}
         />
-        <Oximeter breathholdId={breathholdId} />
+        <Oximeter
+          breathholdId={breathholdId}
+          onMeasurement={handleMeasurement}
+        />
       </div>
 
       {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
