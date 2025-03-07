@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const OximeterMetric = z.enum(["spo2", "hr", "pi"]);
+export type OximeterMetricType = z.infer<typeof OximeterMetric>;
 
 export const OximeterMeasurementSchema = z.record(OximeterMetric, z.number());
 export type OximeterMeasurement = z.infer<typeof OximeterMeasurementSchema>;

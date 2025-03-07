@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart, YAxis, XAxis, Bar, ReferenceLine } from "recharts";
+import { BarChart, YAxis, XAxis, Bar, ReferenceLine, Line } from "recharts";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,6 +49,9 @@ import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
+import { type OximeterSample, type OximeterMetricType } from "@/types/Oximeter";
+
+const DEFAULT_MINIMUM = 1000;
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -194,14 +197,23 @@ export function TrainingDetailsDialog({
   );
   const breathholds: BreathholdInfo[] = breathholdDataBlock.breathholdInfo;
 
-  // XXX we can simpliyfy the following
-  const breathholdDataWithoutInitialTimerSetting: any = [];
+  // XXX we can simplify the following
+  type BreathholdData = {
+    name: string;
+    breathhold: number;
+    recovery: number;
+    comments: string;
+    samples: OximeterSample[];
+  };
+
+  const breathholdDataWithoutInitialTimerSetting: BreathholdData[] = [];
   breathholds.forEach((bh: BreathholdInfo, index: number) =>
     breathholdDataWithoutInitialTimerSetting.push({
       name: formatTime(bh.duration),
       breathhold: bh.duration,
       recovery: index === breathholds.length - 1 ? 0 : getRecoveryTime(bh),
       comments: bh.comments,
+      samples: bh.samples || [],
     })
   );
 
@@ -264,6 +276,21 @@ export function TrainingDetailsDialog({
   // //   : editedTraining.type;
   // Type       : ${trainingType}
 
+  const lowestMeasurement = (
+    samples: OximeterSample[],
+    key: OximeterMetricType,
+    postfix = ""
+  ) => {
+    let lowest: number = DEFAULT_MINIMUM;
+
+    samples.forEach((sample) => {
+      if (sample.measurement[key])
+        lowest = Math.min(lowest, sample.measurement[key]);
+    });
+
+    return lowest === DEFAULT_MINIMUM ? "" : `${lowest}${postfix}`;
+  };
+
   const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
     created_at
   )}
@@ -271,8 +298,8 @@ Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
 Category   : ${editedTraining.category}
-   | Duration | Recovery | Comments
--- | -------- | -------- | --------
+   | Duration | Recovery |  SpO2 |  HR |   PI | Comments
+-- | -------- | -------- | ------| --- | ---- | --------
 ${breathholdDataWithoutInitialTimerSetting
   .map(
     (breathhold: any, index: number) =>
@@ -280,7 +307,16 @@ ${breathholdDataWithoutInitialTimerSetting
         breathhold.name
       } |     ${
         breathhold.recovery ? formatTime(breathhold.recovery) : `    `
-      } | ${breathhold.comments}`
+      } | ${lowestMeasurement(breathhold.samples, "spo2", "%").padStart(
+        5,
+        " "
+      )} | ${lowestMeasurement(breathhold.samples, "hr").padStart(
+        3,
+        " "
+      )} | ${lowestMeasurement(breathhold.samples, "pi", "%").padStart(
+        4,
+        " "
+      )} | ${breathhold.comments}`
   )
   .join("\n")}
 ${editedTraining.comments.split("\n").join("\n             ")}`;
@@ -307,6 +343,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
           </DialogHeader>
 
           <ChartContainer config={chartConfig}>
+            {/* TODO: ComposedChart */}
             <BarChart data={breathholdData}>
               <XAxis
                 dataKey="name"
@@ -339,6 +376,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 style={{ transform: "none" }}
                 isAnimationActive={false}
               />
+              {/* <Line type="monotone" dataKey="recovery" stroke="#8884d8" /> */}
               <ReferenceLine
                 y={trainingsStats.minTime}
                 stroke="var(--color-min)"
