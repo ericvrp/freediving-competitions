@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { TrainingWithMeta } from "@/types/Training";
+import { AdaptiveRecoveryTraining, TrainingWithMeta } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
 import { formatTime } from "@/components/Timer";
 import {
@@ -49,6 +49,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
+import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -78,6 +79,7 @@ export function TrainingDetailsDialog({
   >(null);
 
   useEffect(() => {
+    // console.log(JSON.stringify(initial, null, 2));
     setEditedTraining(initial);
   }, [initial]);
 
@@ -162,15 +164,20 @@ export function TrainingDetailsDialog({
   };
 
   //
-  const getRecoveryTime = (breathhold: number) => {
+  const getRecoveryTime = (breathholdInfo: BreathholdInfo) => {
+    if (typeof breathholdInfo.recovery !== "undefined") {
+      return breathholdInfo.recovery;
+    }
+
     switch (editedTraining.type) {
       case "adaptive recovery":
-        // console.log(`${editedTraining.type}: ${breathhold} -> ${breathhold * settings.adaptiveRecoveryFactor}`);
-        return breathhold * settings.adaptiveRecoveryFactor;
+        return (
+          breathholdInfo.duration * DEFAULT_SETTINGS.adaptiveRecoveryFactor
+        );
 
       case "minimal recovery":
-        // console.log(`${editedTraining.type}: ${breathhold} -> ${settings.minimalRecoveryDuration}`);
-        return settings.minimalRecoveryDuration;
+      case "manual":
+        return DEFAULT_SETTINGS.minimalRecoveryDuration;
 
       default:
         console.error(`unknown training type: ${editedTraining.type}`);
@@ -185,27 +192,23 @@ export function TrainingDetailsDialog({
   const hhmm = `${hours}:${minutes}`;
 
   // Parse breathhold data for the chart
-  const breatholds = JSON.parse(editedTraining.data).breathholdInfo;
+  const breathholdDataBlock: AdaptiveRecoveryTraining = JSON.parse(
+    editedTraining.data
+  );
+  const breathholds: BreathholdInfo[] = breathholdDataBlock.breathholdInfo;
 
+  // XXX we can simpliyfy the following
   const breathholdDataWithoutInitialTimerSetting: any = [];
-  breatholds.forEach((bh: BreathholdInfo, index: number) =>
+  breathholds.forEach((bh: BreathholdInfo, index: number) =>
     breathholdDataWithoutInitialTimerSetting.push({
       name: formatTime(bh.duration),
       breathhold: bh.duration,
-      recovery:
-        index === breatholds.length - 1 ? 0 : getRecoveryTime(bh.duration),
+      recovery: index === breathholds.length - 1 ? 0 : getRecoveryTime(bh),
       comments: bh.comments,
     })
   );
 
-  const breathholdData: any = [];
-  if (settings.initialTimerSetting > 0) {
-    breathholdData.push({
-      name: "",
-      breathhold: 0,
-      recovery: settings.initialTimerSetting,
-    });
-  }
+  const breathholdData: BreathholdInfo[] = [];
   breathholdDataWithoutInitialTimerSetting.forEach((b: any) =>
     breathholdData.push(b)
   );
@@ -239,22 +242,29 @@ export function TrainingDetailsDialog({
     // },
   };
 
-  // TODO: storing this in the training data and not (only) in settings.minimalRecoveryDuration
-  // const type =
-  //   editedTraining.type === "minimal recovery"
-  //     ? `${formatTime(settings.minimalRecoveryDuration)} recovery time`
-  //     : editedTraining.type;
-
   const selectableTrainingTypes = TRAINING_TYPES.map((type) => ({
     id: type.type,
     name: type.title,
     disabled: type.disabled,
   }));
 
+  const selectedBreathholdInfo: BreathholdInfo =
+    selectedBreathholdIndex !== null
+      ? JSON.parse(editedTraining.data).breathholdInfo[selectedBreathholdIndex]
+      : { duration: 0, recovery: 0, comments: "", samples: [] };
+  // console.log(
+  //   "selectedBreathholdInfo",
+  //   selectedBreathholdIndex,
+  //   JSON.stringify(selectedBreathholdInfo)
+  // );
+
   const trainingType =
-    editedTraining.type === "minimal recovery" && getRecoveryTime(0) > 0
-      ? `fixed recovery time of ${formatTime(getRecoveryTime(0))}`
+    editedTraining.type === "minimal recovery"
+      ? "fixed recovery time"
       : editedTraining.type;
+  // editedTraining.type === "minimal recovery" && getRecoveryTime(0) > 0
+  //   ? `fixed recovery time of ${formatTime(getRecoveryTime(0))}`
+  //   : editedTraining.type;
 
   const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
     created_at
@@ -318,7 +328,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
                 style={{ transform: "none" }}
                 isAnimationActive={false}
                 onClick={(_bar, index) => {
-                  setSelectedBreathholdIndex(index - 1);
+                  setSelectedBreathholdIndex(index);
                 }}
                 className="cursor-pointer"
               />
@@ -476,13 +486,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
         <BreathholdDetailsDialog
           open={selectedBreathholdIndex !== null}
           onOpenChange={(open) => !open && setSelectedBreathholdIndex(null)}
-          breathhold={
-            selectedBreathholdIndex !== null
-              ? JSON.parse(editedTraining.data).breathholdInfo[
-                  selectedBreathholdIndex
-                ]
-              : { breathhold: 0, recovery: 0, comments: "" }
-          }
+          breathholdInfo={selectedBreathholdInfo}
           allowBreathholdDelete={breathholdData.length > 1}
           onDeleteBreathhold={() => {
             if (!editedTraining || selectedBreathholdIndex === null) return;
@@ -503,7 +507,7 @@ Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
               "Breathhold deleted. Don't forget to save the training session!"
             );
           }}
-          onSaveBreathhold={(updatedBreathhold) => {
+          onSaveBreathhold={(updatedBreathhold: BreathholdInfo) => {
             if (!editedTraining || selectedBreathholdIndex === null) return;
 
             const breathholdInfo = JSON.parse(

@@ -1,13 +1,12 @@
 import { z } from "zod";
 import { OximeterSampleSchema } from "./Oximeter";
-
-export const LEGACY_DEFAULT_RECOVERY = 120;
+import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 
 export const BreathholdInfoSchema = z
   .object({
     duration: z.number(),
     comments: z.string(),
-    recovery: z.number().default(LEGACY_DEFAULT_RECOVERY),
+    recovery: z.number().default(DEFAULT_SETTINGS.minimalRecoveryDuration),
     samples: z.array(OximeterSampleSchema).default([]),
 
     // unused but still in some old training records...

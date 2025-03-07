@@ -13,7 +13,11 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Training, TRAINING_VERSION } from "@/types/Training";
+import {
+  AdaptiveRecoveryTraining,
+  Training,
+  TRAINING_VERSION,
+} from "@/types/Training";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingTypeConfig } from "@/lib/training-types";
@@ -23,6 +27,7 @@ import { Slider } from "@/components/ui/slider";
 import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
 import { EMOJI } from "@/lib/constants";
 import { TrainingExampleASessionGraph } from "./training-example-session-graph";
+import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
@@ -205,16 +210,24 @@ export function SelectTrainingTypeForTraining({
               );
               if (trainingTypeConfig) {
                 if (lastTrainingType === "manual") {
+                  const training: AdaptiveRecoveryTraining = {
+                    initialTimerSetting: 0,
+                    breathholdInfo: [
+                      {
+                        duration: 60, // minimal duration to keep everyone happy
+                        recovery: DEFAULT_SETTINGS.minimalRecoveryDuration,
+                        comments: "",
+                        samples: [],
+                      },
+                    ],
+                  };
+
                   const newManualTraining: Training = {
                     type: "manual",
                     category: "",
                     comments: "",
                     dataVersion: TRAINING_VERSION,
-                    data: JSON.stringify(
-                      { breathholdInfo: [{ duration: 60, comments: "" }] }, // minimal duration to keep everyone happy
-                      null,
-                      2
-                    ),
+                    data: JSON.stringify(training, null, 2),
                   };
                   onAdd(newManualTraining);
                   document.dispatchEvent(

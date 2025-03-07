@@ -24,42 +24,35 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatTime } from "../Timer";
-import { LEGACY_DEFAULT_RECOVERY } from "@/types/BreathholdInfo";
+import { DEFAULT_SETTINGS } from "@/lib/default-settings";
+import { BreathholdInfo } from "@/types/BreathholdInfo";
 
 interface BreathholdDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  breathhold: {
-    duration: number;
-    recovery: number;
-    comments: string;
-  };
+  breathholdInfo: BreathholdInfo;
   allowBreathholdDelete: boolean;
   onDeleteBreathhold: () => void;
   onDuplicateBreathhold: () => void;
-  onSaveBreathhold: (breathhold: {
-    duration: number;
-    recovery: number;
-    comments: string;
-  }) => void;
+  onSaveBreathhold: (breathhold: BreathholdInfo) => void;
 }
 
 export function BreathholdDetailsDialog({
   open,
   onOpenChange,
-  breathhold,
+  breathholdInfo,
   allowBreathholdDelete,
   onDeleteBreathhold,
   onDuplicateBreathhold,
   onSaveBreathhold,
 }: BreathholdDetailsDialogProps) {
   const [editedBreathhold, setEditedBreathhold] = useState({
-    ...breathhold,
-    duration: formatTime(breathhold.duration),
+    ...breathholdInfo,
+    duration: formatTime(breathholdInfo.duration),
     recovery: formatTime(
-      typeof breathhold.recovery === "undefined"
-        ? LEGACY_DEFAULT_RECOVERY
-        : breathhold.recovery
+      typeof breathholdInfo.recovery === "undefined"
+        ? DEFAULT_SETTINGS.minimalRecoveryDuration
+        : breathholdInfo.recovery
     ),
   });
 
@@ -184,9 +177,9 @@ export function BreathholdDetailsDialog({
               disabled={timeStringToSeconds(editedBreathhold.duration) <= 0}
               onClick={() => {
                 onSaveBreathhold({
+                  ...editedBreathhold,
                   duration: timeStringToSeconds(editedBreathhold.duration),
                   recovery: timeStringToSeconds(editedBreathhold.recovery),
-                  comments: editedBreathhold.comments,
                 });
                 onOpenChange(false);
               }}

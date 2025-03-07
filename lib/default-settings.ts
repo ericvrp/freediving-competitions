@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   minimumTotalBreathholdDurationInSecondsBeforeSaving: 60,
   initialTimerSetting: 10,
   adaptiveRecoveryFactor: 1.0,
-  minimalRecoveryDuration: 10,
+  minimalRecoveryDuration: 120,
   autoPilotDuringTraining: true,
 
   // training feedback
