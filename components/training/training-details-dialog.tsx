@@ -36,7 +36,6 @@ import {
 } from "@/components/ui/chart";
 import { BreathholdInfo } from "@/types/BreathholdInfo";
 
-import { useSettings } from "@/hooks/use-settings";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { CopyButton } from "@/components/copy-button";
 import { Selectable, SelectGeneric } from "@/components/select-generic";
@@ -68,8 +67,6 @@ export function TrainingDetailsDialog({
   onSave,
   onDelete,
 }: TrainingDetailsDialogProps) {
-  const settings = useSettings();
-
   const [editedTraining, setEditedTraining] = useState<
     TrainingWithMeta | undefined
   >(initial);
@@ -258,31 +255,35 @@ export function TrainingDetailsDialog({
   //   JSON.stringify(selectedBreathholdInfo)
   // );
 
-  const trainingType =
-    editedTraining.type === "minimal recovery"
-      ? "fixed recovery time"
-      : editedTraining.type;
-  // editedTraining.type === "minimal recovery" && getRecoveryTime(0) > 0
-  //   ? `fixed recovery time of ${formatTime(getRecoveryTime(0))}`
-  //   : editedTraining.type;
+  // const trainingType =
+  //   editedTraining.type === "minimal recovery"
+  //     ? "fixed recovery time"
+  //     : editedTraining.type;
+  // // editedTraining.type === "minimal recovery" && getRecoveryTime(0) > 0
+  // //   ? `fixed recovery time of ${formatTime(getRecoveryTime(0))}`
+  // //   : editedTraining.type;
+  // Type       : ${trainingType}
 
   const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
     created_at
   )}
-Type       : ${trainingType}
 Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
 Category   : ${editedTraining.category}
-Breathholds: ${breathholdDataWithoutInitialTimerSetting
-    .map(
-      (breathhold: any, index: number) =>
-        `${index + 1}. ${breathhold.name}${
-          breathhold.comments ? ` - ${breathhold.comments}` : ``
-        }`
-    )
-    .join("\n             ")}
-Comments   : ${editedTraining.comments.split("\n").join("\n             ")}`;
+   | Duration | Recovery | Comments
+-- | -------- | -------- | --------
+${breathholdDataWithoutInitialTimerSetting
+  .map(
+    (breathhold: any, index: number) =>
+      `${(index + 1).toString().padStart(2, " ")} |     ${
+        breathhold.name
+      } |     ${
+        breathhold.recovery ? formatTime(breathhold.recovery) : `    `
+      } | ${breathhold.comments}`
+  )
+  .join("\n")}
+${editedTraining.comments.split("\n").join("\n             ")}`;
 
   return (
     <>
