@@ -46,6 +46,7 @@ export default function AdaptiveTrainingPage({
   const { user, userStateFetched } = useAuth();
   const settings = useSettings();
   const [time, setTime] = useState(0);
+  const [timeSinceLastStart, setTimeSinceLastStart] = useState(0);
   const [lastTimestamp, setLastTimestamp] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");
@@ -233,6 +234,7 @@ export default function AdaptiveTrainingPage({
         } else if (mode === "countDown") {
           if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
+          setTimeSinceLastStart(0);
           trainingFeedback("breathhold-start", settings, "official_top");
         }
 
@@ -272,36 +274,45 @@ export default function AdaptiveTrainingPage({
     router.push("/training");
   };
 
-  // const handleReset = () => {
-  //   setTime(0);
-  //   setTotalRunningTime(0);
-  //   setMode("stopped");
-  //   setIsRunning(false);
-  //   setBreathholdInfo([]);
-  //   setTrainingId(0);
-  // };
-
-  // note: we are having an issue here where no new handleMeasurement(...) is created or used when time they are changing.
-  //       That is why we are using setTime(...) to fetch the latest time directly.
+  //
   const handleMeasurement = useCallback(
     (measurement: OximeterMeasurement) => {
-      // if (!isRunning) return;
+      let _isRunning: boolean = false; // TS demands initialization here because it thinks the value might be used before it is set
+      setIsRunning((isRunning) => {
+        _isRunning = isRunning;
+        return isRunning;
+      });
+      if (!_isRunning) return;
 
-      // Use a function state updater to access the current time value
-      setTime((currentTime) => {
-        const newSample = {
-          timeFromBeathholdStart: currentTime,
+      let _mode: TimerMode = "stopped";
+      setMode((mode) => {
+        _mode = mode;
+        return mode;
+      });
+
+      let _timeSinceLastStart: number = 0;
+      setTimeSinceLastStart((timeSinceLastStart) => {
+        _timeSinceLastStart = timeSinceLastStart;
+        return timeSinceLastStart;
+      });
+
+      setSamples((prevSamples) => {
+        if (!prevSamples.length && _mode === "countDown") {
+          return prevSamples; // ignore during initial countdown
+        }
+
+        const newSample: OximeterSample = {
+          timeFromBeathholdStart: _timeSinceLastStart,
           measurement,
         };
-        // console.log(JSON.stringify(newSample));
-        setSamples((prev) => [...prev, newSample]);
-        return currentTime; // Return unchanged time (this doesn't modify state)
+        console.log(prevSamples.length, _timeSinceLastStart);
+
+        // TODO: save when new lowest measurement is found during countdown
+
+        return [...prevSamples, newSample];
       });
     },
-    [
-      // isRunning,
-      setSamples, // Only depend on the setter functions and mode
-    ]
+    [setSamples]
   );
 
   useEffect(() => {
@@ -334,6 +345,8 @@ export default function AdaptiveTrainingPage({
         const d = (Date.now() - lastTimestamp) / SECOND;
         const lastTimestampDelta = d < 1.0 ? d : 0;
         setLastTimestamp(Date.now());
+
+        setTimeSinceLastStart((prev) => prev + lastTimestampDelta);
 
         if (mode === "countUp") {
           const newTime = time + lastTimestampDelta;
