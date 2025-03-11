@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart, YAxis, XAxis, Bar, ReferenceLine, Line } from "recharts";
+import {
+  BarChart,
+  YAxis,
+  XAxis,
+  Bar,
+  ReferenceLine,
+  Line,
+  Legend,
+} from "recharts";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -417,6 +425,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                   return null;
                 }}
               />
+              <Legend />
             </BarChart>
           </ChartContainer>
 
