@@ -50,6 +50,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { type OximeterSample, type OximeterMetricType } from "@/types/Oximeter";
+import { lowestMeasurementAsString } from "@/lib/oximeter";
 
 const DEFAULT_MINIMUM = 1000;
 
@@ -276,21 +277,6 @@ export function TrainingDetailsDialog({
   // //   : editedTraining.type;
   // Type       : ${trainingType}
 
-  const lowestMeasurement = (
-    samples: OximeterSample[],
-    key: OximeterMetricType,
-    postfix = ""
-  ) => {
-    let lowest: number = DEFAULT_MINIMUM;
-
-    samples.forEach((sample) => {
-      if (sample.measurement[key])
-        lowest = Math.min(lowest, sample.measurement[key]);
-    });
-
-    return lowest === DEFAULT_MINIMUM ? "" : `${lowest}${postfix}`;
-  };
-
   const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
     created_at
   )}
@@ -307,13 +293,13 @@ ${breathholdDataWithoutInitialTimerSetting
         breathhold.name
       } |     ${
         breathhold.recovery ? formatTime(breathhold.recovery) : `    `
-      } | ${lowestMeasurement(breathhold.samples, "spo2", "%").padStart(
+      } | ${lowestMeasurementAsString(breathhold.samples, "spo2", "%").padStart(
         5,
         " "
-      )} | ${lowestMeasurement(breathhold.samples, "hr").padStart(
+      )} | ${lowestMeasurementAsString(breathhold.samples, "hr").padStart(
         3,
         " "
-      )} | ${lowestMeasurement(breathhold.samples, "pi", "%").padStart(
+      )} | ${lowestMeasurementAsString(breathhold.samples, "pi", "%").padStart(
         4,
         " "
       )} | ${breathhold.comments}`

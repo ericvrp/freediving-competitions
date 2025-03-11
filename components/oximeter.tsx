@@ -18,10 +18,11 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { type OximeterMeasurement } from "@/types/Oximeter";
-
-const HYPOXIC_THRESHOLD = 80; // below this we have some onscreen indicator
-const DEFAULT_MINIMUM = 1000;
-const DEFAULT_MAXIMUM = 0;
+import {
+  DEFAULT_MAXIMUM,
+  DEFAULT_MINIMUM,
+  HYPOXIC_THRESHOLD,
+} from "@/lib/oximeter";
 
 const INITIAL_MIN_MEASUREMENT: OximeterMeasurement = {
   spo2: DEFAULT_MINIMUM,

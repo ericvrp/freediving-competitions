@@ -25,10 +25,13 @@ import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { Oximeter } from "@/components/oximeter";
 import { OximeterMeasurement, OximeterSample } from "@/types/Oximeter";
+import { lowestMeasurement } from "@/lib/oximeter";
 
 //
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
+
+const MAX_RECOVERY_DURATION_SAMPLE_MONITORING = 60; // seconds
 
 const supabase = createClient();
 
@@ -108,72 +111,74 @@ export default function AdaptiveTrainingPage({
     setLastTimestamp(Date.now());
   }, [isRunning, mode, settings]);
 
-  const handleTimeToZero = useCallback(
-    async (triggeredByCode: boolean) => {
-      const saveTraining = async (newBreathholdInfo: BreathholdInfo[]) => {
-        const adaptiveRecoveryTraining: AdaptiveRecoveryTraining = {
-          initialTimerSetting: settings.initialTimerSetting,
-          breathholdInfo: newBreathholdInfo,
-        };
-
-        const training: Training = {
-          type: trainingType,
-          category,
-          comments: "",
-          dataVersion: TRAINING_VERSION,
-          data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
-        };
-
-        if (!trainingId) {
-          // console.log(`insert training: ${JSON.stringify(training)}`);
-
-          const { data, error } = await supabase
-            .from("training")
-            .insert([training])
-            .select("*")
-            .single();
-          if (error) {
-            toast.error("Error saving training");
-            console.error(error);
-          } else {
-            setTrainingId(data.id); // store this the generated id for subsequent updates (below)
-            // console.log(
-            //   `inserted trainingId: ${data.id}: ${JSON.stringify(
-            //     training,
-            //     null,
-            //     2
-            //   )}`
-            // );
-          }
-        } else {
-          if (!trainingId) {
-            toast.error("Error saving training (no trainingId)");
-          } else {
-            // console.log(
-            //   `update training ${trainingId}: ${JSON.stringify(training)}`
-            // );
-            const { data, error } = await supabase
-              .from("training")
-              .update([training])
-              .eq("id", trainingId)
-              .select("*")
-              .single();
-            if (error) {
-              toast.error("Error updating training");
-              console.error(error);
-            } else {
-              // console.log(
-              //   `updated trianingId ${trainingId}: ${JSON.stringify(
-              //     training,
-              //     null,
-              //     2
-              //   )}`
-              // );
-            }
-          }
-        }
+  //
+  const saveTraining = useCallback(
+    async (newBreathholdInfo: BreathholdInfo[]) => {
+      const adaptiveRecoveryTraining: AdaptiveRecoveryTraining = {
+        initialTimerSetting: settings.initialTimerSetting,
+        breathholdInfo: newBreathholdInfo,
       };
 
+      const training: Training = {
+        type: trainingType,
+        category,
+        comments: "",
+        dataVersion: TRAINING_VERSION,
+        data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
+      };
+
+      if (!trainingId) {
+        // console.log(`insert training: ${JSON.stringify(training)}`);
+
+        const { data, error } = await supabase
+          .from("training")
+          .insert([training])
+          .select("*")
+          .single();
+        if (error) {
+          toast.error("Error saving training");
+          console.error(error);
+        } else {
+          // console.log("saved to new trainindId", data.id);
+          setTrainingId(data.id); // store this the generated id for subsequent updates (below)
+          // console.log(
+          //   `inserted trainingId: ${data.id}: ${JSON.stringify(
+          //     training,
+          //     null,
+          //     2
+          //   )}`
+          // );
+        }
+      } else {
+        // console.log(
+        //   `update training ${trainingId}: ${JSON.stringify(training)}`
+        // );
+        const { data, error } = await supabase
+          .from("training")
+          .update([training])
+          .eq("id", trainingId)
+          .select("*")
+          .single();
+        if (error) {
+          toast.error("Error updating training");
+          console.error(error);
+        } else {
+          // console.log(
+          //   `updated trainingId ${trainingId}: ${JSON.stringify(
+          //     training,
+          //     null,
+          //     2
+          //   )}`
+          // );
+        }
+      }
+    },
+    [trainingId, category, trainingType, settings.initialTimerSetting]
+  );
+
+  //
+  const handleTimeToZero = useCallback(
+    async (triggeredByCode: boolean) => {
       if (!isRunning) {
         handleStart();
       } else {
@@ -253,11 +258,10 @@ export default function AdaptiveTrainingPage({
       breathholdInfo,
       time,
       totalRunningTime,
-      trainingId,
       trainingType,
+      saveTraining,
       handleStart,
       settings,
-      category,
       samples,
     ]
   );
@@ -275,45 +279,110 @@ export default function AdaptiveTrainingPage({
   };
 
   //
-  const handleMeasurement = useCallback(
-    (measurement: OximeterMeasurement) => {
-      let _isRunning: boolean = false; // TS demands initialization here because it thinks the value might be used before it is set
-      setIsRunning((isRunning) => {
-        _isRunning = isRunning;
-        return isRunning;
-      });
-      if (!_isRunning) return;
+  const handleMeasurement = useCallback((measurement: OximeterMeasurement) => {
+    let _isRunning: boolean = false; // TS demands initialization here because it thinks the value might be used before it is set
+    setIsRunning((isRunning) => {
+      _isRunning = isRunning;
+      return isRunning;
+    });
+    if (!_isRunning) return;
 
-      let _mode: TimerMode = "stopped";
-      setMode((mode) => {
-        _mode = mode;
-        return mode;
-      });
+    let _mode = "stopped" as TimerMode; // By using the type assertion as TimerMode, you're telling TypeScript to treat the variable as the full union type rather than narrowing it to just the literal "stopped". This way, TypeScript will allow the comparison with "countDown" later in the code.
+    setMode((mode) => {
+      _mode = mode;
+      return mode;
+    });
 
-      let _timeSinceLastStart: number = 0;
-      setTimeSinceLastStart((timeSinceLastStart) => {
-        _timeSinceLastStart = timeSinceLastStart;
-        return timeSinceLastStart;
-      });
+    let _samples: OximeterSample[] = [];
+    setSamples((samples: OximeterSample[]) => {
+      _samples = samples;
+      return samples;
+    });
 
-      setSamples((prevSamples) => {
-        if (!prevSamples.length && _mode === "countDown") {
-          return prevSamples; // ignore during initial countdown
-        }
+    if (!_samples.length && _mode === "countDown") {
+      return; // ignore during initial countdown
+    }
 
-        const newSample: OximeterSample = {
-          timeFromBeathholdStart: _timeSinceLastStart,
-          measurement,
-        };
-        console.log(prevSamples.length, _timeSinceLastStart);
+    let _timeSinceLastStart: number = 0;
+    setTimeSinceLastStart((timeSinceLastStart) => {
+      _timeSinceLastStart = timeSinceLastStart;
+      return timeSinceLastStart;
+    });
 
-        // TODO: save when new lowest measurement is found during countdown
+    const newSample: OximeterSample = {
+      timeFromBeathholdStart: _timeSinceLastStart,
+      measurement,
+    };
+    const newSamples = [..._samples, newSample];
+    setSamples(newSamples);
+  }, []);
 
-        return [...prevSamples, newSample];
-      });
-    },
-    [setSamples]
-  );
+  useEffect(() => {
+    if (mode !== "countDown") {
+      return; // only during countdown
+    }
+
+    // stop if we did not yet store a worthwhile breathhold
+    // console.log("trainingId", trainingId);
+    if (!trainingId || !breathholdInfo.length) {
+      return;
+    }
+
+    // save (updated) training when new lowest measurement is found during countdown
+    const savedBreathholdInfo: BreathholdInfo =
+      breathholdInfo[breathholdInfo.length - 1];
+    const currentRecovery = timeSinceLastStart - savedBreathholdInfo.duration;
+
+    if (currentRecovery >= MAX_RECOVERY_DURATION_SAMPLE_MONITORING) {
+      return;
+    }
+
+    // console.log(
+    //   samples.length,
+    //   "samples,",
+    //   timeSinceLastStart,
+    //   "seconds since last start,",
+    //   currentRecovery,
+    //   "seconds into recovery"
+    // );
+
+    const lowestSaved = {
+      spo2: lowestMeasurement(savedBreathholdInfo.samples, "spo2"),
+      hr: lowestMeasurement(savedBreathholdInfo.samples, "hr"),
+      pi: lowestMeasurement(savedBreathholdInfo.samples, "pi"),
+    };
+
+    const lowestOverall = {
+      spo2: lowestMeasurement(samples, "spo2"),
+      hr: lowestMeasurement(samples, "hr"),
+      pi: lowestMeasurement(samples, "pi"),
+    };
+
+    if (
+      lowestOverall.spo2 < lowestSaved.spo2 ||
+      lowestOverall.hr < lowestSaved.hr ||
+      lowestOverall.pi < lowestSaved.pi
+    ) {
+      // const msg = `${JSON.stringify(lowestSaved)} => ${JSON.stringify(
+      //   lowestOverall
+      // )}`;
+      // console.log(msg);
+      // toast.info(msg);
+
+      const newBreathholdInfo: BreathholdInfo[] = [...breathholdInfo]; // copy
+      newBreathholdInfo[newBreathholdInfo.length - 1].samples = samples;
+      setBreathholdInfo(newBreathholdInfo);
+      // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
+      /*await*/ saveTraining(newBreathholdInfo);
+    }
+  }, [
+    mode,
+    samples,
+    breathholdInfo,
+    timeSinceLastStart,
+    trainingId,
+    saveTraining,
+  ]);
 
   useEffect(() => {
     const getTrainingData = async () => {
