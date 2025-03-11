@@ -26,7 +26,9 @@ import { Input } from "@/components/ui/input";
 import { formatTime } from "../Timer";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { BreathholdInfo } from "@/types/BreathholdInfo";
+import { OximeterSamplesGraph } from "@/components/training/OximeterSamplesGraph";
 
+//
 interface BreathholdDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -37,6 +39,7 @@ interface BreathholdDetailsDialogProps {
   onSaveBreathhold: (breathhold: BreathholdInfo) => void;
 }
 
+//
 export function BreathholdDetailsDialog({
   open,
   onOpenChange,
@@ -76,6 +79,11 @@ export function BreathholdDetailsDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          <OximeterSamplesGraph
+            samples={breathholdInfo.samples}
+            duration={breathholdInfo.duration}
+          />
+
           <div>
             <h3 className="font-semibold">Duration</h3>
             <Input
