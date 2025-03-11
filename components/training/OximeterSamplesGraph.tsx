@@ -7,12 +7,15 @@ import {
   YAxis,
   Tooltip,
   Legend,
-  ResponsiveContainer,
+  ReferenceLine,
 } from "recharts";
 import { OximeterSample } from "@/types/Oximeter";
-import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import { formatTime } from "@/components/Timer";
-import { HYPOXIC_THRESHOLD } from "@/lib/oximeter";
 
 interface OximeterSamplesGraphProps {
   samples: OximeterSample[];
@@ -40,20 +43,13 @@ export function OximeterSamplesGraph({
     pi: sample.measurement.pi,
   }));
 
-  // Add a final point at the end of the breathhold if there isn't one already
-  const lastSample = samples[samples.length - 1];
-  if (lastSample && lastSample.timeFromBeathholdStart < duration) {
-    // Use the last known values for the final point
-    chartData.push({
-      time: duration,
-      timeFormatted: formatTime(duration),
-      spo2: lastSample.measurement.spo2,
-      hr: lastSample.measurement.hr,
-      pi: lastSample.measurement.pi,
-    });
-  }
+  // find a sample close to the duration because otherwise the reference line might not be visible (recharts bug?)
+  const closestDuration =
+    samples.find(
+      (sample) => Math.abs(sample.timeFromBeathholdStart - duration) < 0.9
+    )?.timeFromBeathholdStart || duration;
 
-  const chartConfig = {
+  const chartConfig: ChartConfig = {
     spo2: {
       label: "SpO2 (%)",
       color: "rgb(239, 68, 68)", // Red
@@ -66,119 +62,130 @@ export function OximeterSamplesGraph({
       label: "Perfusion Index (%)",
       color: "rgb(34, 197, 94)", // Green
     },
-    hypoxic: {
-      label: `Hypoxic Threshold (${HYPOXIC_THRESHOLD}%)`,
-      color: "rgb(234, 179, 8)", // Yellow
-    },
   };
 
   return (
-    <div className="w-full h-64 mt-4 mb-6">
-      <ChartContainer config={chartConfig}>
-        <LineChart
-          data={chartData}
-          margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
-        >
-          <XAxis
-            dataKey="time"
-            tickFormatter={(value) => formatTime(value)}
-            label={{ value: "Time", position: "insideBottomRight", offset: -5 }}
-          />
-          <YAxis
-            yAxisId="left"
-            domain={[0, 100]}
-            label={{ value: "SpO2 (%)", angle: -90, position: "insideLeft" }}
-          />
-          <YAxis
-            yAxisId="right"
-            orientation="right"
-            domain={[0, "dataMax + 20"]}
-            label={{
-              value: "Heart Rate (BPM)",
-              angle: 90,
-              position: "insideRight",
-            }}
-          />
+    <ChartContainer config={chartConfig}>
+      <LineChart
+        data={chartData}
+        margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+      >
+        <XAxis
+          dataKey="time"
+          tickFormatter={(value) => formatTime(value)}
+          label={{ value: "Time", position: "insideBottomRight", offset: -5 }}
+        />
+        <YAxis
+          yAxisId="left"
+          domain={[0, 100]}
+          label={{ value: "SpO2 (%)", angle: -90, position: "insideLeft" }}
+        />
+        <YAxis
+          yAxisId="right"
+          orientation="right"
+          domain={[0, "dataMax + 20"]}
+          label={{
+            value: "Heart Rate (BPM)",
+            angle: 90,
+            position: "insideRight",
+          }}
+        />
 
-          {/* Reference line for hypoxic threshold */}
-          <Line
-            type="monotone"
-            dataKey={() => HYPOXIC_THRESHOLD}
-            stroke="var(--color-hypoxic)"
-            strokeDasharray="3 3"
-            yAxisId="left"
-            dot={false}
-            activeDot={false}
-            isAnimationActive={false}
-          />
+        {/* Vertical reference line for duration */}
+        <ReferenceLine
+          x={closestDuration}
+          stroke="rgba(156, 163, 175, 0.7)"
+          strokeDasharray="3 3"
+          label={{
+            value: "Duration",
+            position: "insideTop",
+          }}
+          yAxisId="left"
+        />
 
-          <Line
-            type="monotone"
-            dataKey="spo2"
-            stroke="var(--color-spo2)"
-            strokeWidth={2}
-            yAxisId="left"
-            dot={{ r: 3 }}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="hr"
-            stroke="var(--color-hr)"
-            strokeWidth={2}
-            yAxisId="right"
-            dot={{ r: 3 }}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="pi"
-            stroke="var(--color-pi)"
-            strokeWidth={2}
-            yAxisId="left"
-            dot={{ r: 3 }}
-            isAnimationActive={false}
-          />
+        <Line
+          type="basis"
+          dataKey="spo2"
+          stroke="var(--color-spo2)"
+          strokeWidth={2}
+          yAxisId="left"
+          dot={false}
+          connectNulls={true}
+          isAnimationActive={false}
+        />
+        <Line
+          type="basis"
+          dataKey="hr"
+          stroke="var(--color-hr)"
+          strokeWidth={2}
+          yAxisId="right"
+          dot={false}
+          connectNulls={true}
+          isAnimationActive={false}
+        />
+        <Line
+          type="basis"
+          dataKey="pi"
+          stroke="var(--color-pi)"
+          strokeWidth={2}
+          yAxisId="left"
+          dot={false}
+          connectNulls={true}
+          isAnimationActive={false}
+        />
 
-          <Tooltip
-            content={({ active, payload }) => {
-              if (active && payload && payload.length) {
-                return (
-                  <ChartTooltipContent
-                    active={active}
-                    hideLabel={true}
-                    className="w-48"
-                    payload={[
-                      {
-                        name: "Time",
-                        value: payload[0]?.payload.timeFormatted,
-                        color: "",
-                      },
-                      {
-                        name: "SpO2",
-                        value: `${payload[0]?.value}%`,
-                        color: "var(--color-spo2)",
-                      },
-                      {
-                        name: "Heart Rate",
-                        value: `${payload[1]?.value} BPM`,
-                        color: "var(--color-hr)",
-                      },
-                      {
-                        name: "Perfusion Index",
-                        value: `${payload[2]?.value}%`,
-                        color: "var(--color-pi)",
-                      },
-                    ]}
-                  />
-                );
-              }
-              return null;
-            }}
-          />
-          <Legend />
-        </LineChart>
-      </ChartContainer>
-    </div>
+        <Tooltip
+          content={({ active, payload }) => {
+            if (active && payload && payload.length) {
+              return (
+                <ChartTooltipContent
+                  active={active}
+                  hideLabel={true}
+                  className="w-48"
+                  payload={[
+                    {
+                      name: "Time",
+                      value: payload[0]?.payload.timeFormatted,
+                      color: "",
+                      payload: { fill: "" },
+                    },
+                    {
+                      name: "SpO2",
+                      value: `${payload[0]?.value}%`,
+                      color: "var(--color-spo2)",
+                      payload: { fill: "var(--color-spo2)" },
+                    },
+                    {
+                      name: "Heart Rate",
+                      value: `${payload[1]?.value} BPM`,
+                      color: "var(--color-hr)",
+                      payload: { fill: "var(--color-hr)" },
+                    },
+                    {
+                      name: "Perfusion Index",
+                      value: `${payload[2]?.value}%`,
+                      color: "var(--color-pi)",
+                      payload: { fill: "var(--color-pi)" },
+                    },
+                    ...(Math.abs(payload[0]?.payload.time - duration) < 5
+                      ? [
+                          {
+                            name: "Duration Mark",
+                            value: formatTime(duration),
+                            color: "rgba(156, 163, 175, 0.7)",
+                            payload: { fill: "rgba(156, 163, 175, 0.7)" },
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              );
+            }
+            return null;
+          }}
+        />
+        <Legend />
+      </LineChart>
+    </ChartContainer>
   );
 }

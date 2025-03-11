@@ -1,14 +1,6 @@
 --- Eric
 
-- fix training session copy to clipboard (we prepend sometimes the initial recovery) how to display this in text format
-
-- (WIP) Store (Oximeter) measurements in the database. Make sure we can also collect samples after the breathhold is finished because we want to also keep track of recovery plus SpO2 values are often 30 seconds late because of averaging. Do we need timestamps? (maybe offset relative to start of breathhold?)
-
-- Visualize measurements in breathhold details page.
-
-- add include initial breathup & recovery times to the database training record.
-
-- prefer the database fields for initial breathup & recovery times over the settings values.
+- (WIP) when oximeter connected: save training data until a fixed time after breathhold ends so we get to see the spo2 recovery as well.
 
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
