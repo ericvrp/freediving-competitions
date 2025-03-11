@@ -9,6 +9,7 @@ import {
   ReferenceLine,
   Line,
   Legend,
+  ComposedChart,
 } from "recharts";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -38,6 +39,7 @@ import { AdaptiveRecoveryTraining, TrainingWithMeta } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
 import { formatTime } from "@/components/Timer";
 import {
+  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
@@ -58,9 +60,11 @@ import { Calendar } from "@/components/ui/calendar";
 import { DateTimetoLocaleStringWithoutSeconds } from "@/lib/dates";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { type OximeterSample, type OximeterMetricType } from "@/types/Oximeter";
-import { lowestMeasurementAsString } from "@/lib/oximeter";
-
-const DEFAULT_MINIMUM = 1000;
+import {
+  lowestMeasurementAsString,
+  lowestMeasurement,
+  DEFAULT_MINIMUM,
+} from "@/lib/oximeter";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -213,18 +217,29 @@ export function TrainingDetailsDialog({
     recovery: number;
     comments: string;
     samples: OximeterSample[];
+    lowestSpo2?: number;
+    lowestHr?: number;
+    lowestPi?: number;
   };
 
   const breathholdDataWithoutInitialTimerSetting: BreathholdData[] = [];
-  breathholds.forEach((bh: BreathholdInfo, index: number) =>
+  breathholds.forEach((bh: BreathholdInfo, index: number) => {
+    const samples = bh.samples || [];
+    const lowestSpo2 = lowestMeasurement(samples, "spo2");
+    const lowestHr = lowestMeasurement(samples, "hr");
+    const lowestPi = lowestMeasurement(samples, "pi");
+
     breathholdDataWithoutInitialTimerSetting.push({
       name: formatTime(bh.duration),
       breathhold: bh.duration,
       recovery: index === breathholds.length - 1 ? 0 : getRecoveryTime(bh),
       comments: bh.comments,
-      samples: bh.samples || [],
-    })
-  );
+      samples: samples,
+      lowestSpo2: lowestSpo2 !== DEFAULT_MINIMUM ? lowestSpo2 : undefined,
+      lowestHr: lowestHr !== DEFAULT_MINIMUM ? lowestHr : undefined,
+      lowestPi: lowestPi !== DEFAULT_MINIMUM ? lowestPi : undefined,
+    });
+  });
 
   const breathholdData: BreathholdInfo[] = [];
   breathholdDataWithoutInitialTimerSetting.forEach((b: any) =>
@@ -232,7 +247,7 @@ export function TrainingDetailsDialog({
   );
 
   //
-  const chartConfig = {
+  const chartConfig: ChartConfig = {
     breathhold: {
       label: "Breathhold",
       color: "rgb(99, 102, 241)",
@@ -254,10 +269,19 @@ export function TrainingDetailsDialog({
       label: "Maximum",
       color: "rgb(239, 68, 68)",
     },
-    // comments: {
-    //   label: "Comments",
-    //   color: "rgb(128, 128, 128)",
-    // },
+    // Oximeter metrics
+    spo2: {
+      label: "SpO2 (%)",
+      color: "rgb(239, 68, 68)", // Red
+    },
+    hr: {
+      label: "Heart Rate (BPM)",
+      color: "rgb(59, 130, 246)", // Blue
+    },
+    pi: {
+      label: "Perfusion Index (%)",
+      color: "rgb(34, 197, 94)", // Green
+    },
   };
 
   const selectableTrainingTypes = TRAINING_TYPES.map((type) => ({
@@ -337,8 +361,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
           </DialogHeader>
 
           <ChartContainer config={chartConfig}>
-            {/* TODO: ComposedChart */}
-            <BarChart data={breathholdData}>
+            <ComposedChart data={breathholdData}>
               <XAxis
                 dataKey="name"
                 // label={{
@@ -347,6 +370,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 // }}
               />
               <YAxis
+                yAxisId="duration"
                 label={{
                   value: "Duration",
                   angle: -90,
@@ -354,8 +378,31 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 }}
                 tickFormatter={(value) => formatTime(value)}
               />
+              <YAxis
+                yAxisId="spo2"
+                orientation="right"
+                domain={[0, 100]}
+                label={{
+                  value: "SpO2 (%)",
+                  angle: 90,
+                  position: "insideRight",
+                }}
+              />
+              <YAxis
+                yAxisId="hr"
+                orientation="right"
+                domain={[0, 100]}
+                hide={true}
+              />
+              <YAxis
+                yAxisId="pi"
+                orientation="right"
+                domain={[0, 10]}
+                hide={true}
+              />
               <Bar
                 dataKey="breathhold"
+                name="Duration"
                 fill="var(--color-breathhold)"
                 style={{ transform: "none" }}
                 isAnimationActive={false}
@@ -363,62 +410,136 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                   setSelectedBreathholdIndex(index);
                 }}
                 className="cursor-pointer"
+                yAxisId="duration"
               />
               <Bar
                 dataKey="recovery"
+                name="Recovery"
                 fill="var(--color-recovery)"
                 style={{ transform: "none" }}
                 isAnimationActive={false}
+                yAxisId="duration"
               />
-              {/* <Line type="monotone" dataKey="recovery" stroke="#8884d8" /> */}
+              <Line
+                type="monotone"
+                dataKey="lowestSpo2"
+                name="SpO2%"
+                stroke="var(--color-spo2)"
+                strokeWidth={2}
+                dot={false}
+                // connectNulls={true}
+                isAnimationActive={false}
+                yAxisId="spo2"
+              />
+              <Line
+                type="monotone"
+                dataKey="lowestHr"
+                name="HR"
+                stroke="var(--color-hr)"
+                strokeWidth={2}
+                dot={false}
+                // connectNulls={true}
+                isAnimationActive={false}
+                yAxisId="hr"
+              />
+              <Line
+                type="monotone"
+                dataKey="lowestPi"
+                name="PI%"
+                stroke="var(--color-pi)"
+                strokeWidth={2}
+                dot={false}
+                // connectNulls={true}
+                isAnimationActive={false}
+                yAxisId="pi"
+              />
               <ReferenceLine
                 y={trainingsStats.minTime}
                 stroke="var(--color-min)"
                 strokeDasharray="3 3"
-                label="Min"
+                label="Minimum Duration"
+                yAxisId="duration"
               />
               <ReferenceLine
                 y={trainingsStats.avgTime}
                 stroke="var(--color-avg)"
                 strokeDasharray="3 3"
-                label="Avg"
+                label="Average Duration"
+                yAxisId="duration"
               />
               <ReferenceLine
                 y={trainingsStats.maxTime}
                 stroke="var(--color-max)"
                 strokeDasharray="3 3"
-                label="Max"
+                label="Maximum Duration"
+                yAxisId="duration"
               />
               <ChartTooltip
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
+                    const tooltipPayload = [
+                      {
+                        ...payload[0],
+                        value: payload[0].value
+                          ? formatTime(payload[0].value as number)
+                          : "-",
+                      },
+                      {
+                        ...payload[0],
+                        color: "var(--color-recovery)",
+                        name: "Recovery",
+                        value: payload[0].payload.recovery
+                          ? formatTime(payload[0].payload.recovery)
+                          : "-",
+                      },
+                    ];
+
+                    // Add lowest SpO2 if available
+                    if (payload[0].payload.lowestSpo2) {
+                      tooltipPayload.push({
+                        ...payload[0],
+                        color: "var(--color-spo2)",
+                        name: "Lowest SpO2",
+                        value: `${payload[0].payload.lowestSpo2}%`,
+                      });
+                    }
+
+                    // Add lowest HR if available
+                    if (payload[0].payload.lowestHr) {
+                      tooltipPayload.push({
+                        ...payload[0],
+                        color: "var(--color-hr)",
+                        name: "Lowest HR",
+                        value: `${payload[0].payload.lowestHr} BPM`,
+                      });
+                    }
+
+                    // Add lowest PI if available
+                    if (payload[0].payload.lowestPi) {
+                      tooltipPayload.push({
+                        ...payload[0],
+                        color: "var(--color-pi)",
+                        name: "Lowest PI",
+                        value: `${payload[0].payload.lowestPi}%`,
+                      });
+                    }
+
+                    // Add comments if available
+                    if (payload[0].payload.comments) {
+                      tooltipPayload.push({
+                        ...payload[0],
+                        color: "", // hide the colored square in front
+                        name: payload[0].payload.comments,
+                        value: "", // no value to display
+                      });
+                    }
+
                     return (
                       <ChartTooltipContent
                         active={active}
                         hideLabel={true}
-                        className="w-40"
-                        payload={[
-                          {
-                            ...payload[0],
-                            value: payload[0].value
-                              ? formatTime(payload[0].value as number)
-                              : "-",
-                          },
-                          {
-                            ...payload[0],
-                            color: "var(--color-recovery)",
-                            name: "Recovery",
-                            value: payload[0].payload.recovery
-                              ? formatTime(payload[0].payload.recovery)
-                              : "-",
-                          },
-                          {
-                            ...payload[0],
-                            color: "", // hide the colored square in front
-                            name: payload[0].payload.comments || "...",
-                            value: "", // no value to display
-                          },
-                        ]}
+                        className="w-48"
+                        payload={tooltipPayload}
                       />
                     );
                   }
@@ -426,7 +547,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 }}
               />
               <Legend />
-            </BarChart>
+            </ComposedChart>
           </ChartContainer>
 
           <div className="flex flex-wrap gap-2 text-sm justify-around">

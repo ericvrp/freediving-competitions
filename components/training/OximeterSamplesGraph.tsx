@@ -10,6 +10,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { OximeterSample } from "@/types/Oximeter";
+import { lowestMeasurement, DEFAULT_MINIMUM } from "@/lib/oximeter";
 import {
   ChartConfig,
   ChartContainer,
@@ -75,21 +76,23 @@ export function OximeterSamplesGraph({
           tickFormatter={(value) => formatTime(value)}
           label={{ value: "Time", position: "insideBottomRight", offset: -5 }}
         />
+
         <YAxis
-          yAxisId="left"
+          yAxisId="spo2"
           domain={[0, 100]}
           label={{ value: "SpO2 (%)", angle: -90, position: "insideLeft" }}
         />
         <YAxis
-          yAxisId="right"
+          yAxisId="hr"
           orientation="right"
-          domain={[0, "dataMax + 20"]}
+          domain={[0, 100]}
           label={{
             value: "Heart Rate (BPM)",
             angle: 90,
             position: "insideRight",
           }}
         />
+        <YAxis yAxisId="pi" orientation="right" domain={[0, 10]} hide={true} />
 
         {/* Vertical reference line for duration */}
         <ReferenceLine
@@ -100,15 +103,16 @@ export function OximeterSamplesGraph({
             value: "Duration",
             position: "insideTop",
           }}
-          yAxisId="left"
+          yAxisId="spo2"
         />
 
         <Line
           type="basis"
           dataKey="spo2"
+          name="SpO2%"
           stroke="var(--color-spo2)"
           strokeWidth={2}
-          yAxisId="left"
+          yAxisId="spo2"
           dot={false}
           connectNulls={true}
           isAnimationActive={false}
@@ -116,9 +120,10 @@ export function OximeterSamplesGraph({
         <Line
           type="basis"
           dataKey="hr"
+          name="HR"
           stroke="var(--color-hr)"
           strokeWidth={2}
-          yAxisId="right"
+          yAxisId="hr"
           dot={false}
           connectNulls={true}
           isAnimationActive={false}
@@ -126,9 +131,10 @@ export function OximeterSamplesGraph({
         <Line
           type="basis"
           dataKey="pi"
+          name="PI%"
           stroke="var(--color-pi)"
           strokeWidth={2}
-          yAxisId="left"
+          yAxisId="pi"
           dot={false}
           connectNulls={true}
           isAnimationActive={false}
