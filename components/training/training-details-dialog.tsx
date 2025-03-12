@@ -639,9 +639,13 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
 
       {selectedBreathholdIndex !== null && (
         <BreathholdDetailsDialog
+          key={`breathhold-details-${selectedBreathholdIndex}`}
           open={selectedBreathholdIndex !== null}
           onOpenChange={(open) => !open && setSelectedBreathholdIndex(null)}
           breathholdInfo={selectedBreathholdInfo}
+          breathholdIndex={selectedBreathholdIndex}
+          breathholdCount={breathholdData.length}
+          setSelectedBreathholdIndex={setSelectedBreathholdIndex}
           allowBreathholdDelete={breathholdData.length > 1}
           onDeleteBreathhold={() => {
             if (!editedTraining || selectedBreathholdIndex === null) return;

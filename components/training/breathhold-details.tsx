@@ -27,12 +27,16 @@ import { formatTime } from "../Timer";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { BreathholdInfo } from "@/types/BreathholdInfo";
 import { OximeterSamplesGraph } from "@/components/training/OximeterSamplesGraph";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 //
 interface BreathholdDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   breathholdInfo: BreathholdInfo;
+  breathholdIndex: number;
+  breathholdCount: number;
+  setSelectedBreathholdIndex: (index: number) => void;
   allowBreathholdDelete: boolean;
   onDeleteBreathhold: () => void;
   onDuplicateBreathhold: () => void;
@@ -44,6 +48,9 @@ export function BreathholdDetailsDialog({
   open,
   onOpenChange,
   breathholdInfo,
+  breathholdIndex,
+  breathholdCount,
+  setSelectedBreathholdIndex,
   allowBreathholdDelete,
   onDeleteBreathhold,
   onDuplicateBreathhold,
@@ -75,7 +82,28 @@ export function BreathholdDetailsDialog({
         className="max-w-screen-md max-h-[80vh] overflow-y-auto"
       >
         <DialogHeader>
-          <DialogTitle>Breathhold Details</DialogTitle>
+          <DialogTitle className="flex justify-between pr-6">
+            <span>Breathhold Details</span>
+            <span className="flex gap-2 text-center items-center">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setSelectedBreathholdIndex(breathholdIndex - 1)}
+                disabled={breathholdIndex === 0}
+              >
+                <ChevronLeft />
+              </Button>
+              {breathholdIndex + 1}/{breathholdCount}{" "}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setSelectedBreathholdIndex(breathholdIndex + 1)}
+                disabled={breathholdIndex + 1 === breathholdCount}
+              >
+                <ChevronRight />
+              </Button>
+            </span>
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">

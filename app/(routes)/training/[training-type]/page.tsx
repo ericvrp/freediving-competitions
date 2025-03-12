@@ -31,6 +31,7 @@ import { lowestMeasurement } from "@/lib/oximeter";
 const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
 
+const MIN_OXIMETER_SAMPLES_SAVE_INTERVAL_DURING_COUNTDOWN = 5; // seconds
 const MAX_RECOVERY_DURATION_SAMPLE_MONITORING = 60; // seconds
 
 const supabase = createClient();
@@ -318,63 +319,48 @@ export default function AdaptiveTrainingPage({
   }, []);
 
   useEffect(() => {
+    // stop if we are paused or are breathholding
     if (mode !== "countDown") {
-      return; // only during countdown
+      return;
     }
 
     // stop if we did not yet store a worthwhile breathhold
-    // console.log("trainingId", trainingId);
-    if (!trainingId || !breathholdInfo.length) {
+    if (!trainingId || !breathholdInfo.length || !samples.length) {
       return;
     }
 
-    // save (updated) training when new lowest measurement is found during countdown
+    // stop if we had no oximeter samples during the last breathhold
     const savedBreathholdInfo: BreathholdInfo =
       breathholdInfo[breathholdInfo.length - 1];
-    const currentRecovery = timeSinceLastStart - savedBreathholdInfo.duration;
-
-    if (currentRecovery >= MAX_RECOVERY_DURATION_SAMPLE_MONITORING) {
+    const savedSamples = savedBreathholdInfo.samples;
+    if (!savedSamples.length) {
       return;
     }
 
-    // console.log(
-    //   samples.length,
-    //   "samples,",
-    //   timeSinceLastStart,
-    //   "seconds since last start,",
-    //   currentRecovery,
-    //   "seconds into recovery"
-    // );
-
-    const lowestSaved = {
-      spo2: lowestMeasurement(savedBreathholdInfo.samples, "spo2"),
-      hr: lowestMeasurement(savedBreathholdInfo.samples, "hr"),
-      pi: lowestMeasurement(savedBreathholdInfo.samples, "pi"),
-    };
-
-    const lowestOverall = {
-      spo2: lowestMeasurement(samples, "spo2"),
-      hr: lowestMeasurement(samples, "hr"),
-      pi: lowestMeasurement(samples, "pi"),
-    };
-
-    if (
-      lowestOverall.spo2 < lowestSaved.spo2 ||
-      lowestOverall.hr < lowestSaved.hr ||
-      lowestOverall.pi < lowestSaved.pi
-    ) {
-      // const msg = `${JSON.stringify(lowestSaved)} => ${JSON.stringify(
-      //   lowestOverall
-      // )}`;
-      // console.log(msg);
-      // toast.info(msg);
-
-      const newBreathholdInfo: BreathholdInfo[] = [...breathholdInfo]; // copy
-      newBreathholdInfo[newBreathholdInfo.length - 1].samples = samples;
-      setBreathholdInfo(newBreathholdInfo);
-      // console.log(`newBreathholdInfo: ${JSON.stringify(newBreathholdInfo)}`);
-      /*await*/ saveTraining(newBreathholdInfo);
+    // stop if we can be sure the user has recovered by now
+    const currentRecovery = timeSinceLastStart - savedBreathholdInfo.duration;
+    if (currentRecovery > MAX_RECOVERY_DURATION_SAMPLE_MONITORING) {
+      return;
     }
+
+    const newSamplesDuration =
+      samples[samples.length - 1].timeFromBeathholdStart -
+      savedSamples[savedSamples.length - 1].timeFromBeathholdStart;
+    if (
+      newSamplesDuration <= MIN_OXIMETER_SAMPLES_SAVE_INTERVAL_DURING_COUNTDOWN
+    ) {
+      return;
+    }
+
+    // save the new samples every X seconds until the user has recovered
+    const newBreathholdInfo: BreathholdInfo[] = [...breathholdInfo]; // copy
+    newBreathholdInfo[newBreathholdInfo.length - 1].samples = samples;
+    setBreathholdInfo(newBreathholdInfo);
+    /*await*/ saveTraining(newBreathholdInfo);
+
+    // const msg = `${new Date().toLocaleString()} - ${newSamplesDuration}`;
+    // console.log(msg);
+    // toast.info(msg);
   }, [
     mode,
     samples,
