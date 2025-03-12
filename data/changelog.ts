@@ -6,6 +6,17 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.45",
+    date: "2025-03-12",
+    features: [
+      "📊 Enhanced oximeter data visualization with detailed graphs for SpO2, heart rate, and perfusion index",
+      "🔍 Added left/right navigation for browsing through training session details",
+      "📈 Improved oximeter data collection during recovery periods",
+      "🧩 Updated UI components with latest shadcn library",
+      "🏷️ Added chart legends for better data readability",
+    ],
+  },
+  {
     version: "0.2.44",
     date: "2025-03-11",
     features: [
