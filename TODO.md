@@ -1,7 +1,5 @@
 --- Eric
 
-- (WIP) when oximeter connected: save training data until a fixed time after breathhold ends so we get to see the spo2 recovery as well.
-
 - rename "minimal recovery" & minimalRecoveryDuration to "fixed recovery" and think about how this should be called when we use a table to set the recovery time
 
 - make landingpage slideshow more compact by having the buttons and text over it

@@ -331,10 +331,12 @@ ${breathholdDataWithoutInitialTimerSetting
       )} | ${lowestMeasurementAsString(breathhold.samples, "hr").padStart(
         3,
         " "
-      )} | ${lowestMeasurementAsString(breathhold.samples, "pi", "%").padStart(
-        4,
-        " "
-      )} | ${breathhold.comments}`
+      )} | ${lowestMeasurementAsString(
+        breathhold.samples,
+        "pi",
+        "%",
+        1
+      ).padStart(4, " ")} | ${breathhold.comments}`
   )
   .join("\n")}
 ${editedTraining.comments.split("\n").join("\n             ")}`;
@@ -520,7 +522,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                         ...payload[0],
                         color: "var(--color-pi)",
                         name: "Lowest PI",
-                        value: `${payload[0].payload.lowestPi}%`,
+                        value: `${payload[0].payload.lowestPi.toFixed(1)}%`,
                       });
                     }
 

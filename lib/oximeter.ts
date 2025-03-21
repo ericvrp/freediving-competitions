@@ -23,8 +23,11 @@ export const lowestMeasurement = (
 export const lowestMeasurementAsString = (
   samples: OximeterSample[],
   key: OximeterMetricType,
-  postfix = ""
+  postfix = "",
+  nDecimalPlaces = 0
 ) => {
   const lowest = lowestMeasurement(samples, key);
-  return lowest === DEFAULT_MINIMUM ? "" : `${lowest}${postfix}`;
+  return lowest === DEFAULT_MINIMUM
+    ? ""
+    : `${lowest.toFixed(nDecimalPlaces)}${postfix}`;
 };
