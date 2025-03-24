@@ -108,18 +108,6 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
           apiKey: "",
         };
 
-        const openai = new OpenAI({
-          dangerouslyAllowBrowser: true, // WARNING! allow client side use of this SDK
-          baseURL: providerSettings.baseUrl,
-          apiKey:
-            providerSettings.apiKey ||
-            process.env.NEXT_PUBLIC_OPENROUTER_FREE_MODELS_APIKEY,
-          // defaultHeaders: {
-          //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
-          //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
-          // }
-        });
-
         const messages: ChatCompletionMessageParam[] = [
           {
             role: "system",
@@ -146,23 +134,55 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
           );
         }
 
-        const response = await openai.chat.completions.create({
-          model,
-          messages,
-          stream: true,
-        });
+        if (coach.provider === "Freediving Competitions") {
+          const response = await (
+            await fetch("/api/ai-coach", {
+              method: "POST",
+              body: JSON.stringify({ messages }),
+              headers: { "Content-Type": "application/json" },
+            })
+          ).json();
+          // console.log(response);
 
-        let coachTextLocal = "";
-        for await (const part of response) {
-          if (
-            part.choices &&
-            part.choices[0].delta &&
-            part.choices[0].delta.content
-          ) {
-            coachTextLocal += part.choices[0].delta.content;
-            setCoachText(coachTextLocal);
-          }
-        }
+          setCoachText(response.content);
+          // setCoachText(
+          //   `TODO: Implement Freediving Competitions provider for ${JSON.stringify(
+          //     messages,
+          //     null,
+          //     2
+          //   )}`
+          // );
+        } else {
+          const openai = new OpenAI({
+            dangerouslyAllowBrowser: true, // WARNING! allow client side use of this SDK
+            baseURL: providerSettings.baseUrl,
+            apiKey:
+              providerSettings.apiKey ||
+              process.env.NEXT_PUBLIC_OPENROUTER_FREE_MODELS_APIKEY,
+            // defaultHeaders: {
+            //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
+            //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
+            // }
+          });
+
+          const response = await openai.chat.completions.create({
+            model,
+            messages,
+            stream: true,
+          });
+
+          let coachTextLocal = "";
+          for await (const part of response) {
+            if (
+              part.choices &&
+              part.choices[0].delta &&
+              part.choices[0].delta.content
+            ) {
+              coachTextLocal += part.choices[0].delta.content;
+              setCoachText(coachTextLocal);
+            }
+          } // next response streaming part
+        } // end of !Freediving Competitions provider
       } catch (error) {
         const warnAboutFreeModels = model.endsWith(":free")
           ? " ... (Use your own API key in the AI Coach section of the settings page if this persists!)"
@@ -234,7 +254,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
                   settings
                 </TooltipContent>
               </Tooltip>
-              model: {model}
+              {model && <>model: {model}</>}
             </DialogDescription>
           </DialogHeader>
 

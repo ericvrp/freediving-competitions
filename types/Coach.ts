@@ -3,6 +3,7 @@ import { z } from "zod";
 
 //
 export const AIProviderSchema = z.enum([
+  "Freediving Competitions",
   "OpenRouter",
   "OpenAI",
   //  "Anthropic" // this seems to require the anthropic sdk which we don't use currently
@@ -35,3 +36,17 @@ export const AICoachSettingsSchema = z
   })
   .strict();
 export type AICoachSettings = z.infer<typeof AICoachSettingsSchema>;
+
+//
+export const AICoachMessageRoleSchema = z.enum(["system", "user"]);
+export type AICoachMessageRole = z.infer<typeof AICoachMessageRoleSchema>;
+
+export const AICoachMessageSchema = z.object({
+  role: AICoachMessageRoleSchema,
+  content: z.string(),
+});
+
+export const AICoachInputAPISchema = z.object({
+  messages: z.array(AICoachMessageSchema),
+});
+export type AICoachInputAPI = z.infer<typeof AICoachInputAPISchema>;
