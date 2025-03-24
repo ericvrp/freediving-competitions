@@ -37,11 +37,11 @@ export async function POST(request: NextRequest) {
     );
     const startTime = Date.now();
     const response = await ollama.chat({
-      model: "gemma3:27b", // "deepseek-r1:14b","qwq:latest","gemma3:27b","gemma3:12b","gemma3:4b","gemma3:1b","phi4-mini:latest"
+      model: process.env.OLLAMA_MODEL || "gemma3:4b", // "deepseek-r1:14b","qwq:latest","gemma3:27b","gemma3:12b","gemma3:4b","gemma3:1b","phi4-mini:latest"
       messages: input.messages,
     });
     console.log(
-      `ollama.chat response is ${response.message.content.length} bytes`
+      `ollama.chat response from ${response.model} is ${response.message.content.length} bytes`
     );
     return NextResponse.json({ content: response.message.content });
   } catch (error) {
