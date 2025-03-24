@@ -4,23 +4,22 @@ import { Ollama } from "ollama"; // https://github.com/ollama/ollama-js?tab=read
 
 import { getUser } from "@/lib/supabase/get-user";
 import { AICoachInputAPISchema } from "@/types/Coach";
-import { STRING_LITERAL_DROP_BUNDLE } from "next/dist/shared/lib/constants";
-import { constants } from "node:zlib";
+
+const LOG_MAX_LENGTH = 20000;
 
 //
 export async function POST(request: NextRequest) {
-  const user = await getUser();
-  if (!user?.email || !user?.email_confirmed_at) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const input = AICoachInputAPISchema.parse(await request.json());
-  // console.log(input);
-
-  // TODO: forward this the Ollama server and return the response (streaming comes later)
-  // console.log(process.env.OLLAMA_HOST, process.env.OLLAMA_API_KEY);
-
   try {
+    const user = await getUser();
+    if (!user?.email || !user?.email_confirmed_at) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const input = AICoachInputAPISchema.parse(await request.json());
+    const inputAsString = JSON.stringify(input);
+
+    // WIP: forward this the Ollama server and return the response (streaming comes later)
+
     const ollama = new Ollama({
       host: process.env.OLLAMA_HOST,
       headers: {
@@ -32,16 +31,21 @@ export async function POST(request: NextRequest) {
     // console.log(JSON.stringify(list, null, 2));
     // return NextResponse.json({ models: list.models.map((model) => model.name) });
 
+    const model = process.env.OLLAMA_MODEL || "gemma3:4b"; // "deepseek-r1:14b","qwq:latest","gemma3:27b","gemma3:12b","gemma3:4b","gemma3:1b","phi4-mini:latest"
     console.log(
-      `ollama.chat messages are ${JSON.stringify(input.messages).length} bytes`
+      `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes to model ${model}`
     );
-    const startTime = Date.now();
+    if (inputAsString.length < LOG_MAX_LENGTH) {
+      console.log(JSON.stringify(input, null, 2));
+    }
     const response = await ollama.chat({
-      model: process.env.OLLAMA_MODEL || "gemma3:4b", // "deepseek-r1:14b","qwq:latest","gemma3:27b","gemma3:12b","gemma3:4b","gemma3:1b","phi4-mini:latest"
+      model,
       messages: input.messages,
     });
     console.log(
-      `ollama.chat response from ${response.model} is ${response.message.content.length} bytes`
+      `ollama.chat response from ${response.model} is ${
+        response.message.content.length
+      } bytes (${response.message.content.slice(0, 256)}...)`
     );
     return NextResponse.json({ content: response.message.content });
   } catch (error) {
