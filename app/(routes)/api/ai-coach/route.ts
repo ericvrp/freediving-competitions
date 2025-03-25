@@ -32,22 +32,33 @@ export async function POST(request: NextRequest) {
     // return NextResponse.json({ models: list.models.map((model) => model.name) });
 
     const model = process.env.OLLAMA_MODEL || "gemma3:4b"; // "deepseek-r1:14b","qwq:latest","gemma3:27b","gemma3:12b","gemma3:4b","gemma3:1b","phi4-mini:latest"
-    console.log(
-      `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes to model ${model}`
-    );
     if (inputAsString.length < LOG_MAX_LENGTH) {
       console.log(JSON.stringify(input, null, 2));
+      console.log(
+        `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes using model ${model}`
+      );
     }
-    const response = await ollama.chat({
+
+    const stream = await ollama.chat({
       model,
       messages: input.messages,
+      stream: true,
     });
-    console.log(
-      `ollama.chat response from ${response.model} is ${
-        response.message.content.length
-      } bytes (${response.message.content.slice(0, 256)}...)`
-    );
-    return NextResponse.json({ content: response.message.content });
+
+    let response = "";
+    for await (const chunk of stream) {
+      const { content } = chunk.message;
+      response += content;
+      process.stdout.write(content);
+    }
+    process.stdout.write("\n");
+
+    // console.log(
+    //   `ollama.chat response from ${model} is ${
+    //     response.length
+    //   } bytes (${response.slice(0, 256)}...)`
+    // );
+    return NextResponse.json({ content: response });
   } catch (error) {
     console.error((error as any).message);
     return NextResponse.json({ error: (error as any).message, content: "" });
