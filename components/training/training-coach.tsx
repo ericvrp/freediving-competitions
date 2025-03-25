@@ -135,16 +135,24 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         }
 
         if (coach.provider === "Freediving Competitions") {
-          const response = await (
-            await fetch("/api/ai-coach", {
-              method: "POST",
-              body: JSON.stringify({ messages }),
-              headers: { "Content-Type": "application/json" },
-            })
-          ).json();
-          // console.log(response);
+          const response = await fetch("/api/ai-coach", {
+            method: "POST",
+            body: JSON.stringify({ messages }),
+            headers: { "Content-Type": "application/json" },
+          });
 
-          setCoachText(response.content);
+          if (response.body) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let coachTextLocal = "";
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              coachTextLocal += decoder.decode(value, { stream: true });
+              setCoachText(coachTextLocal);
+            }
+          }
           // setCoachText(
           //   `TODO: Implement Freediving Competitions provider for ${JSON.stringify(
           //     messages,
