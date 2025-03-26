@@ -5,7 +5,8 @@ import { Ollama } from "ollama"; // https://github.com/ollama/ollama-js?tab=read
 import { getUser } from "@/lib/supabase/get-user";
 import { AICoachInputAPISchema } from "@/types/Coach";
 
-const LOG_MAX_LENGTH = 20000;
+const MAX_INPUT_LOG_LENGTH = 20000;
+const CONTEXT_LENGTH = 32768;
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,17 +26,20 @@ export async function POST(request: NextRequest) {
     });
 
     const model = process.env.OLLAMA_MODEL || "gemma3:4b";
-    if (inputAsString.length < LOG_MAX_LENGTH) {
+    if (inputAsString.length < MAX_INPUT_LOG_LENGTH) {
       console.log(JSON.stringify(input, null, 2));
       console.log(
-        `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes using model ${model}`
+        `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes using model ${model} with context length ${CONTEXT_LENGTH}`
       );
+      // const modelInfo = await ollama.show({ model });
+      // console.log("Model info:", JSON.stringify(modelInfo.model_info, null, 2));
     }
 
     const stream = await ollama.chat({
       model,
       messages: input.messages,
       stream: true,
+      options: { num_ctx: CONTEXT_LENGTH },
     });
 
     const readableStream = new ReadableStream({
@@ -45,6 +49,7 @@ export async function POST(request: NextRequest) {
           process.stdout.write(content);
           controller.enqueue(content);
         }
+        process.stdout.write("\n");
         controller.close();
       },
     });
