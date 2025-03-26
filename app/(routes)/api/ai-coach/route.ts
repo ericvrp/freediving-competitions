@@ -7,7 +7,6 @@ import { AICoachInputAPISchema } from "@/types/Coach";
 
 const LOG_MAX_LENGTH = 20000;
 
-//
 export async function POST(request: NextRequest) {
   try {
     const user = await getUser();
@@ -18,8 +17,6 @@ export async function POST(request: NextRequest) {
     const input = AICoachInputAPISchema.parse(await request.json());
     const inputAsString = JSON.stringify(input);
 
-    // WIP: forward this the Ollama server and return the response (streaming comes later)
-
     const ollama = new Ollama({
       host: process.env.OLLAMA_HOST,
       headers: {
@@ -27,27 +24,34 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // const list = await ollama.list();
-    // console.log(JSON.stringify(list, null, 2));
-    // return NextResponse.json({ models: list.models.map((model) => model.name) });
-
-    const model = process.env.OLLAMA_MODEL || "gemma3:4b"; // "deepseek-r1:14b","qwq:latest","gemma3:27b","gemma3:12b","gemma3:4b","gemma3:1b","phi4-mini:latest"
-    console.log(
-      `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes to model ${model}`
-    );
+    const model = process.env.OLLAMA_MODEL || "gemma3:4b";
     if (inputAsString.length < LOG_MAX_LENGTH) {
       console.log(JSON.stringify(input, null, 2));
+      console.log(
+        `ollama.chat ${input.messages.length} messages of in total ${inputAsString.length} bytes using model ${model}`
+      );
     }
-    const response = await ollama.chat({
+
+    const stream = await ollama.chat({
       model,
       messages: input.messages,
+      stream: true,
     });
-    console.log(
-      `ollama.chat response from ${response.model} is ${
-        response.message.content.length
-      } bytes (${response.message.content.slice(0, 256)}...)`
-    );
-    return NextResponse.json({ content: response.message.content });
+
+    const readableStream = new ReadableStream({
+      async start(controller) {
+        for await (const chunk of stream) {
+          const { content } = chunk.message;
+          process.stdout.write(content);
+          controller.enqueue(content);
+        }
+        controller.close();
+      },
+    });
+
+    return new Response(readableStream, {
+      headers: { "Content-Type": "text/plain" },
+    });
   } catch (error) {
     console.error((error as any).message);
     return NextResponse.json({ error: (error as any).message, content: "" });
