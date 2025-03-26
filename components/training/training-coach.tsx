@@ -29,7 +29,7 @@ import { EMOJI } from "@/lib/constants";
 
 //
 const SYSTEM_PROMPT =
-  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise - do not ask unneccessary followup questions! You give breathhold and recovery times in m:ss instead of seconds whenever they are over one minute.";
+  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise - do not ask unneccessary followup questions! You give breathhold and recovery times in m:ss instead of seconds whenever they are over one minute. Do not rever to session id's, use dates instead.";
 
 const CUSTOM_QUESTION = "Something else...";
 
