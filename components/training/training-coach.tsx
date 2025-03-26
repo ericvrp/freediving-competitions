@@ -111,16 +111,24 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         const messages: ChatCompletionMessageParam[] = [
           {
             role: "system",
-            content: `${SYSTEM_PROMPT}. My name is "${coach.myName}" and you are "${coach.coachName}". This is my backstore: "${coach.backstory}"`,
-          },
-          {
-            role: "user",
-            content: `This is a selection of my recent freediving training sessions:\n${JSON.stringify(
+            content: `${SYSTEM_PROMPT}. My name is "${
+              coach.myName
+            }" and you are "${coach.coachName}". This is my backstore: "${
+              coach.backstory
+            }". This is a selection of my recent freediving training sessions:\n${JSON.stringify(
               trainings,
               null,
               2
-            )}`,
+            )}.`,
           },
+          // {
+          //   role: "user",
+          //   content: `This is a selection of the user's recent freediving training sessions:\n${JSON.stringify(
+          //     trainings,
+          //     null,
+          //     2
+          //   )}`,
+          // },
           {
             role: "user",
             content: userQuestion,
