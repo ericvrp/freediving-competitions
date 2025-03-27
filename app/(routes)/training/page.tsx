@@ -72,14 +72,43 @@ export default function TrainingPage() {
 
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
   const [selectedType, setSelectedType] = useState<string>(ALL_TRAINING_TYPES);
+  const [timeRangeFilter, setTimeRangeFilter] = useState<string>("month");
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const getTrainingData = async () => {
-      const { data, error } = await supabase
-        .from("training")
-        .select("*")
+      const query = supabase.from("training").select("*");
+
+      // Apply time range filter
+      const now = new Date();
+      let startDate = new Date();
+
+      switch (timeRangeFilter) {
+        case "allways":
+          startDate = new Date(2000, 0, 1); // Jan 1, 2000
+          break;
+        case "day":
+          startDate.setDate(now.getDate() - 1);
+          break;
+        case "week":
+          startDate.setDate(now.getDate() - 7);
+          break;
+        case "month":
+          startDate.setMonth(now.getMonth() - 1);
+          break;
+        case "year":
+          startDate.setFullYear(now.getFullYear() - 1);
+          break;
+        default:
+          console.error(`Unknown time range filter: ${timeRangeFilter}`);
+          toast.error(`Unknown time range filter: ${timeRangeFilter}`);
+          startDate = new Date(2000, 0, 1); // Default to "allways" behavior
+          break;
+      }
+
+      const { data, error } = await query
+        .gte("created_at", startDate.toISOString())
         .order("created_at", { ascending: false });
       if (error) {
         toast.error("Error loading training data");
@@ -89,7 +118,7 @@ export default function TrainingPage() {
       }
     };
     getTrainingData();
-  }, []);
+  }, [timeRangeFilter]);
 
   //
   const onAdd = async (newTraining: Training) => {
@@ -177,6 +206,16 @@ export default function TrainingPage() {
     (t) => t.type === selectedType
   );
   // console.log("selectedType", selectedType, selectedTrainingType);
+
+  // time range filter
+  const selectableTimeRanges: Selectable[] = [
+    { id: "allways", name: "Allways" },
+    { id: SEPERATOR_ID, name: SEPERATOR_ID },
+    { id: "day", name: "Day" },
+    { id: "week", name: "Week" },
+    { id: "month", name: "Month" },
+    { id: "year", name: "Year" },
+  ];
 
   // filter by category
   const categoriesSet = new Set<string>();
@@ -279,6 +318,15 @@ export default function TrainingPage() {
 
         {/* filtering */}
         <div className="flex gap-2">
+          <SelectGeneric
+            disabled={trainingData.length === 0}
+            defaultValue={timeRangeFilter}
+            selectables={selectableTimeRanges}
+            onSelect={(selected: Selectable) => {
+              setTimeRangeFilter(selected.id);
+            }}
+          />
+
           <Select
             disabled={trainingData.length === 0}
             value={selectedType}
