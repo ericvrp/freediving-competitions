@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Settings } from "lucide-react";
 import OpenAI from "openai";
 import ReactMarkdown from "react-markdown";
@@ -59,14 +59,14 @@ export const TrainingCoach = ({
   trainings: TrainingWithMeta[];
 }) => {
   const { coach } = useSettings();
-  const [userQuestion, setUserQuestion] = useState("");
   const [coachText, setCoachText] = useState("");
   const [isTrainingCoachDialogOpen, setIsTrainingCoachDialogOpen] =
     useState(false);
   const [isCoachTalking, setIsCoachTalking] = useState(false);
-  const [customUserQuestion, setCustomUserQuestion] = useState("");
+  const [customUserQuestion, setCustomUserQuestion] = useState(""); // This will now hold the question to be asked
   const [model, setModel] = useState("");
 
+  // Fetch the model when provider settings change
   useEffect(() => {
     const getModel = async () => {
       const providerSettings = coach.providerSettings[coach.provider] || {
@@ -99,16 +99,23 @@ export const TrainingCoach = ({
     };
 
     getModel().then(setModel);
-  }, [coach.provider, coach.providerSettings]);
+  }, [
+    coach.provider,
+    coach.providerSettings,
+    coach.myName,
+    coach.coachName,
+    coach.backstory,
+  ]); // Added coach details dependencies
 
-  useEffect(() => {
-    const getCoachText = async () => {
+  // Function to call the AI Coach API
+  const getCoachText = useCallback(
+    async (currentQuestion: string) => {
       setIsCoachTalking(true);
+      setCoachText(""); // Clear previous response immediately
       // console.log("AI Coach is thinking...");
 
       try {
         const llmTrainingSessions = computeLLMTrainingSessions(trainings);
-
         const providerSettings = coach.providerSettings[coach.provider] || {
           baseUrl: "",
           model: "",
@@ -128,17 +135,9 @@ export const TrainingCoach = ({
               2
             )}.`,
           },
-          // {
-          //   role: "user",
-          //   content: `This is a selection of the user's recent freediving training sessions:\n${JSON.stringify(
-          //     augmentedTrainings,
-          //     null,
-          //     2
-          //   )}`,
-          // },
           {
             role: "user",
-            content: userQuestion,
+            content: currentQuestion, // Use the question passed to the function
           },
         ];
         // console.log(messages);
@@ -156,6 +155,13 @@ export const TrainingCoach = ({
             headers: { "Content-Type": "application/json" },
           });
 
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(
+              errorData.message || `HTTP error! status: ${response.status}`
+            );
+          }
+
           if (response.body) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder("utf-8");
@@ -168,13 +174,6 @@ export const TrainingCoach = ({
               setCoachText(coachTextLocal);
             }
           }
-          // setCoachText(
-          //   `TODO: Implement Freediving Competitions provider for ${JSON.stringify(
-          //     messages,
-          //     null,
-          //     2
-          //   )}`
-          // );
         } else {
           const openai = new OpenAI({
             dangerouslyAllowBrowser: true, // WARNING! allow client side use of this SDK
@@ -182,10 +181,6 @@ export const TrainingCoach = ({
             apiKey:
               providerSettings.apiKey ||
               process.env.NEXT_PUBLIC_OPENROUTER_FREE_MODELS_APIKEY,
-            // defaultHeaders: {
-            //   "HTTP-Referer": $YOUR_SITE_URL, // Optional, for including your app on openrouter.ai rankings.
-            //   "X-Title": $YOUR_APP_NAME, // Optional. Shows in rankings on openrouter.ai.
-            // }
           });
 
           const response = await openai.chat.completions.create({
@@ -204,32 +199,43 @@ export const TrainingCoach = ({
               coachTextLocal += part.choices[0].delta.content;
               setCoachText(coachTextLocal);
             }
-          } // next response streaming part
-        } // end of !Freediving Competitions provider
+          }
+        }
       } catch (error) {
         const warnAboutFreeModels = model.endsWith(":free")
           ? " ... (Use your own API key in the AI Coach section of the settings page if this persists!)"
           : "";
-        console.error(JSON.stringify(error, null, 2));
-        toast.error((error as Error).message + warnAboutFreeModels);
+        console.error("AI Coach Error:", JSON.stringify(error, null, 2));
+        toast.error(
+          `AI Coach error: ${(error as Error).message}${warnAboutFreeModels}`
+        );
+        setCoachText(""); // Clear text on error
+      } finally {
+        setCustomUserQuestion("");
+        setIsCoachTalking(false);
       }
+    },
+    [trainings, coach, model, setCoachText, setIsCoachTalking]
+  ); // Dependencies for useCallback
 
-      setIsCoachTalking(false);
-    };
+  // Handler for the Ask button submit
+  const handleAskSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-    if (!isTrainingCoachDialogOpen || !userQuestion) {
-      if (userQuestion) {
-        setUserQuestion("");
-        setCoachText("");
-      }
+    if (isCoachTalking || !customUserQuestion.trim()) return; // Don't ask if already talking or input is empty
 
-      return; // wait for it...
+    /*await*/ getCoachText(customUserQuestion); // Call the API and let is finish in the background
+  };
+
+  // Clear state when dialog closes
+  useEffect(() => {
+    if (!isTrainingCoachDialogOpen) {
+      setCustomUserQuestion("");
+      setCoachText("");
+      setIsCoachTalking(false); // Ensure talking state is reset
     }
+  }, [isTrainingCoachDialogOpen]);
 
-    getCoachText(); // ask the coach every time we open the dialog
-  }, [isTrainingCoachDialogOpen, trainings, userQuestion, coach, model]);
-
-  //
   return (
     <>
       <Tooltip>
@@ -285,30 +291,27 @@ export const TrainingCoach = ({
             <SelectGeneric
               disabled={isCoachTalking}
               placeholder="Standard question..."
-              defaultValue={userQuestion}
               selectables={STANDARD_QUESTIONS.map((question) => ({
                 id: question,
                 name: question,
               }))}
               onSelect={(selected: Selectable) => {
-                setCoachText("");
-                setUserQuestion(selected.id);
+                setCoachText(""); // Clear coach text when selection changes
+                setCustomUserQuestion(selected.id); // Set the input field value
               }}
             />
+            {/* Form now handles both standard and custom questions via the input field */}
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (isCoachTalking) return;
-                setCoachText("");
-                setCustomUserQuestion("");
-                setUserQuestion(customUserQuestion);
-              }}
+              onSubmit={handleAskSubmit} // Use the new handler
               className="flex gap-2 w-full md:w-1/2"
             >
               <Input
-                placeholder="Custom question..."
+                placeholder="Select or type question..." // Updated placeholder
                 value={customUserQuestion}
-                onChange={(e) => setCustomUserQuestion(e.target.value)}
+                onChange={(e) => {
+                  setCoachText(""); // Clear coach text when selection changes
+                  setCustomUserQuestion(e.target.value);
+                }}
                 disabled={isCoachTalking}
               />
               <Button type="submit" disabled={isCoachTalking}>
@@ -321,9 +324,7 @@ export const TrainingCoach = ({
             <div className="animate-bounce">🤔</div>
           )}
 
-          <ReactMarkdown>
-            {coachText ? coachText : userQuestion && ""}
-          </ReactMarkdown>
+          <ReactMarkdown>{coachText ? coachText : ""}</ReactMarkdown>
 
           {/* <DialogFooter>
             <Button
