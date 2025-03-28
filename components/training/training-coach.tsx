@@ -20,16 +20,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Training } from "@/types/Training";
+import { TrainingWithMeta } from "@/types/Training";
 import { useSettings } from "@/hooks/use-settings";
 import { Selectable, SelectGeneric } from "../select-generic";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { Input } from "@/components/ui/input";
 import { EMOJI } from "@/lib/constants";
+import { computeLLMTrainingSessions } from "@/lib/compute-llm-training-sessions";
 
 //
 const SYSTEM_PROMPT =
-  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise - do not ask unneccessary followup questions! You give breathhold and recovery times in m:ss instead of seconds whenever they are over one minute. Do not rever to session id's, use dates instead.";
+  "You are a helpful, positive yet critical AI Coach helping the user with improving their freediving performances. Be concise - do not ask unneccessary followup questions! You give breathhold and recovery times in m:ss instead of seconds whenever they are over one minute.";
 
 const CUSTOM_QUESTION = "Something else...";
 
@@ -52,7 +53,11 @@ type OpenRouterModel = {
 };
 
 //
-export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
+export const TrainingCoach = ({
+  trainings,
+}: {
+  trainings: TrainingWithMeta[];
+}) => {
   const { coach } = useSettings();
   const [userQuestion, setUserQuestion] = useState("");
   const [coachText, setCoachText] = useState("");
@@ -102,6 +107,8 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
       // console.log("AI Coach is thinking...");
 
       try {
+        const llmTrainingSessions = computeLLMTrainingSessions(trainings);
+
         const providerSettings = coach.providerSettings[coach.provider] || {
           baseUrl: "",
           model: "",
@@ -111,12 +118,12 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
         const messages: ChatCompletionMessageParam[] = [
           {
             role: "system",
-            content: `${SYSTEM_PROMPT}. My name is "${
+            content: `It is now ${new Date().toISOString()}\n\n${SYSTEM_PROMPT}\n\nMy name is "${
               coach.myName
             }" and you are "${coach.coachName}". This is my backstore: "${
               coach.backstory
-            }". This is a selection of my recent freediving training sessions:\n${JSON.stringify(
-              trainings,
+            }".\n\nBase your answer as much as possible on this selection of my freediving training sessions:\n${JSON.stringify(
+              llmTrainingSessions,
               null,
               2
             )}.`,
@@ -124,7 +131,7 @@ export const TrainingCoach = ({ trainings }: { trainings: Training[] }) => {
           // {
           //   role: "user",
           //   content: `This is a selection of the user's recent freediving training sessions:\n${JSON.stringify(
-          //     trainings,
+          //     augmentedTrainings,
           //     null,
           //     2
           //   )}`,
