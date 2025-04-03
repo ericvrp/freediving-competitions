@@ -26,13 +26,16 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { TrainingTypesHelpDialog } from "@/components/training/training-types-help-dialog";
 import { EMOJI } from "@/lib/constants";
-import { TrainingExampleASessionGraph } from "./training-example-session-graph";
+import { TrainingExampleSessionGraph } from "./training-example-session-graph";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
+import { useState } from "react";
 
 interface SelectTrainingTypeForTrainingProps {
   trainingTypes: TrainingTypeConfig[];
   onAdd: (newTraining: Training) => void;
 }
+
+const DEFAULT_NUMBER_OF_BREATHHOLDS = 10;
 
 //
 export function SelectTrainingTypeForTraining({
@@ -41,6 +44,9 @@ export function SelectTrainingTypeForTraining({
 }: SelectTrainingTypeForTrainingProps) {
   const router = useRouter();
   const settings = useSettings();
+  const [numberOfManualBreathholds, setNumberOfManualBreathholds] = useState(
+    DEFAULT_NUMBER_OF_BREATHHOLDS
+  );
 
   const { lastTrainingType, setLastTrainingType } = useLocalStorage();
 
@@ -84,9 +90,36 @@ export function SelectTrainingTypeForTraining({
           }}
         />
 
-        {lastTrainingType !== "manual" && <TrainingExampleASessionGraph />}
+        {lastTrainingType !== "manual" && <TrainingExampleSessionGraph />}
 
-        {lastTrainingType !== "manual" && (
+        {lastTrainingType === "manual" ? (
+          <div className="flex items-center justify-between">
+            <Label>Number of breathholds</Label>
+            <div className="flex items-center space-x-2">
+              <Slider
+                min={1}
+                max={20}
+                step={1}
+                className="w-32"
+                value={[numberOfManualBreathholds]}
+                onValueChange={(value) => {
+                  setNumberOfManualBreathholds(value[0]);
+                }}
+              />
+              <Input
+                type="number"
+                min="1"
+                max="20"
+                step="1"
+                className="w-16"
+                value={numberOfManualBreathholds}
+                onChange={(e) => {
+                  setNumberOfManualBreathholds(Number(e.target.value));
+                }}
+              />
+            </div>
+          </div>
+        ) : (
           <div className="flex items-center justify-between">
             <Label>Initial Recovery time (in seconds)</Label>
             <div className="flex items-center space-x-2">
@@ -212,14 +245,14 @@ export function SelectTrainingTypeForTraining({
                 if (lastTrainingType === "manual") {
                   const training: AdaptiveRecoveryTraining = {
                     initialTimerSetting: 0,
-                    breathholdInfo: [
-                      {
-                        duration: 60, // minimal duration to keep everyone happy
+                    breathholdInfo: Array(numberOfManualBreathholds)
+                      .fill(null)
+                      .map(() => ({
+                        duration: 60,
                         recovery: DEFAULT_SETTINGS.minimalRecoveryDuration,
                         comments: "",
                         samples: [],
-                      },
-                    ],
+                      })),
                   };
 
                   const newManualTraining: Training = {
