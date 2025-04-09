@@ -57,7 +57,7 @@ const CRONJOBS: Cronjob[] = [
       "Status: email system is working", // text
       ["ericvrp@gmail.com"], // recipients
     ],
-    cronTime: ALWAYS || "0 0 7 * * *", // every day at 7:00
+    cronTime: ALWAYS || "0 0 5 * * *", // every day at 5:00
   },
   {
     disabled: false,
@@ -71,7 +71,7 @@ const CRONJOBS: Cronjob[] = [
       "19:00", // earliest screening
       ["ericvrp@gmail.com"], // recipients
     ],
-    cronTime: ALWAYS || "0 0 8 * * 1", // every monday at 8:00
+    cronTime: ALWAYS || "0 0 6 * * 1", // every monday at 6:00
   },
 ];
 
