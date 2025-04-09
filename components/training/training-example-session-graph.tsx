@@ -6,7 +6,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 
 //
-export const TrainingExampleASessionGraph = () => {
+export const TrainingExampleSessionGraph = () => {
   const settings = useSettings();
   const { lastTrainingType } = useLocalStorage();
   //   console.log("lastTrainingType", lastTrainingType);
