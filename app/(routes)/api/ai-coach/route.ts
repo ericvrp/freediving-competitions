@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
 
     const ollama = new Ollama({
-      host: process.env.OLLAMA_HOST,
+      host: process.env.OLLAMA_BASE_URL,
       headers: {
         Authorization: `Bearer ${process.env.OLLAMA_API_KEY}`,
       },
