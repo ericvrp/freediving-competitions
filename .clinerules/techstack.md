@@ -1,0 +1,13 @@
+Keep existing code, comments, etc. as much in place as possible. Do not try to improve code by inserting or remove linebreaks etc.. i.e. don't care about whitespace. Make minimal changes!
+
+Use
+
+- Bun as runtime instead of node/npm
+- Tailwind for styling
+- bunx --bun shadcn@latest add <component> to add a UI component from the library
+- Supabase Authentication
+- "@/..." syntax for local imports
+- starts with "use client"; for client components
+- import { toast } from "sonner" for toast/snackbar/notifications
+- TooltipProvider is already in the component tree
+- quotes or escape characters when working with pathnames with special characters
