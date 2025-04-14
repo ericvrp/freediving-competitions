@@ -65,7 +65,7 @@ export function ExperimentalSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label>Point Page</Label>
+              <Label>Points Page</Label>
               <Switch
                 checked={settings.experimental["points-page"]}
                 onCheckedChange={(checked) => {

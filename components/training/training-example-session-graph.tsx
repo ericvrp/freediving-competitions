@@ -61,8 +61,8 @@ export const TrainingExampleSessionGraph = () => {
 
   return (
     <>
-      <div className="text-center">Example Training Session</div>
-      <ChartContainer config={chartConfig}>
+      <div className="text-center">Example breathhold times</div>
+      <ChartContainer config={chartConfig} className="select-none">
         <BarChart data={exampleData}>
           <XAxis
             dataKey="name"
