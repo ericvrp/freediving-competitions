@@ -31,15 +31,16 @@ The current implementation uses a single `recoveryTime` number. This needs to be
 
 2.  **UI Components (`components/training/`):**
 
-    - Create a new configuration component (`TrainingTableConfigurator.tsx`?) that adapts based on the selected type (O2 or CO2).
+    - Create a new configuration component (`TrainingTableConfigurator.tsx`) that adapts based on the selected type (received as a prop).
     - This component should allow users to:
-      - Select O2 or CO2 type.
       - **For CO2:** Input single `holdTime`, manage `recoveryTimes` array (add/edit/remove), toggle `finiteTraining`.
       - **For O2:** Manage `holdTimes` array, input single `recoveryTime`, toggle `finiteTraining`.
-      - Provide sensible defaults or templates.
-    - Integrate this component into the existing training setup flow.
+      - Select from predefined templates:
+        - **CO2 Templates:** Linear reducing recovery times, Pyramid-shaped (harder in middle)
+        - **O2 Templates:** Incrementally longer holds, Plateau-shaped (consistent middle)
+    - Integrate this component into the existing training setup flow via `SelectTrainingTypeForTraining.tsx`.
 
-3.  **Training Logic (`components/Timer.tsx`, related hooks):**
+3.  **Training Logic (`app/(routes)/training/[training-type]/page.tsx`):**
 
     - Update the timer logic significantly to handle different data structures based on `training.type`.
     - Implement iteration logic for `holdTimes` (O2) or `recoveryTimes` (CO2) arrays.
@@ -53,7 +54,15 @@ The current implementation uses a single `recoveryTime` number. This needs to be
     - Update any display components (e.g., session summaries, graphs) to correctly represent O2/CO2 table data if necessary.
     - Ensure new types and data structures are handled correctly in settings persistence (`hooks/use-settings.ts`?) and potentially backend storage if applicable.
 
-5.  **Backward Compatibility:**
+5.  **Default Settings and Data Persistence:**
+
+    - Add default configurations for O2 and CO2 tables to `lib/default-settings.ts`.
+    - Include template configurations:
+      - CO2 Table templates: Linear reducing recovery, Pyramid pattern
+      - O2 Table templates: Incrementally increasing holds, Plateau pattern
+    - Define sensible limits for hold/recovery times based on existing application constraints.
+
+6.  **Backward Compatibility:**
     - The changes are designed to be additive. Existing training types (`"minimal recovery"`, `"manual"`, `"adaptive recovery"`) and their data stored in the database will remain fully supported.
     - The core timer logic will use conditional checks based on `training.type` to apply either the existing logic (for old types) or the new logic (for O2/CO2 tables). Constants and behavior for existing types will not be altered.
 
@@ -64,12 +73,11 @@ The current implementation uses a single `recoveryTime` number. This needs to be
 3.  Build the `TrainingTableConfigurator` UI component (`components/training/TrainingTableConfigurator.tsx`).
 4.  Modify the timer page component (`app/(routes)/training/[training-type]/page.tsx`) to handle the different data structures, iteration logic, and the `finiteTraining` flag, ensuring conditional logic preserves existing type behavior.
 5.  Update the selection dialog (`components/training/SelectTrainingTypeForTraining.tsx`) to include O2/CO2 options and render the configurator.
-6.  Update training type definitions (`lib/training-types.ts` or similar).
+6.  Update training type definitions (`lib/training-types.ts` or similar) and add routes for `/training/o2-table` and `/training/co2-table`.
 7.  Test thoroughly, covering new types (finite/infinite modes) and verifying existing types remain unaffected.
 
 ## Open Questions/Considerations
 
-- How should defaults be handled for O2/CO2 tables? Pre-filled common tables?
-- Are there specific UI patterns from `shadcn/ui` that would be suitable for the configurator (e.g., Table with add/remove rows for arrays)?
-- Need to investigate which specific files contain the current timer logic (`components/Timer.tsx`? `hooks/use-timer`?).
-- Should the `finiteTraining` flag eventually be added to the `StandardTableDataSchema` for consistency, or are standard types always infinite?
+- How should UI patterns from `shadcn/ui` be implemented for the configurator? (Table with add/remove rows for arrays seems appropriate)
+- Should the `finiteTraining` flag eventually be added to the `StandardTableDataSchema` for consistency?
+- How should we handle visualization of O2/CO2 tables in components like `TrainingExampleSessionGraph.tsx`?
