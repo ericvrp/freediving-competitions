@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
+import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 // import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
@@ -23,10 +24,16 @@ export default function CompetitionCountdownPage() {
 
   const router = useRouter();
   const pathname = usePathname();
+  const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
   const { user, userStateFetched } = useAuth();
 
   const seconds = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
   const competitionCountdown = useCompetitionCountdown();
+
+  useEffect(() => {
+    // Set the last visited page URL when the component mounts
+    setLastVisitedPageUrl(pathname);
+  }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
   useEffect(() => {
     let hasUpcomingOfficialTops = false;

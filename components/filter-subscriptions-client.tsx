@@ -18,10 +18,12 @@
  * - Filters are sorted alphabetically for easy navigation
  */
 
+import { useEffect } from "react"; // Import useEffect
 import { useRouter, usePathname } from "next/navigation";
 import useSWR from "swr";
 
 import { FilterSubscription } from "@/types/FilterSubscription";
+import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 
 import { useAuth } from "@/hooks/use-auth";
 import { ErrorResponse } from "@/types/ErrorResponse";
@@ -40,6 +42,7 @@ export default function FilterSubscriptionsClient({
 }: FilterSubscriptionsClientProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
 
   const { user, userStateFetched } = useAuth();
 
@@ -47,6 +50,11 @@ export default function FilterSubscriptionsClient({
     "/api/filtersubscriptions",
     fetcher
   );
+
+  useEffect(() => {
+    // Set the last visited page URL when the component mounts
+    setLastVisitedPageUrl(pathname);
+  }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
   if (!userStateFetched || isLoading) return null;
 

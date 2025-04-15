@@ -9,11 +9,13 @@ import { persist } from "zustand/middleware";
 type LocalStorageState = {
   trainingPhase: TrainingPhase;
   lastTrainingType: TrainingType;
+  lastVisitedPageUrl: string | null; // Added state for last visited page URL
 };
 
 type LocalStorageActions = {
   setTrainingPhase: (trainingPhase: TrainingPhase) => void;
   setLastTrainingType: (trainingType: TrainingType) => void;
+  setLastVisitedPageUrl: (url: string | null) => void; // Added action setter
 };
 
 export const useLocalStorage = create<
@@ -24,6 +26,7 @@ export const useLocalStorage = create<
       // state defaults
       trainingPhase: "base",
       lastTrainingType: "adaptive recovery",
+      lastVisitedPageUrl: null, // Default value for the new state
 
       // actions
       setTrainingPhase: (trainingPhase: TrainingPhase) =>
@@ -31,6 +34,10 @@ export const useLocalStorage = create<
 
       setLastTrainingType: (lastTrainingType: TrainingType) =>
         set({ lastTrainingType }),
+
+      setLastVisitedPageUrl: (
+        url: string | null // Implementation for the new action
+      ) => set({ lastVisitedPageUrl: url }),
     }),
     {
       name: "freedivingcompetitions-localstorage", // unique name for localStorage

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense /*, useEffect, useState*/ } from "react";
+import { Suspense } from "react"; // Removed useEffect, useState
 
 import { useSettings } from "@/hooks/use-settings";
 import { useStable } from "@/hooks/use-stable";
@@ -19,10 +19,14 @@ import { LandingPageCarousel } from "@/components/landing-page-carousel";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { sidebarContent } from "@/data/sidebar-content";
+import { cn } from "@/lib/utils";
+import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 
 function HomeContent() {
   const router = useRouter();
   const { user, userStateFetched } = useAuth();
+  // Use the hook to get the state
+  const { lastVisitedPageUrl } = useLocalStorage();
 
   const searchParams = useSearchParams();
 
@@ -31,6 +35,9 @@ function HomeContent() {
   const { experimental } = settingsState; // Destructure experimental for the outer check
 
   const isStable = useStable(); // for for experimental to become stable (upon 2nd render)
+
+  // Removed the useEffect block that used native localStorage
+
   if (!isStable) return null;
 
   // console.log(JSON.stringify(experimental, null, 2));
@@ -174,7 +181,12 @@ function HomeContent() {
                 href={feature.url}
                 // Add title attribute for hover tooltip, using the alt text
                 title={feature.alt!}
-                className="group block rounded-lg shadow-xl text-center overflow-hidden"
+                className={cn(
+                  "group block rounded-lg shadow-xl text-center overflow-hidden transition-all duration-300",
+                  // Apply a neutral, semi-transparent outline if this feature's URL matches the last visited one
+                  feature.url === lastVisitedPageUrl &&
+                    "outline outline-4 outline-gray-400/50 outline-offset-2" // Changed to semi-transparent gray outline
+                )}
               >
                 {/* Container for orientation-specific images, using aspect ratio utilities */}
                 {/* Portrait screen shows landscape container (aspect-video) */}

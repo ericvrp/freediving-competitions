@@ -25,6 +25,7 @@ import { TrainingDetailsDialog } from "@/components/training/training-details-di
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
+import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 import { Search } from "lucide-react";
 import {
   Tooltip,
@@ -61,6 +62,7 @@ const supabase = createClient();
 export default function TrainingPage() {
   const router = useRouter();
   const pathname = usePathname();
+  const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
 
   const { user, userStateFetched } = useAuth();
 
@@ -75,6 +77,11 @@ export default function TrainingPage() {
   const [timeRangeFilter, setTimeRangeFilter] = useState<string>("month");
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    // Set the last visited page URL when the component mounts
+    setLastVisitedPageUrl(pathname);
+  }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
   useEffect(() => {
     const getTrainingData = async () => {

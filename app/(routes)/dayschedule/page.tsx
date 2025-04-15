@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect } from "react"; // Import useEffect
 import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
+import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 import { DayScheduleHelpDialog } from "@/components/dayschedule/dayschedule-help-dialog";
 import { useDayScheduleTemplates } from "@/hooks/use-dayschedule-templates";
 import { SelectGeneric } from "@/components/select-generic";
@@ -16,9 +18,15 @@ import Delay from "@/components/delay";
 export default function DaySchedulePage() {
   const router = useRouter();
   const pathname = usePathname();
+  const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
   const { user, userStateFetched } = useAuth();
   const { dayScheduleTemplates } = useDayScheduleTemplates();
   const daySchedules = useDaySchedules();
+
+  useEffect(() => {
+    // Set the last visited page URL when the component mounts
+    setLastVisitedPageUrl(pathname);
+  }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
   if (!userStateFetched) return null;
 
