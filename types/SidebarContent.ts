@@ -16,6 +16,10 @@ export type SidebarContent = {
     //
     requiresAuthentication: boolean;
     requiredExperimentalFeature: ExperimentalFeature | undefined;
+    // Optional properties for homepage feature display
+    imgSrcPortrait?: string; // Image for portrait cards (shown on landscape screens)
+    imgSrcLandscape?: string; // Image for landscape cards (shown on portrait screens)
+    alt?: string; // Alt text remains the same
   }[];
 
   navSecondary: {

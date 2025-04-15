@@ -33,6 +33,9 @@ export const sidebarContent: SidebarContent = {
       submenuItems: [],
       requiresAuthentication: true,
       requiredExperimentalFeature: undefined,
+      imgSrcPortrait: "/landing/portrait/calendar.png",
+      imgSrcLandscape: "/landing/landscape/calendar.png",
+      alt: "Competition Calendar",
     },
     {
       icon: CalendarClock,
@@ -42,6 +45,9 @@ export const sidebarContent: SidebarContent = {
       submenuItems: [],
       requiresAuthentication: true,
       requiredExperimentalFeature: "dayschedule",
+      imgSrcPortrait: "/landing/portrait/dayschedule.png",
+      imgSrcLandscape: "/landing/landscape/dayschedule.png",
+      alt: "Day Schedule",
     },
     {
       icon: Calculator,
@@ -51,6 +57,9 @@ export const sidebarContent: SidebarContent = {
       submenuItems: [],
       requiresAuthentication: true,
       requiredExperimentalFeature: "points-page",
+      imgSrcPortrait: "/landing/portrait/points.png",
+      imgSrcLandscape: "/landing/landscape/points.png",
+      alt: "Points Calculator",
     },
     {
       icon: Hammer,
@@ -60,6 +69,9 @@ export const sidebarContent: SidebarContent = {
       submenuItems: [],
       requiresAuthentication: true,
       requiredExperimentalFeature: undefined,
+      imgSrcPortrait: "/landing/portrait/training.png",
+      imgSrcLandscape: "/landing/landscape/training.png",
+      alt: "Training Tools",
     },
     {
       icon: Timer,
@@ -69,6 +81,9 @@ export const sidebarContent: SidebarContent = {
       submenuItems: [],
       requiresAuthentication: true,
       requiredExperimentalFeature: undefined,
+      imgSrcPortrait: "/landing/portrait/countdown.png",
+      imgSrcLandscape: "/landing/landscape/countdown.png",
+      alt: "Competition Countdown",
     },
   ],
   navSecondary: [

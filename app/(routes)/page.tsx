@@ -11,12 +11,14 @@ import { useStable } from "@/hooks/use-stable";
 //   Hammer,
 //   Timer,
 // } from "lucide-react";
-// import Link from "next/link";
+import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { VideoCarousel } from "@/components/video-carousel";
 import { LandingPageCarousel } from "@/components/landing-page-carousel";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { sidebarContent } from "@/data/sidebar-content";
 
 function HomeContent() {
   const router = useRouter();
@@ -24,7 +26,9 @@ function HomeContent() {
 
   const searchParams = useSearchParams();
 
-  const { experimental } = useSettings();
+  // useSettings returns the state directly, not nested under 'settings'
+  const settingsState = useSettings();
+  const { experimental } = settingsState; // Destructure experimental for the outer check
 
   const isStable = useStable(); // for for experimental to become stable (upon 2nd render)
   if (!isStable) return null;
@@ -97,37 +101,143 @@ function HomeContent() {
 
   // user is authenticated
 
-  const HOMEPAGE_VERSION: number = 2;
+  // --- Helper function for Homepage Version 0 (Default/Fallback) ---
+  const renderHomepageV0 = () => {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center">
+        <div className="font-bold text-xl pb-8">Welcome!</div>
+        <div>Everything related to freediving competitions.</div>
+        <div>Select your main interest in the sidebar on the left.</div>
+      </div>
+    );
+  };
 
-  // version 1 (with landing page caroussel)
-  if (experimental["ui-improvements"]) {
-    switch (HOMEPAGE_VERSION) {
-      case 1:
-        return (
-          <div className="flex flex-col gap-4 text-center">
-            <div className="font-bold text-xl">What to expect...</div>
-            <div className="px-12">
-              <LandingPageCarousel />
-            </div>
+  // --- Helper function for Homepage Version 1 ---
+  const renderHomepageV1 = () => {
+    return (
+      <div className="flex flex-col gap-4 text-center">
+        <div className="font-bold text-xl">What to expect...</div>
+        <div className="px-12">
+          <LandingPageCarousel />
+        </div>
+      </div>
+    );
+  };
+
+  // --- Helper function for Homepage Version 2 ---
+  const renderHomepageV2 = () => {
+    // Filter features based on settings, auth, and presence of *both* portrait and landscape images
+    const enabledFeatures = sidebarContent.navMain.filter((item) => {
+      // Must have both images defined for the homepage display
+      if (!item.imgSrcPortrait || !item.imgSrcLandscape) {
+        return false;
+      }
+
+      // Check authentication requirement
+      if (item.requiresAuthentication && !user) {
+        return false;
+      }
+
+      // Check experimental feature requirement using the full settings state object
+      if (
+        item.requiredExperimentalFeature &&
+        !settingsState.experimental[item.requiredExperimentalFeature]
+      ) {
+        return false;
+      }
+
+      // All checks passed
+      return true;
+    });
+
+    // Dynamically adjust grid columns
+    const gridCols =
+      enabledFeatures.length <= 1
+        ? "sm:grid-cols-1"
+        : enabledFeatures.length <= 2
+        ? "sm:grid-cols-2"
+        : "sm:grid-cols-2 lg:grid-cols-3";
+
+    // note: the images are 1536×1024 in landscape mode and 1024x1536 in portrait mode.
+
+    return (
+      // Removed the outer container and header for a cleaner integration
+      // The parent layout likely provides necessary padding/margins
+      <>
+        {enabledFeatures.length > 0 ? (
+          // Reduced grid gap from gap-6 to gap-4
+          <div className={`grid grid-cols-1 ${gridCols} gap-4`}>
+            {/* Added padding-top */}
+            {enabledFeatures.map((feature) => (
+              <Link
+                key={feature.url}
+                href={feature.url}
+                // Add title attribute for hover tooltip, using the alt text
+                title={feature.alt!}
+                className="group block rounded-lg shadow-xl text-center overflow-hidden"
+              >
+                {/* Container for orientation-specific images, using aspect ratio utilities */}
+                {/* Portrait screen shows landscape container (aspect-video) */}
+                {/* Landscape screen shows portrait container (aspect-[9/16]) */}
+                <div className="relative w-full overflow-hidden rounded-md portrait:aspect-video landscape:aspect-[9/16]">
+                  {/* Landscape Image (shown on portrait screens) */}
+                  <div className="absolute inset-0 landscape:hidden portrait:block">
+                    <Image
+                      src={feature.imgSrcLandscape!}
+                      alt={feature.alt!}
+                      fill
+                      sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
+                      // Changed to object-cover, reduced hover scale effect
+                      className="object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
+                    />
+                  </div>
+                  {/* Portrait Image (shown on landscape screens) */}
+                  <div className="absolute inset-0 portrait:hidden landscape:block">
+                    <Image
+                      src={feature.imgSrcPortrait!}
+                      alt={feature.alt!}
+                      fill
+                      sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
+                      // Changed to object-cover, reduced hover scale effect
+                      className="object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
+                    />
+                  </div>
+                </div>
+                {/* Removed the visible title paragraph */}
+              </Link>
+            ))}
           </div>
-        );
+        ) : (
+          <p className="text-center text-gray-500 dark:text-gray-400">
+            No features enabled. Check your settings or log in.
+          </p>
+        )}
+      </> // Close the fragment
+    );
+  };
 
-      case 2:
-        return "TODO";
+  // --- Main logic for selecting homepage version ---
+  // Determine which version to show based on the experimental flag
+  // Currently, V1 is unused, so we toggle between V0 and V2.
+  const homepageVersionToShow: number = experimental["ui-improvements"] ? 1 : 2;
 
-      default:
-        console.error(`Unknown homepage version ${HOMEPAGE_VERSION}`);
-        break;
-    }
+  // Render the selected homepage version
+  switch (homepageVersionToShow) {
+    case 0:
+      return renderHomepageV0();
+    case 1:
+      // Although V1 exists, it's not currently selected by the logic above.
+      // Keeping the case here for potential future use.
+      return renderHomepageV1();
+    case 2:
+      return renderHomepageV2();
+    default:
+      console.error(
+        `Unknown homepage version selected: ${homepageVersionToShow}`
+      );
+      // Fallback to V0 if something goes wrong
+      return renderHomepageV0();
   }
-
-  return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center">
-      <div className="font-bold text-xl pb-8">Welcome!</div>
-      <div>Everything related to freediving competitions.</div>
-      <div>Select your main interest in the sidebar on the left.</div>
-    </div>
-  );
 }
 
 export default function HomePage() {
