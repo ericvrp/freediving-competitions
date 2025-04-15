@@ -201,7 +201,7 @@ function HomeContent() {
 
         {enabledFeatures.length > 0 ? (
           // Reduced grid gap from gap-6 to gap-4
-          <div className={`grid grid-cols-1 ${gridCols} gap-4`}>
+          <div className={`grid grid-cols-1 ${gridCols} gap-4 select-none`}>
             {/* Added padding-top */}
             {enabledFeatures.map((feature) => (
               <Link
