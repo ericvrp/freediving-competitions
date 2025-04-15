@@ -1,16 +1,7 @@
 "use client";
 
 import { Suspense } from "react"; // Removed useEffect, useState
-
-import { useSettings } from "@/hooks/use-settings";
-import { useStable } from "@/hooks/use-stable";
-// import {
-//   Calculator,
-//   CalendarClock,
-//   CalendarSearch,
-//   Hammer,
-//   Timer,
-// } from "lucide-react";
+import { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -21,6 +12,40 @@ import { Button } from "@/components/ui/button";
 import { sidebarContent } from "@/data/sidebar-content";
 import { cn } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
+import { useSettings } from "@/hooks/use-settings";
+import { useStable } from "@/hooks/use-stable";
+
+// Define a style for the gradient outline
+const gradientRingStyles = `
+  .gradient-ring {
+    position: relative;
+    z-index: 0;
+  }
+  .gradient-ring::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    bottom: -5px;
+    left: -5px;
+    z-index: -1;
+    border-radius: 0.75rem;
+    background: 
+      linear-gradient(to top left, #1a237e, transparent),
+      linear-gradient(to top right, #1976d2, transparent),
+      linear-gradient(to bottom right, #0d47a1, transparent),
+      linear-gradient(to bottom left, #42a5f5, transparent);
+    filter: blur(1px);
+  }
+  .dark .gradient-ring::before {
+    background: 
+      linear-gradient(to top left, #0d47a1, transparent),
+      linear-gradient(to top right, #42a5f5, transparent),
+      linear-gradient(to bottom right, #1a237e, transparent),
+      linear-gradient(to bottom left, #90caf9, transparent);
+    filter: blur(1px);
+  }
+`;
 
 function HomeContent() {
   const router = useRouter();
@@ -171,6 +196,9 @@ function HomeContent() {
       // Removed the outer container and header for a cleaner integration
       // The parent layout likely provides necessary padding/margins
       <>
+        {/* Add the style tag for the gradient ring */}
+        <style dangerouslySetInnerHTML={{ __html: gradientRingStyles }} />
+
         {enabledFeatures.length > 0 ? (
           // Reduced grid gap from gap-6 to gap-4
           <div className={`grid grid-cols-1 ${gridCols} gap-4`}>
@@ -182,16 +210,15 @@ function HomeContent() {
                 // Add title attribute for hover tooltip, using the alt text
                 title={feature.alt!}
                 className={cn(
-                  "group block rounded-lg shadow-xl text-center overflow-hidden transition-all duration-300",
-                  // Apply a neutral, semi-transparent outline if this feature's URL matches the last visited one
-                  feature.url === lastVisitedPageUrl &&
-                    "outline outline-4 outline-gray-400/50 outline-offset-2" // Changed to semi-transparent gray outline
+                  "group block rounded-lg shadow-xl text-center transition-all duration-300",
+                  // Apply gradient ring class if this feature's URL matches the last visited one
+                  feature.url === lastVisitedPageUrl && "gradient-ring"
                 )}
               >
                 {/* Container for orientation-specific images, using aspect ratio utilities */}
                 {/* Portrait screen shows landscape container (aspect-video) */}
                 {/* Landscape screen shows portrait container (aspect-[9/16]) */}
-                <div className="relative w-full overflow-hidden rounded-md portrait:aspect-video landscape:aspect-[9/16]">
+                <div className="relative w-full overflow-hidden rounded-md portrait:aspect-video landscape:aspect-[9/16] z-[1]">
                   {/* Landscape Image (shown on portrait screens) */}
                   <div className="absolute inset-0 landscape:hidden portrait:block">
                     <Image
