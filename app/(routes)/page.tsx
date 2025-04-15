@@ -97,15 +97,28 @@ function HomeContent() {
 
   // user is authenticated
 
+  const HOMEPAGE_VERSION: number = 2;
+
+  // version 1 (with landing page caroussel)
   if (experimental["ui-improvements"]) {
-    return (
-      <div className="flex flex-col gap-4 text-center">
-        <div className="font-bold text-xl">What to expect...</div>
-        <div className="px-12">
-          <LandingPageCarousel />
-        </div>
-      </div>
-    );
+    switch (HOMEPAGE_VERSION) {
+      case 1:
+        return (
+          <div className="flex flex-col gap-4 text-center">
+            <div className="font-bold text-xl">What to expect...</div>
+            <div className="px-12">
+              <LandingPageCarousel />
+            </div>
+          </div>
+        );
+
+      case 2:
+        return "TODO";
+
+      default:
+        console.error(`Unknown homepage version ${HOMEPAGE_VERSION}`);
+        break;
+    }
   }
 
   return (
