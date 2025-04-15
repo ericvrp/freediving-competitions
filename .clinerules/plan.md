@@ -1,1 +1,1 @@
-When working on a plan consult and update the appropriate file(s) in the @/docs/plan folder.
+When working on a plan consult and update the appropriate file(s) in the @/docs/plan folder. When the plan has no .md file associated with it you are also allowed to create a new one when in plan mode.
