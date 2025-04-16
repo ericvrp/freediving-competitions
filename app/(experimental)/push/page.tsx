@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link"; // Import Link
 import { useState, useEffect } from "react";
+import { toast } from "sonner"; // Import toast
+import { useAuth } from "@/hooks/use-auth"; // Import useAuth
 import { subscribeUser, unsubscribeUser, sendNotification } from "./actions";
 
 //
@@ -24,6 +27,7 @@ function PushNotificationManager() {
     null
   );
   const [message, setMessage] = useState("");
+  const { user, userStateFetched } = useAuth(); // Use the auth hook, corrected property name
 
   useEffect(() => {
     if ("serviceWorker" in navigator && "PushManager" in window) {
@@ -51,13 +55,28 @@ function PushNotificationManager() {
     });
     setSubscription(sub);
     const serializedSub = JSON.parse(JSON.stringify(sub));
-    await subscribeUser(serializedSub);
+    try {
+      const result = await subscribeUser(serializedSub);
+      if (result?.error) {
+        toast.error(`Subscription failed: ${result.error}`);
+        // Optionally revert UI state if needed
+        setSubscription(null); // Revert subscription state on error
+      } else {
+        toast.success("Successfully subscribed!");
+      }
+    } catch (error) {
+      console.error("Error calling subscribeUser:", error);
+      toast.error("An unexpected error occurred during subscription.");
+      setSubscription(null); // Revert subscription state on error
+    }
   }
 
   async function unsubscribeFromPush() {
-    await subscription?.unsubscribe();
+    if (!subscription) return;
+    const endpoint = subscription.endpoint;
+    await subscription.unsubscribe();
     setSubscription(null);
-    await unsubscribeUser();
+    await unsubscribeUser(endpoint); // Pass the endpoint
   }
 
   async function sendTestNotification() {
@@ -74,7 +93,17 @@ function PushNotificationManager() {
   return (
     <>
       <p className="text-2xl mb-4">Push Notifications</p>
-      {subscription ? (
+      {!userStateFetched ? ( // Check if auth state has been fetched
+        <p>Loading authentication status...</p>
+      ) : !user ? (
+        <p>
+          Please{" "}
+          <Link href="/auth/login" className="underline">
+            log in
+          </Link>{" "}
+          to manage push notifications.
+        </p> // Prompt to log in with link
+      ) : subscription ? (
         <>
           <p>You are subscribed to push notifications.</p>
           <p>
@@ -87,7 +116,9 @@ function PushNotificationManager() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
-            <button onClick={sendTestNotification}>Send Test</button>
+            <button onClick={sendTestNotification} disabled={!message}>
+              Send Test
+            </button>
           </p>
         </>
       ) : (

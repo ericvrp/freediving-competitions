@@ -14,6 +14,7 @@
     "scrape": "bun run scripts/scrape.ts",
     "backup": "bun run scripts/backup-supabase.ts",
     "check-database-consistency": "bun run scripts/check-database-consistency.ts",
+    "generate-vapid-keys": "npx web-push generate-vapid-keys",
     "remove-bun-cache": "bun pm cache rm",
     "supabase:start": "bunx supabase start",
     "supabase:generate:types": "bunx supabase gen types typescript --schema public --project-id loakcjqbjejfmtqshqdg > lib/db/database.types.ts",

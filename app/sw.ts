@@ -69,5 +69,68 @@ const serwist = new Serwist({
 //   event.respondWith(backgroundSync());
 // });
 
+// Push Notification Event Listener
+self.addEventListener("push", (event) => {
+  console.log("[Service Worker] Push Received.");
+  console.log(`[Service Worker] Push had this data: "${event.data?.text()}"`);
+
+  const pushData = event.data?.json() ?? {
+    title: "Push Notification",
+    body: "No data received",
+  };
+
+  const title = pushData.title || "Freediving Competitions";
+  const options: NotificationOptions = {
+    body: pushData.body || "You received a push notification.",
+    icon: "/android-chrome-192x192.png", // Or your preferred icon path
+    badge: "/favicon-32x32.png", // Optional: badge for Android
+    // Add other options like actions, vibrate, etc. if needed
+  };
+
+  const notificationPromise = self.registration.showNotification(
+    title,
+    options
+  );
+  event.waitUntil(notificationPromise);
+});
+
+// Notification Click Event Listener
+self.addEventListener("notificationclick", (event) => {
+  console.log("[Service Worker] Notification click Received.");
+
+  event.notification.close();
+
+  // Example: Open the app's root URL or a specific page
+  const urlToOpen = new URL("/", self.location.origin).href;
+
+  const promiseChain = self.clients
+    .matchAll({
+      type: "window",
+      includeUncontrolled: true,
+    })
+    .then((clientList: readonly Client[]) => {
+      // Check if there's a window client available
+      for (const client of clientList) {
+        // Ensure it's a WindowClient and check if it's focused
+        if (
+          client.url === urlToOpen &&
+          "focus" in client &&
+          client.type === "window"
+        ) {
+          // If found and focused, focus it.
+          // The 'focused' property check might not be strictly necessary
+          // if we just want to focus *any* matching client, but it helps prioritize.
+          // However, 'focused' itself isn't standard on WindowClient directly in all contexts,
+          // so focusing the first match is more reliable.
+          return (client as WindowClient).focus();
+        }
+      }
+      // If no matching client was found or focused, open a new window.
+      return self.clients.openWindow(urlToOpen);
+    });
+
+  event.waitUntil(promiseChain);
+});
+
 //
 serwist.addEventListeners();
