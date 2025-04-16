@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react"; // Added useRef
 import { Howl } from "howler";
 
 import { type VOICES_TYPE, VOICES } from "@/lib/kokoro-js/voices";
+import { toast } from "sonner";
 
 // import KokoroTTS from "@/lib/kokoro-js/kokoro";
 // import dynamic from "next/dynamic";
@@ -69,7 +70,9 @@ export default function App() {
 
     // Create the worker if it does not yet exist.
     if (!worker.current) {
-      console.log("Creating worker...");
+      const msg1 = "Creating worker...";
+      console.log(msg1);
+      toast.info(msg1);
       // Use the path relative to the public directory root directly
       worker.current = new Worker("/kokoro-worker.js", {
         type: "module",
@@ -82,13 +85,17 @@ export default function App() {
     const onMessageReceived = (e: MessageEvent) => {
       switch (e.data.status) {
         case "ready":
-          console.log("Worker ready");
+          const msg2 = "Worker ready";
+          console.log(msg2);
+          toast.success(msg2);
           setStatus("ready");
           break;
 
         case "complete":
           const { audio, text, voice, speed, generateDuration } = e.data;
-          console.log(`Worker generated in ${generateDuration.toFixed(1)}s`);
+          const msg3 = `Worker generated in ${generateDuration.toFixed(1)}s`;
+          console.log(msg3);
+          toast.success(msg3);
           const result: ResultsType = {
             voice: voice as VOICES_TYPE,
             speed,
@@ -98,22 +105,23 @@ export default function App() {
           };
           setResults((prev) => [result, ...prev]);
           setStatus("ready");
-          // Optionally play the sound immediately
           new Howl({ src: result.src, format: "mp3" }).play();
           break;
 
         case "error":
-          console.error("Worker error:", e.data.data);
+          const msg = `Worker error: ${e.data.data}`;
+          console.error(msg);
+          toast.error(msg);
           setStatus("ready"); // Allow user to try again
-          // TODO: Show error to user via toast or similar
           break;
       }
     };
 
     const onErrorReceived = (e: ErrorEvent) => {
-      console.error("Worker error event:", e);
+      const msg = `"Worker error event: ${e}`;
+      console.error(msg);
+      toast.error(msg);
       setStatus("ready"); // Allow user to try again
-      // TODO: Show error to user
     };
 
     // Attach the callback function as an event listener.
@@ -141,7 +149,9 @@ export default function App() {
       const voice = selectedSpeaker as VOICES_TYPE;
       const speed = Math.max(MIN_SPEED, Number(selectedSpeed));
 
-      console.log("Posting generate message to worker...");
+      const msg5 = "Posting generate message to worker...";
+      console.log(msg5);
+      toast.info(msg5);
       worker.current.postMessage({
         type: "generate",
         text,
@@ -154,7 +164,9 @@ export default function App() {
       // Handle the case where the worker is not used (should not happen if USE_WEBWORKER is true)
       // Or re-implement the inline logic if needed as a fallback
     } else {
-      console.error("Worker not available");
+      const msg = "Worker not available";
+      console.error(msg);
+      toast.error(msg);
       setStatus("ready");
     }
   };

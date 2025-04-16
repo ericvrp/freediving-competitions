@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import "../globals.css";
+import { Toaster } from "sonner";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
@@ -31,6 +32,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <Toaster richColors closeButton />
           {children}
         </ThemeProvider>
       </body>
