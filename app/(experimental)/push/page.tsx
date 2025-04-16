@@ -72,27 +72,33 @@ function PushNotificationManager() {
   }
 
   return (
-    <div>
-      <h3>Push Notifications</h3>
+    <>
+      <p className="text-2xl mb-4">Push Notifications</p>
       {subscription ? (
         <>
           <p>You are subscribed to push notifications.</p>
-          <button onClick={unsubscribeFromPush}>Unsubscribe</button>
-          <input
-            type="text"
-            placeholder="Enter notification message"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
-          <button onClick={sendTestNotification}>Send Test</button>
+          <p>
+            <button onClick={unsubscribeFromPush}>Unsubscribe</button>
+          </p>
+          <p className="space-x-4">
+            <input
+              type="text"
+              placeholder="Enter notification message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+            <button onClick={sendTestNotification}>Send Test</button>
+          </p>
         </>
       ) : (
         <>
           <p>You are not subscribed to push notifications.</p>
-          <button onClick={subscribeToPush}>Subscribe</button>
+          <p>
+            <button onClick={subscribeToPush}>Subscribe</button>
+          </p>
         </>
       )}
-    </div>
+    </>
   );
 }
 
@@ -138,9 +144,9 @@ function InstallPrompt() {
 
 export default function Page() {
   return (
-    <div>
+    <>
       <PushNotificationManager />
-      <InstallPrompt />
-    </div>
+      {/* <InstallPrompt /> */}
+    </>
   );
 }
