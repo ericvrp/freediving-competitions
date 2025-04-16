@@ -6,6 +6,23 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.46",
+    date: "2025-04-16",
+    features: [
+      "🤖 Added initial support for local Ollama models as AI provider",
+      "🤖 Improved AI Coach's understanding of training sessions and enabled streaming responses",
+      "🤖 AI Coach now only queries the LLM when explicitly asked",
+      "📊 Added time range filtering for training data analysis",
+      "💪 Simplified setting the initial breathhold count for manual training sessions",
+      "🏠 Refactored homepage structure and improved mobile text selection",
+      "🏠 Highlighted recently visited page thumbnail on homepage",
+      "🖼️ Improved landing page imagery for landscape views",
+      "📅 Fixed calendar landing page thumbnail display",
+      "✨ Added gradient effect to activity rings (minor visual enhancement)",
+      "📊 Minor oximeter output formatting improvement",
+    ],
+  },
+  {
     version: "0.2.45",
     date: "2025-03-12",
     features: [
