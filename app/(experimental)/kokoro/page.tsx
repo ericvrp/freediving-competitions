@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react"; // Added useRef
 import { Howl } from "howler";
 
 import { type VOICES_TYPE, VOICES } from "@/lib/kokoro-js/voices";
@@ -25,8 +25,8 @@ import { type VOICES_TYPE, VOICES } from "@/lib/kokoro-js/voices";
 //   { ssr: false }
 // );
 
-//
-const USE_WEBWORKER = false;
+// Enable the web worker
+const USE_WEBWORKER = true;
 
 const MIN_SPEED = 0.5;
 const MAX_SPEED = 2.5;
@@ -43,13 +43,13 @@ type ResultsType = {
 };
 
 //
-let isTTSLoadingStarted = false;
-let tts: any;
+// let isTTSLoadingStarted = false; // No longer needed, worker handles initialization
+// let tts: any; // No longer needed, worker handles TTS instance
 
 //
 export default function App() {
   // Create a reference to the worker object.
-  // const worker = useRef<Worker | null>(null);
+  const worker = useRef<Worker | null>(null); // Use useRef to hold the worker instance
 
   const [inputText, setInputText] = useState(
     "Life is like a box of chocolates. You never know what you're gonna get."
@@ -60,133 +60,102 @@ export default function App() {
   const [status, setStatus] = useState<PageStatus>("loading");
   const [results, setResults] = useState<ResultsType[]>([]);
 
-  // inline the worker code here until we get the webworker file to work
-  useEffect(() => {
-    const loadModel = async () => {
-      // const model_id = "onnx-community/Kokoro-82M-ONNX"; // https://huggingface.co/onnx-community/Kokoro-82M-ONNX
-      const model_id = "onnx-community/Kokoro-82M-v1.0-ONNX";
-      console.log(`Loading ${model_id}`);
-      const start = Date.now();
-
-      const { KokoroTTS } = await import("@/lib/kokoro-js/kokoro");
-      // const instance = new KokoroTTS();
-      // setTTSInstance(instance);
-
-      tts = await KokoroTTS.from_pretrained(model_id, {
-        dtype: "fp32", // "q8", // Options: "fp32", "fp16", "q8", "q4", "q4f16"
-        device: "webgpu", // for webgpu fp32 is recommended by https://www.npmjs.com/package/kokoro-js
-      });
-
-      const duration = (Date.now() - start) / 1000;
-      console.log(`Loaded  ${model_id} in ${duration.toFixed(1)}s`);
-      setStatus("ready");
-    };
-
-    // make sure to load only once
-    if (!isTTSLoadingStarted) {
-      isTTSLoadingStarted = true;
-      /* await */ loadModel();
-    }
-  }, []);
+  // Remove inline TTS loading logic
+  // useEffect(() => { ... }, []);
 
   // We use the `useEffect` hook to setup the worker as soon as the `App` component is mounted.
-  // useEffect(() => {
-  //   if (!USE_WEBWORKER) return;
+  useEffect(() => {
+    if (!USE_WEBWORKER) return;
 
-  //   // Create the worker if it does not yet exist.
-  //   worker.current ??= new Worker(
-  //     new URL("/kokoro-worker.js", import.meta.url),
-  //     {
-  //       type: "module",
-  //     }
-  //   );
+    // Create the worker if it does not yet exist.
+    if (!worker.current) {
+      console.log("Creating worker...");
+      // Use the path relative to the public directory root directly
+      worker.current = new Worker("/kokoro-worker.js", {
+        type: "module",
+      });
+      // Send init message to worker to start loading the model
+      worker.current.postMessage({ type: "init" });
+    }
 
-  //   // Create a callback function for messages from the worker thread.
-  //   const onMessageReceived = (e: any) => {
-  //     switch (e.data.status) {
-  //       // TODO: WebGPU feature checking
-  //       // case "feature-success":
-  //       //   break;
+    // Create a callback function for messages from the worker thread.
+    const onMessageReceived = (e: MessageEvent) => {
+      switch (e.data.status) {
+        case "ready":
+          console.log("Worker ready");
+          setStatus("ready");
+          break;
 
-  //       // case "feature-error":
-  //       //   setError(e.data.data);
-  //       //   break;
+        case "complete":
+          const { audio, text, voice, speed, generateDuration } = e.data;
+          console.log(`Worker generated in ${generateDuration.toFixed(1)}s`);
+          const result: ResultsType = {
+            voice: voice as VOICES_TYPE,
+            speed,
+            generateDuration,
+            text,
+            src: audio, // audio is already a URL.createObjectURL from the worker
+          };
+          setResults((prev) => [result, ...prev]);
+          setStatus("ready");
+          // Optionally play the sound immediately
+          new Howl({ src: result.src, format: "mp3" }).play();
+          break;
 
-  //       case "ready":
-  //         setStatus("ready");
-  //         break;
+        case "error":
+          console.error("Worker error:", e.data.data);
+          setStatus("ready"); // Allow user to try again
+          // TODO: Show error to user via toast or similar
+          break;
+      }
+    };
 
-  //       case "complete":
-  //         const { audio, text } = e.data;
-  //         // Generation complete: re-enable the "Generate" button
-  //         setResults((prev) => [{ text, src: audio }, ...prev]);
-  //         setStatus("ready");
-  //         break;
-  //     }
-  //   };
+    const onErrorReceived = (e: ErrorEvent) => {
+      console.error("Worker error event:", e);
+      setStatus("ready"); // Allow user to try again
+      // TODO: Show error to user
+    };
 
-  //   const onErrorReceived = (e: any) => {
-  //     console.error("Worker error:", e);
-  //   };
+    // Attach the callback function as an event listener.
+    worker.current.addEventListener("message", onMessageReceived);
+    worker.current.addEventListener("error", onErrorReceived);
 
-  //   // Attach the callback function as an event listener.
-  //   worker.current.addEventListener("message", onMessageReceived);
-  //   worker.current.addEventListener("error", onErrorReceived);
+    // Define a cleanup function for when the component is unmounted.
+    return () => {
+      console.log("Cleaning up worker...");
+      worker.current?.removeEventListener("message", onMessageReceived);
+      worker.current?.removeEventListener("error", onErrorReceived);
+      // Optional: Terminate the worker if the component unmounts
+      // worker.current?.terminate();
+      // worker.current = null;
+    };
+  }, []);
 
-  //   // Define a cleanup function for when the component is unmounted.
-  //   return () => {
-  //     worker.current?.removeEventListener("message", onMessageReceived);
-  //     worker.current?.removeEventListener("error", onErrorReceived);
-  //   };
-  // }, []);
+  const handleSubmit = () => {
+    // No async needed here anymore
+    // e.preventDefault(); // Handled by form onSubmit
+    // setStatus("generating"); // Handled by form onSubmit
 
-  const handleSubmit = async () => {
-    // e.preventDefault();
-    // setStatus("generating");
-
-    if (USE_WEBWORKER) {
-      // worker.current?.postMessage({
-      //   type: "generate",
-      //   text: inputText.trim(),
-      //   voice: selectedSpeaker,
-      // });
-    } else {
-      // console.warn("WIP: generate, setResults and setState ready");
-
+    if (USE_WEBWORKER && worker.current) {
       const text = inputText.trim();
       const voice = selectedSpeaker as VOICES_TYPE;
       const speed = Math.max(MIN_SPEED, Number(selectedSpeed));
 
-      // Generate speech
-      console.log("Generating...");
-      const start = Date.now();
-
-      // const audio = await tts.generate(text, { voice });
-      // console.log("generated audio");
-
-      // setResults((prev) => [
-      //   { text, src: URL.createObjectURL(audio.toBlob()) },
-      //   ...prev,
-      // ]);
-      // setStatus("ready");
-
-      tts.generate(text, { voice, speed }).then((audio: any) => {
-        const generateDuration = (Date.now() - start) / 1000;
-        console.log(`Generated in ${generateDuration.toFixed(1)}s`);
-
-        const result: ResultsType = {
-          voice,
-          speed,
-          generateDuration,
-          text,
-          src: URL.createObjectURL(audio.toBlob()),
-        };
-
-        setResults((prev) => [result, ...prev]);
-        setStatus("ready");
-
-        new Howl({ src: result.src, format: "mp3" }).play();
+      console.log("Posting generate message to worker...");
+      worker.current.postMessage({
+        type: "generate",
+        text,
+        voice,
+        speed,
       });
+    } else if (!USE_WEBWORKER) {
+      console.error("Inline TTS generation is no longer supported.");
+      setStatus("ready");
+      // Handle the case where the worker is not used (should not happen if USE_WEBWORKER is true)
+      // Or re-implement the inline logic if needed as a fallback
+    } else {
+      console.error("Worker not available");
+      setStatus("ready");
     }
   };
 
@@ -242,13 +211,9 @@ export default function App() {
                 className="w-9/12 text-lg font-semibold bg-gradient-to-t from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-colors duration-300 rounded-xl text-white disabled:opacity-50"
                 disabled={status !== "ready" || inputText.trim() === ""}
               >
-                {
-                  {
-                    loading: "Loading...",
-                    generating: "Generating...",
-                    ready: "Generate",
-                  }[status]
-                }
+                {status === "loading" && "Loading Model..."}
+                {status === "generating" && "Generating..."}
+                {status === "ready" && "Generate"}
               </button>
             </div>
           </form>
