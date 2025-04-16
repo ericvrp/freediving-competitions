@@ -13,8 +13,8 @@ async function initializeTTS() {
     const start = Date.now();
     tts = await KokoroTTS.from_pretrained(model_id, {
       dtype: "fp32", // "q8", // Options: "fp32", "fp16", "q8", "q4", "q4f16" - fp32 recommended for webgpu
-      // device: "webgpu", // Use webgpu if available
-      device: "wasm", // Use wasm for compatibility
+      device: "webgpu", // Use webgpu if available
+      // device: "wasm", // Use wasm for compatibility
     });
     const duration = (Date.now() - start) / 1000;
     console.log(`[Worker] Loaded ${model_id} in ${duration.toFixed(1)}s`);
