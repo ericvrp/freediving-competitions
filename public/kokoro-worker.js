@@ -19,10 +19,11 @@ async function initializeTTS() {
     console.log(`[Worker] Loaded ${model_id} in ${duration.toFixed(1)}s`);
     self.postMessage({ status: "ready" });
   } catch (error) {
-    console.error("[Worker] Error initializing TTS:", error);
+    const msg = `[Worker] Error initializing TTS model: ${error}`;
+    console.error(msg);
     self.postMessage({
       status: "error",
-      data: "Failed to initialize TTS model.",
+      data: msg,
     });
   } finally {
     isInitializing = false;
