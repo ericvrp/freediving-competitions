@@ -35,7 +35,7 @@ Identify and document the specific types of notifications the system will suppor
 - `CALENDAR_UPDATES`: User subscribed to a calendar event.
 - `TRAINING_SESSION_COACHING`: Notifications related to coaching within training sessions.
 - `ADMIN_BROADCAST`: General announcements from administrators (visible to regular users if applicable).
-- `ADMIN_ONLY_NOTIFICATION`: System status, alerts, etc., sent _only_ to the admin defined in `ADMIN_EMAIL`. (Not shown in UI).
+- `ADMIN_ONLY`: System status, alerts, etc., sent _only_ to the admin defined in `ADMIN_EMAIL`. (Not shown in UI).
 - _(Add more regular types as needed)_
 
 These types will serve as keys for storing and retrieving preferences.
@@ -70,7 +70,7 @@ Create a new table to store user preferences:
   - The `AccordionContent` will contain the table/list of _user-configurable_ notification types and their checkboxes.
 - **Functionality (within AccordionContent):**
   - Fetch the user's current preferences (or defaults if none exist) from the database.
-  - Display a table or list of all defined `notification_type`s _excluding_ `ADMIN_ONLY_NOTIFICATION`.
+  - Display a table or list of all defined `notification_type`s _excluding_ `ADMIN_ONLY`.
   - For each type, provide two checkboxes: "Email" and "Push".
   - Checkboxes should reflect the `email_enabled` and `push_enabled` values from the database.
   - When a checkbox state changes, trigger a server action to update the corresponding preference in the `user_notification_preferences` table.
@@ -88,8 +88,8 @@ Create new server actions (e.g., in `app/(routes)/settings/actions.ts` or a dedi
 Modify all existing code paths where notifications are currently sent:
 
 - **Identify the `notification_type`** for the event being triggered.
-- **Handle `ADMIN_ONLY_NOTIFICATION`:**
-  - If the type is `ADMIN_ONLY_NOTIFICATION`:
+- **Handle `ADMIN_ONLY`:**
+  - If the type is `ADMIN_ONLY`:
     - Read the email from the `ADMIN_EMAIL` environment variable.
     - Find the `user_id` for this email.
     - If user found:
@@ -97,7 +97,7 @@ Modify all existing code paths where notifications are currently sent:
       - **Always attempt Push:** Query `push_subscriptions` for active subscriptions for this `user_id`. If subscriptions exist, use the `sendNotification` action to send the push message. Handle errors (e.g., 410).
     - Stop processing for this notification (do not proceed to regular handling).
 - **Handle Regular Notifications:**
-  - If the type is _not_ `ADMIN_ONLY_NOTIFICATION`:
+  - If the type is _not_ `ADMIN_ONLY`:
     - **Retrieve Target User(s):** Determine the recipient(s) based on the event context.
     - **For each recipient:**
       - **Fetch Preferences:** Query `user_notification_preferences` for the `notification_type` and `user_id`. Use defaults (`email: true`, `push: false`) if none found.
@@ -129,8 +129,8 @@ Modify all existing code paths where notifications are currently sent:
 
 ## Next Steps
 
-1.  Finalize the list of `notification_type` identifiers.
-2.  Implement the database migration for the `user_notification_preferences` table.
+1.  **[DONE]** Finalize the list of `notification_type` identifiers (moved to `types/NotificationType.ts`).
+2.  **[DONE]** Implement the database migration for the `user_notification_preferences` table (applied locally).
 3.  Develop the `/settings/notifications` UI component.
 4.  Implement the server actions for managing preferences.
 5.  Refactor existing notification dispatch points to incorporate preference checks and push/email sending logic.
