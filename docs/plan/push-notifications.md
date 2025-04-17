@@ -6,6 +6,18 @@ This document outlines the steps required to implement web push notification fun
 
 Enable users to subscribe to push notifications and allow the application server to send notifications to subscribed users.
 
+## Current Status (As of 2025-04-17)
+
+- **VAPID Keys:** Generated and configured in environment variables (with fallback for subject).
+- **Database:** `push_subscriptions` table created and functional.
+- **Server Actions (`actions.ts`):**
+  - `subscribeUser`: Implemented and working.
+  - `unsubscribeUser`: Implemented (accepts endpoint) and working.
+  - `sendNotification`: Implemented and working (VAPID config fixed, 410 error handling included).
+- **Client UI (`page.tsx`):** Exists for triggering actions.
+- **Service Worker (`sw.ts`):** Implemented and verified (receiving/displaying notifications and handling clicks).
+- **Testing:** All aspects (subscribing, sending, receiving, displaying, clicking, unsubscribing) confirmed working as of 2025-04-17.
+
 ## Components Involved
 
 1.  **Client:** `app/(experimental)/push/page.tsx` (Existing UI for subscribe/unsubscribe/test send)
@@ -16,63 +28,35 @@ Enable users to subscribe to push notifications and allow the application server
 
 ## Implementation Steps
 
-1.  **Generate VAPID Keys:**
+1.  **[DONE] Generate VAPID Keys:**
 
-    - Use a library like `web-push` to generate a public and private VAPID key pair.
-    - Command: `npx web-push generate-vapid-keys` (or similar using bunx if preferred).
+    - Keys were generated and provided.
 
-2.  **Configure Environment Variables:**
+2.  **[DONE] Configure Environment Variables:**
 
-    - Add the generated keys to your `.env` (and `.env.local` or Supabase Vault for production).
-    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`: The public key (accessible by the client).
-    - `VAPID_PRIVATE_KEY`: The private key (server-side only).
-    - `VAPID_SUBJECT`: Typically a `mailto:` or website URL (e.g., `mailto:your-email@example.com`).
+    - Keys added to environment.
+    - `VAPID_SUBJECT` uses `NEXT_PUBLIC_SITE_URL` as a fallback.
 
-3.  **Create Database Table:**
+3.  **[DONE] Create Database Table:**
 
-    - Define and create a table in Supabase (e.g., `push_subscriptions`).
-    - **Columns:**
-      - `id` (uuid, primary key)
-      - `user_id` (uuid, foreign key to `auth.users`, nullable if anonymous subscriptions are allowed)
-      - `subscription` (jsonb, not null - stores the PushSubscription object: `{ endpoint, keys: { p256dh, auth } }`)
-      - `created_at` (timestamp with time zone, default now())
+    - `push_subscriptions` table exists and is used by server actions.
 
-4.  **Implement Service Worker (`app/sw.ts`):**
+4.  **[DONE] Implement & Verify Service Worker (`app/sw.ts`):**
 
-    - Add an event listener for the `push` event.
-      - Parse the incoming push data (if any).
-      - Use `self.registration.showNotification()` to display the notification. Include title, body, icon, etc.
-    - Add an event listener for the `notificationclick` event.
-      - Define the action when a notification is clicked (e.g., focus an existing window/tab or open a new one to a specific URL).
-    - Ensure the service worker file (`sw.ts`) is correctly processed and available as `/sw.js` in the `public` directory (Next.js might handle TypeScript compilation, but verify). The registration in `page.tsx` uses `/sw.js`.
+    - `push` event listener implemented and verified.
+    - `notificationclick` event listener implemented and verified.
+    - Build process confirmed (`app/sw.ts` compiles to `public/sw.js`).
 
-5.  **Implement Server Actions (`app/(experimental)/push/actions.ts`):**
+5.  **[DONE] Implement Server Actions (`app/(experimental)/push/actions.ts`):**
 
-    - Install the `web-push` library: `bun add web-push`.
-    - **`subscribeUser(subscription)`:**
-      - Get the current user's ID (if logged in) using Supabase Auth helpers.
-      - Insert the `subscription` object (JSON) into the `push_subscriptions` table, associating it with the `user_id` if available. Handle potential duplicate subscriptions (e.g., based on the endpoint).
-    - **`unsubscribeUser()`:**
-      - This action might need the subscription endpoint to identify which subscription to remove, or it might remove _all_ subscriptions for the current user. The current client-side code doesn't pass the subscription details. **Decision needed:** How to identify the subscription to remove? Pass endpoint from client or remove all for the user? _Recommendation: Modify client to pass `subscription.endpoint` to `unsubscribeUser`._
-      - Get the current user's ID (if logged in).
-      - Delete the corresponding subscription(s) from the `push_subscriptions` table.
-    - **`sendNotification(message)`:**
-      - Get the current user's ID (if logged in).
-      - Retrieve the user's `subscription` object(s) from the `push_subscriptions` table.
-      - Configure `web-push` with VAPID details from environment variables (`VAPID_SUBJECT`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`).
-      - Iterate through the subscriptions and use `webpush.sendNotification(subscription, message)` to send the push message.
-      - Handle errors (e.g., expired subscriptions - status code 410 Gone) and potentially remove invalid subscriptions from the database.
+    - `web-push` library installed.
+    - **`subscribeUser(subscription)`:** Implemented.
+    - **`unsubscribeUser(endpoint)`:** Implemented (accepts endpoint as decided).
+    - **`sendNotification(message)`:** Implemented (VAPID config fixed, 410 error handling included).
 
-6.  **Verify Build Process:**
+6.  **[DONE] Verify Build Process (Service Worker):**
 
-    - Confirm that `app/sw.ts` is correctly compiled and placed as `public/sw.js` during the `bun run build` process. Check Next.js documentation or configuration if needed.
-
-7.  **Testing:**
-    - Test subscribing in a supported browser. Verify the subscription is stored in the database.
-    - Test sending a notification using the "Send Test" button. Verify the notification is received and displayed by the service worker.
-    - Test clicking the notification and verify the `notificationclick` handler works as expected.
-    - Test unsubscribing. Verify the subscription is removed from the database.
-    - Test edge cases (e.g., multiple tabs, browser closed, offline).
+    - Covered and confirmed in Step 4.
 
 ## Best Practice Assessment
 
@@ -80,13 +64,8 @@ The combination of the existing client-side code (`app/(experimental)/push/page.
 
 Potential future enhancements (beyond this initial scope) could include more granular user preferences, richer notification options, improved UI feedback (loading states, toasts), robust error handling, and analytics. However, the current plan provides a solid foundation.
 
-## Open Questions/Decisions
+## Decisions Made / Questions Answered
 
-- How to handle anonymous subscriptions (users not logged in)? Store without `user_id`?
-- How to identify the specific subscription to remove during `unsubscribeUser`? (See Step 5).
-- Error handling for `web-push` (e.g., removing expired subscriptions).
-
-## Next Steps
-
-- Proceed with implementing the steps outlined above.
-- Address the open questions.
+- **Anonymous subscriptions:** Current implementation requires users to be logged in; anonymous subscriptions are **not** supported.
+- **Identify subscription for unsubscribe:** The `unsubscribeUser` action accepts the `endpoint` to identify the specific subscription, as implemented.
+- **Error handling (410):** Implemented in `sendNotification`.
