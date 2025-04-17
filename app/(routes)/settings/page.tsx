@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useSettings } from "@/hooks/use-settings";
 import { TrainingSettings } from "@/components/settings/training-settings";
 import { TrainingFeedbackSettings } from "@/components/settings/training-feedback-settings";
+import { UserNotificationSettings } from "@/components/settings/notification-settings";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,6 +60,7 @@ export default function SettingsPage() {
           </AlertDialog>
         </div>
 
+        <UserNotificationSettings />
         <TrainingSettings />
         <TrainingFeedbackSettings />
         <UISettings />
