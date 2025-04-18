@@ -35,7 +35,7 @@ if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
 } else {
   try {
     webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
-    console.log("Web-push VAPID details configured successfully.");
+    // console.log("Web-push VAPID details configured successfully.");
   } catch (error) {
     console.error("Error setting VAPID details:", error);
   }
