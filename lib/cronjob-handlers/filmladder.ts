@@ -44,7 +44,10 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
 
       try {
         const { data: listUserData, error: listUserError } =
-          await serviceClient.auth.admin.listUsers({ page: 1, perPage: 10 }); // Fetch small list
+          await serviceClient.auth.admin.listUsers({
+            page: 1,
+            perPage: 100000,
+          }); // FIXME! Fetch first 100000, adjust if needed
 
         if (listUserError) throw listUserError;
 
