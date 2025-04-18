@@ -6,10 +6,10 @@ import { CompetitionOrganization } from "./Competition";
 //
 export type TaskType =
   | "scrape"
-  | "email"
   | "remove-outdated"
   | "error-message"
-  | "cronjobs";
+  | "cronjobs"
+  | "process_queue"; // Added combined queue processing task
 
 export type TaskParams = {
   organization?: CompetitionOrganization;
@@ -23,34 +23,35 @@ export type Task = {
 };
 
 export const TASKS: Task[] = [
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "CMAS" } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: 0 } }, // current month
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +1 } }, // next month
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +2 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +3 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +4 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +5 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +6 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +7 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +8 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +9 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +10 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +11 } },
-  { type: "email" },
+  { type: "process_queue" }, // Process email and push
   { type: "scrape", params: { organization: "AIDA", monthsOffset: +12 } }, // this month next year
+  { type: "process_queue" }, // Process email and push
   { type: "cronjobs" },
   // { type: "remove-outdated" }, // be careful with this one! better to improve our Supbase queries
 ];
@@ -62,7 +63,7 @@ export const DEFAULT_STATE: ServiceQueueItem = {
 };
 
 //
-export const ServiceQueueItemTypeSchema = z.enum(["email", "state"]);
+export const ServiceQueueItemTypeSchema = z.enum(["email", "state", "push"]);
 export type ServiceQueueItemType = z.infer<typeof ServiceQueueItemTypeSchema>;
 
 //
