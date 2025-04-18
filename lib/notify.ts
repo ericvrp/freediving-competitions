@@ -8,12 +8,19 @@ import {
   TaskParams,
 } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
-import { MAX_RETRIES } from "@/lib/task-handlers/email";
 import { createGoogleMapsUrl } from "@/lib/freediving";
-import {
-  type FilterSubscription,
-  FilterSubscriptionSchema,
-} from "@/types/FilterSubscription";
+import { FilterSubscription } from "@/types/FilterSubscription";
+import { NotificationType } from "@/types/NotificationType";
+
+export const MAX_RETRIES = 3;
+
+// Define structure for push notification data
+export type PushPayload = {
+  title: string;
+  body: string;
+  url?: string; // Optional URL to open on click
+  // Add other relevant fields like icon, badge, etc. if needed
+};
 
 //
 export type MailOptions = {
@@ -29,10 +36,8 @@ export const getServiceQueueItem = (
   subscription: FilterSubscription,
   competitionsToNotifyAbout: Competition[]
 ) => {
-  FilterSubscriptionSchema.parse(subscription); // don't parse because only require a few fields
+  // FilterSubscriptionSchema.parse(subscription);
 
-  // const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  // const siteUrl = "http://localhost:3000"
   const siteUrl = "https://freedivingcompetitions.be-water.nl";
 
   let html = `<main>`;
@@ -130,6 +135,19 @@ export const serviceQueueItem = (
   return item;
 };
 
+// Helper function to create a push notification service queue item
+export const getPushServiceQueueItem = (
+  userId: string,
+  payload: PushPayload
+): ServiceQueueItem => {
+  const item: ServiceQueueItem = {
+    type: "push", // Set type to 'push'
+    data: JSON.stringify({ userId, payload }), // Store userId and payload
+    n_retries_remaining: MAX_RETRIES, // Use same retry logic for now
+  };
+  return item;
+};
+
 //
 export const addToServiceQueue = async (
   mailOptions: MailOptions,
@@ -205,9 +223,75 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
   const newServiceQueueItems: ServiceQueueItem[] = [];
   for (const filterSubscription of filterSubscriptions) {
+    // --- Start Preference Check ---
+    // 1. Get User ID from email using auth.admin method
+    let userId: string | null = null;
+    let userError: any = null; // Use 'any' for broader error handling here
+
+    try {
+      // Fetch a small list and filter manually
+      const { data: listUserData, error: listUserError } =
+        await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Fetch first 100000, adjust if needed
+
+      if (listUserError) {
+        throw listUserError; // Throw error to be caught below
+      }
+
+      const foundUser = listUserData.users.find(
+        (user) => user.email === filterSubscription.ownerEmail
+      );
+
+      if (foundUser) {
+        userId = foundUser.id;
+      } else {
+        userError = new Error("User not found in list"); // Create a specific error
+      }
+    } catch (err) {
+      userError = err; // Catch any error during the process
+    }
+
+    // Check for errors or if user not found
+    if (userError || !userId) {
+      console.error(
+        `Could not find user ID for email ${filterSubscription.ownerEmail}:`,
+        userError?.message || "User not found" // Log error message
+      );
+      continue; // Skip if user not found
+    }
+    // userId is now guaranteed to be a string here
+
+    // 2. Get Preferences for CALENDAR_UPDATES
+    const notificationType: NotificationType = "CALENDAR_UPDATES"; // Define the type
+    let emailEnabled = true; // Default
+    let pushEnabled = false; // Default
+
+    const { data: prefData, error: prefError } = await serviceClient
+      .from("user_notification_preferences")
+      .select("email_enabled, push_enabled")
+      .eq("user_id", userId)
+      .eq("notification_type", notificationType)
+      .single(); // Removed 'as any'
+
+    if (prefError && prefError.code !== "PGRST116") {
+      // PGRST116: 'The result contains 0 rows' - means no preference set, use defaults
+      console.error(
+        `Error fetching preferences for user ${userId}, type ${notificationType}:`,
+        prefError
+      );
+      // Decide whether to continue or proceed with defaults
+      // continue; // Option: Skip on error
+    } else if (prefData) {
+      emailEnabled = prefData.email_enabled;
+      pushEnabled = prefData.push_enabled;
+    }
+    // --- End Preference Check ---
+
+    if (!emailEnabled && !pushEnabled) continue; // Skip if both are disabled
+
     if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
     if (filterSubscription.include === "ALL") {
-      console.error(
+      // TODO: Handle 'ALL' case - might need different logic
+      console.warn(
         `error: notification.include === "ALL" not implemented yet for ${filterSubscription.name}`
       );
       continue;
@@ -226,16 +310,32 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
     if (competitionsToNotifyAbout.length === 0) continue;
 
-    // If there are any changes, send a single notification with all changes
-
+    // If there are any changes, queue notifications based on preferences
     console.log(
-      `> (${filterSubscription.ownerEmail}) ${filterSubscription.name}`
+      `> Matches found for (${filterSubscription.ownerEmail}) ${filterSubscription.name}. Prefs: Email=${emailEnabled}, Push=${pushEnabled}`
     );
 
-    newServiceQueueItems.push(
-      getServiceQueueItem(filterSubscription, competitionsToNotifyAbout)
-    );
-  } // next notification
+    // Queue Email if enabled
+    if (emailEnabled) {
+      newServiceQueueItems.push(
+        getServiceQueueItem(filterSubscription, competitionsToNotifyAbout) // Use original function name
+      );
+    }
+
+    // Queue Push if enabled
+    if (pushEnabled) {
+      // Queue Push if enabled
+      const siteUrl = "https://freedivingcompetitions.be-water.nl"; // Define siteUrl here or pass it down
+      const pushPayload: PushPayload = {
+        title: `Updates for ${filterSubscription.name}`,
+        body: `${competitionsToNotifyAbout.length} competition${
+          competitionsToNotifyAbout.length > 1 ? "s" : ""
+        } updated.`,
+        url: `${siteUrl}/calendars?subscriptionId=${filterSubscription.id}`, // Link back to subscription
+      };
+      newServiceQueueItems.push(getPushServiceQueueItem(userId, pushPayload));
+    }
+  } // next filterSubscription
 
   if (newServiceQueueItems.length > 0) {
     console.log(
