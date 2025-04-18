@@ -24,7 +24,7 @@ import {
   TASKS,
 } from "@/types/ServiceQueueItem";
 import { handleTaskScrape } from "@/lib/task-handlers/scrape";
-import { handleTaskEmail } from "@/lib/task-handlers/email";
+import { handleTaskProcessQueue } from "@/lib/task-handlers/process-queue";
 import { handleRemoveOutdatedCompetitions } from "@/lib/task-handlers/remove-outdated-competitions";
 import { handleTaskCronjobs } from "@/lib/task-handlers/cronjobs";
 import { serviceClient } from "@/lib/supabase/service-client";
@@ -101,8 +101,8 @@ export async function GET(request: NextRequest) {
         await handleTaskScrape(dataField, task);
         break;
 
-      case "email":
-        await handleTaskEmail(dataField, task);
+      case "process_queue": // Use combined handler
+        await handleTaskProcessQueue(dataField, task);
         break;
 
       case "remove-outdated":

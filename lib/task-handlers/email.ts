@@ -3,10 +3,10 @@ import nodemailer from "nodemailer";
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { MINUTE } from "../constants";
+import { handleTaskFailure, handleTaskSuccess } from "./utils"; // Import shared handlers
 
 //
 export const MAX_SIMULTANEOUS_EMAILS = 10;
-export const MAX_RETRIES = 3;
 export const RETRY_INTERVAL_MINUTES = 60;
 
 // Create reusable transporter object using SMTP transport
@@ -34,7 +34,6 @@ export const handleTaskEmail = async (dataField: any, task: Task) => {
   const service_queue = (data as ServiceQueueItem[]).filter(
     (item) =>
       !item.updated_at ||
-      item.n_retries_remaining >= MAX_RETRIES ||
       Date.now() >=
         new Date(item.updated_at).getTime() + RETRY_INTERVAL_MINUTES * MINUTE
   );
@@ -50,13 +49,23 @@ export const handleTaskEmail = async (dataField: any, task: Task) => {
 
   if (service_queue.length === 0) return; // nothing to do
 
-  const notificationQueue = service_queue.map((item) => sendNotication(item));
+  // Call the single item handler for each item
+  const notificationQueue = service_queue.map((item) =>
+    handleSingleEmailItem(item)
+  );
 
   await Promise.all(notificationQueue);
 };
 
-//
-const sendNotication = async (item: ServiceQueueItem) => {
+// Handles sending a single email item and updating/deleting it from the queue
+export const handleSingleEmailItem = async (item: ServiceQueueItem) => {
+  if (item.type !== "email") {
+    console.error(
+      `handleSingleEmailItem called with non-email item: ${item.id}`
+    );
+    return; // Or throw error
+  }
+
   try {
     const mailOptions = JSON.parse(item.data);
 
@@ -71,50 +80,16 @@ const sendNotication = async (item: ServiceQueueItem) => {
     // console.log(JSON.stringify(sendMailResult, null, 2));
 
     if (sendMailResult.accepted.includes(mailOptions.to)) {
-      await handleSuccess(item);
+      await handleTaskSuccess(item); // Use shared success handler
     } else {
-      console.error(
-        `error: email recipient ${mailOptions.to} was not accepted by SMTP server`
-      );
-      await handleFailure(item);
+      const errorMessage = `Email recipient ${mailOptions.to} was not accepted by SMTP server`;
+      console.error(`Error for item ${item.id}: ${errorMessage}`);
+      await handleTaskFailure(item, errorMessage); // Use shared failure handler
     }
-  } catch (error) {
-    console.error("Error sending email:", error);
-    await handleFailure(item);
+  } catch (error: any) {
+    console.error(`Error sending email for item ${item.id}:`, error);
+    await handleTaskFailure(item, error); // Use shared failure handler
   }
 };
 
-//
-const handleFailure = async (item: ServiceQueueItem) => {
-  if (!item?.id) {
-    console.error(`error: handleFailure: no id in ${JSON.stringify(item)}`);
-    return;
-  }
-
-  // console.log(`handleFailure: ${JSON.stringify(item, null, 2)}`);
-  if (item.n_retries_remaining > 0) {
-    // console.log(`  handleFailure: reduce retry counter`);
-    await serviceClient
-      .from("service_queue")
-      .update({
-        ...item,
-        n_retries_remaining: item.n_retries_remaining - 1,
-        updated_at: "now()", // force this to be updated. Better way would be to have Supabase do this automatically.
-      })
-      .eq("id", item.id);
-  } else {
-    // console.log(`  handleFailure: deleting from service_queue`);
-    await serviceClient.from("service_queue").delete().eq("id", item.id);
-  }
-};
-
-//
-const handleSuccess = async (item: ServiceQueueItem) => {
-  if (!item?.id) {
-    console.error(`error: handleSuccess: no id in ${JSON.stringify(item)}`);
-    return;
-  }
-
-  // console.log(`handleSuccess: deleting ${JSON.stringify(item, null, 2)}`);
-  await serviceClient.from("service_queue").delete().eq("id", item.id);
-};
+// Removed handleEmailFailure and handleEmailSuccess as they are now in utils.ts
