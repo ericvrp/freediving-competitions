@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -8,27 +9,96 @@ import {
 } from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { NotificationChannel } from "@/types/NotificationChannel";
-import { EMOJI } from "@/lib/constants"; // Import EMOJI
+import {
+  NotificationType,
+  USER_CONFIGURABLE_NOTIFICATION_TYPES,
+} from "@/types/NotificationType";
+import { EMOJI } from "@/lib/constants";
+// Import the actual server actions
+import {
+  getUserNotificationPreferences,
+  updateUserNotificationPreference,
+} from "@/app/(routes)/settings/actions";
+import { toast } from "sonner"; // Added toast
 
-// Placeholder data - replace with actual fetching and types
-const notificationTypes = [
-  { id: "CALENDAR_UPDATES", label: "Calendar Updates" },
-  { id: "TRAINING_SESSION_COACHING", label: "Training Session Coaching" },
-  { id: "ADMIN_BROADCAST", label: "Announcements" },
-];
+// Helper to format notification type labels
+function formatNotificationTypeLabel(type: NotificationType): string {
+  return type
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
+// Define the structure for preferences state
+type PreferencesState = {
+  [key in NotificationType]?: {
+    email: boolean;
+    push: boolean;
+  };
+};
+
+//
 export function UserNotificationSettings() {
-  // Placeholder state and handlers - replace with actual logic using server actions
-  const handlePreferenceChange = (
-    typeId: string,
+  const [preferences, setPreferences] = useState<PreferencesState>({}); // Added state
+  const [isLoading, setIsLoading] = useState(true); // Added state
+  const [error, setError] = useState<string | null>(null); // Added state
+
+  useEffect(() => {
+    // Added useEffect for fetching
+    const fetchPreferences = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        // Call the actual server action
+        const fetchedPrefs = await getUserNotificationPreferences();
+        setPreferences(fetchedPrefs);
+      } catch (err) {
+        console.error("Failed to fetch notification preferences:", err);
+        // Keep error state more generic for user display
+        setError("Failed to load preferences. Please try again later.");
+        toast.error("Failed to load notification preferences.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchPreferences();
+  }, []);
+
+  const handlePreferenceChange = async (
+    // Made async, added optimistic update
+    typeId: NotificationType,
     channel: NotificationChannel,
     enabled: boolean
   ) => {
-    console.log(
-      `TODO: Update preference for ${typeId} - ${channel}: ${enabled}`
-    );
-    // Call server action here
+    // Optimistically update UI
+    const originalPreferences = { ...preferences };
+    setPreferences((prev) => ({
+      ...prev,
+      [typeId]: {
+        ...(prev[typeId] ?? { email: false, push: false }), // Ensure object exists
+        [channel]: enabled,
+      },
+    }));
+
+    try {
+      // Call the actual server action
+      await updateUserNotificationPreference(typeId, channel, enabled);
+      // toast.success("Preference updated"); // Optional: uncomment for success feedback
+    } catch (err) {
+      console.error("Failed to update notification preference:", err);
+      // Keep error toast generic for user display
+      toast.error(
+        `Failed to update ${channel} preference for ${formatNotificationTypeLabel(
+          typeId
+        )}.`
+      );
+      // Revert optimistic update on failure
+      setPreferences(originalPreferences);
+    }
   };
 
   return (
@@ -36,71 +106,89 @@ export function UserNotificationSettings() {
       {/* Use AccordionItem like in training-settings */}
       <AccordionItem value="notifications">
         {/* Use EMOJI constant for the trigger */}
-        <AccordionTrigger>
+        <AccordionTrigger className="text-base">
+          {" "}
+          {/* Ensure consistent font size */}
           {EMOJI.SETTINGS_NOTIFICATIONS} Notifications
         </AccordionTrigger>
         <AccordionContent>
-          {/* Use pl-4 grid structure like in training-settings */}
           <div className="grid grid-cols-1 pl-4 space-y-4">
-            {/* Map directly within the grid, applying flex layout to each row */}
-            {notificationTypes.map((type) => (
-              <div
-                key={type.id}
-                className="flex items-center justify-between" // Style similar to training-settings rows
-              >
-                <Label htmlFor={`prefs-${type.id}`}>{type.label}</Label>
-                <div className="flex space-x-4">
-                  {/* Email Checkbox */}
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`email-${type.id}`}
-                      // checked={/* Get preference from fetched data */}
-                      onCheckedChange={(checked) =>
-                        handlePreferenceChange(
-                          type.id,
-                          "email",
-                          Boolean(checked)
-                        )
-                      }
-                    />
-                    <Label
-                      htmlFor={`email-${type.id}`}
-                      className="text-sm font-normal"
+            {isLoading ? (
+              // Loading state with Skeletons
+              <>
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-6 w-full" />
+              </>
+            ) : error ? (
+              // Error state
+              <p className="text-sm text-destructive">{error}</p>
+            ) : (
+              // Loaded state - Map over actual types
+              <>
+                {USER_CONFIGURABLE_NOTIFICATION_TYPES.map(
+                  (type: NotificationType) => (
+                    <div
+                      key={type}
+                      className="flex items-center justify-between"
                     >
-                      Email
-                    </Label>
-                  </div>
-                  {/* Push Checkbox - Corrected */}
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`push-${type.id}`}
-                      // checked={/* Get preference from fetched data */}
-                      // disabled={/* Check if push is supported/subscribed */}
-                      onCheckedChange={(checked) =>
-                        handlePreferenceChange(
-                          type.id,
-                          "push",
-                          Boolean(checked)
-                        )
-                      }
-                    />
-                    <Label
-                      htmlFor={`push-${type.id}`}
-                      className="text-sm font-normal"
-                    >
-                      Push Notifications
-                    </Label>
-                  </div>
-                </div>
-              </div>
-            ))}
-            {/* Moved the descriptive paragraph here */}
-            <p className="text-sm text-muted-foreground col-span-1">
-              * Choose which notifications you want to receive and how. Enabling
-              &apos;Push&apos; requires you to separately allow push
-              notifications in your browser when prompted or via browser
-              settings.
-            </p>
+                      <Label htmlFor={`prefs-${type}`} className="flex-1">
+                        {formatNotificationTypeLabel(type)}
+                      </Label>
+                      <div className="flex space-x-4">
+                        {/* Email Checkbox */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`email-${type}`}
+                            checked={preferences[type]?.email ?? false} // Use state
+                            onCheckedChange={(checked) =>
+                              handlePreferenceChange(
+                                type,
+                                "email",
+                                Boolean(checked)
+                              )
+                            }
+                          />
+                          <Label
+                            htmlFor={`email-${type}`}
+                            className="text-sm font-normal"
+                          >
+                            Email
+                          </Label>
+                        </div>
+                        {/* Push Checkbox */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`push-${type}`}
+                            checked={preferences[type]?.push ?? false} // Use state
+                            // TODO: Add disabled logic based on browser push subscription status if needed
+                            onCheckedChange={(checked) =>
+                              handlePreferenceChange(
+                                type,
+                                "push",
+                                Boolean(checked)
+                              )
+                            }
+                          />
+                          <Label
+                            htmlFor={`push-${type}`}
+                            className="text-sm font-normal"
+                          >
+                            Push
+                          </Label>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                )}
+                {/* Descriptive paragraph */}
+                <p className="text-sm text-muted-foreground pt-2">
+                  * Choose how you want to receive notifications. Enabling Push
+                  Notifications requires separately allowing push notifications
+                  in your browser.
+                </p>
+              </>
+            )}
           </div>
         </AccordionContent>
       </AccordionItem>
