@@ -22,6 +22,7 @@ export const handleTaskProcessQueue = async (
     .gt("n_retries_remaining", 0)
     .order("created_at", { ascending: true })
     .limit(MAX_SIMULTANEOUS_ITEMS);
+  console.log(`emailData?.length: ${emailData?.length}`);
 
   if (emailError) {
     console.error("Error fetching email items from service_queue:", emailError);
@@ -36,6 +37,7 @@ export const handleTaskProcessQueue = async (
     .gt("n_retries_remaining", 0)
     .order("created_at", { ascending: true })
     .limit(MAX_SIMULTANEOUS_ITEMS); // Use same limit or adjust
+  console.log(`pushData?.length: ${pushData?.length}`);
 
   if (pushError) {
     console.error("Error fetching push items from service_queue:", pushError);
@@ -51,6 +53,7 @@ export const handleTaskProcessQueue = async (
             RETRY_INTERVAL_MINUTES_QUEUE * MINUTE
     )
     .slice(0, MAX_SIMULTANEOUS_ITEMS); // Ensure total doesn't exceed limit if fetched separately
+  console.log(`emailQueue?.length: ${emailQueue?.length}`);
 
   const pushQueue = ((pushData as ServiceQueueItem[] | null) ?? [])
     .filter(
@@ -61,6 +64,7 @@ export const handleTaskProcessQueue = async (
             RETRY_INTERVAL_MINUTES_QUEUE * MINUTE
     )
     .slice(0, MAX_SIMULTANEOUS_ITEMS - emailQueue.length); // Adjust limit based on emails fetched
+  console.log(`pushQueue?.length: ${pushQueue?.length}`);
 
   const itemsToProcess = [...emailQueue, ...pushQueue];
 
@@ -78,13 +82,14 @@ export const handleTaskProcessQueue = async (
         // console.log(`Processing push item ${item.id}`); // Logging is inside the handler
         return handlePush(item);
       }
+      console.log(`Unknown notification type: ${item.type}`);
       return Promise.resolve(); // Should not happen
     });
 
     await Promise.all(processingPromises);
     console.log(`Finished processing batch of ${itemsToProcess.length} items.`);
   } else {
-    // console.log("No pending email or push notifications to process.");
+    console.log("No pending email or push notifications to process.");
   }
 };
 
