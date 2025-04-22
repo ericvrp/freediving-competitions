@@ -188,6 +188,69 @@ export const checkUserNotificationPreferences = async (
   return { emailEnabled, pushEnabled };
 };
 
+// New helper function to queue notifications for a single user based on preferences
+export const queueNotificationsForUser = async (
+  userId: string,
+  email: string, // User's email address
+  notificationType: NotificationType,
+  title: string,
+  content: string,
+  pushPayloadOverrides?: Partial<PushPayload> // Optional overrides for push payload
+): Promise<ServiceQueueItem[]> => {
+  const itemsToQueue: ServiceQueueItem[] = [];
+
+  try {
+    const { emailEnabled, pushEnabled } =
+      await checkUserNotificationPreferences(userId, notificationType);
+
+    console.log(
+      `Prefs for ${email} (User ${userId}), Type ${notificationType}: Email=${emailEnabled}, Push=${pushEnabled}`
+    );
+
+    // Queue email if enabled
+    if (emailEnabled) {
+      const mailOptions: MailOptions = {
+        from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
+        to: email,
+        subject: title, // Use the provided title directly
+        text: content,
+        html: `<p>${content.replace(/\n/g, "<br>")}</p>`,
+      };
+      itemsToQueue.push(serviceQueueItem(mailOptions));
+      console.log(`Queuing email for ${email}`);
+    }
+
+    // Queue push notification if enabled
+    if (pushEnabled) {
+      // Construct base push payload
+      const basePushPayload: PushPayload = {
+        title: title, // Use the provided title
+        body: content.substring(0, 100) + (content.length > 100 ? "..." : ""), // Truncate body
+        // url: Optional - Add a relevant URL if applicable
+      };
+      // Apply overrides if provided
+      const finalPushPayload = { ...basePushPayload, ...pushPayloadOverrides };
+
+      itemsToQueue.push(getPushServiceQueueItem(userId, finalPushPayload));
+      console.log(`Queuing push notification for User ID: ${userId}`);
+    }
+
+    if (!emailEnabled && !pushEnabled) {
+      console.log(
+        `Skipping notifications for ${email} (User ${userId}) as both are disabled for type ${notificationType}.`
+      );
+    }
+  } catch (error) {
+    console.error(
+      `Error preparing notifications for user ${userId} (${email}), type ${notificationType}:`,
+      error instanceof Error ? error.message : String(error)
+    );
+    // Decide if you want to throw, return empty, or handle differently
+  }
+
+  return itemsToQueue;
+};
+
 //
 export const addToServiceQueue = async (
   mailOptions: MailOptions,

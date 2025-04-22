@@ -16,12 +16,8 @@ import {
   USER_CONFIGURABLE_NOTIFICATION_TYPES,
 } from "@/types/NotificationType";
 import { EMOJI } from "@/lib/constants";
-// Import the actual server actions
-import {
-  getUserNotificationPreferences,
-  updateUserNotificationPreference,
-} from "@/app/(routes)/settings/actions";
-import { toast } from "sonner"; // Added toast
+import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
 
 // Helper to format notification type labels
 function formatNotificationTypeLabel(type: NotificationType): string {
@@ -42,20 +38,60 @@ type PreferencesState = {
 
 //
 export function UserNotificationSettings() {
-  const [preferences, setPreferences] = useState<PreferencesState>({}); // Added state
-  const [isLoading, setIsLoading] = useState(true); // Added state
-  const [error, setError] = useState<string | null>(null); // Added state
+  const [preferences, setPreferences] = useState<PreferencesState>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Added useEffect for fetching
     const fetchPreferences = async () => {
       setIsLoading(true);
       setError(null);
+      const supabase = createClient();
       try {
-        // Call the actual server action
-        const fetchedPrefs = await getUserNotificationPreferences();
-        setPreferences(fetchedPrefs);
-      } catch (err) {
+        // Get current user
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) {
+          throw new Error("User not authenticated. Cannot fetch preferences.");
+        }
+
+        // Fetch preferences from Supabase
+        const { data: dbPrefs, error: dbError } = await supabase
+          .from("user_notification_preferences") // Assuming table name
+          .select("notification_type, email_enabled, push_enabled")
+          .eq("user_id", user.id);
+
+        if (dbError) {
+          throw dbError;
+        }
+
+        // Initialize final preferences with defaults for all types
+        const finalPrefs: PreferencesState = {};
+        USER_CONFIGURABLE_NOTIFICATION_TYPES.forEach((type) => {
+          finalPrefs[type] = { email: true, push: false }; // Start with defaults
+        });
+
+        // Override defaults with fetched preferences from the database
+        dbPrefs?.forEach((pref) => {
+          // Ensure the type is valid before assigning
+          if (
+            USER_CONFIGURABLE_NOTIFICATION_TYPES.includes(
+              pref.notification_type as NotificationType
+            )
+          ) {
+            // Use fetched values, defaulting carefully if DB has nulls (though defaults are set above)
+            finalPrefs[pref.notification_type as NotificationType] = {
+              email: pref.email_enabled ?? true, // Fallback to default true if DB is null
+              push: pref.push_enabled ?? false, // Fallback to default false if DB is null
+            };
+          }
+        });
+
+        setPreferences(finalPrefs); // Set state with fetched data overriding defaults
+      } catch (err: any) {
+        // Catch any error type
         console.error("Failed to fetch notification preferences:", err);
         // Keep error state more generic for user display
         setError("Failed to load preferences. Please try again later.");
@@ -84,11 +120,35 @@ export function UserNotificationSettings() {
       },
     }));
 
+    const supabase = createClient(); // Instantiate client
     try {
-      // Call the actual server action
-      await updateUserNotificationPreference(typeId, channel, enabled);
+      // Get current user
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        throw new Error("User not authenticated. Cannot update preferences.");
+      }
+
+      // Prepare data for upsert
+      const updateData = {
+        user_id: user.id,
+        notification_type: typeId,
+        [`${channel}_enabled`]: enabled, // Dynamically set email_enabled or push_enabled
+      };
+
+      // Upsert the preference into Supabase
+      const { error: upsertError } = await supabase
+        .from("user_notification_preferences")
+        .upsert(updateData, { onConflict: "user_id, notification_type" }); // Specify conflict target
+
+      if (upsertError) {
+        throw upsertError;
+      }
+
       // toast.success("Preference updated"); // Optional: uncomment for success feedback
-    } catch (err) {
+    } catch (err: any) {
+      // Catch any error type
       console.error("Failed to update notification preference:", err);
       // Keep error toast generic for user display
       toast.error(
@@ -140,7 +200,7 @@ export function UserNotificationSettings() {
                         <div className="flex items-center space-x-2">
                           <Checkbox
                             id={`email-${type}`}
-                            checked={preferences[type]?.email ?? false} // Use state
+                            checked={preferences[type]?.email ?? true} // Corrected: Default checked state to true for email
                             onCheckedChange={(checked) =>
                               handlePreferenceChange(
                                 type,
@@ -160,7 +220,7 @@ export function UserNotificationSettings() {
                         <div className="flex items-center space-x-2">
                           <Checkbox
                             id={`push-${type}`}
-                            checked={preferences[type]?.push ?? false} // Use state
+                            checked={preferences[type]?.push ?? false} // Revert: Checked state reflects the actual state value
                             // TODO: Add disabled logic based on browser push subscription status if needed
                             onCheckedChange={(checked) =>
                               handlePreferenceChange(
