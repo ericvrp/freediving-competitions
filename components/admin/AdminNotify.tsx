@@ -26,36 +26,29 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { NOTIFICATION_TYPES, NotificationType } from "@/types/NotificationType";
+import {
+  NOTIFICATION_TYPES,
+  NotificationType,
+  USER_CONFIGURABLE_NOTIFICATION_TYPES,
+} from "@/types/NotificationType";
 // Removed MailOptions, serviceQueueItem, createClient imports as they are now in actions.ts
 import { queueNotificationAction } from "@/app/(routes)/admin/actions"; // Import the server action
 
 // Zod schema for form validation
-const formSchema = z
-  .object({
-    title: z.string().min(1, "Title is required"),
-    content: z.string().min(1, "Content is required"),
-    type: z.nativeEnum(NOTIFICATION_TYPES),
-    emails: z.string().optional(),
-  })
-  .refine(
-    (data) => {
-      // Require emails if type is not ADMIN_ONLY
-      if (data.type !== NOTIFICATION_TYPES.ADMIN_ONLY) {
-        return !!data.emails && data.emails.trim().length > 0;
-      }
-      return true;
-    },
-    {
-      message: "Emails are required for this notification type",
-      path: ["emails"], // Specify the path of the error
-    }
-  );
+const formSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  content: z.string().min(1, "Content is required"),
+  type: z.nativeEnum(NOTIFICATION_TYPES), // Keep this for validation, but dropdown will be filtered
+  emails: z.string().min(1, "Emails are required"), // Always require emails
+});
+// .refine logic removed as emails are always required now
+
+// Use the first available user-configurable type as the default
+const defaultNotificationType = USER_CONFIGURABLE_NOTIFICATION_TYPES[0];
 
 export default function AdminNotify() {
-  const [selectedType, setSelectedType] = useState<NotificationType>(
-    NOTIFICATION_TYPES.ADMIN_ONLY
-  );
+  // No need for selectedType state anymore, form state handles it
+  // const [selectedType, setSelectedType] = useState<NotificationType>(defaultNotificationType);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -63,7 +56,7 @@ export default function AdminNotify() {
     defaultValues: {
       title: "",
       content: "",
-      type: NOTIFICATION_TYPES.ADMIN_ONLY,
+      type: defaultNotificationType, // Use the first user-configurable type
       emails: "",
     },
   });
@@ -77,22 +70,23 @@ export default function AdminNotify() {
 
     if (result.success) {
       toast.success(result.message);
-      form.reset(); // Reset form on success
-      setSelectedType(NOTIFICATION_TYPES.ADMIN_ONLY); // Reset select
+      // Reset form to default values on success
+      form.reset({
+        title: "",
+        content: "",
+        type: defaultNotificationType,
+        emails: "",
+      });
     } else {
       toast.error(result.message);
     }
     setIsSubmitting(false);
   }
 
+  // Simplified handleTypeChange - just update the form value
   const handleTypeChange = (value: string) => {
     const newType = value as NotificationType;
-    setSelectedType(newType);
-    form.setValue("type", newType); // Update form state as well
-    // Clear emails if switching back to ADMIN_ONLY
-    if (newType === NOTIFICATION_TYPES.ADMIN_ONLY) {
-      form.setValue("emails", "");
-    }
+    form.setValue("type", newType); // Update form state
   };
 
   return (
@@ -149,7 +143,8 @@ export default function AdminNotify() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.values(NOTIFICATION_TYPES).map((type) => (
+                      {/* Map over user-configurable types only */}
+                      {USER_CONFIGURABLE_NOTIFICATION_TYPES.map((type) => (
                         <SelectItem key={type} value={type}>
                           {type.replace(/_/g, " ")}{" "}
                           {/* Make it more readable */}
@@ -162,28 +157,27 @@ export default function AdminNotify() {
               )}
             />
 
-            {selectedType !== NOTIFICATION_TYPES.ADMIN_ONLY && (
-              <FormField
-                control={form.control}
-                name="emails"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Recipient Emails</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Enter comma-separated email addresses"
-                        {...field}
-                        rows={3}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Required when type is not ADMIN ONLY.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            {/* Email field is now always visible */}
+            <FormField
+              control={form.control}
+              name="emails"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Recipient Emails</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Enter comma-separated email addresses"
+                      {...field}
+                      rows={3}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Enter comma-separated email addresses.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Sending..." : "Queue Notification"}
