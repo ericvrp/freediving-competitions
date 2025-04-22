@@ -1,10 +1,16 @@
 "use server";
 
-import { MailOptions, serviceQueueItem } from "@/lib/notify";
-import { serviceClient } from "@/lib/supabase/service-client"; // Use service client
+import {
+  MailOptions,
+  PushPayload, // Import PushPayload
+  checkUserNotificationPreferences, // Import the helper function
+  getPushServiceQueueItem, // Import push queue helper
+  serviceQueueItem,
+} from "@/lib/notify";
+import { serviceClient } from "@/lib/supabase/service-client";
 import { NOTIFICATION_TYPES, NotificationType } from "@/types/NotificationType";
 
-// Server Action to queue notifications
+// Server Action to queue notifications, respecting user preferences
 export async function queueNotificationAction(data: {
   title: string;
   content: string;
@@ -46,22 +52,73 @@ export async function queueNotificationAction(data: {
         throw new Error("No valid email addresses provided.");
       }
 
+      // Fetch all users once to avoid multiple DB calls in the loop
+      const { data: allUsersData, error: listUserError } =
+        await supabase.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Adjust perPage if needed
+
+      if (listUserError) {
+        throw new Error(`Failed to list users: ${listUserError.message}`);
+      }
+      const userMap = new Map(
+        allUsersData.users.map((user) => [user.email, user.id])
+      );
+
       for (const email of emailList) {
-        // Basic email format check (can be improved)
+        // Basic email format check
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           console.warn(`Skipping invalid email format: ${email}`);
-          continue; // Skip invalid emails
+          continue;
         }
-        const mailOptions: MailOptions = {
-          from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
-          to: email,
-          subject: title, // Use the provided title
-          text: content,
-          html: `<p>${content.replace(/\n/g, "<br>")}</p>`,
-        };
-        itemsToQueue.push(serviceQueueItem(mailOptions));
-      }
-    }
+
+        // Find user ID from the pre-fetched map
+        const userId = userMap.get(email);
+
+        if (!userId) {
+          console.warn(`Skipping email, user not found: ${email}`);
+          continue; // Skip if user ID not found for the email
+        }
+
+        // Check user preferences for the given notification type
+        const { emailEnabled, pushEnabled } =
+          await checkUserNotificationPreferences(userId, type); // Use the 'type' from input data
+
+        console.log(
+          `Prefs for ${email} (User ${userId}), Type ${type}: Email=${emailEnabled}, Push=${pushEnabled}`
+        );
+
+        // Queue email if enabled
+        if (emailEnabled) {
+          const mailOptions: MailOptions = {
+            from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
+            to: email,
+            subject: title,
+            text: content,
+            html: `<p>${content.replace(/\n/g, "<br>")}</p>`,
+          };
+          itemsToQueue.push(serviceQueueItem(mailOptions));
+          console.log(`Queuing email for ${email}`);
+        }
+
+        // Queue push notification if enabled
+        if (pushEnabled) {
+          // Construct a generic push payload - adjust as needed
+          const pushPayload: PushPayload = {
+            title: title,
+            body:
+              content.substring(0, 100) + (content.length > 100 ? "..." : ""), // Truncate body if needed
+            // url: Optional - Add a relevant URL if applicable
+          };
+          itemsToQueue.push(getPushServiceQueueItem(userId, pushPayload));
+          console.log(`Queuing push notification for User ID: ${userId}`);
+        }
+
+        if (!emailEnabled && !pushEnabled) {
+          console.log(
+            `Skipping notifications for ${email} (User ${userId}) as both are disabled for type ${type}.`
+          );
+        }
+      } // end for loop
+    } // end else block
 
     if (itemsToQueue.length > 0) {
       const { error } = await supabase

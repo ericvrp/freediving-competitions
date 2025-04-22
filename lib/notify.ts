@@ -148,6 +148,46 @@ export const getPushServiceQueueItem = (
   return item;
 };
 
+// Helper function to check user notification preferences
+export const checkUserNotificationPreferences = async (
+  userId: string,
+  notificationType: NotificationType
+): Promise<{ emailEnabled: boolean; pushEnabled: boolean }> => {
+  let emailEnabled = true; // Default: Email enabled
+  let pushEnabled = false; // Default: Push disabled
+
+  try {
+    const { data: prefData, error: prefError } = await serviceClient
+      .from("user_notification_preferences")
+      .select("email_enabled, push_enabled")
+      .eq("user_id", userId)
+      .eq("notification_type", notificationType)
+      .single();
+
+    if (prefError && prefError.code !== "PGRST116") {
+      // PGRST116: 'The result contains 0 rows' - means no preference set, use defaults
+      console.error(
+        `Error fetching preferences for user ${userId}, type ${notificationType}:`,
+        prefError.message
+      );
+      // Proceed with defaults in case of error fetching preferences
+    } else if (prefData) {
+      // If preferences are found, update the defaults
+      emailEnabled = prefData.email_enabled;
+      pushEnabled = prefData.push_enabled;
+    }
+    // If no preferences are found (PGRST116), defaults are used.
+  } catch (error) {
+    console.error(
+      `Unexpected error fetching preferences for user ${userId}, type ${notificationType}:`,
+      error instanceof Error ? error.message : String(error)
+    );
+    // Proceed with defaults in case of unexpected errors
+  }
+
+  return { emailEnabled, pushEnabled };
+};
+
 //
 export const addToServiceQueue = async (
   mailOptions: MailOptions,
@@ -223,19 +263,15 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
   const newServiceQueueItems: ServiceQueueItem[] = [];
   for (const filterSubscription of filterSubscriptions) {
-    // --- Start Preference Check ---
-    // 1. Get User ID from email using auth.admin method
+    // 1. Get User ID from email
     let userId: string | null = null;
-    let userError: any = null; // Use 'any' for broader error handling here
+    let userError: any = null;
 
     try {
-      // Fetch a small list and filter manually
       const { data: listUserData, error: listUserError } =
         await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Fetch first 100000, adjust if needed
 
-      if (listUserError) {
-        throw listUserError; // Throw error to be caught below
-      }
+      if (listUserError) throw listUserError;
 
       const foundUser = listUserData.users.find(
         (user) => user.email === filterSubscription.ownerEmail
@@ -244,55 +280,40 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
       if (foundUser) {
         userId = foundUser.id;
       } else {
-        userError = new Error("User not found in list"); // Create a specific error
+        userError = new Error("User not found in list");
       }
     } catch (err) {
-      userError = err; // Catch any error during the process
+      userError = err;
     }
 
-    // Check for errors or if user not found
     if (userError || !userId) {
       console.error(
         `Could not find user ID for email ${filterSubscription.ownerEmail}:`,
-        userError?.message || "User not found" // Log error message
+        userError?.message || "User not found"
       );
-      continue; // Skip if user not found
+      continue; // Skip if user not found or error occurred
     }
     // userId is now guaranteed to be a string here
 
-    // 2. Get Preferences for CALENDAR_UPDATES
-    const notificationType: NotificationType = "CALENDAR_UPDATES"; // Define the type
-    let emailEnabled = true; // Default
-    let pushEnabled = false; // Default
+    // 2. Check User Preferences using the helper function
+    const notificationType: NotificationType = "CALENDAR_UPDATES";
+    const { emailEnabled, pushEnabled } =
+      await checkUserNotificationPreferences(userId, notificationType);
 
-    const { data: prefData, error: prefError } = await serviceClient
-      .from("user_notification_preferences")
-      .select("email_enabled, push_enabled")
-      .eq("user_id", userId)
-      .eq("notification_type", notificationType)
-      .single(); // Removed 'as any'
-
-    if (prefError && prefError.code !== "PGRST116") {
-      // PGRST116: 'The result contains 0 rows' - means no preference set, use defaults
-      console.error(
-        `Error fetching preferences for user ${userId}, type ${notificationType}:`,
-        prefError
+    // Skip if both email and push are disabled for this notification type
+    if (!emailEnabled && !pushEnabled) {
+      console.log(
+        `Skipping notifications for ${filterSubscription.ownerEmail} (${filterSubscription.name}) as both email and push are disabled for ${notificationType}.`
       );
-      // Decide whether to continue or proceed with defaults
-      // continue; // Option: Skip on error
-    } else if (prefData) {
-      emailEnabled = prefData.email_enabled;
-      pushEnabled = prefData.push_enabled;
+      continue;
     }
-    // --- End Preference Check ---
 
-    if (!emailEnabled && !pushEnabled) continue; // Skip if both are disabled
-
-    if (filterSubscription.include === "NOTHING") continue; // skip disabled filterSubscriptions
+    // Skip disabled filterSubscriptions or unimplemented 'ALL' case
+    if (filterSubscription.include === "NOTHING") continue;
     if (filterSubscription.include === "ALL") {
-      // TODO: Handle 'ALL' case - might need different logic
+      // TODO #10: Handle 'ALL' case - might need different logic
       console.warn(
-        `error: notification.include === "ALL" not implemented yet for ${filterSubscription.name}`
+        `Warning: notification.include === "ALL" not implemented yet for ${filterSubscription.name}`
       );
       continue;
     }
