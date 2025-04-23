@@ -1,3 +1,4 @@
+import { getDayType } from "@/lib/dayChecker";
 import Image from "next/image";
 
 export default function ContactPage() {
@@ -14,7 +15,7 @@ export default function ContactPage() {
       <br />
       <Image
         className="rounded shadow-lg"
-        src="/avatars/author.png"
+        src={`/avatars/author-${getDayType()}.png`}
         alt="Author's avatar"
         width={256}
         height={256}
