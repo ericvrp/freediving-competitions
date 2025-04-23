@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function ContactPage() {
   const currentYear = new Date().getFullYear();
 
@@ -9,7 +11,15 @@ export default function ContactPage() {
         info@be-water.nl
       </a>
       <br />
-      <br /> © {currentYear} BeWater
+      <br />
+      <Image
+        className="rounded shadow-lg"
+        src="/avatars/author.png"
+        alt="Author's avatar"
+        width={256}
+        height={256}
+      />
+      <br />© {currentYear} BeWater
     </>
   );
 }
