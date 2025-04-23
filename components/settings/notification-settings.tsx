@@ -488,13 +488,22 @@ export function UserNotificationSettings() {
                     )
                   )}
                   {/* Descriptive paragraph */}
-                  <p className="text-sm text-muted-foreground pt-2">
-                    * Choose how you want to receive notifications. Enabling
-                    Push Notifications requires separately allowing push
-                    notifications in your browser.{" "}
-                    {pushPermissionStatus === "denied" &&
-                      "Push notifications are currently blocked."}
-                  </p>
+                  <>
+                    <p className="text-sm text-muted-foreground pt-2">
+                      * Choose how you want to receive notifications. Enabling
+                      Push Notifications requires separately allowing push
+                      notifications in your browser.{" "}
+                      {pushPermissionStatus === "denied" &&
+                        "Push notifications are currently blocked."}
+                    </p>
+
+                    {/* Message if push is not supported */}
+                    {!isPushSupported && (
+                      <p className="text-sm text-muted-foreground text-red-500">
+                        ** Push notifications are not supported by your browser.
+                      </p>
+                    )}
+                  </>
                 </>
               )}
             </div>

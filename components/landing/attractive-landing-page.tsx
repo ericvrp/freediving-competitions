@@ -12,17 +12,17 @@ import { motion } from "framer-motion";
 const AttractiveLandingPage: React.FC = () => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="flex flex-col min-h-screen --p-4 bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100"
+      className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100"
     >
       {/* Images based on orientation */}
-      <div className="relative w-full --mb-8">
+      <div className="relative w-full">
         <div className="portrait:block landscape:hidden">
           <Image
-            src="/placeholders/portrait.png"
-            alt="Portrait placeholder image"
+            src="/landing/portrait/signin.png"
+            alt="Sign-In background image"
             width={400}
             height={600}
             layout="responsive"
@@ -32,9 +32,8 @@ const AttractiveLandingPage: React.FC = () => {
         </div>
         <div className="portrait:hidden landscape:block">
           <Image
-            // src="/landing/landscape/training.png"
-            src="/placeholders/landscape.png"
-            alt="Landscape placeholder image"
+            src="/landing/landscape/signin.png"
+            alt="Sign-In background image"
             width={800}
             height={400}
             layout="responsive"
@@ -56,7 +55,7 @@ const AttractiveLandingPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="--text-sm text-center max-w-2xl mx-auto"
+            className="text-center max-w-2xl mx-auto"
           >
             Track your progress, connect with organizers, and stay updated on
             the latest events. Whether you&#39;re an athlete or an organizer, we

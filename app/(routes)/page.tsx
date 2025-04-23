@@ -1,21 +1,19 @@
 "use client";
 
 import { Suspense } from "react"; // Removed useEffect, useState
-import { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { VideoCarousel } from "@/components/video-carousel";
 import { LandingPageCarousel } from "@/components/landing-page-carousel";
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
 import { sidebarContent } from "@/data/sidebar-content";
 import { cn } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 import { useSettings } from "@/hooks/use-settings";
 import { useStable } from "@/hooks/use-stable";
 import AttractiveLandingPage from "@/components/landing/attractive-landing-page";
-import BasicLandingPage from "@/components/landing/basic-landing-page";
+// import BasicLandingPage from "@/components/landing/basic-landing-page";
 
 // Define a style for the gradient outline
 const gradientRingStyles = `
@@ -102,11 +100,11 @@ function HomeContent() {
 
   if (!user) {
     // Check the experimental feature flag
-    if (experimental && experimental["ui-improvements"]) {
-      return <AttractiveLandingPage />;
-    } else {
-      return <BasicLandingPage />;
-    }
+    // if (experimental && experimental["ui-improvements"]) {
+    return <AttractiveLandingPage />;
+    // } else {
+    //   return <BasicLandingPage />;
+    // }
   }
 
   // user is authenticated
