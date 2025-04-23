@@ -1,22 +1,18 @@
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { MINUTE } from "../constants";
-import { sendNotification } from "@/app/(experimental)/push/actions";
-import { handleTaskFailure, handleTaskSuccess } from "./utils"; // Import shared handlers
+import { sendPushNotificationToUser } from "@/lib/webpush-sender";
+import { handleTaskFailure, handleTaskSuccess } from "./utils";
+import type { PushPayload } from "@/lib/notify";
 
 // Constants for push processing (similar to email)
 const MAX_SIMULTANEOUS_PUSH = 10; // Adjust as needed
 const RETRY_INTERVAL_MINUTES_PUSH = 10; // Shorter retry for push? Adjust as needed
 
-// Define structure for push notification data stored in the queue
+// Define structure for push notification data stored in the queue - Ensure this matches PushPayload
 type PushQueueData = {
   userId: string;
-  payload: {
-    title: string;
-    body: string;
-    url?: string;
-    // Include other payload fields as needed (icon, badge, etc.)
-  };
+  payload: PushPayload; // Use the imported PushPayload type
 };
 
 // Processes a single push notification item from the queue
@@ -49,10 +45,9 @@ export const handlePush = async (item: ServiceQueueItem) => {
 
   try {
     console.log(`Attempting to send push to user ${data.userId}`);
-    // Call the actual sendNotification function, stringifying the payload
-    await sendNotification(data.userId, JSON.stringify(data.payload));
+    await sendPushNotificationToUser(data.userId, data.payload);
 
-    // Remove placeholder log if sendNotification doesn't throw on success
+    // Remove placeholder log if sendPushNotificationToUser doesn't throw on success
     // console.log(
     //   `Placeholder: Successfully processed push for user ${data.userId}`
     // );
