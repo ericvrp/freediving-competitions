@@ -12,14 +12,13 @@ Enhance the visual appeal of the login page (`/auth/login`) by incorporating a s
 2.  **Add Image Component:**
     - Integrate a `next/image` component within the modified layout.
     - Use placeholder image paths for now:
-      - Landscape: `/placeholders/ghibli-landscape.png`
-      - Portrait: `/placeholders/ghibli-portrait.png`
+      - Landscape: `/placeholders/landscape.png`
+      - Portrait: `/placeholders/portrait.png`
     - Implement logic (likely using CSS media queries or Tailwind's responsive variants) to display the appropriate placeholder based on screen orientation/size.
-    - Add descriptive `alt` text (e.g., "Decorative Ghibli-style illustration").
 3.  **Styling:**
     - Apply Tailwind CSS for layout, spacing, and potentially styling the image container (e.g., rounded corners, subtle shadow) to fit the overall design.
 4.  **Placeholder Replacement:**
-    - (Future) Replace the placeholder paths with actual Ghibli-style image paths once they are created and added to the `public` directory.
+    - (Future) Replace the placeholder paths with actual image paths once they are created and added to the `public` directory.
 
 ## Files to Modify
 

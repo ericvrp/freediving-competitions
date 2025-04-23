@@ -26,6 +26,7 @@ import { EMOJI } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth"; // Added useAuth
+import Link from "next/link"; // Import Link
 
 // Import the new server action
 import { subscribePushNotification } from "@/lib/actions/push-notifications";
@@ -63,9 +64,10 @@ function urlBase64ToUint8Array(base64String: string) {
 
 //
 export function UserNotificationSettings() {
-  const { user } = useAuth(); // Get user for potential server actions
+  const { user, userStateFetched } = useAuth(); // Get user and auth loading state (use userStateFetched)
+  const isAuthLoading = !userStateFetched; // Derive loading state
   const [preferences, setPreferences] = useState<PreferencesState>({});
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); // Loading state for preferences specifically
   const [error, setError] = useState<string | null>(null);
   const [isPushSupported, setIsPushSupported] = useState(false);
   const [pushPermissionStatus, setPushPermissionStatus] =
@@ -128,22 +130,22 @@ export function UserNotificationSettings() {
     }
   }, []);
 
-  // Effect for fetching user preferences
+  // Effect for fetching user preferences - only runs if user is loaded and present
   useEffect(() => {
     const fetchPreferences = async () => {
+      // Don't fetch if auth is still loading or user is not logged in
+      if (isAuthLoading || !user) {
+        setIsLoading(false); // Not loading preferences if no user
+        setError(null); // No error state needed here
+        setPreferences({}); // Clear any stale preferences
+        return;
+      }
+
       setIsLoading(true);
       setError(null);
       const supabase = createClient();
       try {
-        // Get current user
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) {
-          throw new Error("User not authenticated. Cannot fetch preferences.");
-        }
-
-        // Fetch preferences from Supabase
+        // Fetch preferences from Supabase (user is guaranteed to exist here)
         const { data: dbPrefs, error: dbError } = await supabase
           .from("user_notification_preferences") // Assuming table name
           .select("notification_type, email_enabled, push_enabled")
@@ -188,7 +190,8 @@ export function UserNotificationSettings() {
     };
 
     fetchPreferences();
-  }, []); // Keep dependency array empty for fetch on mount
+    // Depend on user object and auth loading state
+  }, [user, isAuthLoading]);
 
   // Function to request push permission and subscribe
   const requestPushPermissionAndSubscribe = async () => {
@@ -337,150 +340,166 @@ export function UserNotificationSettings() {
       <AccordionItem value="notifications">
         {/* Use EMOJI constant for the trigger */}
         <AccordionTrigger className="text-base">
-          {" "}
-          {/* Ensure consistent font size */}
           {EMOJI.SETTINGS_NOTIFICATIONS} Notifications
         </AccordionTrigger>
         <AccordionContent>
-          <div className="grid grid-cols-1 pl-4 space-y-4">
-            {/* Push Subscription Button Area */}
-            {isPushSupported &&
-              pushPermissionStatus === "default" &&
-              anyPushEnabled && (
-                <div className="p-3 border rounded-md bg-secondary/50 flex items-center justify-between">
-                  <p className="text-sm text-secondary-foreground">
-                    Enable push notifications in your browser to receive alerts.
+          {/* === Authentication Check === */}
+          {isAuthLoading ? ( // Use derived loading state
+            <div className="pl-4">
+              <Skeleton className="h-6 w-1/2" />
+            </div>
+          ) : !user ? (
+            <p className="text-sm text-muted-foreground pl-4">
+              Please{" "}
+              <Link href="/auth/login" className="underline hover:text-primary">
+                sign in
+              </Link>{" "}
+              to manage your notification settings.
+            </p>
+          ) : (
+            // === Render settings only if logged in ===
+            <div className="grid grid-cols-1 pl-4 space-y-4">
+              {/* Push Subscription Button Area */}
+              {isPushSupported &&
+                pushPermissionStatus === "default" &&
+                anyPushEnabled && (
+                  <div className="p-3 border rounded-md bg-secondary/50 flex items-center justify-between">
+                    <p className="text-sm text-secondary-foreground">
+                      Enable push notifications in your browser to receive
+                      alerts.
+                    </p>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            onClick={requestPushPermissionAndSubscribe}
+                            disabled={isSubscribing}
+                            size="sm"
+                          >
+                            {isSubscribing ? "Subscribing..." : "Enable Push"}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>
+                            Click to allow this site to send you push
+                            notifications through your browser.
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+                )}
+              {pushPermissionStatus === "denied" && anyPushEnabled && (
+                <div className="p-3 border border-destructive/50 rounded-md bg-destructive/10 flex items-center justify-between">
+                  <p className="text-sm text-destructive">
+                    Push notifications are blocked by your browser. Please
+                    update your browser settings if you wish to receive them.
                   </p>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          onClick={requestPushPermissionAndSubscribe}
-                          disabled={isSubscribing}
-                          size="sm"
-                        >
-                          {isSubscribing ? "Subscribing..." : "Enable Push"}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>
-                          Click to allow this site to send you push
-                          notifications through your browser.
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
                 </div>
               )}
-            {pushPermissionStatus === "denied" && anyPushEnabled && (
-              <div className="p-3 border border-destructive/50 rounded-md bg-destructive/10 flex items-center justify-between">
-                <p className="text-sm text-destructive">
-                  Push notifications are blocked by your browser. Please update
-                  your browser settings if you wish to receive them.
-                </p>
-              </div>
-            )}
 
-            {/* Preferences Loading/Error/Display */}
-            {isLoading ? (
-              // Loading state
-              <>
-                <Skeleton className="h-6 w-full" />
-                <Skeleton className="h-6 w-full" />
-                <Skeleton className="h-6 w-full" />
-              </>
-            ) : error ? (
-              // Error state
-              <p className="text-sm text-destructive">{error}</p>
-            ) : (
-              // Loaded state - Map over actual types
-              <>
-                {USER_CONFIGURABLE_NOTIFICATION_TYPES.map(
-                  (type: NotificationType) => (
-                    <div
-                      key={type}
-                      className="flex items-center justify-between"
-                    >
-                      <Label htmlFor={`prefs-${type}`} className="flex-1">
-                        {formatNotificationTypeLabel(type)}
-                      </Label>
-                      <div className="flex space-x-4">
-                        {/* Email Checkbox */}
-                        <div className="flex items-center space-x-2">
-                          <Checkbox
-                            id={`email-${type}`}
-                            checked={preferences[type]?.email ?? true} // Corrected: Default checked state to true for email
-                            onCheckedChange={(checked) =>
-                              handlePreferenceChange(
-                                type,
-                                "email",
-                                Boolean(checked)
-                              )
-                            }
-                          />
-                          <Label
-                            htmlFor={`email-${type}`}
-                            className="text-sm font-normal"
-                          >
-                            Email
-                          </Label>
+              {/* Preferences Loading/Error/Display */}
+              {isLoading ? (
+                // Loading state
+                <>
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-6 w-full" />
+                </>
+              ) : error ? (
+                // Error state
+                <p className="text-sm text-destructive">{error}</p>
+              ) : (
+                // Loaded state - Map over actual types
+                <>
+                  {USER_CONFIGURABLE_NOTIFICATION_TYPES.map(
+                    (type: NotificationType) => (
+                      <div
+                        key={type}
+                        className="flex items-center justify-between"
+                      >
+                        <Label htmlFor={`prefs-${type}`} className="flex-1">
+                          {formatNotificationTypeLabel(type)}
+                        </Label>
+                        <div className="flex space-x-4">
+                          {/* Email Checkbox */}
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`email-${type}`}
+                              checked={preferences[type]?.email ?? true} // Corrected: Default checked state to true for email
+                              onCheckedChange={(checked) =>
+                                handlePreferenceChange(
+                                  type,
+                                  "email",
+                                  Boolean(checked)
+                                )
+                              }
+                            />
+                            <Label
+                              htmlFor={`email-${type}`}
+                              className="text-sm font-normal"
+                            >
+                              Email
+                            </Label>
+                          </div>
+                          {/* Push Checkbox with Tooltip for disabled state */}
+                          <TooltipProvider>
+                            <Tooltip delayDuration={100}>
+                              <TooltipTrigger asChild>
+                                {/* Wrap the div to make Tooltip work with disabled state */}
+                                <div className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={`push-${type}`}
+                                    checked={preferences[type]?.push ?? false}
+                                    disabled={disablePushCheckboxes} // Use calculated disabled state
+                                    onCheckedChange={(checked) =>
+                                      handlePreferenceChange(
+                                        type,
+                                        "push",
+                                        Boolean(checked)
+                                      )
+                                    }
+                                  />
+                                  <Label
+                                    htmlFor={`push-${type}`}
+                                    className={`text-sm font-normal ${
+                                      disablePushCheckboxes
+                                        ? "text-muted-foreground cursor-not-allowed"
+                                        : ""
+                                    }`}
+                                  >
+                                    Push
+                                  </Label>
+                                </div>
+                              </TooltipTrigger>
+                              {disablePushCheckboxes && ( // Only show tooltip content if disabled
+                                <TooltipContent>
+                                  <p>
+                                    {pushPermissionStatus === "denied"
+                                      ? "Push notifications are blocked in browser settings."
+                                      : "Push notifications not supported by this browser."}
+                                  </p>
+                                </TooltipContent>
+                              )}
+                            </Tooltip>
+                          </TooltipProvider>
                         </div>
-                        {/* Push Checkbox with Tooltip for disabled state */}
-                        <TooltipProvider>
-                          <Tooltip delayDuration={100}>
-                            <TooltipTrigger asChild>
-                              {/* Wrap the div to make Tooltip work with disabled state */}
-                              <div className="flex items-center space-x-2">
-                                <Checkbox
-                                  id={`push-${type}`}
-                                  checked={preferences[type]?.push ?? false}
-                                  disabled={disablePushCheckboxes} // Use calculated disabled state
-                                  onCheckedChange={(checked) =>
-                                    handlePreferenceChange(
-                                      type,
-                                      "push",
-                                      Boolean(checked)
-                                    )
-                                  }
-                                />
-                                <Label
-                                  htmlFor={`push-${type}`}
-                                  className={`text-sm font-normal ${
-                                    disablePushCheckboxes
-                                      ? "text-muted-foreground cursor-not-allowed"
-                                      : ""
-                                  }`}
-                                >
-                                  Push
-                                </Label>
-                              </div>
-                            </TooltipTrigger>
-                            {disablePushCheckboxes && ( // Only show tooltip content if disabled
-                              <TooltipContent>
-                                <p>
-                                  {pushPermissionStatus === "denied"
-                                    ? "Push notifications are blocked in browser settings."
-                                    : "Push notifications not supported by this browser."}
-                                </p>
-                              </TooltipContent>
-                            )}
-                          </Tooltip>
-                        </TooltipProvider>
                       </div>
-                    </div>
-                  )
-                )}
-                {/* Descriptive paragraph */}
-                <p className="text-sm text-muted-foreground pt-2">
-                  * Choose how you want to receive notifications. Enabling Push
-                  Notifications requires separately allowing push notifications
-                  in your browser.{" "}
-                  {pushPermissionStatus === "denied" &&
-                    "Push notifications are currently blocked."}
-                </p>
-              </>
-            )}
-          </div>
+                    )
+                  )}
+                  {/* Descriptive paragraph */}
+                  <p className="text-sm text-muted-foreground pt-2">
+                    * Choose how you want to receive notifications. Enabling
+                    Push Notifications requires separately allowing push
+                    notifications in your browser.{" "}
+                    {pushPermissionStatus === "denied" &&
+                      "Push notifications are currently blocked."}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+          {/* === End Authentication Check === */}
         </AccordionContent>
       </AccordionItem>
     </Accordion>
