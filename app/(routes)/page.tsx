@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 import { useSettings } from "@/hooks/use-settings";
 import { useStable } from "@/hooks/use-stable";
+import AttractiveLandingPage from "@/components/landing/attractive-landing-page";
+import BasicLandingPage from "@/components/landing/basic-landing-page";
 
 // Define a style for the gradient outline
 const gradientRingStyles = `
@@ -99,36 +101,12 @@ function HomeContent() {
   }
 
   if (!user) {
-    return (
-      // <div className="flex flex-col gap-12 text-center">
-      <div className="min-h-[80vh] flex flex-col items-center justify-center text-center gap-12">
-        <div className="flex flex-col gap-4">
-          <div className="font-bold text-xl">Welcome!</div>
-          <div>
-            You have reached the right place for everything related to
-            freediving competitions.
-          </div>
-          <div>
-            For athletes we provide calendars to get informed about upcoming
-            competitions. In addition you can access advanced training tools
-            that keep track of your training status and progress. As a fun extra
-            you can talk to an AI coach about your training sessions.
-          </div>
-          <div>
-            For competition organizers we offer an elaborate countdown system.
-          </div>
-          <div>
-            To make use of these features you need to create an account so we
-            can store your results and settings.
-          </div>
-        </div>
-        <div>
-          <Button onClick={() => router.push("/auth/login")}>
-            Sign In / Register
-          </Button>
-        </div>
-      </div>
-    );
+    // Check the experimental feature flag
+    if (experimental && experimental["ui-improvements"]) {
+      return <AttractiveLandingPage />;
+    } else {
+      return <BasicLandingPage />;
+    }
   }
 
   // user is authenticated
