@@ -6,6 +6,18 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.47",
+    date: "2025-04-23", // Using today's date
+    features: [
+      "✨ Improved unauthenticated user experience (landing page, settings fix)",
+      "✨ Enhanced notification system to support email and push",
+      "✨ Added user notification preferences settings",
+      "✨ Added support for user notification preferences in push queue",
+      "✨ Implemented notification settings page",
+      "🎨 Updated landing page images",
+    ],
+  },
+  {
     version: "0.2.46",
     date: "2025-04-16",
     features: [
