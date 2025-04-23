@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react"; // Added useMemo
+import { Button } from "@/components/ui/button"; // Added Button
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"; // Added Tooltip components
 import {
   Accordion,
   AccordionContent,
@@ -18,6 +25,10 @@ import {
 import { EMOJI } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth"; // Added useAuth
+
+// Import the new server action
+import { subscribePushNotification } from "@/lib/actions/push-notifications";
 
 // Helper to format notification type labels
 function formatNotificationTypeLabel(type: NotificationType): string {
@@ -36,14 +47,89 @@ type PreferencesState = {
   };
 };
 
+// Helper function from app/(experimental)/push/page.tsx
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
 //
 export function UserNotificationSettings() {
+  const { user } = useAuth(); // Get user for potential server actions
   const [preferences, setPreferences] = useState<PreferencesState>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isPushSupported, setIsPushSupported] = useState(false);
+  const [pushPermissionStatus, setPushPermissionStatus] =
+    useState<NotificationPermission>("default"); // 'default', 'granted', 'denied'
+  const [isSubscribing, setIsSubscribing] = useState(false); // To disable button during subscription
 
+  // Effect for checking push support and permissions
   useEffect(() => {
-    // Added useEffect for fetching
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window
+    ) {
+      setIsPushSupported(true);
+      // Use .ready to ensure the service worker is active
+      navigator.serviceWorker.ready.then(
+        (registration) => {
+          console.log("Service Worker ready with scope:", registration.scope);
+          const currentPermission = Notification.permission;
+          setPushPermissionStatus(currentPermission);
+          // Log if supported and granted
+          if (currentPermission === "granted") {
+            console.log(
+              "Push notifications are supported and permission is granted."
+            );
+          }
+        },
+        (error) => {
+          // If .ready fails, try registering again (might happen on first load)
+          console.warn(
+            "Service worker not ready, attempting registration:",
+            error
+          );
+          navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(
+            (reg) => {
+              console.log("Service Worker registered with scope:", reg.scope);
+              const currentPermission = Notification.permission;
+              setPushPermissionStatus(currentPermission);
+              // Ensure it becomes ready after registration
+              navigator.serviceWorker.ready.then(() => {
+                // Log if supported and granted (also after registration)
+                if (currentPermission === "granted") {
+                  console.log(
+                    "Push notifications are supported and permission is granted (after registration)."
+                  );
+                }
+                console.log("Service worker now ready after registration.");
+              });
+            },
+            (regError) => {
+              console.error("Service Worker registration failed:", regError);
+              setIsPushSupported(false); // Set as unsupported if registration fails
+            }
+          );
+        }
+      );
+    } else {
+      setIsPushSupported(false);
+      console.log("Push notifications or Service Workers not supported.");
+    }
+  }, []);
+
+  // Effect for fetching user preferences
+  useEffect(() => {
     const fetchPreferences = async () => {
       setIsLoading(true);
       setError(null);
@@ -102,64 +188,148 @@ export function UserNotificationSettings() {
     };
 
     fetchPreferences();
-  }, []);
+  }, []); // Keep dependency array empty for fetch on mount
+
+  // Function to request push permission and subscribe
+  const requestPushPermissionAndSubscribe = async () => {
+    if (!isPushSupported || !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
+      toast.error("Push notifications are not supported or configured.");
+      return false; // Indicate failure
+    }
+
+    setIsSubscribing(true);
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(
+          process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        ),
+      });
+
+      console.log("New push subscription obtained:", subscription);
+      setPushPermissionStatus("granted"); // Update status
+
+      // Call server action to save the subscription
+      const serializedSub = JSON.parse(JSON.stringify(subscription));
+      const result = await subscribePushNotification(serializedSub);
+
+      if (result?.error) {
+        toast.error(`Failed to save subscription: ${result.error}`);
+        // Attempt to unsubscribe the browser subscription if saving failed critically
+        try {
+          await subscription.unsubscribe();
+          console.log(
+            "Browser subscription removed after server save failure."
+          );
+        } catch (unsubError) {
+          console.error(
+            "Failed to unsubscribe after server save failure:",
+            unsubError
+          );
+        }
+        setPushPermissionStatus("default"); // Revert status
+        setIsSubscribing(false);
+        return false; // Indicate failure
+      } else {
+        toast.success("Push notifications enabled!"); // Show success on successful save
+        setIsSubscribing(false);
+        return true; // Indicate success
+      }
+    } catch (error: any) {
+      console.error("Failed to subscribe to push notifications:", error);
+      if (error.name === "NotAllowedError") {
+        toast.error("Push notification permission denied.");
+        setPushPermissionStatus("denied");
+      } else {
+        toast.error("Failed to subscribe to push notifications.");
+        // Keep status as 'default' if it wasn't explicitly denied
+      }
+      setIsSubscribing(false);
+      return false; // Indicate failure
+    }
+  };
 
   const handlePreferenceChange = async (
-    // Made async, added optimistic update
     typeId: NotificationType,
     channel: NotificationChannel,
     enabled: boolean
   ) => {
+    const originalPreferences = { ...preferences }; // Store for potential revert
+
+    // --- Push Notification Permission Handling ---
+    if (channel === "push" && enabled) {
+      if (!isPushSupported) {
+        toast.error("Push notifications are not supported on this browser.");
+        return; // Don't proceed
+      }
+
+      if (pushPermissionStatus === "denied") {
+        toast.error(
+          "Push notifications are blocked. Please enable them in your browser settings."
+        );
+        return; // Don't proceed
+      }
+
+      if (pushPermissionStatus === "default") {
+        const permissionGranted = await requestPushPermissionAndSubscribe();
+        if (!permissionGranted) {
+          return; // Stop if permission wasn't granted
+        }
+        // If permission granted, continue to save preference below
+      }
+      // If status is already 'granted', proceed directly to saving
+    }
+    // --- End Push Notification Permission Handling ---
+
     // Optimistically update UI
-    const originalPreferences = { ...preferences };
     setPreferences((prev) => ({
       ...prev,
       [typeId]: {
-        ...(prev[typeId] ?? { email: false, push: false }), // Ensure object exists
+        ...(prev[typeId] ?? { email: true, push: false }), // Use correct defaults
         [channel]: enabled,
       },
     }));
 
-    const supabase = createClient(); // Instantiate client
+    // Save preference to DB (existing logic)
+    const supabase = createClient();
     try {
-      // Get current user
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("User not authenticated. Cannot update preferences.");
       }
-
-      // Prepare data for upsert
       const updateData = {
         user_id: user.id,
         notification_type: typeId,
-        [`${channel}_enabled`]: enabled, // Dynamically set email_enabled or push_enabled
+        [`${channel}_enabled`]: enabled,
       };
-
-      // Upsert the preference into Supabase
       const { error: upsertError } = await supabase
         .from("user_notification_preferences")
-        .upsert(updateData, { onConflict: "user_id, notification_type" }); // Specify conflict target
+        .upsert(updateData, { onConflict: "user_id, notification_type" });
 
-      if (upsertError) {
-        throw upsertError;
-      }
-
-      // toast.success("Preference updated"); // Optional: uncomment for success feedback
+      if (upsertError) throw upsertError;
+      // toast.success("Preference updated"); // Optional success feedback
     } catch (err: any) {
-      // Catch any error type
       console.error("Failed to update notification preference:", err);
-      // Keep error toast generic for user display
       toast.error(
         `Failed to update ${channel} preference for ${formatNotificationTypeLabel(
           typeId
         )}.`
       );
-      // Revert optimistic update on failure
-      setPreferences(originalPreferences);
+      setPreferences(originalPreferences); // Revert optimistic update on failure
     }
   };
+
+  // Calculate if any push notification is enabled
+  const anyPushEnabled = useMemo(() => {
+    if (isLoading || error) return false;
+    return USER_CONFIGURABLE_NOTIFICATION_TYPES.some(
+      (type) => preferences[type]?.push === true
+    );
+  }, [preferences, isLoading, error]);
+
+  // Determine if push checkboxes should be disabled
+  const disablePushCheckboxes =
+    !isPushSupported || pushPermissionStatus === "denied";
 
   return (
     <Accordion type="single" collapsible className="w-full">
@@ -173,8 +343,47 @@ export function UserNotificationSettings() {
         </AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4 space-y-4">
+            {/* Push Subscription Button Area */}
+            {isPushSupported &&
+              pushPermissionStatus === "default" &&
+              anyPushEnabled && (
+                <div className="p-3 border rounded-md bg-secondary/50 flex items-center justify-between">
+                  <p className="text-sm text-secondary-foreground">
+                    Enable push notifications in your browser to receive alerts.
+                  </p>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          onClick={requestPushPermissionAndSubscribe}
+                          disabled={isSubscribing}
+                          size="sm"
+                        >
+                          {isSubscribing ? "Subscribing..." : "Enable Push"}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>
+                          Click to allow this site to send you push
+                          notifications through your browser.
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+              )}
+            {pushPermissionStatus === "denied" && anyPushEnabled && (
+              <div className="p-3 border border-destructive/50 rounded-md bg-destructive/10 flex items-center justify-between">
+                <p className="text-sm text-destructive">
+                  Push notifications are blocked by your browser. Please update
+                  your browser settings if you wish to receive them.
+                </p>
+              </div>
+            )}
+
+            {/* Preferences Loading/Error/Display */}
             {isLoading ? (
-              // Loading state with Skeletons
+              // Loading state
               <>
                 <Skeleton className="h-6 w-full" />
                 <Skeleton className="h-6 w-full" />
@@ -216,27 +425,47 @@ export function UserNotificationSettings() {
                             Email
                           </Label>
                         </div>
-                        {/* Push Checkbox */}
-                        <div className="flex items-center space-x-2">
-                          <Checkbox
-                            id={`push-${type}`}
-                            checked={preferences[type]?.push ?? false} // Revert: Checked state reflects the actual state value
-                            // TODO: Add disabled logic based on browser push subscription status if needed
-                            onCheckedChange={(checked) =>
-                              handlePreferenceChange(
-                                type,
-                                "push",
-                                Boolean(checked)
-                              )
-                            }
-                          />
-                          <Label
-                            htmlFor={`push-${type}`}
-                            className="text-sm font-normal"
-                          >
-                            Push
-                          </Label>
-                        </div>
+                        {/* Push Checkbox with Tooltip for disabled state */}
+                        <TooltipProvider>
+                          <Tooltip delayDuration={100}>
+                            <TooltipTrigger asChild>
+                              {/* Wrap the div to make Tooltip work with disabled state */}
+                              <div className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`push-${type}`}
+                                  checked={preferences[type]?.push ?? false}
+                                  disabled={disablePushCheckboxes} // Use calculated disabled state
+                                  onCheckedChange={(checked) =>
+                                    handlePreferenceChange(
+                                      type,
+                                      "push",
+                                      Boolean(checked)
+                                    )
+                                  }
+                                />
+                                <Label
+                                  htmlFor={`push-${type}`}
+                                  className={`text-sm font-normal ${
+                                    disablePushCheckboxes
+                                      ? "text-muted-foreground cursor-not-allowed"
+                                      : ""
+                                  }`}
+                                >
+                                  Push
+                                </Label>
+                              </div>
+                            </TooltipTrigger>
+                            {disablePushCheckboxes && ( // Only show tooltip content if disabled
+                              <TooltipContent>
+                                <p>
+                                  {pushPermissionStatus === "denied"
+                                    ? "Push notifications are blocked in browser settings."
+                                    : "Push notifications not supported by this browser."}
+                                </p>
+                              </TooltipContent>
+                            )}
+                          </Tooltip>
+                        </TooltipProvider>
                       </div>
                     </div>
                   )
@@ -245,7 +474,9 @@ export function UserNotificationSettings() {
                 <p className="text-sm text-muted-foreground pt-2">
                   * Choose how you want to receive notifications. Enabling Push
                   Notifications requires separately allowing push notifications
-                  in your browser.
+                  in your browser.{" "}
+                  {pushPermissionStatus === "denied" &&
+                    "Push notifications are currently blocked."}
                 </p>
               </>
             )}
