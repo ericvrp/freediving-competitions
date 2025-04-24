@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -20,10 +21,40 @@ export default function ChangelogPage() {
   return (
     <div className="space-y-4">
       {visibleEntries.map((entry, index) => (
-        <div key={entry.version} className="space-y-2">
+        <motion.div
+          key={entry.version}
+          className="space-y-2"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: index * 0.1 }}
+        >
           <div className="flex items-center gap-2">
-            <Badge variant="secondary">v{entry.version}</Badge>
-            <span className="text-sm text-muted-foreground">{entry.date}</span>
+            {index === 0 ? (
+              <motion.span
+                initial={{ scale: 1 }}
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 0.8, delay: 0.6 }}
+              >
+                <Badge variant="secondary">v{entry.version}</Badge>
+              </motion.span>
+            ) : (
+              <Badge variant="secondary">v{entry.version}</Badge>
+            )}
+            {index === 0 ? (
+              <motion.span
+                initial={{ scale: 1 }}
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 0.8, delay: 1.0 }}
+              >
+                <span className="text-sm text-muted-foreground">
+                  {entry.date}
+                </span>
+              </motion.span>
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                {entry.date}
+              </span>
+            )}
           </div>
           <ul>
             {entry.features.map((feature, i) => (
@@ -33,7 +64,7 @@ export default function ChangelogPage() {
             ))}
           </ul>
           {index < visibleEntries.length - 1 && <Separator />}
-        </div>
+        </motion.div>
       ))}
       {visibleCount < changelog.length && (
         <div className="flex justify-center">
