@@ -41,6 +41,7 @@ next-env.d.ts
 backups
 /data/feedback
 /android
+/ios
 
 # Serwist
 public/sw*
