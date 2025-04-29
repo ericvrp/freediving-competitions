@@ -98,7 +98,7 @@ Local testing is crucial for verifying layout, Capacitor plugin functionality (l
 
 1.  **Ensure PWA Basics:** Verify `manifest.ts` and `sw.ts` are configured correctly for basic PWA functionality (installability, offline support if desired).
 2.  **Install Capacitor:** Add Capacitor core and CLI to the project.
-3.  **Initialize Capacitor:** Run `npx cap init [AppName] [AppID]` (e.g., `npx cap init "Freediving Competitions" "com.freedivingcompetitions.app"`). Configure the `webDir` in `capacitor.config.ts` to point to the Next.js export directory (likely `out` after running `next build && next export`, or potentially `.` if using a custom server setup with Capacitor). _Note: `next export` might be needed for static site generation compatibility with Capacitor, review Next.js output structure._
+3.  **Initialize Capacitor:** Run `npx cap init [AppName] [AppID]` (e.g., `npx cap init "Freediving Competitions" "com.freedivingcompetitions.app"`). Configure the `webDir` in `capacitor.config.ts` to point to the Next.js export directory (likely `out` after running `next build && next export`, or potentially `.` if using a custom server setup with Capacitor). **For local testing with an emulator, configure the `server.url` in `capacitor.config.ts` to point to your local development server (e.g., `http://10.0.2.2:3000`) instead of `webDir`.** _Note: `next export` might be needed for static site generation compatibility with Capacitor, review Next.js output structure._
 4.  **Add Android Platform:** Run `npx cap add android`.
 5.  **Install Essential Capacitor Plugins:**
     - Push Notifications: `npm install @capacitor/push-notifications` / `bun add @capacitor/push-notifications`
