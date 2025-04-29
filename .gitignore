@@ -40,9 +40,12 @@ next-env.d.ts
 /logs
 backups
 /data/feedback
-/android
-/ios
 
 # Serwist
 public/sw*
 public/swe-worker*
+
+# Capacitor
+capacitor.config.ts
+/android
+/ios

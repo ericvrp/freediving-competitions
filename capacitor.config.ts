@@ -1,13 +1,14 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
+// Development configuration: points to local dev server
 const config: CapacitorConfig = {
   appId: "com.freedivingcompetitions.app",
-  appName: "Freediving Competitions",
-  // webDir: "capacitor-build", // Remove webDir when using server.url
+  appName: "Freediving Competitions (Dev)", // Add (Dev) to easily identify
+  // webDir is not used with server.url
   server: {
-    url: "https://freedivingcompetitions.be-water.nl/", // Point directly to the live URL
-    cleartext: true, // Keep as true since it seemed to help resolve previous issues
-    androidScheme: "https", // Recommended for loading HTTPS content
+    url: "http://10.0.2.2:3000", // Point to local dev server for testing
+    cleartext: true, // Required for HTTP on Android
+    androidScheme: "http", // Scheme should match the URL
   },
 };
 

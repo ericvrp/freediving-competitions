@@ -19,7 +19,8 @@
     "supabase:start": "bunx supabase start",
     "supabase:generate:types": "bunx supabase gen types typescript --schema public --project-id loakcjqbjejfmtqshqdg > lib/db/database.types.ts",
     "capacitor:add": "cap add android && cap add ios",
-    "capacitor:sync": "cap sync",
+    "capacitor:sync:dev": "cp capacitor.config.dev.ts capacitor.config.ts && cap sync",
+    "capacitor:sync:prod": "cp capacitor.config.prod.ts capacitor.config.ts && cap sync",
     "capacitor:open:android": "cap open android",
     "capacitor:open:ios": "cap open ios",
     "update:ui": "bunx --bun shadcn@latest add --all --overwrite"
