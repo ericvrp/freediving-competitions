@@ -15,15 +15,15 @@ const config: CapacitorConfig = {
       launchShowDuration: 3000, // Duration in ms
       launchAutoHide: true,
       backgroundColor: "#ffffff", // Match your light splash background
-      androidSplashResourceName: "splash",
+      androidSplashResourceName: "splash", // Points to @drawable/splash
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
       splashFullScreen: true,
       splashImmersive: true,
-      // Dark mode specific settings (optional)
-      // launchShowDurationDark: 3000,
-      // backgroundColorDark: "#000000", // Match your dark splash background
-      // androidSplashResourceNameDark: "splash_dark", // If you named dark splash differently
+      // Dark mode specific settings
+      // launchShowDurationDark: 3000, // Optional: can use same duration
+      backgroundColorDark: "#000000", // Background for dark mode
+      // androidSplashResourceNameDark: "splash", // Let Android handle picking the -night variant
     },
   },
 };
