@@ -54,7 +54,7 @@ const CRONJOBS: Cronjob[] = [
     fnParams: [
       "System status", // from
       "✅ Freediving Competitions", // subject
-      "Status: email system is working", // text
+      "Status: OK", // content
       ["ericvrp@gmail.com"], // recipients
     ],
     cronTime: ALWAYS || "0 0 5 * * *", // every day at 5:00
