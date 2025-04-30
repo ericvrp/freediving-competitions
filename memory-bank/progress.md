@@ -7,8 +7,9 @@
 - Memory Bank system initialized.
 - `.clinerules` are defined.
 - Some UI components and routes exist, but functionality needs verification.
-- Capacitor asset generation (`@capacitor/assets`) setup complete using `assets/` directory and `bun run capacitor:assets` script.
-- Optional Capacitor splash screen plugin (`@capacitor/splash-screen`) installed and configured in `capacitor.config.dev.ts`.
+- Capacitor asset generation (`@capacitor/assets`) setup complete using adaptive icon sources (`icon-foreground.png`, `icon-background.png`) in `assets/` directory and `bun run capacitor:assets` script.
+- Capacitor splash screen plugin (`@capacitor/splash-screen`) installed and configured in `capacitor.config.dev.ts` and `capacitor.config.prod.ts`.
+- Android icons and splash screens (light/dark mode) verified working on emulator.
 
 ## What's Left to Build
 
@@ -24,7 +25,7 @@
 
 ## Current Status
 
-- Initial Setup / Memory Bank Population / Capacitor Asset Setup. The project structure exists, core functionality is likely placeholder or incomplete, but native app icons and splash screens can now be generated.
+- Initial Setup / Memory Bank Population / Capacitor Asset Setup Complete. Native app icons and splash screens are generated and verified working on Android. Core application functionality remains largely placeholder or incomplete.
 
 ## Known Issues
 
