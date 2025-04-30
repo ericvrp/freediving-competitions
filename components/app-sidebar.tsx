@@ -40,6 +40,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { detectAppleDevice } from "@/lib/detect-apple-devices";
 import { useIsClient } from "@/hooks/use-is-client";
+import { useCapacitor } from "@/hooks/use-capacitor";
 import { sidebarContent } from "@/data/sidebar-content";
 
 //
@@ -53,6 +54,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const { setOpenMobile } = useSidebar();
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const { isCapacitor } = useCapacitor();
 
   useEffect(() => {
     const currentIsFullscreen =
@@ -123,7 +125,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
         <SidebarFooter className="select-none">
           <SidebarMenu>
-            {isClient && !detectAppleDevice().isAppleMobile && (
+            {isClient && !detectAppleDevice().isAppleMobile && !isCapacitor && (
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
