@@ -7,6 +7,8 @@
 - Memory Bank system initialized.
 - `.clinerules` are defined.
 - Some UI components and routes exist, but functionality needs verification.
+- Capacitor asset generation (`@capacitor/assets`) setup complete using `assets/` directory and `bun run capacitor:assets` script.
+- Optional Capacitor splash screen plugin (`@capacitor/splash-screen`) installed and configured in `capacitor.config.dev.ts`.
 
 ## What's Left to Build
 
@@ -22,7 +24,7 @@
 
 ## Current Status
 
-- Initial Setup / Memory Bank Population. The project structure exists, but core functionality is likely placeholder or incomplete.
+- Initial Setup / Memory Bank Population / Capacitor Asset Setup. The project structure exists, core functionality is likely placeholder or incomplete, but native app icons and splash screens can now be generated.
 
 ## Known Issues
 

@@ -27,6 +27,18 @@ bun supabase:generate:types
 
 This project uses Capacitor to wrap the web application for native mobile platforms (Android/iOS).
 
+### Generating App Icons and Splash Screens
+
+Before building the native apps, you need to generate the platform-specific icons and splash screens from source images located in the `assets/` directory (see `docs/plan/capacitor-assets.md` for details on source image requirements).
+
+Run the following command:
+
+```bash
+bun run capacitor:assets
+```
+
+This uses the `@capacitor/assets` tool to create the necessary image sizes for Android and iOS.
+
 ### Initial Setup
 
 If you haven't added the native platforms yet:

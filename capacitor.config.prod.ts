@@ -10,6 +10,22 @@ const config: CapacitorConfig = {
     cleartext: true, // Keep as true since it seemed necessary during testing
     androidScheme: "https", // Recommended for loading HTTPS content
   },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 3000, // Duration in ms
+      launchAutoHide: true,
+      backgroundColor: "#ffffff", // Match your light splash background
+      androidSplashResourceName: "splash",
+      androidScaleType: "CENTER_CROP",
+      showSpinner: false,
+      splashFullScreen: true,
+      splashImmersive: true,
+      // Dark mode specific settings (optional)
+      // launchShowDurationDark: 3000,
+      // backgroundColorDark: "#000000", // Match your dark splash background
+      // androidSplashResourceNameDark: "splash_dark", // If you named dark splash differently
+    },
+  },
 };
 
 export default config;
