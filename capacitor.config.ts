@@ -1,31 +1,49 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+/// <reference types="@capacitor/status-bar" />
 
-// Development configuration: points to local dev server
+// Determine environment based on CAPACITOR_ENV variable
+// Default to 'development' if not set, though the scripts should always set it.
+const capacitorEnv = process.env.CAPACITOR_ENV || "development";
+const isProduction = capacitorEnv === "production";
+
+console.log(`Capacitor environment detected: ${capacitorEnv}`); // Log for debugging
+
 const config: CapacitorConfig = {
   appId: "com.freedivingcompetitions.app",
-  appName: "Freediving Competitions (Dev)", // Add (Dev) to easily identify
-  // webDir is not used with server.url
+  appName: isProduction
+    ? "Freediving Competitions"
+    : "Freediving Competitions (Dev)",
+  // webDir is not used when server.url is set
   server: {
-    url: "http://10.0.2.2:3000", // Point to local dev server for testing
-    cleartext: true, // Required for HTTP on Android
-    androidScheme: "http", // Scheme should match the URL
+    url: isProduction
+      ? "https://freedivingcompetitions.be-water.nl/" // Production URL
+      : "http://10.0.2.2:3000", // Development URL (Android Emulator default)
+    cleartext: true, // Keep true for HTTP dev server on Android
+    androidScheme: isProduction ? "https" : "http",
   },
   plugins: {
+    // Common plugin settings for both environments
     SplashScreen: {
-      launchShowDuration: 3000, // Duration in ms
+      launchShowDuration: 500,
       launchAutoHide: true,
-      backgroundColor: "#ffffff", // Match your light splash background
-      androidSplashResourceName: "splash", // Points to @drawable/splash
+      backgroundColor: "#ffffff",
+      androidSplashResourceName: "splash",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
       splashFullScreen: true,
       splashImmersive: true,
-      // Dark mode specific settings
-      // launchShowDurationDark: 3000, // Optional: can use same duration
-      backgroundColorDark: "#000000", // Background for dark mode
+      backgroundColorDark: "#000000",
       // androidSplashResourceNameDark: "splash", // Let Android handle picking the -night variant
     },
+    StatusBar: {
+      style: "DEFAULT",
+      overlaysWebView: false, // Explicitly false for both envs
+    },
   },
+  // Note: If you need different settings for iOS dev (using local IP),
+  // you might need a more complex check here, potentially involving
+  // platform detection within this config if possible, or separate scripts.
+  // For now, this handles the primary dev (Android Emu) vs prod split.
 };
 
 export default config;

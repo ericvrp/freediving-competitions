@@ -41,6 +41,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { detectAppleDevice } from "@/lib/detect-apple-devices";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useCapacitor } from "@/hooks/use-capacitor";
+import { useStatusBar } from "@/hooks/use-status-bar"; // Import the new hook
 import { sidebarContent } from "@/data/sidebar-content";
 
 //
@@ -54,32 +55,43 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const { setOpenMobile } = useSidebar();
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isStatusBarHidden, setIsStatusBarHidden] = useState(false); // State for Capacitor status bar
   const { isCapacitor } = useCapacitor();
+  const { hideBar, showBar } = useStatusBar(); // Get functions from the hook
 
+  // Effect for handling browser fullscreen changes
   useEffect(() => {
-    const currentIsFullscreen =
-      ("fullscreenElement" in document && document.fullscreenElement) ||
-      ("webkitIsFullScreen" in document && document.webkitIsFullScreen) ||
-      ("mozFullScreen" in document && document.mozFullScreen);
-    // alert(`currentIsFullscreen: ${currentIsFullscreen}`);
+    // Only manage browser fullscreen if not in Capacitor
+    if (!isCapacitor) {
+      const currentIsFullscreen =
+        ("fullscreenElement" in document && document.fullscreenElement) ||
+        ("webkitIsFullScreen" in document && document.webkitIsFullScreen) ||
+        ("mozFullScreen" in document && document.mozFullScreen);
 
-    if (isFullscreen) {
-      if (!currentIsFullscreen) {
-        if (
-          document.documentElement &&
-          document.documentElement.requestFullscreen
-        ) {
-          document.documentElement.requestFullscreen();
+      if (isFullscreen) {
+        if (!currentIsFullscreen) {
+          if (
+            document.documentElement &&
+            document.documentElement.requestFullscreen
+          ) {
+            document.documentElement.requestFullscreen().catch((err) => {
+              console.error("Error attempting to enable fullscreen:", err);
+              setIsFullscreen(false); // Reset state on error
+            });
+          }
         }
-      }
-    } else {
-      if (currentIsFullscreen) {
-        if (document.exitFullscreen) {
-          document.exitFullscreen();
+      } else {
+        if (currentIsFullscreen) {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch((err) => {
+              console.error("Error attempting to exit fullscreen:", err);
+              // Don't reset state here, might be stuck
+            });
+          }
         }
       }
     }
-  }, [isFullscreen]);
+  }, [isFullscreen, isCapacitor]); // Add isCapacitor dependency
 
   const handleSignOut = async () => {
     if (!userStateFetched) return;
@@ -125,32 +137,53 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
         <SidebarFooter className="select-none">
           <SidebarMenu>
-            {isClient && !detectAppleDevice().isAppleMobile && !isCapacitor && (
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  onClick={() => {
-                    setOpenMobile(false);
-                    setIsFullscreen(!isFullscreen);
-                  }}
-                  tooltip="Toggle fullscreen"
-                >
-                  <div className="cursor-pointer">
-                    {isFullscreen ? (
-                      <>
-                        <Minimize />
-                        <span>Exit fullscreen</span>
-                      </>
-                    ) : (
-                      <>
-                        <Maximize />
-                        <span>Enter fullscreen</span>
-                      </>
-                    )}
-                  </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )}
+            {/* Show button if in Capacitor OR if not an Apple Mobile device */}
+            {isClient &&
+              (isCapacitor || !detectAppleDevice().isAppleMobile) && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    onClick={() => {
+                      setOpenMobile(false);
+                      // Action depends on the environment
+                      if (isCapacitor) {
+                        const nextHiddenState = !isStatusBarHidden;
+                        setIsStatusBarHidden(nextHiddenState);
+                        // Call guarded functions from the hook
+                        if (nextHiddenState) {
+                          hideBar();
+                        } else {
+                          showBar();
+                        }
+                        // Also toggle the visual state for the button text/icon
+                        setIsFullscreen((prev) => !prev);
+                      } else {
+                        // Directly manage browser fullscreen state
+                        setIsFullscreen((prev) => !prev);
+                      }
+                    }}
+                    // Tooltip text still depends on the environment
+                    tooltip={
+                      isCapacitor ? "Toggle status bar" : "Toggle fullscreen"
+                    }
+                  >
+                    <div className="cursor-pointer">
+                      {/* Display ALWAYS depends on isFullscreen state now */}
+                      {isFullscreen ? (
+                        <>
+                          <Minimize />
+                          <span>Exit fullscreen</span>
+                        </>
+                      ) : (
+                        <>
+                          <Maximize />
+                          <span>Enter fullscreen</span>
+                        </>
+                      )}
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
 
             <SidebarMenuItem>
               <SidebarMenuButton

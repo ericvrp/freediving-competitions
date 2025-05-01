@@ -16,35 +16,27 @@ interface WindowWithCapacitor extends Window {
  *  - isIOS: boolean - true if running on iOS
  *  - isAndroid: boolean - true if running on Android
  */
+
+// Perform synchronous check for Capacitor object existence
+const initialIsCapacitor =
+  typeof window !== "undefined" && !!(window as WindowWithCapacitor).Capacitor;
+// Try to get platform synchronously if Capacitor exists
+const initialPlatform = initialIsCapacitor
+  ? (window as WindowWithCapacitor).Capacitor?.getPlatform() ?? "web" // Fallback if getPlatform isn't immediately ready
+  : "web";
+
 export function useCapacitor() {
-  const [state, setState] = useState({
-    isCapacitor: false,
-    platform: "web",
-    isIOS: false,
-    isAndroid: false,
+  // Initialize state directly with synchronous values
+  const [state] = useState({
+    isCapacitor: initialIsCapacitor,
+    platform: initialPlatform,
+    isIOS: initialPlatform === "ios",
+    isAndroid: initialPlatform === "android",
   });
 
-  useEffect(() => {
-    // Check if running in browser environment
-    if (typeof window !== "undefined") {
-      // Cast window to the extended interface
-      const windowWithCap = window as WindowWithCapacitor;
-      const isCapacitorEnv = !!windowWithCap.Capacitor;
-
-      let platform = "web";
-      // Use optional chaining for safe access
-      if (isCapacitorEnv && windowWithCap.Capacitor?.getPlatform) {
-        platform = windowWithCap.Capacitor.getPlatform();
-      }
-
-      setState({
-        isCapacitor: isCapacitorEnv,
-        platform,
-        isIOS: platform === "ios",
-        isAndroid: platform === "android",
-      });
-    }
-  }, []);
+  // Note: We removed useEffect as the core detection is now synchronous.
+  // If getPlatform() itself had potential delays, useEffect might be needed
+  // to refine the platform string, but isCapacitor boolean should be stable.
 
   return state;
 }
