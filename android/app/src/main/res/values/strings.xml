@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Freediving Competitions</string>
+    <string name="title_activity_main">Freediving Competitions</string>
+    <string name="package_name">com.freedivingcompetitions.app</string>
+    <string name="custom_url_scheme">com.freedivingcompetitions.app</string>
+</resources>

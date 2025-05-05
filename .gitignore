@@ -45,7 +45,3 @@ backups
 public/sw*
 public/swe-worker*
 
-# Capacitor
-capacitor.config.ts
-/android
-/ios
