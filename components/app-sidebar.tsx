@@ -54,44 +54,91 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false); // Tracks desired browser fullscreen state
+  const [isVisuallyFullscreen, setIsVisuallyFullscreen] = useState(false); // Tracks button visual state
   const [isStatusBarHidden, setIsStatusBarHidden] = useState(false); // State for Capacitor status bar
   const { isCapacitor } = useCapacitor();
   const { hideBar, showBar } = useStatusBar(); // Get functions from the hook
 
-  // Effect for handling browser fullscreen changes
+  // Effect for handling browser fullscreen changes and synchronization
   useEffect(() => {
+    const handleFullscreenChange = () => {
+      const currentIsFullscreen = !!(
+        (
+          document.fullscreenElement ||
+          (document as any).webkitFullscreenElement || // Cast to any for vendor prefix
+          (document as any).mozFullScreenElement
+        ) // Cast to any for vendor prefix
+      );
+      // Sync internal state *from* the browser event
+      setIsFullscreen(currentIsFullscreen);
+      setIsVisuallyFullscreen(currentIsFullscreen); // Keep visual state synced too
+    };
+
     // Only manage browser fullscreen if not in Capacitor
     if (!isCapacitor) {
-      const currentIsFullscreen =
-        ("fullscreenElement" in document && document.fullscreenElement) ||
-        ("webkitIsFullScreen" in document && document.webkitIsFullScreen) ||
-        ("mozFullScreen" in document && document.mozFullScreen);
+      // Add event listeners
+      document.addEventListener("fullscreenchange", handleFullscreenChange);
+      document.addEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange
+      );
+      document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+      document.addEventListener("MSFullscreenChange", handleFullscreenChange); // IE/Edge
 
-      if (isFullscreen) {
-        if (!currentIsFullscreen) {
-          if (
-            document.documentElement &&
-            document.documentElement.requestFullscreen
-          ) {
-            document.documentElement.requestFullscreen().catch((err) => {
-              console.error("Error attempting to enable fullscreen:", err);
-              setIsFullscreen(false); // Reset state on error
-            });
-          }
-        }
-      } else {
-        if (currentIsFullscreen) {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch((err) => {
-              console.error("Error attempting to exit fullscreen:", err);
-              // Don't reset state here, might be stuck
-            });
-          }
-        }
+      // Check initial state on mount
+      handleFullscreenChange();
+
+      // Attempt to enter/exit fullscreen based on the desired state (isFullscreen)
+      const currentIsFullscreen = !!(
+        (
+          document.fullscreenElement ||
+          (document as any).webkitFullscreenElement || // Cast to any for vendor prefix
+          (document as any).mozFullScreenElement
+        ) // Cast to any for vendor prefix
+      );
+
+      if (isFullscreen && !currentIsFullscreen) {
+        document.documentElement.requestFullscreen().catch((err) => {
+          console.error("Error attempting to enable fullscreen:", err);
+          // Reset desired state if request fails
+          setIsFullscreen(false);
+          setIsVisuallyFullscreen(false);
+        });
+      } else if (!isFullscreen && currentIsFullscreen) {
+        document.exitFullscreen().catch((err) => {
+          console.error("Error attempting to exit fullscreen:", err);
+          // If exit fails, the browser is still fullscreen.
+          // Re-sync internal state to reflect reality.
+          setIsFullscreen(true);
+          setIsVisuallyFullscreen(true);
+        });
       }
     }
-  }, [isFullscreen, isCapacitor]); // Add isCapacitor dependency
+
+    // Cleanup function
+    return () => {
+      if (!isCapacitor) {
+        document.removeEventListener(
+          "fullscreenchange",
+          handleFullscreenChange
+        );
+        document.removeEventListener(
+          "webkitfullscreenchange",
+          handleFullscreenChange
+        );
+        document.removeEventListener(
+          "mozfullscreenchange",
+          handleFullscreenChange
+        );
+        document.removeEventListener(
+          "MSFullscreenChange",
+          handleFullscreenChange
+        );
+      }
+    };
+    // isFullscreen drives the effect to enter/exit, isCapacitor guards it
+  }, [isFullscreen, isCapacitor]);
 
   const handleSignOut = async () => {
     if (!userStateFetched) return;
@@ -145,6 +192,10 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                     asChild
                     onClick={() => {
                       setOpenMobile(false);
+                      // Always toggle the visual state first
+                      const nextVisualState = !isVisuallyFullscreen;
+                      setIsVisuallyFullscreen(nextVisualState);
+
                       // Action depends on the environment
                       if (isCapacitor) {
                         const nextHiddenState = !isStatusBarHidden;
@@ -155,11 +206,11 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                         } else {
                           showBar();
                         }
-                        // Also toggle the visual state for the button text/icon
-                        setIsFullscreen((prev) => !prev);
+                        // DO NOT toggle isFullscreen here for Capacitor
                       } else {
-                        // Directly manage browser fullscreen state
-                        setIsFullscreen((prev) => !prev);
+                        // Directly manage browser fullscreen *desired* state
+                        // This will trigger the useEffect hook
+                        setIsFullscreen(nextVisualState);
                       }
                     }}
                     // Tooltip text still depends on the environment
@@ -168,8 +219,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                     }
                   >
                     <div className="cursor-pointer">
-                      {/* Display ALWAYS depends on isFullscreen state now */}
-                      {isFullscreen ? (
+                      {/* Display depends on the VISUAL state */}
+                      {isVisuallyFullscreen ? (
                         <>
                           <Minimize />
                           <span>Exit fullscreen</span>

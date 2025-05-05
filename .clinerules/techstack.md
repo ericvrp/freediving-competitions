@@ -11,3 +11,4 @@ Use
 - import { toast } from "sonner" for toast/snackbar/notifications
 - TooltipProvider is already in the component tree
 - quotes or escape characters when working with pathnames with special characters
+- Handle browser vendor prefixes for DOM APIs (e.g., `webkitFullscreenElement`, `mozFullScreenElement`) carefully. If TypeScript complains, consider type casting (`as any`) for the specific property access or check if augmented type definitions are available.
