@@ -6,27 +6,36 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.49",
+    date: "2025-05-06",
+    features: [
+      '🚀 Added "Sign in with Google" functionality.',
+      "📱 Major Capacitor enhancements: Added Android support, status-bar plugin, fixed icons/splash screens, and simplified asset generation.",
+      "🐛 Fixed potential Android web auto-refresh issue in fullscreen.",
+      "🔔 Test notifications updated to better reflect push notification content.",
+      "📱 Fullscreen option is now hidden when running within Capacitor for a more native feel.",
+    ],
+  },
+  {
     version: "0.2.48",
     date: "2025-04-24",
     features: [
-      "✨ Updated visuals",
-      "✨ Refactored signin visuals",
-      "✨ Added Christmas themed author image to contact page on some days",
-      "✨ Added Studio Ghibli style author image to contact page",
-      "✨ Used images in attractive landing page, removed ui-improvement flag, and show message for unsupported push notifications on iOS/iPadOS",
-      "✨ Added landing page",
+      "🎨 Refreshed sign-in page visuals.",
+      "🎄 Added festive author image to contact page on select days.",
+      "🎨 Added new Studio Ghibli-style author image to contact page.",
+      "🚀 Launched new landing page with enhanced imagery and improved push notification support messages.",
     ],
   },
   {
     version: "0.2.47",
     date: "2025-04-23", // Using today's date
     features: [
-      "✨ Improved unauthenticated user experience (landing page, settings fix)",
-      "✨ Enhanced notification system to support email and push",
-      "✨ Added user notification preferences settings",
-      "✨ Added support for user notification preferences in push queue",
-      "✨ Implemented notification settings page",
-      "🎨 Updated landing page images",
+      "👤 Enhanced experience for unauthenticated users (landing page improvements, settings fix).",
+      "🚀 Major upgrade to notification system: now supports both email and push notifications!",
+      "⚙️ Added user preferences for notification settings.",
+      "🔔 Push notification queue now respects user preferences.",
+      "🛠️ Implemented a dedicated page for managing notification settings.",
+      "🖼️ Updated imagery on the landing page.",
     ],
   },
   {
