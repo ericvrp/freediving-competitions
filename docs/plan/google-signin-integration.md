@@ -42,19 +42,18 @@ This document outlines the steps required to add "Sign in with Google" functiona
 
 - **Add UI Button:**
   - Modify the login component (`components/auth/login.tsx`) and potentially the registration component (`components/auth/register.tsx`) to include a "Sign in with Google" button.
-  - Use appropriate styling (Tailwind) and potentially a Google icon.
+  - Use a `Button` component from `shadcn/ui` and an appropriate Google icon (e.g., from `lucide-react`). Apply necessary Tailwind styling.
 - **Implement OAuth Flow Trigger:**
 
   - Add an `onClick` handler to the new button.
   - Inside the handler, call the Supabase client-side function to initiate the Google OAuth flow:
 
     ```typescript
-    import { createBrowserClient } from "@supabase/ssr"; // Or your existing Supabase client instance
+    import { createClient } from "@/lib/supabase/client"; // Import the project's client factory
+    import { toast } from "sonner"; // Import toast for notifications
 
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    // Use the established Supabase client instance from the factory
+    const supabase = createClient();
 
     const handleGoogleSignIn = async () => {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -65,7 +64,7 @@ This document outlines the steps required to add "Sign in with Google" functiona
       });
       if (error) {
         console.error("Google Sign-In Error:", error);
-        // Handle error display (e.g., using toast)
+        toast.error("Google Sign-In failed. Please try again."); // Use sonner toast for error display
       }
     };
     ```
