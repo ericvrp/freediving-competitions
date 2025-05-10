@@ -1,4 +1,5 @@
 Keep existing code, comments, etc. as much in place as possible. Do not try to improve code by inserting or remove linebreaks etc.. i.e. don't care about whitespace. Make minimal changes!
+(Note: For UI styling tasks that require visual fine-tuning, "minimal changes" applies to each individual adjustment. The overall process may involve several such iterative steps to achieve the desired visual result based on user feedback.)
 
 Use
 

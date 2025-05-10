@@ -4,8 +4,15 @@
 
 1.  **Icons in the hamburger menu** (`components/competition-countdown/competition-countdown-menu.tsx`) ✅ **Completed**
 2.  **UX: Extra toast messages** (after adding starts, for mute/unmute, edit last start, delete all starts, after basic editing a start (after clicking on the row in the table)) ✅ **Completed**
-3.  **UX: Mute/unmute indicator area** (prominent red icon/text on countdown display) ✅ **Completed**
-4.  **Rename some table headers** (in `components/competition-countdown/competition-countdown-table.tsx`: "Name" to "Athlete", reorder, remove "#")
+3.  **UX: Mute/unmute indicator area** (prominent red icon/text on countdown display) ✅ **Completed (including visual refinements for spacing)**
+4.  **Refine Countdown Table Display** (`components/competition-countdown/competition-countdown-table.tsx` & `competition-countdown-row.tsx`):
+    - Renamed "Name" header to "Athlete".
+    - Reordered headers to "Official Top", then "Athlete".
+    - Removed "#" column entirely (header and data cells).
+    - Ensured data cell order matches header order.
+    - Styled "Official Top" column with a width of `w-64` (16rem) and text truncation.
+    - Set the entire table to be `table-fixed`, wrapped in a centered `div` with `max-w-3xl`, and the table itself uses `w-full`.
+      ✅ **Completed**
 5.  **"Add Starts" dialog: Break/no breaks checkbox and functionality** (`components/competition-countdown/competition-countdown-add-starts-dialog.tsx`)
 6.  **Multiple lanes/zones functionality** (data model, hook logic, dialog input, table display)
 7.  **CSV import functionality** (new tab in "Add Starts" dialog, parsing, validation)

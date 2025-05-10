@@ -45,7 +45,7 @@ export function CompetitionCountdownRow({
         new Date() > new Date(top.timestamp) ? "text-muted-foreground" : ""
       )}
     >
-      <TableCell colSpan={3} className="text-center">
+      <TableCell colSpan={2} className="text-center">
         Break
       </TableCell>
     </TableRow>
@@ -61,13 +61,12 @@ export function CompetitionCountdownRow({
       )}
       onClick={handleRowClick}
     >
-      <TableCell>{index + 1}</TableCell>
-      <TableCell>{top.name}</TableCell>
-      <TableCell>
+      <TableCell className="w-64 truncate">
         {showOfficialTopOffsets
           ? officialTopWithOffsetString(top)
           : officialTopString(top.timestamp)}
       </TableCell>
+      <TableCell>{top.name}</TableCell>
       {/* <TableCell>{timeToOfficialTop(top.timestamp)}</TableCell> */}
     </TableRow>
   );

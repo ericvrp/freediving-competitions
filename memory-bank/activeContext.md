@@ -1,8 +1,15 @@
 # Active Context
 
-- **Current Focus:** Implementing Step 2 (UX: Extra toast messages) of the Countdown Feature Improvements plan (`docs/plan/countdown-feature-improvements.md`). Updating plan file and memory bank.
+- **Current Focus:** Preparing for Step 5 ('Add Starts' dialog: Break/no breaks checkbox) of the Countdown Feature Improvements plan (`docs/plan/countdown-feature-improvements.md`). Updating plan file and memory bank.
 - **Recent Changes:**
-  - **Countdown Feature (UX Enhancements):**
+  - **Countdown Feature (Table Display - Item 4):**
+    - Refined display of `components/competition-countdown/competition-countdown-table.tsx` and `components/competition-countdown/competition-countdown-row.tsx`.
+    - Renamed "Name" header to "Athlete"; reordered headers to "Official Top", then "Athlete".
+    - Removed "#" column entirely (header and data cells).
+    - Ensured data cell order matches new header order.
+    - Iteratively styled "Official Top" column to `w-64` (16rem) with text truncation.
+    - Set the entire table to `table-fixed`, wrapped in a centered `div` with `max-w-3xl`, and table uses `w-full`.
+  - **Countdown Feature (UX Enhancements - Item 2 & 3 related):**
     - Added toast notifications (using `sonner`) to `hooks/use-competition-countdown.ts` for:
       - Mute/unmute actions (`setIsMuted`).
       - Successfully adding new starts (`addStarts`).
@@ -50,8 +57,10 @@
     - After actions like marking as read/unread or deleting notifications, `mutate` is called for the SWR key `/api/unread-notifications-count/${user.id}`. This triggers an immediate re-fetch of the unread count in `app-sidebar.tsx`, ensuring the sidebar badge updates promptly.
   - **Backend (Admin Notifications):**
     - Refactored `queueNotificationAction` in `app/(routes)/admin/actions.ts` to use `createAndQueueNotification` from `lib/notify.ts`. This ensures admin-initiated notifications are recorded in the `notifications` table, consistent with other notification sources.
-- **Next Steps:** Update `progress.md` in the Memory Bank. Then proceed with step 3 of `docs/plan/countdown-feature-improvements.md` or await further user instructions.
+- **Next Steps:** Update `progress.md` in the Memory Bank. Then proceed with step 5 of `docs/plan/countdown-feature-improvements.md` or await further user instructions.
 - **Active Decisions:**
+  - Executed Step 4 of `docs/plan/countdown-feature-improvements.md` (Refine Countdown Table Display).
+  - Updated `docs/plan/countdown-feature-improvements.md` to mark Step 4 as complete with a detailed description.
   - Executed Step 2 of `docs/plan/countdown-feature-improvements.md` (UX: Extra toast messages).
   - Updated `docs/plan/countdown-feature-improvements.md` to mark Step 2 as complete.
   - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` as per plan for Step 2 features.

@@ -42,43 +42,44 @@ export function CompetitionCountdownTable() {
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>#</TableHead>
-            <TableHead>Name</TableHead>
-            <TableHead>Official Top</TableHead>
-            {/* <TableHead>To OT</TableHead> */}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {officialTops.map((top, index) => {
-            if (
-              !hidePastOfficialTops ||
-              new Date(top.timestamp).getTime() +
-                PAST_OFFICIALTOPS_MINUTES * MINUTE >
-                Date.now()
-            ) {
-              return (
-                <CompetitionCountdownRow
-                  key={index}
-                  top={top}
-                  index={index}
-                  isBreak={isBreak(index)}
-                  firstActive={firstActive}
-                  showOfficialTopOffsets={showOfficialTopOffsets}
-                  onRowClick={() => {
-                    setSelectedTopIndex(index);
-                    setIsRowDetailsDialogOpen(true);
-                  }}
-                />
-              );
-            }
+      <div className="max-w-3xl mx-auto">
+        <Table className="table-fixed w-full">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-64">Official Top</TableHead>
+              <TableHead>Athlete</TableHead>
+              {/* <TableHead>To OT</TableHead> */}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {officialTops.map((top, index) => {
+              if (
+                !hidePastOfficialTops ||
+                new Date(top.timestamp).getTime() +
+                  PAST_OFFICIALTOPS_MINUTES * MINUTE >
+                  Date.now()
+              ) {
+                return (
+                  <CompetitionCountdownRow
+                    key={index}
+                    top={top}
+                    index={index}
+                    isBreak={isBreak(index)}
+                    firstActive={firstActive}
+                    showOfficialTopOffsets={showOfficialTopOffsets}
+                    onRowClick={() => {
+                      setSelectedTopIndex(index);
+                      setIsRowDetailsDialogOpen(true);
+                    }}
+                  />
+                );
+              }
 
-            return null;
-          })}
-        </TableBody>
-      </Table>
+              return null;
+            })}
+          </TableBody>
+        </Table>
+      </div>
 
       {isRowDetailsDialogOpen && selectedTopIndex !== null && (
         <CompetitionCountdownRowDetailsDialog

@@ -92,7 +92,7 @@ export const CompetitionCountdownAnnouncer = () => {
       <CompetitionCountdownHelpDialog />
 
       {competitionCountdown.officialTops.length > 0 && (
-        <div className="relative flex flex-col items-center font-extrabold font-mono text-center gap-2">
+        <div className="relative flex flex-col items-center font-extrabold font-mono text-center gap-2 mb-6">
           <div
             className={cn(
               "flex items-center justify-center space-x-1.5 md:space-x-2 text-red-500 p-1.5 md:p-2 rounded-md bg-background/80 text-base md:text-lg lg:text-xl",

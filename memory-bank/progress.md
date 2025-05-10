@@ -20,6 +20,7 @@
 - **Competition Countdown Feature:**
   - Implemented UX toast messages (using `sonner`) for various actions (mute/unmute, add/edit/delete starts) as per Step 2 of `docs/plan/countdown-feature-improvements.md`.
   - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` to document the mute/unmute toast feedback.
+  - Refined table display (headers, column order, removed '#' column, styled "Official Top" column width to `w-64`, centered table with `max-w-3xl`) as per Step 4 of `docs/plan/countdown-feature-improvements.md`.
 
 ## What's Left to Build
 
@@ -36,7 +37,7 @@
 ## Current Status
 
 - Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup / **User Notification System (DB, Backend Logic including Admin Notifications, Frontend Page, Sidebar Badge with SWR polling and mutation-triggered updates) Complete.**
-- **Competition Countdown Feature: Step 2 (UX Toast Messages) from `docs/plan/countdown-feature-improvements.md` is complete. Associated help dialog update for mute/unmute toast is also complete.**
+- **Competition Countdown Feature: Steps 1, 2, 3, and 4 from `docs/plan/countdown-feature-improvements.md` are complete. This includes menu icons, UX toast messages, mute/unmute indicator, and significant table display refinements (headers, column order & styling, table centering & max-width).**
 - Native app icons, splash screens (Android verified), and status bar control are integrated. The notification system provides a foundation for user-specific alerts, admin-sent notifications are consistently logged, and the sidebar count updates both periodically and immediately upon relevant user actions. Core application functionality beyond this still needs further development.
 
 ## Known Issues
