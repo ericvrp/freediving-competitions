@@ -17,6 +17,8 @@
     - Implemented fetching, displaying (table), marking as read/unread, deleting single, and bulk deleting (all read, all) notifications.
     - Integrated `useAuth` for user session and redirection.
     - Used `sonner` for feedback toasts.
+    - Added a "Channels" column to display `channels_attempted`.
+    - Updated "Date" column formatting to include time, consistent with the training page (using `DateTimeStringtoLocaleStringWithoutSeconds`).
   - **Frontend (Sidebar Integration):**
     - Added "Notifications" link to `data/sidebar-content.ts` (navMain).
     - Added `unreadCount?: number` to `SidebarContent.navMain` item type in `types/SidebarContent.ts`.

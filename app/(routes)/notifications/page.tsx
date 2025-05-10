@@ -18,6 +18,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, Eye, EyeOff } from "lucide-react";
 import { Database } from "@/lib/db/database.types"; // Assuming this is the correct path
+import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates"; // Import the date formatting function
 
 type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 
@@ -229,9 +230,11 @@ const NotificationsPage = () => {
           <TableHeader>
             <TableRow>
               {/* <TableHead className="w-[50px]">Select</TableHead> */}
-              <TableHead>Date</TableHead>
+              <TableHead>When</TableHead>
               <TableHead>Title</TableHead>
               <TableHead>Content</TableHead>
+              <TableHead>Channels</TableHead>{" "}
+              {/* Added Channels column header */}
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -255,7 +258,9 @@ const NotificationsPage = () => {
                   />
                 </TableCell> */}
                 <TableCell>
-                  {new Date(notification.created_at).toLocaleDateString()}
+                  {DateTimeStringtoLocaleStringWithoutSeconds(
+                    notification.created_at
+                  )}
                 </TableCell>
                 <TableCell className="font-medium">
                   {notification.title}
@@ -265,6 +270,12 @@ const NotificationsPage = () => {
                   {notification.content &&
                     notification.content.length > 100 &&
                     "..."}
+                </TableCell>
+                <TableCell>
+                  {/* Display channels_attempted, joined by a comma if it's an array */}
+                  {Array.isArray(notification.channels_attempted)
+                    ? notification.channels_attempted.join(", ")
+                    : notification.channels_attempted}
                 </TableCell>
                 <TableCell>
                   {notification.is_read ? "Read" : "Unread"}
