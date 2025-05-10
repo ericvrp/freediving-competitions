@@ -17,6 +17,9 @@
   - Existing cronjobs (`CronjobTestMail`, `CronjobFilmladder`), `addCompetitionChangeEmailsToTheServiceQueue`, and the admin notification action (`app/(routes)/admin/actions.ts#queueNotificationAction`) now use this central system, ensuring all these notifications are logged to the `notifications` table.
   - Frontend page (`/notifications`) created for users to view and manage their notifications (mark read/unread, delete). Actions on this page now trigger an immediate update of the sidebar's unread notification count.
   - Sidebar integration with a "Notifications" link and an unread count badge that updates via SWR polling (every 5 minutes) and is also updated immediately when changes occur on the notifications page.
+- **Competition Countdown Feature:**
+  - Implemented UX toast messages (using `sonner`) for various actions (mute/unmute, add/edit/delete starts) as per Step 2 of `docs/plan/countdown-feature-improvements.md`.
+  - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` to document the mute/unmute toast feedback.
 
 ## What's Left to Build
 
@@ -32,7 +35,9 @@
 
 ## Current Status
 
-- Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup / **User Notification System (DB, Backend Logic including Admin Notifications, Frontend Page, Sidebar Badge with SWR polling and mutation-triggered updates) Complete.** Native app icons, splash screens (Android verified), and status bar control are integrated. The notification system provides a foundation for user-specific alerts, admin-sent notifications are consistently logged, and the sidebar count updates both periodically and immediately upon relevant user actions. Core application functionality beyond this still needs further development.
+- Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup / **User Notification System (DB, Backend Logic including Admin Notifications, Frontend Page, Sidebar Badge with SWR polling and mutation-triggered updates) Complete.**
+- **Competition Countdown Feature: Step 2 (UX Toast Messages) from `docs/plan/countdown-feature-improvements.md` is complete. Associated help dialog update for mute/unmute toast is also complete.**
+- Native app icons, splash screens (Android verified), and status bar control are integrated. The notification system provides a foundation for user-specific alerts, admin-sent notifications are consistently logged, and the sidebar count updates both periodically and immediately upon relevant user actions. Core application functionality beyond this still needs further development.
 
 ## Known Issues
 

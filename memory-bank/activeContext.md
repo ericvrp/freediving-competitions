@@ -1,7 +1,16 @@
 # Active Context
 
-- **Current Focus:** Implementing the User Notifications Page as per `docs/plan/notifications-page.md`. Updating Memory Bank.
+- **Current Focus:** Implementing Step 2 (UX: Extra toast messages) of the Countdown Feature Improvements plan (`docs/plan/countdown-feature-improvements.md`). Updating plan file and memory bank.
 - **Recent Changes:**
+  - **Countdown Feature (UX Enhancements):**
+    - Added toast notifications (using `sonner`) to `hooks/use-competition-countdown.ts` for:
+      - Mute/unmute actions (`setIsMuted`).
+      - Successfully adding new starts (`addStarts`).
+      - Deleting a single start (`deleteStart`).
+      - Deleting all starts (`deleteAllStarts`).
+    - Added toast notification to `components/competition-countdown/competition-countdown-row-details-dialog.tsx` for successfully editing start details (`handleConfirm`).
+  - **Documentation (Competition Countdown):**
+    - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` to mention toast feedback for mute/unmute.
   - **Database:**
     - Created `notifications` table in Supabase with RLS policies.
     - Applied database migration.
@@ -41,8 +50,12 @@
     - After actions like marking as read/unread or deleting notifications, `mutate` is called for the SWR key `/api/unread-notifications-count/${user.id}`. This triggers an immediate re-fetch of the unread count in `app-sidebar.tsx`, ensuring the sidebar badge updates promptly.
   - **Backend (Admin Notifications):**
     - Refactored `queueNotificationAction` in `app/(routes)/admin/actions.ts` to use `createAndQueueNotification` from `lib/notify.ts`. This ensures admin-initiated notifications are recorded in the `notifications` table, consistent with other notification sources.
-- **Next Steps:** Update `systemPatterns.md` and `progress.md` in the Memory Bank. Await further instructions from the user.
-- **Active Decisions:** Executed the steps outlined in `docs/plan/notifications-page.md`. Ensured RLS policies for `notifications` table align with plan (inserts via backend). Used appropriate `NotificationType` values. Ensured admin notifications are logged to the `notifications` table. Implemented SWR-based polling (5-min) and mutation-triggered updates for sidebar notification count.
+- **Next Steps:** Update `progress.md` in the Memory Bank. Then proceed with step 3 of `docs/plan/countdown-feature-improvements.md` or await further user instructions.
+- **Active Decisions:**
+  - Executed Step 2 of `docs/plan/countdown-feature-improvements.md` (UX: Extra toast messages).
+  - Updated `docs/plan/countdown-feature-improvements.md` to mark Step 2 as complete.
+  - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` as per plan for Step 2 features.
+  - Executed the steps outlined in `docs/plan/notifications-page.md`. Ensured RLS policies for `notifications` table align with plan (inserts via backend). Used appropriate `NotificationType` values. Ensured admin notifications are logged to the `notifications` table. Implemented SWR-based polling (5-min) and mutation-triggered updates for sidebar notification count.
 - **Important Patterns/Preferences:** Adherence to `.clinerules` is critical, especially regarding memory bank maintenance, tech stack (Bun, Next.js, Supabase, Tailwind), SWR for data fetching/caching, and minimal code changes. Use of `@/` imports. `"use client";` directive for client components.
 - **Learnings/Insights:** The project is a reasonably complex Next.js application with Supabase integration, focusing on freediving competitions and training. The memory bank system is crucial for maintaining context between sessions. Consistency in system behavior (e.g., notification logging) is important.
 
