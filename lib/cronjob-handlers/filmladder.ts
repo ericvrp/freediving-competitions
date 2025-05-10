@@ -63,7 +63,7 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
     // or a summarized text version if preferred for the main notification record.
     // For simplicity, using the HTML content here.
     const notificationContent = emailHtml;
-    const notificationType: NotificationType = "FILMLADDER_UPDATE";
+    const notificationType: NotificationType = "ADMIN_ONLY";
     // Optional: Link to filmladder.nl for the city
     const linkTo = `https://www.filmladder.nl/${(
       city as string
