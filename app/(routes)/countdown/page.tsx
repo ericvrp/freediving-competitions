@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { PlusCircle } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
@@ -91,6 +92,7 @@ export default function CompetitionCountdownPage() {
             onClick={() => setIsAddStartsDialogOpen(true)}
             variant="outline"
           >
+            <PlusCircle className="mr-2 h-4 w-4" />
             Add Starts
           </Button>
 

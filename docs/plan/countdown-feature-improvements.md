@@ -2,7 +2,7 @@
 
 ## Implementation Priorities
 
-1.  **Icons in the hamburger menu** (`components/competition-countdown/competition-countdown-menu.tsx`)
+1.  **Icons in the hamburger menu** (`components/competition-countdown/competition-countdown-menu.tsx`) ✅ **Completed**
 2.  **UX: Extra toast messages** (after adding starts, for mute/unmute)
 3.  **UX: Mute/unmute indicator area** (prominent red icon/text on countdown display)
 4.  **Rename some table headers** (in `components/competition-countdown/competition-countdown-table.tsx`: "Name" to "Athlete", reorder, remove "#")
@@ -12,7 +12,7 @@
 8.  **Header layout customization** (configurable display areas for clock, info lines, etc.)
 9.  **Nice to haves:**
     - Editable break text (database approach)
-    - Update countdown help dialog (`components/competition-countdown/competition-countdown-help-dialog.tsx`)
+    - Update countdown help dialog (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Partially completed: Updated for menu icons and their consistent use in related buttons)
 
 ---
 

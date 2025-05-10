@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/tooltip";
 import { EMOJI } from "@/lib/constants";
 import { useState } from "react";
+import { PlusCircle, FilePenLine, MinusCircle, Trash2 } from "lucide-react";
 
 export function CompetitionCountdownHelpDialog() {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
@@ -60,9 +61,9 @@ export function CompetitionCountdownHelpDialog() {
               <ol style={{ listStyleType: "numeric" }} className="px-8">
                 <li>Click the menu icon (top-right).</li>
                 <li>
-                  Select{" "}
-                  <span className="font-bold">&quot;Add Starts&quot;</span>{" "}
-                  under the Management section.
+                  Select <PlusCircle className="inline h-4 w-4 mr-2" />
+                  <span className="font-bold">{'"Add Starts"'}</span> under the
+                  Management section.
                 </li>
                 <li>
                   A pop-up will appear allowing you to configure start times.
@@ -123,14 +124,17 @@ export function CompetitionCountdownHelpDialog() {
             <h1 className="font-bold">4. Modifying the Schedule</h1>
             <ul style={{ listStyleType: "disc" }} className="px-8">
               <li>
+                <FilePenLine className="inline h-4 w-4 mr-2" />
                 <span className="font-bold">Edit Last Start:</span> Adjust the
                 most recent start if needed.
               </li>
               <li>
+                <MinusCircle className="inline h-4 w-4 mr-2" />
                 <span className="font-bold">Delete Last Start:</span> Remove the
                 last scheduled start in case of errors.
               </li>
               <li>
+                <Trash2 className="inline h-4 w-4 mr-2" />
                 <span className="font-bold">Delete All Starts:</span> Clear the
                 entire schedule (use with caution).
               </li>

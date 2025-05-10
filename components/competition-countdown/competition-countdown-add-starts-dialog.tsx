@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, PlusCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -215,6 +215,7 @@ export function CompetitionCountdownAddStartsDialog({
               }
               onClick={handleAddOfficialTop}
             >
+              <PlusCircle className="mr-2 h-4 w-4" />
               Add
             </Button>
           </DialogFooter>

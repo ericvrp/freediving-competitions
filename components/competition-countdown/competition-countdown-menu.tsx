@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, Speech, Volume2, VolumeX } from "lucide-react";
+import {
+  Menu,
+  Speech,
+  Volume2,
+  VolumeX,
+  PlusCircle,
+  FilePenLine,
+  MinusCircle,
+  Trash2,
+} from "lucide-react";
 
 import {
   DropdownMenu,
@@ -113,13 +122,15 @@ export const CompetitionCountdownMenu = () => {
           <DropdownMenuGroup>
             <DropdownMenuLabel>Management</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => setOpenDialog("add-starts")}>
-              Add Starts
+              <PlusCircle className="mr-2 h-4 w-4" />
+              <span>Add Starts</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setOpenDialog("edit-last-start")}
               disabled={competitionCountdown.officialTops.length === 0}
             >
-              Edit Last Start
+              <FilePenLine className="mr-2 h-4 w-4" />
+              <span>Edit Last Start</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>
 
@@ -133,13 +144,15 @@ export const CompetitionCountdownMenu = () => {
               onClick={() => setOpenDialog("delete-last")}
               disabled={competitionCountdown.officialTops.length === 0}
             >
-              Delete Last Start
+              <MinusCircle className="mr-2 h-4 w-4" />
+              <span>Delete Last Start</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setOpenDialog("delete-all")}
               disabled={competitionCountdown.officialTops.length === 0}
             >
-              Delete All Starts
+              <Trash2 className="mr-2 h-4 w-4" />
+              <span>Delete All Starts</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
