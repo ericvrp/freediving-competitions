@@ -155,6 +155,11 @@ export function CompetitionCountdownHelpDialog() {
                 a start has passed, it can automatically disappear to reduce
                 clutter.
               </li>
+              <li>
+                <span className="font-bold">Mute/Unmute Sound:</span> Toggle
+                audio announcements on or off via the menu. A toast message will
+                confirm the sound status (muted or unmuted).
+              </li>
             </ul>
           </section>
 

@@ -3,7 +3,7 @@
 ## Implementation Priorities
 
 1.  **Icons in the hamburger menu** (`components/competition-countdown/competition-countdown-menu.tsx`) ✅ **Completed**
-2.  **UX: Extra toast messages** (after adding starts, for mute/unmute)
+2.  **UX: Extra toast messages** (after adding starts, for mute/unmute, edit last start, delete all starts, after basic editing a start (after clicking on the row in the table)) ✅ **Completed**
 3.  **UX: Mute/unmute indicator area** (prominent red icon/text on countdown display)
 4.  **Rename some table headers** (in `components/competition-countdown/competition-countdown-table.tsx`: "Name" to "Athlete", reorder, remove "#")
 5.  **"Add Starts" dialog: Break/no breaks checkbox and functionality** (`components/competition-countdown/competition-countdown-add-starts-dialog.tsx`)

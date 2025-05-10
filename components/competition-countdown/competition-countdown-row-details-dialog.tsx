@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -75,6 +76,7 @@ export function CompetitionCountdownRowDetailsDialog({
           new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
       )
     );
+    toast.success("Start details updated successfully.");
     onOpenChange(false);
   };
 

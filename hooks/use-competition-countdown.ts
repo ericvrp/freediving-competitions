@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { toast } from "sonner";
 
 import { type OfficialTop } from "@/types/OfficialTop";
 import { MINUTE } from "@/lib/constants";
@@ -46,7 +47,10 @@ export const useCompetitionCountdown = create<
       officialTops: [],
 
       // actions
-      setIsMuted: (isMuted: boolean) => set({ isMuted }),
+      setIsMuted: (isMuted: boolean) => {
+        set({ isMuted });
+        toast.info(isMuted ? "Sound muted" : "Sound unmuted");
+      },
 
       setHidePastOfficialTops: (hidePastOfficialTops: boolean) =>
         set({ hidePastOfficialTops }),
@@ -100,6 +104,9 @@ export const useCompetitionCountdown = create<
               new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
           ),
         });
+        toast.success(
+          "Starts added successfully. You can add more via the menu if needed."
+        );
       },
 
       deleteStart: (index: number) => {
@@ -111,11 +118,13 @@ export const useCompetitionCountdown = create<
         );
 
         set({ officialTops: updatedOfficialTops });
+        toast.success("Start deleted successfully.");
       },
 
       deleteAllStarts: () => {
         // Reset officialTops to an empty array
         set({ officialTops: [] });
+        toast.success("All starts deleted successfully.");
       },
     }),
 

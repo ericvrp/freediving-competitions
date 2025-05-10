@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useSettings } from "@/hooks/use-settings";
+import { toast } from "sonner";
 import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import { DeleteLastStartAlertDialog } from "@/components/competition-countdown/delete-last-start-alert-dialog";
 import { DeleteAllStartsAlertDialog } from "@/components/competition-countdown/delete-all-starts-alert-dialog";
@@ -67,10 +68,13 @@ export const CompetitionCountdownMenu = () => {
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={competitionCountdown.isMuted}
-              onClick={() => playAudioSampleWithVoice("testing123", voice)}
+              onClick={() => {
+                playAudioSampleWithVoice("testing123", voice);
+                toast.info("You should hear a sound sample now.");
+              }}
             >
               <Speech />
-              Testing 1,2,3
+              Testing 1, 2, 3
             </DropdownMenuItem>
           </DropdownMenuGroup>
 
