@@ -1,33 +1,44 @@
 "use server";
 
 import {
-  MailOptions,
-  PushPayload,
-  // checkUserNotificationPreferences, // No longer needed directly here
-  // getPushServiceQueueItem, // No longer needed directly here
-  // serviceQueueItem, // No longer needed directly here
-  queueNotificationsForUser, // Import the new helper
+  // MailOptions, // No longer needed directly here
+  // PushPayload, // No longer needed directly here
+  createAndQueueNotification, // Import the central notification function
 } from "@/lib/notify";
 import { serviceClient } from "@/lib/supabase/service-client";
-import { NOTIFICATION_TYPES, NotificationType } from "@/types/NotificationType";
+import { NotificationType } from "@/types/NotificationType";
 
-// Server Action to queue notifications, respecting user preferences
+// Server Action to create and queue notifications, respecting user preferences
 export async function queueNotificationAction(data: {
   title: string;
   content: string;
   type: NotificationType;
-  emails?: string;
+  emails?: string; // emails are expected to be comma-separated
 }): Promise<{ success: boolean; message: string }> {
   const supabase = serviceClient; // Use the imported service client directly
-
   const { title, content, type, emails } = data;
 
-  try {
-    const itemsToQueue = [];
+  let successCount = 0;
+  let failureCount = 0;
+  const errorMessages: string[] = [];
 
-    // Fetch all users once to avoid multiple DB calls later
+  try {
+    if (!emails) {
+      throw new Error("Emails are required for notifications.");
+    }
+
+    const emailList = emails
+      .split(",")
+      .map((email) => email.trim())
+      .filter((email) => email);
+
+    if (emailList.length === 0) {
+      throw new Error("No valid email addresses provided.");
+    }
+
+    // Fetch all users once to map emails to user IDs efficiently
     const { data: allUsersData, error: listUserError } =
-      await supabase.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Adjust perPage if needed
+      await supabase.auth.admin.listUsers({ page: 1, perPage: 100000 }); // Adjust perPage if necessary
 
     if (listUserError) {
       throw new Error(`Failed to list users: ${listUserError.message}`);
@@ -36,68 +47,75 @@ export async function queueNotificationAction(data: {
       allUsersData.users.map((user) => [user.email, user.id])
     );
 
-    // Handle broadcast to specific emails
-    if (!emails) {
-      // This check might be redundant due to form validation, but good for safety
-      throw new Error("Emails are required for notifications.");
-    }
-    const emailList = emails
-      .split(",")
-      .map((email) => email.trim())
-      .filter((email) => email); // Basic validation
-
-    if (emailList.length === 0) {
-      throw new Error("No valid email addresses provided.");
-    }
-
-    // The userMap is already available here
-
     for (const email of emailList) {
-      // Basic email format check
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         console.warn(`Skipping invalid email format: ${email}`);
+        failureCount++;
+        errorMessages.push(`Invalid email format: ${email}`);
         continue;
       }
 
-      // Find user ID from the pre-fetched map
       const userId = userMap.get(email);
-
       if (!userId) {
         console.warn(`Skipping email, user not found: ${email}`);
-        continue; // Skip if user ID not found for the email
+        failureCount++;
+        errorMessages.push(`User not found for email: ${email}`);
+        continue;
       }
 
-      // Use the new helper function for each user in the list
-      const userItems = await queueNotificationsForUser(
+      // Call the central notification creation and queuing function
+      const result = await createAndQueueNotification(
         userId,
         email,
-        type, // Use the type from input data
-        title, // Use the original title
+        type,
+        title,
         content
-        // No push payload overrides needed here unless specified
+        // linkTo can be null/undefined if not applicable for admin notifications
+        // pushPayloadOverrides can be null/undefined
       );
-      itemsToQueue.push(...userItems);
-    } // end for loop
-    // Removed the closing brace for the 'else' block
 
-    if (itemsToQueue.length > 0) {
-      const { error } = await supabase
-        .from("service_queue")
-        .insert(itemsToQueue);
-      if (error) {
-        throw new Error(
-          `Failed to add notifications to queue: ${error.message}`
+      if (result.success) {
+        successCount++;
+        console.log(
+          `Successfully created and queued notification (ID: ${
+            result.notificationId
+          }) for ${email}. Channels attempted: ${result.channelsAttempted?.join(
+            ", "
+          )}`
         );
+      } else {
+        failureCount++;
+        const errorMessage = `Failed for ${email}: ${
+          result.error || "Unknown error"
+        }`;
+        console.error(errorMessage);
+        errorMessages.push(errorMessage);
       }
-      return {
-        success: true,
-        message: `${itemsToQueue.length} notification(s) queued successfully.`,
-      };
-    } else {
-      return { success: false, message: "No valid notifications to queue." };
     }
+
+    let finalMessage = "";
+    if (successCount > 0) {
+      finalMessage += `${successCount} notification(s) successfully processed. `;
+    }
+    if (failureCount > 0) {
+      finalMessage += `${failureCount} notification(s) failed.`;
+      if (errorMessages.length > 0) {
+        finalMessage += ` Errors: ${errorMessages.join("; ")}`;
+      }
+    }
+    if (successCount === 0 && failureCount === 0) {
+      finalMessage = "No notifications were processed (e.g., no valid emails).";
+    }
+
+    return {
+      success: successCount > 0 && failureCount === 0, // Overall success if all processed successfully
+      message: finalMessage.trim(),
+    };
   } catch (error: any) {
-    console.error("Error queuing notification:", error);
-    return { success: false, message: `Error: ${error.message}` };
+    console.error("Error in queueNotificationAction:", error);
+    return {
+      success: false,
+      message: `Critical error: ${error.message}. ${errorMessages.join("; ")}`,
+    };
   }
 }

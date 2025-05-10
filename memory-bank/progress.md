@@ -14,7 +14,7 @@
 - **User Notification System:**
   - Database schema (`public.notifications` table with RLS) implemented.
   - Centralized backend logic (`createAndQueueNotification` in `lib/notify.ts`) for creating notifications and queuing delivery tasks to `service_queue`.
-  - Existing cronjobs (`CronjobTestMail`, `CronjobFilmladder`) and `addCompetitionChangeEmailsToTheServiceQueue` refactored to use the new system.
+  - Existing cronjobs (`CronjobTestMail`, `CronjobFilmladder`), `addCompetitionChangeEmailsToTheServiceQueue`, and the admin notification action (`app/(routes)/admin/actions.ts#queueNotificationAction`) now use this central system, ensuring all these notifications are logged to the `notifications` table.
   - Frontend page (`/notifications`) created for users to view and manage their notifications (mark read/unread, delete).
   - Sidebar integration with a "Notifications" link and an unread count badge.
 
@@ -32,7 +32,7 @@
 
 ## Current Status
 
-- Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup / **User Notification System (DB, Backend Logic, Frontend Page, Sidebar Badge) Complete.** Native app icons, splash screens (Android verified), and status bar control are integrated. The notification system provides a foundation for user-specific alerts. Core application functionality beyond this still needs further development.
+- Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup / **User Notification System (DB, Backend Logic including Admin Notifications, Frontend Page, Sidebar Badge) Complete.** Native app icons, splash screens (Android verified), and status bar control are integrated. The notification system provides a foundation for user-specific alerts, and admin-sent notifications are now consistently logged. Core application functionality beyond this still needs further development.
 
 ## Known Issues
 

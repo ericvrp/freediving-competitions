@@ -25,9 +25,11 @@
       - Fetch unread notification count for the logged-in user.
       - Dynamically update the "Notifications" item in `navMain` with the fetched count.
       - Pass the updated `navMain` items list as a prop to `NavMain`.
+  - **Backend (Admin Notifications):**
+    - Refactored `queueNotificationAction` in `app/(routes)/admin/actions.ts` to use `createAndQueueNotification` from `lib/notify.ts`. This ensures admin-initiated notifications are recorded in the `notifications` table, consistent with other notification sources.
 - **Next Steps:** Update `systemPatterns.md` and `progress.md` in the Memory Bank. Await further instructions from the user.
-- **Active Decisions:** Executed the steps outlined in `docs/plan/notifications-page.md`. Ensured RLS policies for `notifications` table align with plan (inserts via backend). Used appropriate `NotificationType` values.
+- **Active Decisions:** Executed the steps outlined in `docs/plan/notifications-page.md`. Ensured RLS policies for `notifications` table align with plan (inserts via backend). Used appropriate `NotificationType` values. Ensured admin notifications are logged to the `notifications` table.
 - **Important Patterns/Preferences:** Adherence to `.clinerules` is critical, especially regarding memory bank maintenance, tech stack (Bun, Next.js, Supabase, Tailwind), and minimal code changes. Use of `@/` imports. `"use client";` directive for client components.
-- **Learnings/Insights:** The project is a reasonably complex Next.js application with Supabase integration, focusing on freediving competitions and training. The memory bank system is crucial for maintaining context between sessions.
+- **Learnings/Insights:** The project is a reasonably complex Next.js application with Supabase integration, focusing on freediving competitions and training. The memory bank system is crucial for maintaining context between sessions. Consistency in system behavior (e.g., notification logging) is important.
 
 _This file tracks the current work focus, recent changes, next steps, active decisions, important patterns, and project insights._
