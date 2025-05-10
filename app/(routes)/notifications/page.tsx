@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { useSWRConfig } from "swr"; // Import useSWRConfig
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -24,6 +25,7 @@ const NotificationsPage = () => {
   const { user, userStateFetched } = useAuth(); // Changed loading: authLoading to userStateFetched
   const router = useRouter();
   const supabase = createClient();
+  const { mutate } = useSWRConfig(); // Get the mutate function
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,6 +86,10 @@ const NotificationsPage = () => {
       toast.success(
         `Notification marked as ${!currentIsRead ? "read" : "unread"}`
       );
+      // Trigger SWR revalidation for the sidebar count
+      if (user?.id) {
+        mutate(`/api/unread-notifications-count/${user.id}`);
+      }
     } catch (error: any) {
       console.error("Error updating notification:", error);
       toast.error(
@@ -105,6 +111,10 @@ const NotificationsPage = () => {
 
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       toast.success("Notification deleted");
+      // Trigger SWR revalidation for the sidebar count
+      if (user?.id) {
+        mutate(`/api/unread-notifications-count/${user.id}`);
+      }
     } catch (error: any) {
       console.error("Error deleting notification:", error);
       toast.error(
@@ -127,6 +137,10 @@ const NotificationsPage = () => {
 
       setNotifications((prev) => prev.filter((n) => !n.is_read));
       toast.success("All read notifications deleted");
+      // Trigger SWR revalidation for the sidebar count
+      if (user?.id) {
+        mutate(`/api/unread-notifications-count/${user.id}`);
+      }
     } catch (error: any) {
       console.error("Error deleting read notifications:", error);
       toast.error(
@@ -154,6 +168,10 @@ const NotificationsPage = () => {
 
       setNotifications([]);
       toast.success("All notifications deleted");
+      // Trigger SWR revalidation for the sidebar count
+      if (user?.id) {
+        mutate(`/api/unread-notifications-count/${user.id}`);
+      }
     } catch (error: any) {
       console.error("Error deleting all notifications:", error);
       toast.error(

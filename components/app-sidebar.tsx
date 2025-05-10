@@ -2,7 +2,7 @@
 
 import { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
-import { useSWRConfig } from "swr";
+import useSWR, { useSWRConfig } from "swr"; // Import useSWR
 import { useRouter } from "next/navigation";
 
 import {
@@ -60,48 +60,45 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const [isStatusBarHidden, setIsStatusBarHidden] = useState(false); // State for Capacitor status bar
   const { isCapacitor } = useCapacitor();
   const { hideBar, showBar } = useStatusBar();
-  const supabase = createClient(); // For fetching unread count
-  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<
-    number | undefined
-  >(undefined);
+  const supabase = createClient();
   const [currentSidebarContent, setCurrentSidebarContent] =
     useState(staticSidebarContent);
 
-  // Effect to fetch unread notifications count
-  useEffect(() => {
-    const fetchCount = async () => {
-      if (user?.id) {
-        try {
-          const { count, error } = await supabase
-            .from("notifications")
-            .select("*", { count: "exact", head: true })
-            .eq("user_id", user.id)
-            .eq("is_read", false);
+  // SWR fetcher function for unread notifications count
+  const unreadCountFetcher = async (userId: string) => {
+    if (!userId) return 0; // Or handle as undefined if preferred by SWR setup
+    const { count, error } = await supabase
+      .from("notifications")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("is_read", false);
 
-          if (error) {
-            console.error("Error fetching unread notifications count:", error);
-            setUnreadNotificationsCount(0); // Default to 0 on error
-            return;
-          }
-          setUnreadNotificationsCount(count ?? 0);
-        } catch (e) {
-          console.error("Exception fetching unread count:", e);
-          setUnreadNotificationsCount(0);
-        }
-      } else {
-        setUnreadNotificationsCount(undefined); // No user, no count
-      }
-    };
-
-    if (userStateFetched) {
-      fetchCount();
+    if (error) {
+      console.error("Error fetching unread notifications count (SWR):", error);
+      // SWR will treat an error throw as a fetch failure
+      throw error;
     }
+    return count ?? 0;
+  };
 
-    // Re-fetch when user changes or a notification might have been read/added
-    // This could be more sophisticated with real-time updates or event listeners
-  }, [user, userStateFetched, supabase]);
+  // Use SWR to fetch and poll the unread notifications count
+  const { data: unreadNotificationsCount } = useSWR(
+    user?.id && userStateFetched
+      ? `/api/unread-notifications-count/${user.id}` // Unique key per user
+      : null, // Key is null if no user or auth state not fetched, SWR won't fetch
+    () => unreadCountFetcher(user!.id), // Fetcher function
+    {
+      refreshInterval: 5 * 60 * 1000, // Poll every 5 minutes
+      dedupingInterval: 2000, // Avoid rapid re-fetches on focus/reconnect
+      // onErrorRetry: (error, key, config, revalidate, { retryCount }) => {
+      //   // Customize retry logic if needed, e.g., stop after N retries
+      //   if (retryCount >= 3) return;
+      //   setTimeout(() => revalidate({ retryCount }), 5000);
+      // },
+    }
+  );
 
-  // Effect to update sidebar content when unread count changes
+  // Effect to update sidebar content when unreadNotificationsCount (from SWR) changes
   useEffect(() => {
     if (unreadNotificationsCount !== undefined) {
       setCurrentSidebarContent((prevContent) => ({
@@ -112,8 +109,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             : item
         ),
       }));
-    } else {
-      // Reset unreadCount if user logs out or count is undefined
+    } else if (userStateFetched && !user) {
+      // Explicitly reset if user is logged out (SWR data might be stale or undefined)
       setCurrentSidebarContent((prevContent) => ({
         ...prevContent,
         navMain: prevContent.navMain.map((item) =>
@@ -123,7 +120,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
         ),
       }));
     }
-  }, [unreadNotificationsCount]);
+  }, [unreadNotificationsCount, userStateFetched, user]); // Add userStateFetched and user
 
   // Effect for handling browser fullscreen changes and synchronization
   useEffect(() => {

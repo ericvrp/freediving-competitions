@@ -92,11 +92,11 @@ export function NavMain({
                         strokeWidth={item.url === pathname ? 3 : undefined}
                       />
                       <span className="flex-grow">{item.title}</span>
-                      {item.unreadCount && item.unreadCount > 0 && (
+                      {item.unreadCount && item.unreadCount > 0 ? (
                         <span className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-semibold text-white">
                           {item.unreadCount > 99 ? "99+" : item.unreadCount}
                         </span>
-                      )}
+                      ) : null}
                     </Link>
                   </SidebarMenuButton>
                 )}
