@@ -12,3 +12,9 @@ Use
 - TooltipProvider is already in the component tree
 - quotes or escape characters when working with pathnames with special characters
 - Handle browser vendor prefixes for DOM APIs (e.g., `webkitFullscreenElement`, `mozFullScreenElement`) carefully. If TypeScript complains, consider type casting (`as any`) for the specific property access or check if augmented type definitions are available.
+
+---
+
+# Supabase Project ID for Type Generation:
+
+When regenerating Supabase TypeScript types using `supabase gen types typescript`, always first check `package.json` for a dedicated script (e.g., `supabase:generate:types`) that might already include the `--project-id`. Use this script if available. If not, then consult `supabase/config.toml` or ask the user.

@@ -252,6 +252,152 @@ export const queueNotificationsForUser = async (
 };
 
 //
+// Central function to create a notification record and queue tasks for delivery channels
+export const createAndQueueNotification = async (
+  userId: string,
+  email: string, // User's email, primarily for logging or if email channel is directly constructed here
+  notificationType: NotificationType,
+  title: string,
+  content: string,
+  linkTo?: string | null,
+  pushPayloadOverrides?: Partial<PushPayload>
+): Promise<{
+  success: boolean;
+  notificationId?: string;
+  channelsAttempted: string[];
+  error?: string;
+}> => {
+  let notificationId: string | undefined;
+  const channelsAttempted: string[] = [];
+  const itemsToQueue: ServiceQueueItem[] = [];
+
+  try {
+    // 1. Insert into notifications table
+    const { data: notificationData, error: notificationError } =
+      await serviceClient
+        .from("notifications")
+        .insert({
+          user_id: userId,
+          notification_type: notificationType,
+          title,
+          content,
+          link_to: linkTo,
+          channels_attempted: [], // Initially empty, will be updated
+        })
+        .select("id")
+        .single();
+
+    if (notificationError) {
+      console.error(
+        "Error creating notification record:",
+        notificationError.message
+      );
+      return {
+        success: false,
+        channelsAttempted,
+        error: `Failed to create notification record: ${notificationError.message}`,
+      };
+    }
+    notificationId = notificationData.id;
+
+    // 2. Check user preferences
+    const { emailEnabled, pushEnabled } =
+      await checkUserNotificationPreferences(userId, notificationType);
+
+    // 3. Determine Channels
+    if (emailEnabled) channelsAttempted.push("email");
+    if (pushEnabled) channelsAttempted.push("push");
+
+    // 4. Update channels_attempted in the notifications record
+    if (notificationId && channelsAttempted.length > 0) {
+      const { error: updateError } = await serviceClient
+        .from("notifications")
+        .update({ channels_attempted: channelsAttempted })
+        .eq("id", notificationId);
+
+      if (updateError) {
+        // Log error but proceed with queueing if possible, as notification record exists
+        console.error(
+          `Error updating channels_attempted for notification ${notificationId}:`,
+          updateError.message
+        );
+      }
+    }
+
+    // 5. Prepare & Insert service_queue Items
+    if (emailEnabled) {
+      const mailOptions: MailOptions = {
+        from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
+        to: email, // Assuming email parameter is the user's actual email for this channel
+        subject: title,
+        text: content,
+        html: `<p>${content.replace(/\n/g, "<br>")}</p>${
+          linkTo ? `<p><a href="${linkTo}">View details</a></p>` : ""
+        }`,
+      };
+      itemsToQueue.push(serviceQueueItem(mailOptions));
+      console.log(
+        `Preparing email for ${email} for notification ${notificationId}`
+      );
+    }
+
+    if (pushEnabled) {
+      const basePushPayload: PushPayload = {
+        title: title,
+        body: content.substring(0, 100) + (content.length > 100 ? "..." : ""),
+        url: linkTo || undefined, // Use linkTo if provided
+      };
+      const finalPushPayload = { ...basePushPayload, ...pushPayloadOverrides };
+      itemsToQueue.push(getPushServiceQueueItem(userId, finalPushPayload));
+      console.log(
+        `Preparing push notification for User ID: ${userId} for notification ${notificationId}`
+      );
+    }
+
+    if (itemsToQueue.length > 0) {
+      const { error: queueError } = await serviceClient
+        .from("service_queue")
+        .insert(itemsToQueue);
+      if (queueError) {
+        console.error(
+          `Error inserting into service_queue for notification ${notificationId}:`,
+          queueError.message
+        );
+        // Partial success: notification created, channels updated, but queueing failed
+        return {
+          success: false,
+          notificationId,
+          channelsAttempted,
+          error: `Failed to queue tasks: ${queueError.message}`,
+        };
+      }
+      console.log(
+        `${itemsToQueue.length} tasks queued for notification ${notificationId}`
+      );
+    } else {
+      console.log(
+        `No channels enabled for notification type ${notificationType} for user ${userId}. Notification ${notificationId} created but no tasks queued.`
+      );
+    }
+
+    return { success: true, notificationId, channelsAttempted };
+  } catch (error) {
+    console.error(
+      `Unexpected error in createAndQueueNotification for user ${userId}, type ${notificationType}:`,
+      error instanceof Error ? error.message : String(error)
+    );
+    return {
+      success: false,
+      notificationId,
+      channelsAttempted,
+      error: `Unexpected error: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    };
+  }
+};
+
+//
 export const addToServiceQueue = async (
   mailOptions: MailOptions,
   type: ServiceQueueItemType = "email"
@@ -323,10 +469,9 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
   //
   const filterSubscriptions = await db.getAllFilterSubscriptions();
+  const siteUrl = "https://freedivingcompetitions.be-water.nl";
 
-  const newServiceQueueItems: ServiceQueueItem[] = [];
   for (const filterSubscription of filterSubscriptions) {
-    // 1. Get User ID from email
     let userId: string | null = null;
     let userError: any = null;
 
@@ -335,15 +480,15 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
         await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Fetch first 100000, adjust if needed
 
       if (listUserError) throw listUserError;
-
       const foundUser = listUserData.users.find(
         (user) => user.email === filterSubscription.ownerEmail
       );
-
       if (foundUser) {
         userId = foundUser.id;
       } else {
-        userError = new Error("User not found in list");
+        userError = new Error(
+          `User not found with email ${filterSubscription.ownerEmail}`
+        );
       }
     } catch (err) {
       userError = err;
@@ -354,27 +499,12 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
         `Could not find user ID for email ${filterSubscription.ownerEmail}:`,
         userError?.message || "User not found"
       );
-      continue; // Skip if user not found or error occurred
-    }
-    // userId is now guaranteed to be a string here
-
-    // 2. Check User Preferences using the helper function
-    const notificationType: NotificationType = "CALENDAR_UPDATES";
-    const { emailEnabled, pushEnabled } =
-      await checkUserNotificationPreferences(userId, notificationType);
-
-    // Skip if both email and push are disabled for this notification type
-    if (!emailEnabled && !pushEnabled) {
-      console.log(
-        `Skipping notifications for ${filterSubscription.ownerEmail} (${filterSubscription.name}) as both email and push are disabled for ${notificationType}.`
-      );
       continue;
     }
 
     // Skip disabled filterSubscriptions or unimplemented 'ALL' case
     if (filterSubscription.include === "NOTHING") continue;
     if (filterSubscription.include === "ALL") {
-      // TODO #10: Handle 'ALL' case - might need different logic
       console.warn(
         `Warning: notification.include === "ALL" not implemented yet for ${filterSubscription.name}`
       );
@@ -387,44 +517,52 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
         changedCompetition,
         filterSubscription.filters
       );
-      if (!shouldNotifyAboutThisCompetition) continue;
-
-      competitionsToNotifyAbout.push(changedCompetition);
-    } // next changedCompetition
+      if (shouldNotifyAboutThisCompetition) {
+        competitionsToNotifyAbout.push(changedCompetition);
+      }
+    }
 
     if (competitionsToNotifyAbout.length === 0) continue;
 
-    // If there are any changes, queue notifications based on preferences
-    console.log(
-      `> Matches found for (${filterSubscription.ownerEmail}) ${filterSubscription.name}. Prefs: Email=${emailEnabled}, Push=${pushEnabled}`
+    // Construct common notification details
+    const notificationType: NotificationType = "CALENDAR_UPDATES";
+    const title = `Updates for your subscription: ${filterSubscription.name}`;
+    const competitionLinks = competitionsToNotifyAbout
+      .map(
+        (comp) =>
+          `<li><a href="${comp.url}">${comp.name}</a> (${comp.startDate})</li>`
+      )
+      .join("");
+    const content = `
+      <p>The following competitions matching your subscription "${filterSubscription.name}" have been updated:</p>
+      <ul>${competitionLinks}</ul>
+      <p>View your subscription details and all matching competitions <a href="${siteUrl}/calendars?subscriptionId=${filterSubscription.id}">here</a>.</p>
+    `;
+    const linkTo = `${siteUrl}/calendars?subscriptionId=${filterSubscription.id}`;
+
+    // Call the new central notification function
+    const result = await createAndQueueNotification(
+      userId,
+      filterSubscription.ownerEmail,
+      notificationType,
+      title,
+      content,
+      linkTo
+      // No specific pushPayloadOverrides needed here, default behavior is fine
     );
 
-    // Queue Email if enabled
-    if (emailEnabled) {
-      newServiceQueueItems.push(
-        getServiceQueueItem(filterSubscription, competitionsToNotifyAbout) // Use original function name
+    if (result.success) {
+      console.log(
+        `Successfully created and queued notification (ID: ${
+          result.notificationId
+        }) for ${filterSubscription.ownerEmail} regarding subscription "${
+          filterSubscription.name
+        }". Channels attempted: ${result.channelsAttempted.join(", ")}`
+      );
+    } else {
+      console.error(
+        `Failed to create/queue notification for ${filterSubscription.ownerEmail} (Subscription: "${filterSubscription.name}"). Error: ${result.error}`
       );
     }
-
-    // Queue Push if enabled
-    if (pushEnabled) {
-      // Queue Push if enabled
-      const siteUrl = "https://freedivingcompetitions.be-water.nl"; // Define siteUrl here or pass it down
-      const pushPayload: PushPayload = {
-        title: `Updates for ${filterSubscription.name}`,
-        body: `${competitionsToNotifyAbout.length} competition${
-          competitionsToNotifyAbout.length > 1 ? "s" : ""
-        } updated.`,
-        url: `${siteUrl}/calendars?subscriptionId=${filterSubscription.id}`, // Link back to subscription
-      };
-      newServiceQueueItems.push(getPushServiceQueueItem(userId, pushPayload));
-    }
   } // next filterSubscription
-
-  if (newServiceQueueItems.length > 0) {
-    console.log(
-      `Adding ${newServiceQueueItems.length} items to the service_queue`
-    );
-    await serviceClient.from("service_queue").insert(newServiceQueueItems);
-  }
 };

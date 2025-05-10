@@ -23,16 +23,19 @@ import Link from "next/link";
 import { useSettings } from "@/hooks/use-settings";
 import { ExperimentalFeature } from "@/lib/default-settings";
 import { cn } from "@/lib/utils";
-import { sidebarContent } from "@/data/sidebar-content";
+// import { sidebarContent } from "@/data/sidebar-content"; // Will be passed as prop
+import { SidebarContent } from "@/types/SidebarContent"; // Import the type for the prop
 
 //
 export function NavMain({
   isAuthenticated,
+  items, // Add items prop
   ...props
 }: {
   isAuthenticated: boolean;
+  items: SidebarContent["navMain"]; // Define type for items prop
 } & React.ComponentPropsWithoutRef<typeof SidebarMenu>) {
-  const items = sidebarContent.navMain;
+  // const items = sidebarContent.navMain; // Remove static import usage
 
   const { setOpenMobile } = useSidebar();
   const { experimental } = useSettings();
@@ -88,7 +91,12 @@ export function NavMain({
                       <item.icon
                         strokeWidth={item.url === pathname ? 3 : undefined}
                       />
-                      <span>{item.title}</span>
+                      <span className="flex-grow">{item.title}</span>
+                      {item.unreadCount && item.unreadCount > 0 && (
+                        <span className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-semibold text-white">
+                          {item.unreadCount > 99 ? "99+" : item.unreadCount}
+                        </span>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 )}

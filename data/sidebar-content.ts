@@ -10,6 +10,7 @@ import {
   BookOpen,
   Timer,
   GlobeLock,
+  Bell, // Added Bell icon
 } from "lucide-react";
 
 import { SidebarContent } from "@/types/SidebarContent";
@@ -84,6 +85,16 @@ export const sidebarContent: SidebarContent = {
       imgSrcPortrait: "/landing/portrait/countdown.png",
       imgSrcLandscape: "/landing/landscape/countdown.png",
       alt: "Competition Countdown",
+    },
+    {
+      icon: Bell, // Added Bell icon
+      title: "Notifications",
+      url: "/notifications",
+      submenuDefaultOpen: false,
+      submenuItems: [],
+      requiresAuthentication: true, // Assuming notifications are user-specific
+      requiredExperimentalFeature: undefined,
+      // No images for this one, similar to Home or Settings
     },
   ],
   navSecondary: [

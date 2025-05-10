@@ -1,17 +1,32 @@
 # Active Context
 
-- **Current Focus:** Completing the integration of the Capacitor Status Bar plugin as per `docs/plan/capacitor-statusbar-integration.md`. Updating Memory Bank.
+- **Current Focus:** Implementing the User Notifications Page as per `docs/plan/notifications-page.md`. Updating Memory Bank.
 - **Recent Changes:**
-  - Verified and approved the plan in `docs/plan/capacitor-statusbar-integration.md`.
-  - Refined and updated global `.clinerules/plan.md`.
-  - Installed `@capacitor/status-bar` plugin.
-  - Configured the plugin in `capacitor.config.dev.ts` and `capacitor.config.prod.ts`.
-  - Created and implemented the `hooks/use-status-bar.ts` hook.
-  - Integrated the hook into `app/(routes)/layout.tsx` to set default style.
-  - Integrated the hook into `components/app-sidebar.tsx` to handle status bar visibility toggle in Capacitor mode.
-  - Ran `bun cap sync` to update native projects.
-- **Next Steps:** Update `techContext.md`, `systemPatterns.md`, and `progress.md` in the Memory Bank. Await further instructions from the user.
-- **Active Decisions:** Executed the steps outlined in `docs/plan/capacitor-statusbar-integration.md`. Guarded Capacitor API calls with `isCapacitor` check. Updated Memory Bank files as per `memory-bank.md`.
+  - **Database:**
+    - Created `notifications` table in Supabase with RLS policies.
+    - Applied database migration.
+    - Regenerated Supabase TypeScript types.
+  - **Backend:**
+    - Added `FILMLADDER_UPDATE` to `NotificationType` in `types/NotificationType.ts`.
+    - Implemented `createAndQueueNotification` function in `lib/notify.ts` to centralize notification creation and queuing to `service_queue`.
+    - Refactored `addCompetitionChangeEmailsToTheServiceQueue` in `lib/notify.ts` to use the new central function.
+    - Refactored `CronjobTestMail` (`lib/cronjob-handlers/testmail.ts`) to use the new central function, setting `notificationType` to `ADMIN_ONLY`.
+    - Refactored `CronjobFilmladder` (`lib/cronjob-handlers/filmladder.ts`) to use the new central function, setting `notificationType` to `FILMLADDER_UPDATE`.
+  - **Frontend (Notifications Page):**
+    - Created `app/(routes)/notifications/page.tsx` for displaying user notifications.
+    - Implemented fetching, displaying (table), marking as read/unread, deleting single, and bulk deleting (all read, all) notifications.
+    - Integrated `useAuth` for user session and redirection.
+    - Used `sonner` for feedback toasts.
+  - **Frontend (Sidebar Integration):**
+    - Added "Notifications" link to `data/sidebar-content.ts` (navMain).
+    - Added `unreadCount?: number` to `SidebarContent.navMain` item type in `types/SidebarContent.ts`.
+    - Updated `components/nav-main.tsx` to display `unreadCount` as a badge.
+    - Updated `components/app-sidebar.tsx` to:
+      - Fetch unread notification count for the logged-in user.
+      - Dynamically update the "Notifications" item in `navMain` with the fetched count.
+      - Pass the updated `navMain` items list as a prop to `NavMain`.
+- **Next Steps:** Update `systemPatterns.md` and `progress.md` in the Memory Bank. Await further instructions from the user.
+- **Active Decisions:** Executed the steps outlined in `docs/plan/notifications-page.md`. Ensured RLS policies for `notifications` table align with plan (inserts via backend). Used appropriate `NotificationType` values.
 - **Important Patterns/Preferences:** Adherence to `.clinerules` is critical, especially regarding memory bank maintenance, tech stack (Bun, Next.js, Supabase, Tailwind), and minimal code changes. Use of `@/` imports. `"use client";` directive for client components.
 - **Learnings/Insights:** The project is a reasonably complex Next.js application with Supabase integration, focusing on freediving competitions and training. The memory bank system is crucial for maintaining context between sessions.
 

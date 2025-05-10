@@ -1,75 +1,72 @@
 import { CronjobFunctionParams } from "@/lib/task-handlers/cronjobs";
-import {
-  addToServiceQueue,
-  getPushServiceQueueItem, // Import push queue helper
-  type MailOptions,
-  type PushPayload, // Import PushPayload type
-} from "@/lib/notify";
-import { serviceClient } from "@/lib/supabase/service-client"; // Import serviceClient
+import { createAndQueueNotification } from "@/lib/notify";
+import { serviceClient } from "@/lib/supabase/service-client";
+import { NotificationType } from "@/types/NotificationType";
 
 export const CronjobTestMail = async (params: CronjobFunctionParams) => {
-  const [from, subject, text, recipients] = params;
+  const [_from, subject, text, recipients] = params; // _from is not directly used by createAndQueueNotification for sender email
 
   // console.log(`CronjobTestMail ${JSON.stringify(params)}`);
 
-  for (const recipient of recipients) {
-    const mailOptions: MailOptions = {
-      from: `${from} <${process.env.EMAIL_FROM}>`,
-      to: recipient,
-      subject: subject as string,
-      text: text as string,
-      html: text as string,
-    };
+  for (const recipientEmail of recipients) {
+    let userId: string | null = null;
+    let userError: any = null;
 
-    // Queue Email
-    await addToServiceQueue(mailOptions);
+    try {
+      // Attempt to find the user by email to get their ID
+      // This part remains similar, as createAndQueueNotification needs userId
+      const { data: listUserData, error: listUserError } =
+        await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME!
 
-    // Queue Push for ADMIN_ONLY (assuming this cron is ADMIN_ONLY)
-    const adminEmail = process.env.ADMIN_EMAIL;
-    if (recipient === adminEmail) {
-      // Find admin user ID using auth.admin method
-      let adminUserId: string | null = null;
-      let adminUserError: any = null;
+      if (listUserError) throw listUserError;
 
-      try {
-        const { data: listUserData, error: listUserError } =
-          await serviceClient.auth.admin.listUsers({
-            page: 1,
-            perPage: 100000,
-          }); // FIXME! Fetch first 100000, adjust if needed
+      const foundUser = listUserData.users.find(
+        (user) => user.email === recipientEmail
+      );
 
-        if (listUserError) throw listUserError;
-
-        const foundUser = listUserData.users.find(
-          (user) => user.email === adminEmail
-        );
-        if (foundUser) {
-          adminUserId = foundUser.id;
-        } else {
-          adminUserError = new Error("Admin user not found in list");
-        }
-      } catch (err) {
-        adminUserError = err;
-      }
-
-      if (adminUserError || !adminUserId) {
-        console.error(
-          `Could not find admin user ID for email ${adminEmail}:`,
-          adminUserError?.message || "Admin user not found"
-        );
+      if (foundUser) {
+        userId = foundUser.id;
       } else {
-        // adminUserId is valid here
-        const pushPayload: PushPayload = {
-          title: subject as string,
-          body: text as string,
-          // url: Optional URL if relevant
-        };
-        // Use serviceClient directly to insert push item
-        await serviceClient
-          .from("service_queue")
-          .insert(getPushServiceQueueItem(adminUserId, pushPayload));
-        console.log(`Queued ADMIN_ONLY push notification for ${adminEmail}`);
+        userError = new Error(`User not found with email ${recipientEmail}`);
       }
+    } catch (err) {
+      userError = err;
+    }
+
+    if (userError || !userId) {
+      console.error(
+        `Could not find user ID for email ${recipientEmail}, skipping notification. Error: `,
+        userError?.message || "User not found"
+      );
+      continue; // Skip if user ID cannot be found
+    }
+
+    const notificationTitle = subject as string;
+    const notificationContent = text as string;
+    // For a test mail, this is likely an admin type notification
+    const notificationType: NotificationType = "ADMIN_ONLY";
+
+    const result = await createAndQueueNotification(
+      userId,
+      recipientEmail,
+      notificationType,
+      notificationTitle,
+      notificationContent
+      // linkTo and pushPayloadOverrides can be omitted for default behavior
+    );
+
+    if (result.success) {
+      console.log(
+        `Successfully created and queued notification (ID: ${
+          result.notificationId
+        }) for ${recipientEmail} (Test Mail). Channels attempted: ${result.channelsAttempted.join(
+          ", "
+        )}`
+      );
+    } else {
+      console.error(
+        `Failed to create/queue notification for ${recipientEmail} (Test Mail). Error: ${result.error}`
+      );
     }
   }
 };

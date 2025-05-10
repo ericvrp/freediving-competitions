@@ -20,6 +20,7 @@ export type SidebarContent = {
     imgSrcPortrait?: string; // Image for portrait cards (shown on landscape screens)
     imgSrcLandscape?: string; // Image for landscape cards (shown on portrait screens)
     alt?: string; // Alt text remains the same
+    unreadCount?: number; // Added for notification badge
   }[];
 
   navSecondary: {

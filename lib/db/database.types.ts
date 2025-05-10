@@ -69,6 +69,42 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          channels_attempted: string[]
+          content: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          link_to: string | null
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          channels_attempted?: string[]
+          content?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          link_to?: string | null
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          channels_attempted?: string[]
+          content?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          link_to?: string | null
+          notification_type?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       push_subscriptions: {
         Row: {
           created_at: string

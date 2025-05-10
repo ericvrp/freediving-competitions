@@ -41,8 +41,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { detectAppleDevice } from "@/lib/detect-apple-devices";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useCapacitor } from "@/hooks/use-capacitor";
-import { useStatusBar } from "@/hooks/use-status-bar"; // Import the new hook
-import { sidebarContent } from "@/data/sidebar-content";
+import { useStatusBar } from "@/hooks/use-status-bar";
+import { sidebarContent as staticSidebarContent } from "@/data/sidebar-content"; // Renamed to avoid conflict
+// Removed import of SidebarMenuItemType as it's not exported and not used directly here
 
 //
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
@@ -58,7 +59,71 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const [isVisuallyFullscreen, setIsVisuallyFullscreen] = useState(false); // Tracks button visual state
   const [isStatusBarHidden, setIsStatusBarHidden] = useState(false); // State for Capacitor status bar
   const { isCapacitor } = useCapacitor();
-  const { hideBar, showBar } = useStatusBar(); // Get functions from the hook
+  const { hideBar, showBar } = useStatusBar();
+  const supabase = createClient(); // For fetching unread count
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<
+    number | undefined
+  >(undefined);
+  const [currentSidebarContent, setCurrentSidebarContent] =
+    useState(staticSidebarContent);
+
+  // Effect to fetch unread notifications count
+  useEffect(() => {
+    const fetchCount = async () => {
+      if (user?.id) {
+        try {
+          const { count, error } = await supabase
+            .from("notifications")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .eq("is_read", false);
+
+          if (error) {
+            console.error("Error fetching unread notifications count:", error);
+            setUnreadNotificationsCount(0); // Default to 0 on error
+            return;
+          }
+          setUnreadNotificationsCount(count ?? 0);
+        } catch (e) {
+          console.error("Exception fetching unread count:", e);
+          setUnreadNotificationsCount(0);
+        }
+      } else {
+        setUnreadNotificationsCount(undefined); // No user, no count
+      }
+    };
+
+    if (userStateFetched) {
+      fetchCount();
+    }
+
+    // Re-fetch when user changes or a notification might have been read/added
+    // This could be more sophisticated with real-time updates or event listeners
+  }, [user, userStateFetched, supabase]);
+
+  // Effect to update sidebar content when unread count changes
+  useEffect(() => {
+    if (unreadNotificationsCount !== undefined) {
+      setCurrentSidebarContent((prevContent) => ({
+        ...prevContent,
+        navMain: prevContent.navMain.map((item) =>
+          item.url === "/notifications"
+            ? { ...item, unreadCount: unreadNotificationsCount }
+            : item
+        ),
+      }));
+    } else {
+      // Reset unreadCount if user logs out or count is undefined
+      setCurrentSidebarContent((prevContent) => ({
+        ...prevContent,
+        navMain: prevContent.navMain.map((item) =>
+          item.url === "/notifications"
+            ? { ...item, unreadCount: undefined }
+            : item
+        ),
+      }));
+    }
+  }, [unreadNotificationsCount]);
 
   // Effect for handling browser fullscreen changes and synchronization
   useEffect(() => {
@@ -173,11 +238,14 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
         <SidebarHeader>&nbsp;</SidebarHeader>
 
         <SidebarContent>
-          {sidebarContent.navMain.length > 0 && (
-            <NavMain isAuthenticated={!!user} />
+          {currentSidebarContent.navMain.length > 0 && ( // Use currentSidebarContent
+            <NavMain
+              isAuthenticated={!!user}
+              items={currentSidebarContent.navMain}
+            />
           )}
           {/* {data.projects.length > 0 && isAuthenticated={!!user} />} */}
-          {sidebarContent.navSecondary.length > 0 && (
+          {currentSidebarContent.navSecondary.length > 0 && ( // Use currentSidebarContent
             <NavSecondary isAuthenticated={!!user} className="mt-auto" />
           )}
         </SidebarContent>

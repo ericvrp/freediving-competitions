@@ -1,87 +1,97 @@
 import * as cheerio from "cheerio";
 
 import { CronjobFunctionParams } from "@/lib/task-handlers/cronjobs";
-import {
-  addToServiceQueue,
-  getPushServiceQueueItem, // Import push queue helper
-  type MailOptions,
-  type PushPayload, // Import PushPayload type
-} from "@/lib/notify";
-import { serviceClient } from "@/lib/supabase/service-client"; // Import serviceClient
+import { createAndQueueNotification } from "@/lib/notify";
+import { serviceClient } from "@/lib/supabase/service-client";
+import { NotificationType } from "@/types/NotificationType";
 
 export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
-  const [from, subject, city, minimumScore, earliestScreening, recipients] =
-    params;
+  const [_from, subject, city, minimumScore, earliestScreening, recipients] =
+    params; // _from is not directly used
 
   const cinemas = await scrapeFilmladderCity(city as string);
-  // console.log(JSON.stringify(cinemas, null, 2));
 
-  const { html, text } = generateEmail(
+  const { html: emailHtml, text: emailText } = generateEmail(
     cinemas,
     city as string,
     Number(minimumScore),
     earliestScreening as string
   );
 
-  for (const recipient of recipients) {
-    const mailOptions: MailOptions = {
-      from: `${from} <${process.env.EMAIL_FROM}>`,
-      to: recipient,
-      subject: subject as string,
-      text,
-      html,
-    };
+  if (
+    emailText === `No movies found with a minimum score of ${minimumScore}.`
+  ) {
+    console.log(
+      `Filmladder Cron: No movies found for ${city} with score >= ${minimumScore} and start >= ${earliestScreening}. No notifications sent.`
+    );
+    return; // No relevant movies, so no notifications needed.
+  }
 
-    // Queue Email
-    await addToServiceQueue(mailOptions);
+  for (const recipientEmail of recipients) {
+    let userId: string | null = null;
+    let userError: any = null;
 
-    // Queue Push for ADMIN_ONLY (assuming this cron is ADMIN_ONLY)
-    const adminEmail = process.env.ADMIN_EMAIL;
-    if (recipient === adminEmail) {
-      // Find admin user ID using auth.admin method
-      let adminUserId: string | null = null;
-      let adminUserError: any = null;
+    try {
+      const { data: listUserData, error: listUserError } =
+        await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME!
 
-      try {
-        const { data: listUserData, error: listUserError } =
-          await serviceClient.auth.admin.listUsers({
-            page: 1,
-            perPage: 100000,
-          }); // FIXME! Fetch first 100000, adjust if needed
+      if (listUserError) throw listUserError;
 
-        if (listUserError) throw listUserError;
+      const foundUser = listUserData.users.find(
+        (user) => user.email === recipientEmail
+      );
 
-        const foundUser = listUserData.users.find(
-          (user) => user.email === adminEmail
-        );
-        if (foundUser) {
-          adminUserId = foundUser.id;
-        } else {
-          adminUserError = new Error("Admin user not found in list");
-        }
-      } catch (err) {
-        adminUserError = err;
-      }
-
-      if (adminUserError || !adminUserId) {
-        console.error(
-          `Could not find admin user ID for email ${adminEmail}:`,
-          adminUserError?.message || "Admin user not found"
-        );
+      if (foundUser) {
+        userId = foundUser.id;
       } else {
-        // adminUserId is valid here
-        // Use a concise text version for push body
-        const pushPayload: PushPayload = {
-          title: subject as string,
-          body: text.substring(0, 150) + (text.length > 150 ? "..." : ""), // Limit body length
-          // url: Optional URL if relevant, maybe link to filmladder.nl?
-        };
-        // Use serviceClient directly to insert push item
-        await serviceClient
-          .from("service_queue")
-          .insert(getPushServiceQueueItem(adminUserId, pushPayload));
-        console.log(`Queued ADMIN_ONLY push notification for ${adminEmail}`);
+        userError = new Error(`User not found with email ${recipientEmail}`);
       }
+    } catch (err) {
+      userError = err;
+    }
+
+    if (userError || !userId) {
+      console.error(
+        `Could not find user ID for email ${recipientEmail}, skipping Filmladder notification. Error: `,
+        userError?.message || "User not found"
+      );
+      continue;
+    }
+
+    const notificationTitle = subject as string;
+    // The content for the notification can be the HTML email body,
+    // or a summarized text version if preferred for the main notification record.
+    // For simplicity, using the HTML content here.
+    const notificationContent = emailHtml;
+    const notificationType: NotificationType = "FILMLADDER_UPDATE";
+    // Optional: Link to filmladder.nl for the city
+    const linkTo = `https://www.filmladder.nl/${(
+      city as string
+    ).toLowerCase()}`;
+
+    const result = await createAndQueueNotification(
+      userId,
+      recipientEmail,
+      notificationType,
+      notificationTitle,
+      notificationContent, // Using HTML content for the main notification body
+      linkTo
+      // pushPayloadOverrides: if needed, could use emailText for push body
+      // { body: emailText.substring(0,150) + (emailText.length > 150 ? "..." : "") }
+    );
+
+    if (result.success) {
+      console.log(
+        `Successfully created and queued notification (ID: ${
+          result.notificationId
+        }) for ${recipientEmail} (Filmladder Update). Channels attempted: ${result.channelsAttempted.join(
+          ", "
+        )}`
+      );
+    } else {
+      console.error(
+        `Failed to create/queue notification for ${recipientEmail} (Filmladder Update). Error: ${result.error}`
+      );
     }
   }
 };

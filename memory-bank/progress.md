@@ -11,6 +11,12 @@
 - Capacitor splash screen plugin (`@capacitor/splash-screen`) installed and configured in `capacitor.config.dev.ts` and `capacitor.config.prod.ts`.
 - Capacitor status bar plugin (`@capacitor/status-bar`) installed, configured, and integrated via `hooks/use-status-bar.ts` into layout and sidebar. Provides control over native status bar style and visibility.
 - Android icons and splash screens (light/dark mode) verified working on emulator.
+- **User Notification System:**
+  - Database schema (`public.notifications` table with RLS) implemented.
+  - Centralized backend logic (`createAndQueueNotification` in `lib/notify.ts`) for creating notifications and queuing delivery tasks to `service_queue`.
+  - Existing cronjobs (`CronjobTestMail`, `CronjobFilmladder`) and `addCompetitionChangeEmailsToTheServiceQueue` refactored to use the new system.
+  - Frontend page (`/notifications`) created for users to view and manage their notifications (mark read/unread, delete).
+  - Sidebar integration with a "Notifications" link and an unread count badge.
 
 ## What's Left to Build
 
@@ -20,13 +26,13 @@
 - Implement data fetching and state management logic thoroughly.
 - Set up and test database interactions (Supabase).
 - Implement scraping logic if required (AIDA/CMAS).
-- Set up notification systems (webpush).
-- Write tests.
+- Further enhancements to the notification system (e.g., real-time updates for the badge, more sophisticated channel preference handling if needed, actual webpush delivery from `service_queue`).
+- Write tests, including for the new notification system.
 - Configure deployment.
 
 ## Current Status
 
-- Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup Complete. Native app icons, splash screens (Android verified), and status bar control are integrated. Core application functionality remains largely placeholder or incomplete.
+- Initial Setup / Memory Bank Population / Capacitor Asset & Status Bar Setup / **User Notification System (DB, Backend Logic, Frontend Page, Sidebar Badge) Complete.** Native app icons, splash screens (Android verified), and status bar control are integrated. The notification system provides a foundation for user-specific alerts. Core application functionality beyond this still needs further development.
 
 ## Known Issues
 
