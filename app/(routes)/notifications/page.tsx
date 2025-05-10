@@ -15,6 +15,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  // DialogClose, // Not explicitly needed for the main dialog close if actions handle it
+} from "@/components/ui/dialog"; // Import Dialog components
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter as AlertDialogFooterComponent, // Alias to avoid naming conflict
+  AlertDialogHeader,
+  AlertDialogTitle as AlertDialogHeaderTitle, // Alias for clarity
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"; // Import AlertDialog components
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, Eye, EyeOff } from "lucide-react";
 import { Database } from "@/lib/db/database.types"; // Assuming this is the correct path
@@ -23,23 +43,22 @@ import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates"; // Imp
 type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 
 const NotificationsPage = () => {
-  const { user, userStateFetched } = useAuth(); // Changed loading: authLoading to userStateFetched
+  const { user, userStateFetched } = useAuth();
   const router = useRouter();
   const supabase = createClient();
-  const { mutate } = useSWRConfig(); // Get the mutate function
+  const { mutate } = useSWRConfig();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedNotifications, setSelectedNotifications] = useState<string[]>(
-    []
-  );
+  const [selectedNotificationDetail, setSelectedNotificationDetail] =
+    useState<Notification | null>(null);
+  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
 
   useEffect(() => {
     if (userStateFetched && !user) {
-      // Use userStateFetched
-      router.push("/login?redirect=/notifications"); // Or your login page
+      router.push("/login?redirect=/notifications");
     }
-  }, [user, userStateFetched, router]); // Update dependency array
+  }, [user, userStateFetched, router]);
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -77,7 +96,7 @@ const NotificationsPage = () => {
         .from("notifications")
         .update({ is_read: !currentIsRead })
         .eq("id", id)
-        .eq("user_id", user!.id); // Ensure user can only update their own
+        .eq("user_id", user!.id);
 
       if (error) throw error;
 
@@ -87,7 +106,6 @@ const NotificationsPage = () => {
       toast.success(
         `Notification marked as ${!currentIsRead ? "read" : "unread"}`
       );
-      // Trigger SWR revalidation for the sidebar count
       if (user?.id) {
         mutate(`/api/unread-notifications-count/${user.id}`);
       }
@@ -100,22 +118,22 @@ const NotificationsPage = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this notification?")) return;
+    // Confirmation is now handled by AlertDialog
     try {
       const { error } = await supabase
         .from("notifications")
         .delete()
         .eq("id", id)
-        .eq("user_id", user!.id); // Ensure user can only delete their own
+        .eq("user_id", user!.id);
 
       if (error) throw error;
 
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       toast.success("Notification deleted");
-      // Trigger SWR revalidation for the sidebar count
       if (user?.id) {
         mutate(`/api/unread-notifications-count/${user.id}`);
       }
+      setIsDetailDialogOpen(false); // Close main dialog on successful delete
     } catch (error: any) {
       console.error("Error deleting notification:", error);
       toast.error(
@@ -138,7 +156,6 @@ const NotificationsPage = () => {
 
       setNotifications((prev) => prev.filter((n) => !n.is_read));
       toast.success("All read notifications deleted");
-      // Trigger SWR revalidation for the sidebar count
       if (user?.id) {
         mutate(`/api/unread-notifications-count/${user.id}`);
       }
@@ -169,7 +186,6 @@ const NotificationsPage = () => {
 
       setNotifications([]);
       toast.success("All notifications deleted");
-      // Trigger SWR revalidation for the sidebar count
       if (user?.id) {
         mutate(`/api/unread-notifications-count/${user.id}`);
       }
@@ -184,15 +200,12 @@ const NotificationsPage = () => {
   };
 
   if (!userStateFetched) {
-    // Check if user state is still being fetched
     return (
       <div className="container mx-auto p-4">
         <p>Loading user information...</p>
       </div>
     );
   }
-  // If userStateFetched is true and there's no user, the useEffect above should have redirected.
-  // If there is a user, we proceed to check the notifications loading state.
 
   if (loading) {
     return (
@@ -204,10 +217,83 @@ const NotificationsPage = () => {
 
   return (
     <>
-      {" "}
-      {/* Removed container div and h1 */}
-      {/* <h1 className="text-2xl font-bold mb-4">Your Notifications</h1> */}
       <div className="mb-4 flex space-x-2">
+        <Button
+          onClick={async () => {
+            if (
+              !confirm(
+                "Are you sure you want to mark all notifications as read?"
+              )
+            )
+              return;
+            try {
+              const { error } = await supabase
+                .from("notifications")
+                .update({ is_read: true })
+                .eq("user_id", user!.id)
+                .eq("is_read", false); // Only update unread ones
+
+              if (error) throw error;
+
+              setNotifications((prev) =>
+                prev.map((n) => ({ ...n, is_read: true }))
+              );
+              toast.success("All notifications marked as read");
+              if (user?.id) {
+                mutate(`/api/unread-notifications-count/${user.id}`);
+              }
+            } catch (error: any) {
+              console.error("Error marking all as read:", error);
+              toast.error(
+                `Failed to mark all as read: ${
+                  error.message || "Unknown error"
+                }`
+              );
+            }
+          }}
+          variant="outline"
+          disabled={notifications.filter((n) => !n.is_read).length === 0}
+        >
+          Mark All as Read
+        </Button>
+        <Button
+          onClick={async () => {
+            if (
+              !confirm(
+                "Are you sure you want to mark all notifications as unread?"
+              )
+            )
+              return;
+            try {
+              const { error } = await supabase
+                .from("notifications")
+                .update({ is_read: false })
+                .eq("user_id", user!.id)
+                .eq("is_read", true); // Only update read ones
+
+              if (error) throw error;
+
+              setNotifications((prev) =>
+                prev.map((n) => ({ ...n, is_read: false }))
+              );
+              toast.success("All notifications marked as unread");
+              if (user?.id) {
+                mutate(`/api/unread-notifications-count/${user.id}`);
+              }
+            } catch (error: any) {
+              console.error("Error marking all as unread:", error);
+              toast.error(
+                `Failed to mark all as unread: ${
+                  error.message || "Unknown error"
+                }`
+              );
+            }
+          }}
+          variant="outline"
+          disabled={notifications.filter((n) => n.is_read).length === 0}
+        >
+          Mark All as Unread
+        </Button>
         <Button
           onClick={handleDeleteAllRead}
           variant="outline"
@@ -229,34 +315,30 @@ const NotificationsPage = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              {/* <TableHead className="w-[50px]">Select</TableHead> */}
-              <TableHead>When</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Title</TableHead>
-              <TableHead>Content</TableHead>
-              <TableHead>Channels</TableHead>{" "}
-              {/* Added Channels column header */}
+              <TableHead>Channels</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              {/* <TableHead className="text-right">Actions</TableHead> */}{" "}
+              {/* Actions column removed */}
             </TableRow>
           </TableHeader>
           <TableBody>
             {notifications.map((notification) => (
               <TableRow
                 key={notification.id}
-                className={notification.is_read ? "opacity-70" : ""}
+                className={`${
+                  notification.is_read ? "opacity-70" : ""
+                } cursor-pointer`}
+                onClick={() => {
+                  setSelectedNotificationDetail(notification);
+                  setIsDetailDialogOpen(true);
+                  // Removed automatic marking as read:
+                  // if (!notification.is_read && user?.id) {
+                  //   handleToggleRead(notification.id, false);
+                  // }
+                }}
               >
-                {/* <TableCell>
-                  <Checkbox
-                    checked={selectedNotifications.includes(notification.id)}
-                    onCheckedChange={(checked) => {
-                      setSelectedNotifications((prev) =>
-                        checked
-                          ? [...prev, notification.id]
-                          : prev.filter((id) => id !== notification.id)
-                      );
-                    }}
-                  />
-                </TableCell> */}
                 <TableCell>
                   {DateTimeStringtoLocaleStringWithoutSeconds(
                     notification.created_at
@@ -265,14 +347,7 @@ const NotificationsPage = () => {
                 <TableCell className="font-medium">
                   {notification.title}
                 </TableCell>
-                <TableCell className="max-w-xs truncate">
-                  {notification.content?.substring(0, 100)}
-                  {notification.content &&
-                    notification.content.length > 100 &&
-                    "..."}
-                </TableCell>
                 <TableCell>
-                  {/* Display channels_attempted, joined by a comma if it's an array */}
                   {Array.isArray(notification.channels_attempted)
                     ? notification.channels_attempted.join(", ")
                     : notification.channels_attempted}
@@ -280,48 +355,137 @@ const NotificationsPage = () => {
                 <TableCell>
                   {notification.is_read ? "Read" : "Unread"}
                 </TableCell>
-                <TableCell className="text-right space-x-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      handleToggleRead(notification.id, notification.is_read)
-                    }
-                    title={
-                      notification.is_read ? "Mark as Unread" : "Mark as Read"
-                    }
-                  >
-                    {notification.is_read ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </Button>
-                  {notification.link_to && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => router.push(notification.link_to!)}
-                    >
-                      View
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(notification.id)}
-                    title="Delete Notification"
-                    className="text-red-500 hover:text-red-700"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </TableCell>
+                {/* Actions cell removed */}
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
-    </> // Removed container div
+      {selectedNotificationDetail && (
+        <Dialog open={isDetailDialogOpen} onOpenChange={setIsDetailDialogOpen}>
+          <DialogContent className="sm:max-w-md md:max-w-lg lg:max-w-xl">
+            <DialogHeader>
+              <DialogDescription>
+                Received:{" "}
+                {DateTimeStringtoLocaleStringWithoutSeconds(
+                  selectedNotificationDetail.created_at
+                )}
+                <br />
+                Channels:{" "}
+                {Array.isArray(selectedNotificationDetail.channels_attempted)
+                  ? selectedNotificationDetail.channels_attempted.join(", ")
+                  : selectedNotificationDetail.channels_attempted || "N/A"}
+                <br />
+                Status: {selectedNotificationDetail.is_read ? "Read" : "Unread"}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4 space-y-2">
+              <h4 className="font-semibold text-lg mb-2">
+                {selectedNotificationDetail.title}
+              </h4>
+              <div className="max-h-60 overflow-y-auto rounded-md border bg-muted p-3 text-sm">
+                {selectedNotificationDetail.content
+                  ?.split("\n")
+                  .map((line, index) => (
+                    <p key={index} className="mb-1 last:mb-0">
+                      {line || <>&nbsp;</>}
+                    </p>
+                  ))}
+              </div>
+            </div>
+            <DialogFooter className="sm:justify-between">
+              {" "}
+              {/* Use justify-between and remove space-x-2 here */}
+              <div>
+                {" "}
+                {/* Wrapper for left-aligned button(s) */}
+                {selectedNotificationDetail.link_to && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      router.push(selectedNotificationDetail.link_to!);
+                      setIsDetailDialogOpen(false);
+                    }}
+                  >
+                    View Details
+                  </Button>
+                )}
+              </div>
+              <div className="flex space-x-2">
+                {" "}
+                {/* Wrapper for right-aligned icon buttons */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={async () => {
+                    if (!selectedNotificationDetail) return;
+                    const currentDetail = { ...selectedNotificationDetail };
+                    await handleToggleRead(
+                      currentDetail.id,
+                      currentDetail.is_read
+                    );
+                    setSelectedNotificationDetail({
+                      ...currentDetail,
+                      is_read: !currentDetail.is_read,
+                    });
+                  }}
+                  title={
+                    selectedNotificationDetail.is_read
+                      ? "Mark as Unread"
+                      : "Mark as Read"
+                  }
+                >
+                  {selectedNotificationDetail.is_read ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </Button>
+                {/* AlertDialog for delete in dialog footer */}
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Delete Notification"
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogHeaderTitle>
+                        Delete Notification
+                      </AlertDialogHeaderTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to delete this notification? This
+                        action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooterComponent>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={async () => {
+                          if (selectedNotificationDetail?.id) {
+                            await handleDelete(selectedNotificationDetail.id);
+                          }
+                          // handleDelete will close the main dialog on success
+                        }}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooterComponent>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 };
 

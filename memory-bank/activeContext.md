@@ -14,11 +14,20 @@
     - Refactored `CronjobFilmladder` (`lib/cronjob-handlers/filmladder.ts`) to use the new central function, setting `notificationType` to `FILMLADDER_UPDATE`.
   - **Frontend (Notifications Page):**
     - Created `app/(routes)/notifications/page.tsx` for displaying user notifications.
-    - Implemented fetching, displaying (table), marking as read/unread, deleting single, and bulk deleting (all read, all) notifications.
+    - Implemented fetching, displaying (table), marking as read/unread, deleting single, bulk deleting (all read, all), "Mark All as Read", and "Mark All as Unread" functionalities.
     - Integrated `useAuth` for user session and redirection.
     - Used `sonner` for feedback toasts.
     - Added a "Channels" column to display `channels_attempted`.
     - Updated "Date" column formatting to include time, consistent with the training page (using `DateTimeStringtoLocaleStringWithoutSeconds`).
+    - Implemented a detail dialog that appears on row click:
+      - Shows full notification content (preserving line breaks) and other details.
+      - The notification title is now a heading directly above the content area within the dialog.
+      - The main table no longer shows a (truncated) content column or an "Actions" column. All actions are handled via the detail dialog.
+      - Clicking an unread notification in the table no longer automatically marks it as read; this must be done explicitly via the dialog's action button.
+      - Dialog footer now includes "Toggle Read/Unread" and an `AlertDialog` triggered "Delete" action, with these action icons aligned to the right and the "View Details" button (if present) aligned to the left.
+        - Toggling read status keeps the dialog open and updates the status within the dialog.
+        - Deleting a notification requires confirmation via `AlertDialog` and then closes the main detail dialog upon success.
+    - Action buttons (Toggle Read, View, Delete) previously in table rows have been removed as actions are now in the dialog.
   - **Frontend (Sidebar Integration):**
     - Added "Notifications" link to `data/sidebar-content.ts` (navMain).
     - Added `unreadCount?: number` to `SidebarContent.navMain` item type in `types/SidebarContent.ts`.
