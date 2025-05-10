@@ -144,8 +144,15 @@ export function CompetitionCountdownHelpDialog() {
           </section>
 
           <section>
-            <h1 className="font-bold">5. Additional Features</h1>
+            <h1 className="font-bold">5. Additional Features & Settings</h1>
             <ul style={{ listStyleType: "disc" }} className="px-8">
+              <li>
+                <span className="font-bold">Mute/Unmute Sound:</span> Toggle
+                audio announcements on or off via the menu. A toast message will
+                confirm the sound status (muted or unmuted). When muted, a
+                larger, prominent red &#34;MUTED&#34; indicator with an icon
+                will also appear on the main countdown display.
+              </li>
               <li>
                 <span className="font-bold">Testing 1, 2, 3:</span> Use this
                 feature to simulate and test the countdown for smooth execution.
@@ -156,9 +163,14 @@ export function CompetitionCountdownHelpDialog() {
                 clutter.
               </li>
               <li>
-                <span className="font-bold">Mute/Unmute Sound:</span> Toggle
-                audio announcements on or off via the menu. A toast message will
-                confirm the sound status (muted or unmuted).
+                <span className="font-bold">Show Official Top Offsets:</span>{" "}
+                (Description to be added - Toggles display of time offsets for
+                official tops).
+              </li>
+              <li>
+                <span className="font-bold">Prevent Device Sleep:</span>{" "}
+                (Description to be added - Prevents the device from sleeping
+                during active countdowns, if supported by the browser).
               </li>
             </ul>
           </section>

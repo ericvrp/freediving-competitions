@@ -8,6 +8,7 @@ import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { useSettings } from "@/hooks/use-settings";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useState, useEffect } from "react";
+import { VolumeX } from "lucide-react"; // Added import
 import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
@@ -91,18 +92,19 @@ export const CompetitionCountdownAnnouncer = () => {
       <CompetitionCountdownHelpDialog />
 
       {competitionCountdown.officialTops.length > 0 && (
-        <div className="flex flex-col font-extrabold font-mono text-center gap-4">
+        <div className="relative flex flex-col items-center font-extrabold font-mono text-center gap-2">
           <div
             className={cn(
-              "text-5xl md:text-8xl lg:text-9xl",
-              competitionCountdown.isMuted
-                ? "text-muted-foreground animate-pulse"
-                : ""
+              "flex items-center justify-center space-x-1.5 md:space-x-2 text-red-500 p-1.5 md:p-2 rounded-md bg-background/80 text-base md:text-lg lg:text-xl",
+              competitionCountdown.isMuted ? "animate-pulse" : "invisible"
             )}
           >
+            <VolumeX className="h-5 w-5 md:h-6 lg:h-7 md:w-6 lg:w-7" />
+            <span className="font-semibold">MUTED</span>
+          </div>
+          <div className="text-5xl md:text-8xl lg:text-9xl">
             {officialTime.toLocaleTimeString()}
           </div>
-
           <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
             {nextOfficialTop
               ? `Next (${nextOfficialTop.name}) in ${timeToOfficialTop(
