@@ -47,6 +47,8 @@ export function CompetitionCountdownTable() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-64">Official Top</TableHead>
+              <TableHead className="w-20">Zone</TableHead>{" "}
+              {/* Added Zone header */}
               <TableHead>Athlete</TableHead>
               {/* <TableHead>To OT</TableHead> */}
             </TableRow>

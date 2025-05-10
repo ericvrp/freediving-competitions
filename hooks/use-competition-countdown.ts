@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 
+// import { useSettings } from "@/hooks/use-settings"; // No longer needed for defaultBreakText
 import { type OfficialTop } from "@/types/OfficialTop";
 import { MINUTE } from "@/lib/constants";
 // import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
@@ -28,7 +29,8 @@ type CompetitionCountdownActions = {
     nStarts: number,
     intervalMinutes: number,
     breakAfterEveryXStarts: number,
-    breakMinutes: number
+    breakMinutes: number,
+    includeBreaks: boolean
   ) => void;
   deleteStart: (index: number) => void;
   deleteAllStarts: () => void;
@@ -67,27 +69,50 @@ export const useCompetitionCountdown = create<
         firstOfficialTop: string,
         nStarts: number,
         intervalMinutes: number,
-        breakAfterEveryXStarts: number,
-        breakMinutes: number
+        breakAfterEveryXStarts: number, // User's input from dialog
+        breakMinutes: number,
+        includeBreaks: boolean // New parameter
       ) => {
+        // const { defaultBreakText } = useSettings.getState(); // Removed
+        const defaultBreakText = "Break"; // Hardcoded default
         const currentOfficialTops = get().officialTops;
         const newOfficialTops: OfficialTop[] = [];
 
         let currentDate = new Date(firstOfficialTop).getTime();
+        const actualBreakAfterEveryXStarts = includeBreaks
+          ? breakAfterEveryXStarts
+          : Number.MAX_SAFE_INTEGER;
 
         for (let i = 0; i < nStarts; i++) {
-          // Add a new official top
-          newOfficialTops.push({
+          const newStart: OfficialTop = {
             timestamp: new Date(currentDate).toISOString(),
-            name: `Name ${currentOfficialTops.length + i + 1}`,
+            name: `Athlete ${
+              currentOfficialTops.length + newOfficialTops.length + 1
+            }`,
             timeOffsetMinutesSinceCreation: 0,
-          });
+            zone: 1, // Default zone since it's now mandatory
+          };
 
-          // Increment time by interval
+          // Check if a break should occur *after* this start, and it's not the very last start
+          if (
+            (i + 1) % actualBreakAfterEveryXStarts === 0 &&
+            i + 1 < nStarts && // Ensure break is not after the absolute last start in this batch
+            includeBreaks
+          ) {
+            newStart.followingBreakText = defaultBreakText;
+          }
+          newOfficialTops.push(newStart);
+
+          // Increment time for the *next* start or break
+          // Add interval time first
           currentDate += intervalMinutes * MINUTE;
 
-          // Add break if needed
-          if ((i + 1) % breakAfterEveryXStarts === 0) {
+          // If a break followed the start we just processed, add break duration
+          if (
+            (i + 1) % actualBreakAfterEveryXStarts === 0 &&
+            i + 1 < nStarts && // Ensure break time is not added after the absolute last start
+            includeBreaks
+          ) {
             currentDate += breakMinutes * MINUTE;
           }
         }

@@ -89,13 +89,19 @@ export function CompetitionCountdownHelpDialog() {
                 the time gap between each start.
               </li>
               <li>
-                <span className="font-bold">Break every # starts:</span> To
-                allow rest periods, specify how often breaks should occur (e.g.,
-                every 10 starts).
+                <span className="font-bold">Breaks:</span> Toggle this checkbox
+                to enable or disable automatic break insertion (enabled by
+                default).
               </li>
               <li>
-                <span className="font-bold">Break (minutes):</span> Set the
-                duration for each break.
+                <span className="font-bold">Break every # starts:</span> If
+                Breaks are enabled, specify how often breaks should occur (e.g.,
+                every 10 starts). This field is hidden if Breaks are disabled.
+              </li>
+              <li>
+                <span className="font-bold">Break (minutes):</span> If Breaks
+                are enabled, set the duration for each break. This field is
+                hidden if Breaks are disabled.
               </li>
             </ul>
             <span className="font-bold">⚡ Pro Tip:</span> This structure helps
@@ -106,8 +112,9 @@ export function CompetitionCountdownHelpDialog() {
             <h1 className="font-bold">3. Managing Starts</h1>
             <ul style={{ listStyleType: "disc" }} className="px-8">
               <li>
-                After configuring the starts, you will see them listed
-                chronologically.
+                {
+                  "After configuring the starts, you will see them listed chronologically with columns for 'Official Top', 'Zone', and 'Athlete'."
+                }
               </li>
               <li>
                 The countdown at the top will indicate the time remaining until

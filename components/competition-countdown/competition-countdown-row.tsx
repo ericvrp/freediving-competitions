@@ -45,8 +45,11 @@ export function CompetitionCountdownRow({
         new Date() > new Date(top.timestamp) ? "text-muted-foreground" : ""
       )}
     >
-      <TableCell colSpan={2} className="text-center">
-        Break
+      <TableCell colSpan={3} className="text-center">
+        {" "}
+        {/* Adjusted colSpan for new Zone column */}
+        {top.followingBreakText || "Break"}{" "}
+        {/* Display custom break text or default */}
       </TableCell>
     </TableRow>
   );
@@ -66,6 +69,7 @@ export function CompetitionCountdownRow({
           ? officialTopWithOffsetString(top)
           : officialTopString(top.timestamp)}
       </TableCell>
+      <TableCell className="w-20">{top.zone}</TableCell> {/* Added Zone cell */}
       <TableCell>{top.name}</TableCell>
       {/* <TableCell>{timeToOfficialTop(top.timestamp)}</TableCell> */}
     </TableRow>

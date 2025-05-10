@@ -13,13 +13,22 @@
     - Styled "Official Top" column with a width of `w-64` (16rem) and text truncation.
     - Set the entire table to be `table-fixed`, wrapped in a centered `div` with `max-w-3xl`, and the table itself uses `w-full`.
       ✅ **Completed**
-5.  **"Add Starts" dialog: Break/no breaks checkbox and functionality** (`components/competition-countdown/competition-countdown-add-starts-dialog.tsx`)
-6.  **Multiple lanes/zones functionality** (data model, hook logic, dialog input, table display)
+5.  **"Add Starts" dialog: Break/no breaks checkbox and functionality** (`components/competition-countdown/competition-countdown-add-starts-dialog.tsx`) ✅ **Completed**
+    - Added `zone` (now mandatory) and `followingBreakText` to `types/OfficialTop.ts`.
+    - Updated `hooks/use-competition-countdown.ts` to provide a default `zone` of `1` for new starts.
+    - Removed `defaultBreakText` from settings (`lib/default-settings.ts`).
+    - Added "Breaks" checkbox to `components/competition-countdown/competition-countdown-add-starts-dialog.tsx` (initialized with new `DEFAULT_INCLUDE_BREAKS` constant).
+    - Updated `hooks/use-competition-countdown.ts` to handle `includeBreaks` and use a hardcoded "Break" string for `followingBreakText`.
+    - Conditionally hid break-related input fields in the dialog based on the "Breaks" checkbox.
+    - Adjusted checkbox alignment and label text based on feedback.
+    - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` to reflect these changes.
+    - Added "Zone" column to the countdown table display (`competition-countdown-table.tsx` and `competition-countdown-row.tsx`) between "Official Top" and "Athlete", and updated break row to use `followingBreakText`.
+6.  **Multiple lanes/zones functionality** (data model, hook logic, dialog input, table display - Note: Basic zone display in table implemented as part of Step 5 feedback)
 7.  **CSV import functionality** (new tab in "Add Starts" dialog, parsing, validation)
 8.  **Header layout customization** (configurable display areas for clock, info lines, etc.)
 9.  **Nice to haves:**
     - Editable break text (database approach)
-    - Update countdown help dialog (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Partially completed: Updated for menu icons and their consistent use in related buttons)
+    - Update countdown help dialog (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Updated for menu icons, mute/unmute toast, "Add Starts" dialog changes including default break state, and new "Zone" column in table display)
 
 ---
 
@@ -30,7 +39,7 @@
 **1. Data Model Changes:**
 
 - **`types/OfficialTop.ts`:**
-  - Add a new optional field `zone?: number;` to the `OfficialTop` interface. This field will identify the specific zone or lane an athlete is assigned to for a given start time. If not present or `1` for single-zone setups, it maintains backward compatibility.
+  - Add a new mandatory field `zone: number;` to the `OfficialTop` interface. This field will identify the specific zone or lane an athlete is assigned to for a given start time. New starts default to zone `1`.
   - (The existing `name?: string;` field in `OfficialTop` will be used for the athlete's name from CSV.)
   - Add an optional field `followingBreakText?: string;` to store custom text for a break that occurs _after_ this `OfficialTop` entry.
   - (Remove `isBreak?: boolean;` and `breakText?: string;` if they were previously considered, as breaks are now implicitly defined by time gaps and `followingBreakText`.)
@@ -43,7 +52,7 @@
   - The `onAddStarts` function will generate `OfficialTop` objects for actual starts.
   - If breaks are enabled and a break is due after a specific time slot (i.e., after all athletes starting at a particular `officialTop` timestamp have been scheduled):
     - Identify all `OfficialTop` entries corresponding to that last time slot before the break.
-    - Set the `followingBreakText` property on the `OfficialTop` entry within that group that has the highest `zone` number (or the first one encountered if zones aren't applicable or are all 1). This text will be sourced from the global `defaultBreakText` setting, which can be individually overridden later via table interaction.
+    - Set the `followingBreakText` property on the `OfficialTop` entry within that group that has the highest `zone` number (or the first one encountered if zones aren't applicable or are all 1). This text will be a hardcoded "Break", which can be individually overridden later via table interaction.
   - The break itself is not an `OfficialTop` object. Its existence is inferred by the time gap to the next actual start and the presence of `followingBreakText` on one of the preceding `OfficialTop` entries for that time slot.
   - If `includeBreaks` is false in the dialog, `breakAfterEveryXStarts` will be passed as `EFFECTIVELY_NO_BREAKS_THRESHOLD`.
 - **CSV Import:**
@@ -65,11 +74,12 @@
 
 **4. UI Changes - Countdown Table (`components/competition-countdown/competition-countdown-table.tsx`):**
 
-- **Display Zone Information:** (As planned)
+- **Display Zone Information:** (Implemented: "Zone" column added between "Official Top" and "Athlete" in `competition-countdown-table.tsx` and `competition-countdown-row.tsx`.)
 - **Display Athlete Name:** (As planned)
-- **Column Header Renaming & Reordering:** (Official Top, Athlete, Zone - as previously planned)
+- **Column Header Renaming & Reordering:** (Current: Official Top, Zone, Athlete. Plan was OT, Athlete, Zone. User feedback prioritized.)
 - **Column Removal:** ("#" column - as previously planned)
 - **Break Row Display & Editing:**
+  - Break row now displays `top.followingBreakText || "Break"`.
   - **Identification:** A break is identified after a group of starts sharing the same `officialTop` timestamp if:
     - At least one `OfficialTop` entry in that group (specifically, the one with the highest zone number for that OT) has a `followingBreakText` value.
     - AND the time difference between this group's `officialTop` and the `officialTop` of the _next chronological start_ (which might be in a different time slot) corresponds to the configured break duration.
@@ -178,7 +188,7 @@
 - Add state to store the `activeLayoutId: string`.
 - Add state to store the user's custom mapping for each area: `customAreaSettings: { [key in CountdownDisplayArea]?: { contentType: CountdownContentType; staticText?: string; } }`.
 - Add a new boolean setting: `showZoneInAthleteInfo: boolean`, default `true`.
-- **Change `customBreakText: string` to `defaultBreakText: string`, default `"Break"`.** This will store the user-defined _default_ text for new break rows. Individual break texts are now stored on `OfficialTop.followingBreakText`.
+- **(Removed `defaultBreakText` from settings.)** Individual break texts are now stored on `OfficialTop.followingBreakText`, with new breaks defaulting to a hardcoded "Break" string.
 - Persist these settings to local storage.
 
 **5. UI Changes - Countdown Display Page (e.g., `app/(routes)/countdown/page.tsx` or its main display component):**
@@ -200,7 +210,7 @@
 - **"Select Layout" Sub-menu:** (As planned)
 - **"Configure Display Areas" Dialog/Sub-menu:** (As planned)
 - **New Checkbox Item for Zone Display:** (As planned)
-- **Input for Default Break Text:** (As planned)
+- **(Input for Default Break Text removed from settings, as it's now hardcoded for new breaks.)**
 
 **7. Logic for Content Retrieval:**
 (No changes from previous version of this section regarding existing content types)

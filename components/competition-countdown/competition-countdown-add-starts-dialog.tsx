@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarIcon, PlusCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +37,8 @@ const DEFAULT_BREAK_AFTER_X_STARTS = 10;
 const MINIMUM_BREAK_MINUTES = 1;
 const DEFAULT_BREAK_MINUTES = 15;
 
+const DEFAULT_INCLUDE_BREAKS = true;
+
 //
 interface CompetitionCountdownAddStartsDialogPropsProps {
   onOpenChange: (isOpen: boolean) => void;
@@ -45,7 +48,8 @@ interface CompetitionCountdownAddStartsDialogPropsProps {
     nStarts: number,
     intervalMinutes: number,
     breakAfterEveryXStarts: number,
-    breakMinutes: number
+    breakMinutes: number,
+    includeBreaks: boolean
   ) => void;
 }
 
@@ -73,6 +77,7 @@ export function CompetitionCountdownAddStartsDialog({
   const [breakMinutes, setBreakMinutes] = useState(
     DEFAULT_BREAK_MINUTES.toString()
   );
+  const [includeBreaks, setIncludeBreaks] = useState(DEFAULT_INCLUDE_BREAKS);
 
   const handleAddOfficialTop = () => {
     if (!firstOfficialTopDate) return alert("No Official Top Date set");
@@ -84,7 +89,8 @@ export function CompetitionCountdownAddStartsDialog({
       Math.min(Number(nStarts), MAXIMUM_N_STARTS),
       Number(intervalMinutes),
       Number(breakAfterEveryXStarts),
-      Number(breakMinutes)
+      Number(breakMinutes),
+      includeBreaks
     );
     onOpenChange(false);
   };
@@ -179,27 +185,50 @@ export function CompetitionCountdownAddStartsDialog({
               className="col-span-2"
             />
 
-            <Label htmlFor="break-after-every-x-starts">
-              Break every # starts
+            {/* Include Breaks Checkbox - Moved and reordered */}
+            <Label
+              htmlFor="includeBreaks"
+              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            >
+              Breaks
             </Label>
-            <Input
-              id="break-after-every-x-starts"
-              type="number"
-              min={MINIMUM_BREAK_AFTER_X_STARTS}
-              value={breakAfterEveryXStarts}
-              onChange={(e) => setBreakAfterEveryXStarts(e.target.value)}
-              className="col-span-2"
-            />
+            <div className="col-span-2 flex justify-start">
+              {" "}
+              {/* Changed justify-end to justify-start */}
+              <Checkbox
+                id="includeBreaks"
+                checked={includeBreaks}
+                onCheckedChange={(checked) =>
+                  setIncludeBreaks(checked as boolean)
+                }
+              />
+            </div>
 
-            <Label htmlFor="break-minutes">Break (minutes)</Label>
-            <Input
-              id="break-minutes"
-              type="number"
-              value={breakMinutes}
-              min={MINIMUM_BREAK_MINUTES}
-              onChange={(e) => setBreakMinutes(e.target.value)}
-              className="col-span-2"
-            />
+            {includeBreaks && (
+              <>
+                <Label htmlFor="break-after-every-x-starts">
+                  Break every # starts
+                </Label>
+                <Input
+                  id="break-after-every-x-starts"
+                  type="number"
+                  min={MINIMUM_BREAK_AFTER_X_STARTS}
+                  value={breakAfterEveryXStarts}
+                  onChange={(e) => setBreakAfterEveryXStarts(e.target.value)}
+                  className="col-span-2"
+                />
+
+                <Label htmlFor="break-minutes">Break (minutes)</Label>
+                <Input
+                  id="break-minutes"
+                  type="number"
+                  value={breakMinutes}
+                  min={MINIMUM_BREAK_MINUTES}
+                  onChange={(e) => setBreakMinutes(e.target.value)}
+                  className="col-span-2"
+                />
+              </>
+            )}
           </div>
 
           <DialogFooter className="flex gap-2">
@@ -210,8 +239,10 @@ export function CompetitionCountdownAddStartsDialog({
               disabled={
                 Number(nStarts) < MINIMUM_N_STARTS ||
                 Number(intervalMinutes) < MINIMUM_INTERVAL_MINUTES ||
-                Number(breakAfterEveryXStarts) < MINIMUM_BREAK_AFTER_X_STARTS ||
-                Number(breakMinutes) < MINIMUM_BREAK_MINUTES
+                (includeBreaks &&
+                  (Number(breakAfterEveryXStarts) <
+                    MINIMUM_BREAK_AFTER_X_STARTS ||
+                    Number(breakMinutes) < MINIMUM_BREAK_MINUTES))
               }
               onClick={handleAddOfficialTop}
             >
