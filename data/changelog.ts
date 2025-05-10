@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.50",
+    date: "2025-05-10",
+    features: [
+      "🚀 Sidebar notification badge now updates immediately when notification read/unread status changes.",
+      "🔔 Admin-initiated notifications now correctly appear on the user's notification page.",
+      "✨ Enhanced the user notifications page.",
+      "🐛 Fixed notification timestamp display.",
+    ],
+  },
+  {
     version: "0.2.49",
     date: "2025-05-06",
     features: [
