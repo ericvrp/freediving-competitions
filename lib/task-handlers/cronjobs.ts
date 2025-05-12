@@ -58,7 +58,7 @@ const CRONJOBS: Cronjob[] = [
       ["ericvrp@gmail.com"], // recipients
     ],
     // cronTime: ALWAYS || "0 0 5 * * *", // every day at 5:00
-    cronTime: ALWAYS || "0 0 16 20 * *", // every day at 16:20
+    cronTime: ALWAYS || "0 40 * * * *", // every day at 40 minutes past the hour
   },
   {
     disabled: false,
@@ -73,7 +73,7 @@ const CRONJOBS: Cronjob[] = [
       ["ericvrp@gmail.com"], // recipients
     ],
     // cronTime: ALWAYS || "0 0 6 * * 1", // every monday at 6:00
-    cronTime: ALWAYS || "0 0 16 20 * *", // every day at 16:20
+    cronTime: ALWAYS || "0 40 * * * *", // every day at 40 minutes past the hour
   },
 ];
 
