@@ -36,7 +36,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"; // Import AlertDialog components
 import { Checkbox } from "@/components/ui/checkbox";
-import { Trash2, Eye, EyeOff } from "lucide-react";
+import { Trash2, Eye, EyeOff, ExternalLink } from "lucide-react"; // Import ExternalLink icon
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"; // Import Tabs components
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Import Card components
 import { Database } from "@/lib/db/database.types"; // Assuming this is the correct path
 import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates"; // Import the date formatting function
 
@@ -217,7 +219,8 @@ const NotificationsPage = () => {
 
   return (
     <>
-      <div className="mb-4 flex space-x-2">
+      {/* Adjusted flex container to allow wrapping */}
+      <div className="mb-4 flex flex-wrap gap-2">
         <Button
           onClick={async () => {
             if (
@@ -254,7 +257,8 @@ const NotificationsPage = () => {
           variant="outline"
           disabled={notifications.filter((n) => !n.is_read).length === 0}
         >
-          Mark All as Read
+          {/* Add Check icon */}
+          <Eye className="mr-2 h-4 w-4" /> Mark All as Read
         </Button>
         <Button
           onClick={async () => {
@@ -292,21 +296,24 @@ const NotificationsPage = () => {
           variant="outline"
           disabled={notifications.filter((n) => n.is_read).length === 0}
         >
-          Mark All as Unread
+          {/* Add EyeOff icon */}
+          <EyeOff className="mr-2 h-4 w-4" /> Mark All as Unread
         </Button>
         <Button
           onClick={handleDeleteAllRead}
           variant="outline"
           disabled={notifications.filter((n) => n.is_read).length === 0}
         >
-          Delete All Read
+          {/* Add Trash2 icon */}
+          <Trash2 className="mr-2 h-4 w-4" /> Delete All Read
         </Button>
         <Button
           onClick={handleDeleteAll}
           variant="destructive"
           disabled={notifications.length === 0}
         >
-          Delete All Notifications
+          {/* Add Trash2 icon */}
+          <Trash2 className="mr-2 h-4 w-4" /> Delete All Notifications
         </Button>
       </div>
       {notifications.length === 0 ? (
@@ -330,13 +337,18 @@ const NotificationsPage = () => {
                 className={`${
                   notification.is_read ? "opacity-70" : ""
                 } cursor-pointer`}
-                onClick={() => {
-                  setSelectedNotificationDetail(notification);
+                onClick={async () => {
+                  // If notification is unread, mark it as read and update the detail state accordingly
+                  if (!notification.is_read && user?.id) {
+                    await handleToggleRead(notification.id, false);
+                    setSelectedNotificationDetail({
+                      ...notification,
+                      is_read: true,
+                    });
+                  } else {
+                    setSelectedNotificationDetail(notification);
+                  }
                   setIsDetailDialogOpen(true);
-                  // Removed automatic marking as read:
-                  // if (!notification.is_read && user?.id) {
-                  //   handleToggleRead(notification.id, false);
-                  // }
                 }}
               >
                 <TableCell>
@@ -366,58 +378,82 @@ const NotificationsPage = () => {
           <DialogContent className="sm:max-w-md md:max-w-lg lg:max-w-xl">
             <DialogHeader>
               <DialogDescription>
-                Received:{" "}
+                {/* Removed Received line from here */}
+                {/* Removed Status line from here */}
+                {/* Removed Channels line from here */}
+              </DialogDescription>
+            </DialogHeader>
+            {/* Tabs and Card Content */}
+            <Tabs defaultValue="email" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger
+                  value="email"
+                  disabled={
+                    !selectedNotificationDetail?.channels_attempted?.includes(
+                      "email"
+                    )
+                  }
+                  className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                >
+                  Email
+                </TabsTrigger>
+                <TabsTrigger
+                  value="push"
+                  disabled={
+                    !selectedNotificationDetail?.channels_attempted?.includes(
+                      "push"
+                    )
+                  }
+                  className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                >
+                  Push
+                </TabsTrigger>
+              </TabsList>
+              {/* The content is now directly here, not in a separate Card for each tab,
+                  as we only display one content block based on the notification.
+                  If we were to have different content PER TAB, we'd use TabsContent.
+                  For now, the title and content are below the TabsList.
+              */}
+              <div className="mt-4">
+                {" "}
+                {/* Added margin-top for spacing */}
+                <h4 className="font-semibold text-lg">
+                  {selectedNotificationDetail.title}
+                </h4>
+                <div className="mt-2 max-h-60 overflow-y-auto text-sm">
+                  {selectedNotificationDetail.content
+                    ?.split("\n")
+                    .map((line, index) => (
+                      <p key={index} className="mb-1 last:mb-0">
+                        {line || <>&nbsp;</>}
+                      </p>
+                    ))}
+                </div>
+              </div>
+            </Tabs>
+            {/* Dialog Footer */}
+            <DialogFooter className="sm:justify-between items-center">
+              <div className="text-sm text-muted-foreground flex items-center">
                 {DateTimeStringtoLocaleStringWithoutSeconds(
                   selectedNotificationDetail.created_at
                 )}
-                <br />
-                Channels:{" "}
-                {Array.isArray(selectedNotificationDetail.channels_attempted)
-                  ? selectedNotificationDetail.channels_attempted.join(", ")
-                  : selectedNotificationDetail.channels_attempted || "N/A"}
-                <br />
-                Status: {selectedNotificationDetail.is_read ? "Read" : "Unread"}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="py-4 space-y-2">
-              <h4 className="font-semibold text-lg mb-2">
-                {selectedNotificationDetail.title}
-              </h4>
-              <div className="max-h-60 overflow-y-auto rounded-md border bg-muted p-3 text-sm">
-                {selectedNotificationDetail.content
-                  ?.split("\n")
-                  .map((line, index) => (
-                    <p key={index} className="mb-1 last:mb-0">
-                      {line || <>&nbsp;</>}
-                    </p>
-                  ))}
               </div>
-            </div>
-            <DialogFooter className="sm:justify-between">
-              {" "}
-              {/* Use justify-between and remove space-x-2 here */}
               <div>
-                {" "}
-                {/* Wrapper for left-aligned button(s) */}
                 {selectedNotificationDetail.link_to && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      router.push(selectedNotificationDetail.link_to!);
-                      setIsDetailDialogOpen(false);
-                    }}
+                  <a
+                    href={selectedNotificationDetail.link_to}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    View Details
-                  </Button>
+                    <Button type="button" variant="outline">
+                      <ExternalLink className="mr-2 h-4 w-4" /> View Details
+                    </Button>
+                  </a>
                 )}
               </div>
-              <div className="flex space-x-2">
-                {" "}
-                {/* Wrapper for right-aligned icon buttons */}
+              <div className="flex items-center space-x-2 mt-1">
                 <Button
                   variant="ghost"
-                  size="icon"
                   onClick={async () => {
                     if (!selectedNotificationDetail) return;
                     const currentDetail = { ...selectedNotificationDetail };
@@ -437,21 +473,22 @@ const NotificationsPage = () => {
                   }
                 >
                   {selectedNotificationDetail.is_read ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="mr-1 h-4 w-4" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="mr-1 h-4 w-4" />
                   )}
+                  {selectedNotificationDetail.is_read
+                    ? "Mark as Unread"
+                    : "Mark as Read"}
                 </Button>
-                {/* AlertDialog for delete in dialog footer */}
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
                       variant="ghost"
-                      size="icon"
                       title="Delete Notification"
                       className="text-red-500 hover:text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="mr-1 h-4 w-4" /> Delete
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -471,7 +508,6 @@ const NotificationsPage = () => {
                           if (selectedNotificationDetail?.id) {
                             await handleDelete(selectedNotificationDetail.id);
                           }
-                          // handleDelete will close the main dialog on success
                         }}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
