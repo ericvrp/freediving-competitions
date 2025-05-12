@@ -88,6 +88,7 @@
     "howler": "^2.2.4",
     "ical-generator": "^8.1.1",
     "input-otp": "^1.4.2",
+    "isomorphic-dompurify": "^2.24.0",
     "lru-cache": "^11.1.0",
     "lucide-react": "^0.479.0",
     "minimatch": "^10.0.1",

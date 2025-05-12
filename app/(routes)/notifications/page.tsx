@@ -37,7 +37,8 @@ import {
 } from "@/components/ui/alert-dialog"; // Import AlertDialog components
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, Eye, EyeOff, ExternalLink } from "lucide-react"; // Import ExternalLink icon
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"; // Import Tabs components
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"; // Import Tabs components
+import DOMPurify from "isomorphic-dompurify";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Import Card components
 import { Database } from "@/lib/db/database.types"; // Assuming this is the correct path
 import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates"; // Import the date formatting function
@@ -220,101 +221,93 @@ const NotificationsPage = () => {
   return (
     <>
       {/* Adjusted flex container to allow wrapping */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Button
-          onClick={async () => {
-            if (
-              !confirm(
-                "Are you sure you want to mark all notifications as read?"
-              )
-            )
-              return;
-            try {
-              const { error } = await supabase
-                .from("notifications")
-                .update({ is_read: true })
-                .eq("user_id", user!.id)
-                .eq("is_read", false); // Only update unread ones
+      <div className="mb-4 flex flex-col gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={async () => {
+              try {
+                const { error } = await supabase
+                  .from("notifications")
+                  .update({ is_read: true })
+                  .eq("user_id", user!.id)
+                  .eq("is_read", false); // Only update unread ones
 
-              if (error) throw error;
+                if (error) throw error;
 
-              setNotifications((prev) =>
-                prev.map((n) => ({ ...n, is_read: true }))
-              );
-              toast.success("All notifications marked as read");
-              if (user?.id) {
-                mutate(`/api/unread-notifications-count/${user.id}`);
+                setNotifications((prev) =>
+                  prev.map((n) => ({ ...n, is_read: true }))
+                );
+                toast.success("All notifications marked as read");
+                if (user?.id) {
+                  mutate(`/api/unread-notifications-count/${user.id}`);
+                }
+              } catch (error: any) {
+                console.error("Error marking all as read:", error);
+                toast.error(
+                  `Failed to mark all as read: ${
+                    error.message || "Unknown error"
+                  }`
+                );
               }
-            } catch (error: any) {
-              console.error("Error marking all as read:", error);
-              toast.error(
-                `Failed to mark all as read: ${
-                  error.message || "Unknown error"
-                }`
-              );
-            }
-          }}
-          variant="outline"
-          disabled={notifications.filter((n) => !n.is_read).length === 0}
-        >
-          {/* Add Check icon */}
-          <Eye className="mr-2 h-4 w-4" /> Mark All as Read
-        </Button>
-        <Button
-          onClick={async () => {
-            if (
-              !confirm(
-                "Are you sure you want to mark all notifications as unread?"
-              )
-            )
-              return;
-            try {
-              const { error } = await supabase
-                .from("notifications")
-                .update({ is_read: false })
-                .eq("user_id", user!.id)
-                .eq("is_read", true); // Only update read ones
+            }}
+            variant="outline"
+            disabled={notifications.filter((n) => !n.is_read).length === 0}
+          >
+            {/* Add Check icon */}
+            <Eye className="mr-2 h-4 w-4" /> Mark All as Read
+          </Button>
+          <Button
+            onClick={async () => {
+              try {
+                const { error } = await supabase
+                  .from("notifications")
+                  .update({ is_read: false })
+                  .eq("user_id", user!.id)
+                  .eq("is_read", true); // Only update read ones
 
-              if (error) throw error;
+                if (error) throw error;
 
-              setNotifications((prev) =>
-                prev.map((n) => ({ ...n, is_read: false }))
-              );
-              toast.success("All notifications marked as unread");
-              if (user?.id) {
-                mutate(`/api/unread-notifications-count/${user.id}`);
+                setNotifications((prev) =>
+                  prev.map((n) => ({ ...n, is_read: false }))
+                );
+                toast.success("All notifications marked as unread");
+                if (user?.id) {
+                  mutate(`/api/unread-notifications-count/${user.id}`);
+                }
+              } catch (error: any) {
+                console.error("Error marking all as unread:", error);
+                toast.error(
+                  `Failed to mark all as unread: ${
+                    error.message || "Unknown error"
+                  }`
+                );
               }
-            } catch (error: any) {
-              console.error("Error marking all as unread:", error);
-              toast.error(
-                `Failed to mark all as unread: ${
-                  error.message || "Unknown error"
-                }`
-              );
-            }
-          }}
-          variant="outline"
-          disabled={notifications.filter((n) => n.is_read).length === 0}
-        >
-          {/* Add EyeOff icon */}
-          <EyeOff className="mr-2 h-4 w-4" /> Mark All as Unread
-        </Button>
-        <Button
-          onClick={handleDeleteAllRead}
-          variant="outline"
-          disabled={notifications.filter((n) => n.is_read).length === 0}
-        >
-          {/* Add Trash2 icon */}
-          <Trash2 className="mr-2 h-4 w-4" /> Delete All Read
-        </Button>
-        <Button
-          onClick={handleDeleteAll}
-          variant="destructive"
-          disabled={notifications.length === 0}
-        >
-          {/* Add Trash2 icon */}
-          <Trash2 className="mr-2 h-4 w-4" /> Delete All Notifications
-        </Button>
+            }}
+            variant="outline"
+            disabled={notifications.filter((n) => n.is_read).length === 0}
+          >
+            {/* Add EyeOff icon */}
+            <EyeOff className="mr-2 h-4 w-4" /> Mark All as Unread
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={handleDeleteAllRead}
+            variant="outline"
+            disabled={notifications.filter((n) => n.is_read).length === 0}
+          >
+            {/* Add Trash2 icon */}
+            <Trash2 className="mr-2 h-4 w-4" /> Delete All Read
+          </Button>
+          <Button
+            onClick={handleDeleteAll}
+            variant="destructive"
+            disabled={notifications.length === 0}
+          >
+            {/* Add Trash2 icon */}
+            <Trash2 className="mr-2 h-4 w-4" /> Delete All Notifications
+          </Button>
+        </div>
       </div>
       {notifications.length === 0 ? (
         <p>You have no notifications.</p>
@@ -414,9 +407,20 @@ const NotificationsPage = () => {
                   If we were to have different content PER TAB, we'd use TabsContent.
                   For now, the title and content are below the TabsList.
               */}
-              <div className="mt-4">
-                {" "}
-                {/* Added margin-top for spacing */}
+              <TabsContent value="email" className="mt-4">
+                <h4 className="font-semibold text-lg">
+                  {selectedNotificationDetail.title}
+                </h4>
+                <div
+                  className="mt-2 max-h-60 overflow-y-auto text-sm"
+                  dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(
+                      selectedNotificationDetail.content || ""
+                    ),
+                  }}
+                />
+              </TabsContent>
+              <TabsContent value="push" className="mt-4">
                 <h4 className="font-semibold text-lg">
                   {selectedNotificationDetail.title}
                 </h4>
@@ -429,7 +433,7 @@ const NotificationsPage = () => {
                       </p>
                     ))}
                 </div>
-              </div>
+              </TabsContent>
             </Tabs>
             {/* Dialog Footer */}
             <DialogFooter className="sm:justify-between items-center">
@@ -453,7 +457,7 @@ const NotificationsPage = () => {
               </div>
               <div className="flex items-center space-x-2 mt-1">
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   onClick={async () => {
                     if (!selectedNotificationDetail) return;
                     const currentDetail = { ...selectedNotificationDetail };
@@ -484,9 +488,9 @@ const NotificationsPage = () => {
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       title="Delete Notification"
-                      className="text-red-500 hover:text-red-700"
+                      className="text-destructive hover:text-destructive"
                     >
                       <Trash2 className="mr-1 h-4 w-4" /> Delete
                     </Button>
