@@ -10,7 +10,7 @@ import {
 import { serviceClient } from "@/lib/supabase/service-client";
 import { createGoogleMapsUrl } from "@/lib/freediving";
 import { FilterSubscription } from "@/types/FilterSubscription";
-import { NotificationType } from "@/types/NotificationType";
+import { type NotificationType } from "@/types/NotificationType";
 
 export const MAX_RETRIES = 3;
 
@@ -154,7 +154,7 @@ export const checkUserNotificationPreferences = async (
   notificationType: NotificationType
 ): Promise<{ emailEnabled: boolean; pushEnabled: boolean }> => {
   let emailEnabled = true; // Default: Email enabled
-  let pushEnabled = false; // Default: Push disabled
+  let pushEnabled = notificationType === "FROM_ADMIN"; // Default: Push disabled unless FROM_ADMIN
 
   try {
     const { data: prefData, error: prefError } = await serviceClient

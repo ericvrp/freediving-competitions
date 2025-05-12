@@ -71,8 +71,8 @@
   7.  Return status (e.g., success/failure, channels attempted).
 - **Refactor Call Sites:**
   - Modify `addCompetitionChangeEmailsToTheServiceQueue` in `lib/notify.ts`: Instead of collecting and inserting `ServiceQueueItem`s directly, call the new `createAndQueueNotification` function for each user/subscription that needs notifying.
-  - Modify `CronjobTestMail` (`lib/cronjob-handlers/testmail.ts`): Call `createAndQueueNotification` instead of `addToServiceQueue` and direct `serviceClient.insert`. Pass appropriate `notificationType` (e.g., 'SYSTEM_STATUS').
-  - Modify `CronjobFilmladder` (`lib/cronjob-handlers/filmladder.ts`): Similar refactoring as `CronjobTestMail`. Pass `notificationType` (e.g., 'FILMLADDER_UPDATE').
+  - Modify `CronjobTestNotification` (`lib/cronjob-handlers/testnotification.ts`): Call `createAndQueueNotification` instead of `addToServiceQueue` and direct `serviceClient.insert`. Pass appropriate `notificationType` (e.g., 'SYSTEM_STATUS').
+  - Modify `CronjobFilmladder` (`lib/cronjob-handlers/filmladder.ts`): Similar refactoring as `CronjobTestNotification`. Pass `notificationType` (e.g., 'FROM_ADMIN').
   - Review other potential places where `service_queue` items are created (e.g., admin actions) and refactor them.
 
 ## 4. Frontend Page (`/notifications`)

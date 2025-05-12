@@ -23,11 +23,11 @@
     - Applied database migration.
     - Regenerated Supabase TypeScript types.
   - **Backend:**
-    - Added `FILMLADDER_UPDATE` to `NotificationType` in `types/NotificationType.ts`.
+    - Added `FROM_ADMIN` to `NotificationType` in `types/NotificationType.ts`.
     - Implemented `createAndQueueNotification` function in `lib/notify.ts` to centralize notification creation and queuing to `service_queue`.
     - Refactored `addCompetitionChangeEmailsToTheServiceQueue` in `lib/notify.ts` to use the new central function.
-    - Refactored `CronjobTestMail` (`lib/cronjob-handlers/testmail.ts`) to use the new central function, setting `notificationType` to `ADMIN_ONLY`.
-    - Refactored `CronjobFilmladder` (`lib/cronjob-handlers/filmladder.ts`) to use the new central function, setting `notificationType` to `FILMLADDER_UPDATE`.
+    - Refactored `CronjobTestNotification` (`lib/cronjob-handlers/testnotification.ts`) to use the new central function, setting `notificationType` to `FROM_ADMIN`.
+    - Refactored `CronjobFilmladder` (`lib/cronjob-handlers/filmladder.ts`) to use the new central function, setting `notificationType` to `FROM_ADMIN`.
   - **Frontend (Notifications Page):**
     - Created `app/(routes)/notifications/page.tsx` for displaying user notifications.
     - Implemented fetching, displaying (table), marking as read/unread, deleting single, bulk deleting (all read, all), "Mark All as Read", and "Mark All as Unread" functionalities.

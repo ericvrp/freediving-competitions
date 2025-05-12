@@ -3,10 +3,12 @@ import { createAndQueueNotification } from "@/lib/notify";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { NotificationType } from "@/types/NotificationType";
 
-export const CronjobTestMail = async (params: CronjobFunctionParams) => {
+export const CronjobTestNotification = async (
+  params: CronjobFunctionParams
+) => {
   const [_from, subject, text, recipients] = params; // _from is not directly used by createAndQueueNotification for sender email
 
-  // console.log(`CronjobTestMail ${JSON.stringify(params)}`);
+  // console.log(`CronjobTestNotification ${JSON.stringify(params)}`);
 
   for (const recipientEmail of recipients) {
     let userId: string | null = null;
@@ -44,7 +46,7 @@ export const CronjobTestMail = async (params: CronjobFunctionParams) => {
     const notificationTitle = subject as string;
     const notificationContent = text as string;
     // For a test mail, this is likely an admin type notification
-    const notificationType: NotificationType = "ADMIN_ONLY";
+    const notificationType: NotificationType = "FROM_ADMIN";
 
     const result = await createAndQueueNotification(
       userId,

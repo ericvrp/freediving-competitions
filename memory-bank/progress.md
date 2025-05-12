@@ -14,7 +14,7 @@
 - **User Notification System:**
   - Database schema (`public.notifications` table with RLS) implemented.
   - Centralized backend logic (`createAndQueueNotification` in `lib/notify.ts`) for creating notifications and queuing delivery tasks to `service_queue`.
-  - Existing cronjobs (`CronjobTestMail`, `CronjobFilmladder`), `addCompetitionChangeEmailsToTheServiceQueue`, and the admin notification action (`app/(routes)/admin/actions.ts#queueNotificationAction`) now use this central system, ensuring all these notifications are logged to the `notifications` table.
+  - Existing cronjobs (`CronjobTestNotification`, `CronjobFilmladder`), `addCompetitionChangeEmailsToTheServiceQueue`, and the admin notification action (`app/(routes)/admin/actions.ts#queueNotificationAction`) now use this central system, ensuring all these notifications are logged to the `notifications` table.
   - Frontend page (`/notifications`) created for users to view and manage their notifications (mark read/unread, delete). Actions on this page now trigger an immediate update of the sidebar's unread notification count.
   - Sidebar integration with a "Notifications" link and an unread count badge that updates via SWR polling (every 5 minutes) and is also updated immediately when changes occur on the notifications page.
 - **Competition Countdown Feature:**

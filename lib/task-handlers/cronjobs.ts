@@ -4,7 +4,7 @@ import { serviceClient } from "@/lib/supabase/service-client";
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 
 import { CronjobLog } from "@/lib/cronjob-handlers/log";
-import { CronjobTestMail } from "@/lib/cronjob-handlers/testmail";
+import { CronjobTestNotification } from "@/lib/cronjob-handlers/testnotification";
 import { CronjobFilmladder } from "@/lib/cronjob-handlers/filmladder";
 
 // *    *    *    *    *    *
@@ -49,8 +49,8 @@ const CRONJOBS: Cronjob[] = [
   },
   {
     disabled: false,
-    id: "testmail-id",
-    fn: CronjobTestMail,
+    id: "testnotification-id",
+    fn: CronjobTestNotification,
     fnParams: [
       "System status", // from
       "✅ Freediving Competitions", // subject
@@ -58,7 +58,7 @@ const CRONJOBS: Cronjob[] = [
       ["ericvrp@gmail.com"], // recipients
     ],
     // cronTime: ALWAYS || "0 0 5 * * *", // every day at 5:00
-    cronTime: ALWAYS || "0 40 * * * *", // every day at 40 minutes past the hour
+    cronTime: ALWAYS || "0 15 * * * *", // TEST
   },
   {
     disabled: false,
@@ -73,7 +73,7 @@ const CRONJOBS: Cronjob[] = [
       ["ericvrp@gmail.com"], // recipients
     ],
     // cronTime: ALWAYS || "0 0 6 * * 1", // every monday at 6:00
-    cronTime: ALWAYS || "0 40 * * * *", // every day at 40 minutes past the hour
+    cronTime: ALWAYS || "0 15 * * * *", // TEST
   },
 ];
 
