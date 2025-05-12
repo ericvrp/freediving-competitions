@@ -48,15 +48,16 @@ export const CronjobTestNotification = async (
     // For a test mail, this is likely an admin type notification
     const notificationType: NotificationType = "FROM_ADMIN";
 
+    const linkTo = process.env.NEXT_PUBLIC_SITE_URL!; // Ensure this is set in your environment
+
     const result = await createAndQueueNotification(
       userId,
       recipientEmail,
       notificationType,
       notificationTitle,
-      notificationContent
-      // linkTo and pushPayloadOverrides can be omitted for default behavior
+      notificationContent,
+      linkTo
       // textContent will use fallback from content
-      // respectUserPreferences will default to true
     );
 
     if (result.success) {

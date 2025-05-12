@@ -57,8 +57,8 @@ const CRONJOBS: Cronjob[] = [
       "Status: OK", // content
       ["ericvrp@gmail.com"], // recipients
     ],
-    // cronTime: ALWAYS || "0 0 5 * * *", // every day at 5:00
-    cronTime: ALWAYS || "0 15 * * * *", // TEST
+    cronTime: ALWAYS || "0 0 5 * * *", // every day at 5:00
+    // cronTime: ALWAYS || "0 0 * * * *", // TEST
   },
   {
     disabled: false,
@@ -72,8 +72,8 @@ const CRONJOBS: Cronjob[] = [
       "19:00", // earliest screening
       ["ericvrp@gmail.com"], // recipients
     ],
-    // cronTime: ALWAYS || "0 0 6 * * 1", // every monday at 6:00
-    cronTime: ALWAYS || "0 15 * * * *", // TEST
+    cronTime: ALWAYS || "0 0 6 * * 1", // every monday at 6:00
+    // cronTime: ALWAYS || "0 0 * * * *", // TEST
   },
 ];
 

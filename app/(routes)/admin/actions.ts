@@ -63,17 +63,17 @@ export async function queueNotificationAction(data: {
         continue;
       }
 
+      const linkTo = process.env.NEXT_PUBLIC_SITE_URL!; // Ensure this is set in your environment
+
       // Call the central notification creation and queuing function
       const result = await createAndQueueNotification(
         userId,
         email,
         type,
         title,
-        content
-        // linkTo can be null/undefined if not applicable for admin notifications
-        // pushPayloadOverrides can be null/undefined
+        content,
+        linkTo
         // textContent will use fallback from content
-        // respectUserPreferences will default to true
       );
 
       if (result.success) {

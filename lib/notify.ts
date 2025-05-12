@@ -189,7 +189,7 @@ export const checkUserNotificationPreferences = async (
 };
 
 // New helper function to queue notifications for a single user based on preferences
-export const queueNotificationsForUser = async (
+const queueNotificationsForUser = async (
   userId: string,
   email: string, // User's email address
   notificationType: NotificationType,
@@ -259,10 +259,8 @@ export const createAndQueueNotification = async (
   notificationType: NotificationType,
   title: string,
   content: string, // Primarily intended for HTML or rich content
-  linkTo?: string | null,
-  pushPayloadOverrides?: Partial<PushPayload>,
-  textContent?: string, // Optional plain text version
-  respectUserPreferences: boolean = true // New flag, default true
+  linkTo: string,
+  textContent?: string // Optional plain text version
 ): Promise<{
   success: boolean;
   notificationId?: string;
@@ -304,27 +302,16 @@ export const createAndQueueNotification = async (
     }
     notificationId = notificationData.id;
 
-    // 2. Check preferences OR assume enabled if not respecting
-    if (respectUserPreferences) {
-      const prefs = await checkUserNotificationPreferences(
-        userId,
-        notificationType
-      );
-      emailEnabled = prefs.emailEnabled;
-      pushEnabled = prefs.pushEnabled;
-      console.log(
-        `Notification ${notificationId}: Respecting prefs for User ${userId} (${notificationType}) - Email: ${emailEnabled}, Push: ${pushEnabled}`
-      );
-    } else {
-      // If not respecting preferences, assume we intend to try both channels
-      // The actual sending will depend on whether the user has subscriptions/tokens,
-      // but we attempt to queue for both based on this flag.
-      emailEnabled = true;
-      pushEnabled = true;
-      console.log(
-        `Notification ${notificationId}: Overriding prefs for User ${userId} (${notificationType}) - Attempting Email & Push`
-      );
-    }
+    // 2. Respecting user preferences
+    const prefs = await checkUserNotificationPreferences(
+      userId,
+      notificationType
+    );
+    emailEnabled = prefs.emailEnabled;
+    pushEnabled = prefs.pushEnabled;
+    console.log(
+      `Notification ${notificationId}: Respecting prefs for User ${userId} (${notificationType}) - Email: ${emailEnabled}, Push: ${pushEnabled}`
+    );
 
     // 3. Determine Channels based on the outcome of step 2
     if (emailEnabled) channelsAttempted.push("email");
@@ -374,7 +361,7 @@ export const createAndQueueNotification = async (
           (pushBodyContent.length > 100 ? "..." : ""),
         url: linkTo || undefined, // Use linkTo if provided
       };
-      const finalPushPayload = { ...basePushPayload, ...pushPayloadOverrides };
+      const finalPushPayload = { ...basePushPayload };
       itemsToQueue.push(getPushServiceQueueItem(userId, finalPushPayload));
       console.log(
         `Preparing push notification for User ID: ${userId} for notification ${notificationId}`
@@ -581,7 +568,6 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
       title,
       contentHtml, // Pass HTML content
       linkTo,
-      undefined, // No pushPayloadOverrides
       contentText // Pass plain text content
     );
 
