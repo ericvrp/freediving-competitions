@@ -23,11 +23,11 @@
     - Adjusted checkbox alignment and label text based on feedback.
     - Updated `components/competition-countdown/competition-countdown-help-dialog.tsx` to reflect these changes.
     - Added "Zone" column to the countdown table display (`competition-countdown-table.tsx` and `competition-countdown-row.tsx`) between "Official Top" and "Athlete", and updated break row to use `followingBreakText`.
-6.  **Multiple lanes/zones functionality** (data model, hook logic, dialog input, table display - Note: Basic zone display in table implemented as part of Step 5 feedback)
+6.  **Multiple lanes/zones functionality** (data model, hook logic, dialog input, table display - Note: Basic zone display in table implemented as part of Step 5 feedback) ✅ **Completed (including editable break text via localStorage)**
 7.  **CSV import functionality** (new tab in "Add Starts" dialog, parsing, validation)
 8.  **Header layout customization** (configurable display areas for clock, info lines, etc.)
 9.  **Nice to haves:**
-    - Editable break text (database approach)
+    - ~~Editable break text (database approach)~~ (Implemented via localStorage as part of Step 6)
     - Update countdown help dialog (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Updated for menu icons, mute/unmute toast, "Add Starts" dialog changes including default break state, and new "Zone" column in table display)
 
 ---
@@ -40,11 +40,11 @@
 
 - **`types/OfficialTop.ts`:**
   - Add a new mandatory field `zone: number;` to the `OfficialTop` interface. This field will identify the specific zone or lane an athlete is assigned to for a given start time. New starts default to zone `1`.
-  - (The existing `name?: string;` field in `OfficialTop` will be used for the athlete's name from CSV.)
-  - Add an optional field `followingBreakText?: string;` to store custom text for a break that occurs _after_ this `OfficialTop` entry.
+  - (The existing `name: string;` field in `OfficialTop` will be used for the athlete's name from CSV.)
+  - Add a mandatory field `followingBreakText: string;` to store custom text for a break that occurs _after_ this `OfficialTop` entry.
   - (Remove `isBreak?: boolean;` and `breakText?: string;` if they were previously considered, as breaks are now implicitly defined by time gaps and `followingBreakText`.)
-- **Database (`official_tops` table or equivalent):**
-  - Add a nullable column `following_break_text TEXT` to store the custom text for the break following an official top.
+- **Persistence:**
+  - `OfficialTop` objects, including `followingBreakText`, are persisted to localStorage via the `useCompetitionCountdown` Zustand store.
 
 **2. Backend/Logic Changes (Likely within `hooks/use-competition-countdown.ts` or related logic):**
 
@@ -52,13 +52,13 @@
   - The `onAddStarts` function will generate `OfficialTop` objects for actual starts.
   - If breaks are enabled and a break is due after a specific time slot (i.e., after all athletes starting at a particular `officialTop` timestamp have been scheduled):
     - Identify all `OfficialTop` entries corresponding to that last time slot before the break.
-    - Set the `followingBreakText` property on the `OfficialTop` entry within that group that has the highest `zone` number (or the first one encountered if zones aren't applicable or are all 1). This text will be a hardcoded "Break", which can be individually overridden later via table interaction.
-  - The break itself is not an `OfficialTop` object. Its existence is inferred by the time gap to the next actual start and the presence of `followingBreakText` on one of the preceding `OfficialTop` entries for that time slot.
-  - If `includeBreaks` is false in the dialog, `breakAfterEveryXStarts` will be passed as `EFFECTIVELY_NO_BREAKS_THRESHOLD`.
+    - Set the `followingBreakText` property on the `OfficialTop` entry within that group that has the highest `zone` number (or the first one encountered if zones aren't applicable or are all 1). This text will be a hardcoded "Break". This field is used to store custom text for a break.
+  - The actual rendering of a break is determined dynamically by comparing time gaps between starts in the table display. The `addStarts` function creates the necessary time gaps if `includeBreaks` is true.
+  - If `includeBreaks` is false in the dialog, `breakAfterEveryXStarts` will be passed as `EFFECTIVELY_NO_BREAKS_THRESHOLD`, and no extended time gaps for breaks will be created by `addStarts`.
 - **CSV Import:**
   - CSV import will only create `OfficialTop` entries for actual starts. `followingBreakText` will not be populated directly from CSV. Breaks after imported starts would initially use the default break text if breaks are generally enabled.
 - **Updating/Saving `OfficialTop`:**
-  - When an `OfficialTop` item's `followingBreakText` is modified by the user (see UI changes below), the hook must update this property for the correct `OfficialTop` object in its state and persist this change to the database (e.g., update the specific row in the `official_tops` table).
+  - When an `OfficialTop` item's `followingBreakText` is modified by the user (see UI changes below), the hook must update this property for the correct `OfficialTop` object in its state. The entire `officialTops` array is then persisted to localStorage by the Zustand `persist` middleware.
 - **Mute/Unmute Feedback:**
   - In `useCompetitionCountdown`, when `isMuted` is toggled, use `toast()` from `sonner` to provide feedback.
     - Example: `toast.info(newMutedState ? "Sound muted" : "Sound unmuted");`
@@ -79,19 +79,16 @@
 - **Column Header Renaming & Reordering:** (Current: Official Top, Zone, Athlete. Plan was OT, Athlete, Zone. User feedback prioritized.)
 - **Column Removal:** ("#" column - as previously planned)
 - **Break Row Display & Editing:**
-  - Break row now displays `top.followingBreakText || "Break"`.
-  - **Identification:** A break is identified after a group of starts sharing the same `officialTop` timestamp if:
-    - At least one `OfficialTop` entry in that group (specifically, the one with the highest zone number for that OT) has a `followingBreakText` value.
-    - AND the time difference between this group's `officialTop` and the `officialTop` of the _next chronological start_ (which might be in a different time slot) corresponds to the configured break duration.
-  - **Rendering:** If a break is identified after a time slot:
-    - Render a special "break row" immediately after all rows corresponding to that time slot.
+  - **Identification:** A break is dynamically identified in the table display (`CompetitionCountdownTable.tsx`) by comparing time intervals. Specifically, a break is considered to occur _after_ an `OfficialTop` entry (`officialTops[index]`) if the time gap between `officialTops[index]` and `officialTops[index+1]` is significantly larger (by `BREAK_DETECTION_MINUTES`) than the time gap between `officialTops[index-1]` and `officialTops[index]`.
+  - **Rendering:** If a break is dynamically identified after `officialTops[index]`:
+    - A special "break row" is rendered immediately after the row for `officialTops[index]`.
     - This row should span relevant columns.
-    - Display the `followingBreakText` found on the relevant `OfficialTop` entry (e.g., the one with the highest zone in the preceding time slot).
-    - Include an "Edit" icon/button within this break row. Clicking it opens a dialog to modify the `followingBreakText` of that specific `OfficialTop` entry.
-  - **Edit Break Text Dialog (New Component - e.g., `EditBreakTextDialog.tsx`):**
-    - Takes the `id` (or unique identifier) of the specific `OfficialTop` entry whose `followingBreakText` is being edited, and its current `followingBreakText` as props.
+    - **Text Display:** The break row displays `officialTops[index].followingBreakText` if it's non-empty, otherwise it defaults to "Break". The `addStarts` function in the hook pre-populates `followingBreakText` with "Break" if it schedules a break, or `""` otherwise.
+    - **Editing Text:** The break row includes an "Edit" icon/button. Clicking it opens a dialog (`EditBreakTextDialog.tsx`) to modify the `officialTops[index].followingBreakText`.
+  - **Edit Break Text Dialog (New Component - `EditBreakTextDialog.tsx`):**
+    - Takes the `index` of the `OfficialTop` entry (the one preceding the break) whose `followingBreakText` is being edited.
     - Provides an input field to change the text.
-    - On save, calls a function in `useCompetitionCountdown` to update the `followingBreakText` for the specified `OfficialTop` entry in state and database.
+    - On save, calls `updateFollowingBreakText(index, newText)` from `useCompetitionCountdown` to update the text in the Zustand store (persisted to localStorage).
 
 **5. Constants:**
 (No changes from previous version of this section)

@@ -11,7 +11,6 @@ import { OfficialTop } from "@/types/OfficialTop";
 interface CompetitionCountdownRowProps {
   top: OfficialTop;
   index: number;
-  isBreak: boolean;
   firstActive: {
     index: number;
   };
@@ -22,7 +21,6 @@ interface CompetitionCountdownRowProps {
 export function CompetitionCountdownRow({
   top,
   index,
-  isBreak,
   firstActive,
   showOfficialTopOffsets,
   onRowClick,
@@ -38,25 +36,9 @@ export function CompetitionCountdownRow({
     onRowClick(top);
   };
 
-  const breakRow = (
+  return (
     <TableRow
-      key={`break-${index}`}
-      className={cn(
-        new Date() > new Date(top.timestamp) ? "text-muted-foreground" : ""
-      )}
-    >
-      <TableCell colSpan={3} className="text-center">
-        {" "}
-        {/* Adjusted colSpan for new Zone column */}
-        {top.followingBreakText || "Break"}{" "}
-        {/* Display custom break text or default */}
-      </TableCell>
-    </TableRow>
-  );
-
-  const regularRow = (
-    <TableRow
-      key={index}
+      key={`${top.timestamp}-${top.zone}-${index}`} // More robust key
       className={cn(
         !isActive ? "text-muted-foreground" : "",
         isFirstActive ? "bg-green-300 dark:bg-green-700" : "",
@@ -74,6 +56,4 @@ export function CompetitionCountdownRow({
       {/* <TableCell>{timeToOfficialTop(top.timestamp)}</TableCell> */}
     </TableRow>
   );
-
-  return isBreak ? [breakRow, regularRow] : regularRow;
 }

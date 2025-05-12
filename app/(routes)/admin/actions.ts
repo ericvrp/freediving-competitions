@@ -72,6 +72,8 @@ export async function queueNotificationAction(data: {
         content
         // linkTo can be null/undefined if not applicable for admin notifications
         // pushPayloadOverrides can be null/undefined
+        // textContent will use fallback from content
+        // respectUserPreferences will default to true
       );
 
       if (result.success) {

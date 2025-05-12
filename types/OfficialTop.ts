@@ -5,8 +5,8 @@ export const OfficialTopSchema = z
     timestamp: z.string().datetime(),
     name: z.string(),
     timeOffsetMinutesSinceCreation: z.number(),
-    zone: z.number(), // Made non-optional
-    followingBreakText: z.string().optional(),
+    zone: z.number(),
+    followingBreakText: z.string(),
   })
   .strict();
 

@@ -75,9 +75,9 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
       notificationType,
       notificationTitle,
       notificationContent, // Using HTML content for the main notification body
-      linkTo
-      // pushPayloadOverrides: if needed, could use emailText for push body
-      // { body: emailText.substring(0,150) + (emailText.length > 150 ? "..." : "") }
+      linkTo,
+      undefined, // No pushPayloadOverrides needed here
+      emailText // Pass the plain text version
     );
 
     if (result.success) {

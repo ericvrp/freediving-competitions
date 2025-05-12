@@ -53,6 +53,8 @@ export const CronjobTestMail = async (params: CronjobFunctionParams) => {
       notificationTitle,
       notificationContent
       // linkTo and pushPayloadOverrides can be omitted for default behavior
+      // textContent will use fallback from content
+      // respectUserPreferences will default to true
     );
 
     if (result.success) {

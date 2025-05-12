@@ -258,9 +258,11 @@ export const createAndQueueNotification = async (
   email: string, // User's email, primarily for logging or if email channel is directly constructed here
   notificationType: NotificationType,
   title: string,
-  content: string,
+  content: string, // Primarily intended for HTML or rich content
   linkTo?: string | null,
-  pushPayloadOverrides?: Partial<PushPayload>
+  pushPayloadOverrides?: Partial<PushPayload>,
+  textContent?: string, // Optional plain text version
+  respectUserPreferences: boolean = true // New flag, default true
 ): Promise<{
   success: boolean;
   notificationId?: string;
@@ -270,6 +272,8 @@ export const createAndQueueNotification = async (
   let notificationId: string | undefined;
   const channelsAttempted: string[] = [];
   const itemsToQueue: ServiceQueueItem[] = [];
+  let emailEnabled = false; // Initialize flags
+  let pushEnabled = false;
 
   try {
     // 1. Insert into notifications table
@@ -300,11 +304,29 @@ export const createAndQueueNotification = async (
     }
     notificationId = notificationData.id;
 
-    // 2. Check user preferences
-    const { emailEnabled, pushEnabled } =
-      await checkUserNotificationPreferences(userId, notificationType);
+    // 2. Check preferences OR assume enabled if not respecting
+    if (respectUserPreferences) {
+      const prefs = await checkUserNotificationPreferences(
+        userId,
+        notificationType
+      );
+      emailEnabled = prefs.emailEnabled;
+      pushEnabled = prefs.pushEnabled;
+      console.log(
+        `Notification ${notificationId}: Respecting prefs for User ${userId} (${notificationType}) - Email: ${emailEnabled}, Push: ${pushEnabled}`
+      );
+    } else {
+      // If not respecting preferences, assume we intend to try both channels
+      // The actual sending will depend on whether the user has subscriptions/tokens,
+      // but we attempt to queue for both based on this flag.
+      emailEnabled = true;
+      pushEnabled = true;
+      console.log(
+        `Notification ${notificationId}: Overriding prefs for User ${userId} (${notificationType}) - Attempting Email & Push`
+      );
+    }
 
-    // 3. Determine Channels
+    // 3. Determine Channels based on the outcome of step 2
     if (emailEnabled) channelsAttempted.push("email");
     if (pushEnabled) channelsAttempted.push("push");
 
@@ -330,8 +352,9 @@ export const createAndQueueNotification = async (
         from: `${process.env.EMAIL_SERVER_USER} <${process.env.EMAIL_FROM}>`,
         to: email, // Assuming email parameter is the user's actual email for this channel
         subject: title,
-        text: content,
+        text: textContent || content, // Use textContent if provided, otherwise fallback to content
         html: `<p>${content.replace(/\n/g, "<br>")}</p>${
+          // Keep using content for HTML base
           linkTo ? `<p><a href="${linkTo}">View details</a></p>` : ""
         }`,
       };
@@ -342,9 +365,13 @@ export const createAndQueueNotification = async (
     }
 
     if (pushEnabled) {
+      // Use textContent for push body if available, otherwise fallback to main content
+      const pushBodyContent = textContent || content;
       const basePushPayload: PushPayload = {
         title: title,
-        body: content.substring(0, 100) + (content.length > 100 ? "..." : ""),
+        body:
+          pushBodyContent.substring(0, 100) +
+          (pushBodyContent.length > 100 ? "..." : ""),
         url: linkTo || undefined, // Use linkTo if provided
       };
       const finalPushPayload = { ...basePushPayload, ...pushPayloadOverrides };
@@ -533,12 +560,18 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
           `<li><a href="${comp.url}">${comp.name}</a> (${comp.startDate})</li>`
       )
       .join("");
-    const content = `
+    const contentHtml = `
       <p>The following competitions matching your subscription "${filterSubscription.name}" have been updated:</p>
       <ul>${competitionLinks}</ul>
       <p>View your subscription details and all matching competitions <a href="${siteUrl}/calendars?subscriptionId=${filterSubscription.id}">here</a>.</p>
     `;
     const linkTo = `${siteUrl}/calendars?subscriptionId=${filterSubscription.id}`;
+
+    // Generate plain text version
+    const textCompetitionList = competitionsToNotifyAbout
+      .map((comp) => `* ${comp.name} (${comp.startDate}) - ${comp.url}`)
+      .join("\n");
+    const contentText = `The following competitions matching your subscription "${filterSubscription.name}" have been updated:\n\n${textCompetitionList}\n\nView your subscription details and all matching competitions here: ${linkTo}`;
 
     // Call the new central notification function
     const result = await createAndQueueNotification(
@@ -546,9 +579,10 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
       filterSubscription.ownerEmail,
       notificationType,
       title,
-      content,
-      linkTo
-      // No specific pushPayloadOverrides needed here, default behavior is fine
+      contentHtml, // Pass HTML content
+      linkTo,
+      undefined, // No pushPayloadOverrides
+      contentText // Pass plain text content
     );
 
     if (result.success) {

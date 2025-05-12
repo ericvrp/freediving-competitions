@@ -34,6 +34,7 @@ type CompetitionCountdownActions = {
   ) => void;
   deleteStart: (index: number) => void;
   deleteAllStarts: () => void;
+  updateFollowingBreakText: (index: number, newText: string) => void;
 };
 
 export const useCompetitionCountdown = create<
@@ -91,6 +92,7 @@ export const useCompetitionCountdown = create<
             }`,
             timeOffsetMinutesSinceCreation: 0,
             zone: 1, // Default zone since it's now mandatory
+            followingBreakText: "", // Initialize as mandatory empty string
           };
 
           // Check if a break should occur *after* this start, and it's not the very last start
@@ -150,6 +152,18 @@ export const useCompetitionCountdown = create<
         // Reset officialTops to an empty array
         set({ officialTops: [] });
         toast.success("All starts deleted successfully.");
+      },
+
+      updateFollowingBreakText: (index: number, newText: string) => {
+        const currentOfficialTops = get().officialTops;
+        const updatedOfficialTops = currentOfficialTops.map((top, i) => {
+          if (i === index) {
+            return { ...top, followingBreakText: newText };
+          }
+          return top;
+        });
+        set({ officialTops: updatedOfficialTops });
+        toast.success("Break text updated.");
       },
     }),
 
