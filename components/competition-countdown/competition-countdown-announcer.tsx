@@ -36,13 +36,18 @@ export const CompetitionCountdownAnnouncer = () => {
 
       if (competitionCountdown.isMuted) return;
 
+      let isSamplePlayed = false;
+
       competitionCountdown.officialTops.forEach((ot) => {
+        if (isSamplePlayed) return;
+
         const secondsToOfficialTop = Math.floor(
           new Date(ot.timestamp).getTime() / 1000 - newOfficialTimeSeconds
         );
 
         if (secondsToOfficialTop === 0) {
           playAudioSampleWithVoice("official_top", voice);
+          isSamplePlayed = true;
         }
 
         if (
@@ -50,6 +55,7 @@ export const CompetitionCountdownAnnouncer = () => {
           AIDA_COUNTUP_PROTOCOL[AIDA_COUNTUP_PROTOCOL.length - 1] - 1
         ) {
           playAudioSampleWithVoice("start_canceled", voice);
+          isSamplePlayed = true;
         }
 
         if (
@@ -60,6 +66,7 @@ export const CompetitionCountdownAnnouncer = () => {
         }
 
         playAudioSampleWithVoice(secondsToOfficialTop.toString(), voice);
+        isSamplePlayed = true;
 
         // console.log(
         //   `${secondsToOfficialTop} seconds until "${ot.name}" OT at ${new Date(
