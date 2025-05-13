@@ -30,7 +30,8 @@ type CompetitionCountdownActions = {
     intervalMinutes: number,
     breakAfterEveryXStarts: number,
     breakMinutes: number,
-    includeBreaks: boolean
+    includeBreaks: boolean,
+    numZones: number
   ) => void;
   deleteStart: (index: number) => void;
   deleteAllStarts: () => void;
@@ -70,12 +71,12 @@ export const useCompetitionCountdown = create<
         firstOfficialTop: string,
         nStarts: number,
         intervalMinutes: number,
-        breakAfterEveryXStarts: number, // User's input from dialog
+        breakAfterEveryXStarts: number,
         breakMinutes: number,
-        includeBreaks: boolean // New parameter
+        includeBreaks: boolean,
+        numZones: number
       ) => {
-        // const { defaultBreakText } = useSettings.getState(); // Removed
-        const defaultBreakText = "Break"; // Hardcoded default
+        const defaultBreakText = "Break";
         const currentOfficialTops = get().officialTops;
         const newOfficialTops: OfficialTop[] = [];
 
@@ -85,25 +86,30 @@ export const useCompetitionCountdown = create<
           : Number.MAX_SAFE_INTEGER;
 
         for (let i = 0; i < nStarts; i++) {
-          const newStart: OfficialTop = {
-            timestamp: new Date(currentDate).toISOString(),
-            name: `Athlete ${
-              currentOfficialTops.length + newOfficialTops.length + 1
-            }`,
-            timeOffsetMinutesSinceCreation: 0,
-            zone: 1, // Default zone since it's now mandatory
-            followingBreakText: "", // Initialize as mandatory empty string
-          };
+          // For each time slot, create multiple starts (one per zone)
+          for (let zone = 1; zone <= numZones; zone++) {
+            const newStart: OfficialTop = {
+              timestamp: new Date(currentDate).toISOString(),
+              name: `Athlete ${
+                currentOfficialTops.length + newOfficialTops.length + 1
+              }`,
+              timeOffsetMinutesSinceCreation: 0,
+              zone: zone.toString(),
+              followingBreakText: "", // Initialize as empty string
+            };
 
-          // Check if a break should occur *after* this start, and it's not the very last start
-          if (
-            (i + 1) % actualBreakAfterEveryXStarts === 0 &&
-            i + 1 < nStarts && // Ensure break is not after the absolute last start in this batch
-            includeBreaks
-          ) {
-            newStart.followingBreakText = defaultBreakText;
+            // Only set break text on the highest zone number for this time slot
+            if (
+              zone === numZones && // Only on highest zone number
+              (i + 1) % actualBreakAfterEveryXStarts === 0 &&
+              i + 1 < nStarts && // Ensure break is not after the absolute last start
+              includeBreaks
+            ) {
+              newStart.followingBreakText = defaultBreakText;
+            }
+
+            newOfficialTops.push(newStart);
           }
-          newOfficialTops.push(newStart);
 
           // Increment time for the *next* start or break
           // Add interval time first
@@ -126,10 +132,14 @@ export const useCompetitionCountdown = create<
         ];
 
         set({
-          officialTops: updatedOfficialTops.toSorted(
-            (a, b) =>
-              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          ),
+          officialTops: updatedOfficialTops.toSorted((a, b) => {
+            const timeA = new Date(a.timestamp).getTime();
+            const timeB = new Date(b.timestamp).getTime();
+            if (timeA === timeB) {
+              return a.zone.localeCompare(b.zone);
+            }
+            return timeA - timeB;
+          }),
         });
         toast.success(
           "Starts added successfully. You can add more via the menu if needed."

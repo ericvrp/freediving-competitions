@@ -28,6 +28,10 @@ const MINIMUM_N_STARTS = 1;
 const DEFAULT_N_STARTS = 20;
 const MAXIMUM_N_STARTS = 100;
 
+const MINIMUM_ZONES = 1;
+const DEFAULT_ZONES = 1;
+const MAXIMUM_ZONES = 10;
+
 const MINIMUM_INTERVAL_MINUTES = 3;
 const DEFAULT_INTERVAL_MINUTES = 7;
 
@@ -37,7 +41,7 @@ const DEFAULT_BREAK_AFTER_X_STARTS = 10;
 const MINIMUM_BREAK_MINUTES = 1;
 const DEFAULT_BREAK_MINUTES = 15;
 
-const DEFAULT_INCLUDE_BREAKS = true;
+const DEFAULT_INCLUDE_BREAKS = false;
 
 //
 interface CompetitionCountdownAddStartsDialogPropsProps {
@@ -49,7 +53,8 @@ interface CompetitionCountdownAddStartsDialogPropsProps {
     intervalMinutes: number,
     breakAfterEveryXStarts: number,
     breakMinutes: number,
-    includeBreaks: boolean
+    includeBreaks: boolean,
+    numZones: number
   ) => void;
 }
 
@@ -68,6 +73,7 @@ export function CompetitionCountdownAddStartsDialog({
   const [firstOfficialTopDate, setFirstOfficialTopDate] = useState<Date>(now);
   const [firstOfficialTopTime, setFirstOfficialTopTime] = useState(hhmm);
   const [nStarts, setNStarts] = useState(DEFAULT_N_STARTS.toString());
+  const [numZones, setNumZones] = useState(DEFAULT_ZONES.toString());
   const [intervalMinutes, setIntervalMinutes] = useState(
     DEFAULT_INTERVAL_MINUTES.toString()
   );
@@ -90,7 +96,8 @@ export function CompetitionCountdownAddStartsDialog({
       Number(intervalMinutes),
       Number(breakAfterEveryXStarts),
       Number(breakMinutes),
-      includeBreaks
+      includeBreaks,
+      Math.min(Math.max(Number(numZones), MINIMUM_ZONES), MAXIMUM_ZONES)
     );
     onOpenChange(false);
   };
@@ -108,7 +115,7 @@ export function CompetitionCountdownAddStartsDialog({
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-3 items-center --gap-4">
+          <div className="grid grid-cols-3 items-center --gap-4 [&>*]:m-1">
             <Label htmlFor="startDate">First Official Top</Label>
             <Popover modal={true}>
               <PopoverTrigger asChild>
@@ -172,6 +179,17 @@ export function CompetitionCountdownAddStartsDialog({
               min={MINIMUM_N_STARTS}
               value={nStarts}
               onChange={(e) => setNStarts(e.target.value)}
+              className="col-span-2"
+            />
+
+            <Label htmlFor="numZones">Number of Zones</Label>
+            <Input
+              id="numZones"
+              type="number"
+              min={MINIMUM_ZONES}
+              max={MAXIMUM_ZONES}
+              value={numZones}
+              onChange={(e) => setNumZones(e.target.value)}
               className="col-span-2"
             />
 
@@ -239,6 +257,8 @@ export function CompetitionCountdownAddStartsDialog({
               disabled={
                 Number(nStarts) < MINIMUM_N_STARTS ||
                 Number(intervalMinutes) < MINIMUM_INTERVAL_MINUTES ||
+                Number(numZones) < MINIMUM_ZONES ||
+                Number(numZones) > MAXIMUM_ZONES ||
                 (includeBreaks &&
                   (Number(breakAfterEveryXStarts) <
                     MINIMUM_BREAK_AFTER_X_STARTS ||

@@ -17,7 +17,7 @@ import React, { useState } from "react"; // Import React for Fragment
 import { MINUTE } from "@/lib/constants";
 
 const PAST_OFFICIALTOPS_MINUTES = 10; // items that started longer ago then this will not be shown
-const BREAK_DETECTION_MINUTES = 4; // Threshold for dynamic break detection
+const BREAK_DETECTION_MINUTES = 10; // Threshold for dynamic break detection
 
 export function CompetitionCountdownTable() {
   const {
