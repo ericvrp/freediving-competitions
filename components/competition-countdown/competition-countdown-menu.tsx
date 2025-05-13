@@ -102,7 +102,7 @@ export const CompetitionCountdownMenu = () => {
                 )
               }
             >
-              Show Official Top Offsets
+              Show Official Top Changes
             </DropdownMenuCheckboxItem>
 
             <DropdownMenuCheckboxItem

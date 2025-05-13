@@ -49,7 +49,7 @@ export function CompetitionCountdownHelpDialog() {
           <DialogDescription>
             This tool helps you manage and automate the countdown process for
             freediving competitions, ensuring smooth, accurate, and stress-free
-            event organization. Here’s how to use it effectively...
+            event organization. Here&apos;s how to use it effectively...
           </DialogDescription>
         </DialogHeader>
 
@@ -89,19 +89,15 @@ export function CompetitionCountdownHelpDialog() {
                 the time gap between each start.
               </li>
               <li>
-                <span className="font-bold">Breaks:</span> Toggle this checkbox
-                to enable or disable automatic break insertion (enabled by
-                default).
+                <span className="font-bold">Number of Zones:</span> Choose how many
+                parallel zones or lanes you need (1-10). Each zone represents a
+                separate competition area.
               </li>
               <li>
-                <span className="font-bold">Break every # starts:</span> If
-                Breaks are enabled, specify how often breaks should occur (e.g.,
-                every 10 starts). This field is hidden if Breaks are disabled.
-              </li>
-              <li>
-                <span className="font-bold">Break (minutes):</span> If Breaks
-                are enabled, set the duration for each break. This field is
-                hidden if Breaks are disabled.
+                <span className="font-bold">Breaks:</span> Toggle automatic break
+                insertion. When enabled, configure break frequency and duration.
+                Breaks are marked with a customizable text (click to edit) in the
+                highest zone number of each break slot.
               </li>
             </ul>
             <span className="font-bold">⚡ Pro Tip:</span> This structure helps
@@ -111,11 +107,14 @@ export function CompetitionCountdownHelpDialog() {
           <section>
             <h1 className="font-bold">3. Managing Starts</h1>
             <ul style={{ listStyleType: "disc" }} className="px-8">
-              <li>
-                {
-                  "After configuring the starts, you will see them listed chronologically with columns for 'Official Top', 'Zone', and 'Athlete'."
-                }
-              </li>
+                <li>
+                  Starts are displayed in a chronological table with columns for:
+                  <ul className="pl-8" style={{ listStyleType: "circle" }}>
+                    <li><span className="font-bold">Official Top:</span> The scheduled competition time</li>
+                    <li><span className="font-bold">Zone:</span> The designated area/lane number for the start</li>
+                    <li><span className="font-bold">Athlete:</span> The competitor&apos;s name</li>
+                  </ul>
+                </li>
               <li>
                 The countdown at the top will indicate the time remaining until
                 the next start.
@@ -133,7 +132,9 @@ export function CompetitionCountdownHelpDialog() {
               <li>
                 <FilePenLine className="inline h-4 w-4 mr-2" />
                 <span className="font-bold">Edit Last Start:</span> Adjust the
-                most recent start if needed.
+                most recent start&apos;s time, zone, or athlete name. When editing a zone,
+                you&apos;ll have the option to update either just the current start or
+                all starts with the same original zone.
               </li>
               <li>
                 <MinusCircle className="inline h-4 w-4 mr-2" />
@@ -170,14 +171,14 @@ export function CompetitionCountdownHelpDialog() {
                 clutter.
               </li>
               <li>
-                <span className="font-bold">Show Official Top Offsets:</span>{" "}
-                (Description to be added - Toggles display of time offsets for
-                official tops).
+                <span className="font-bold">Show Official Top Changes:</span>{" "}
+                Toggle to display any modifications made to the original official
+                top times, helping track schedule adjustments.
               </li>
               <li>
                 <span className="font-bold">Prevent Device Sleep:</span>{" "}
-                (Description to be added - Prevents the device from sleeping
-                during active countdowns, if supported by the browser).
+                When enabled, keeps your device awake during active countdowns
+                to ensure uninterrupted timing (browser support required).
               </li>
             </ul>
           </section>
