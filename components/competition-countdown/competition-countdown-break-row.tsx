@@ -1,8 +1,6 @@
 "use client";
 
 import { TableRow, TableCell } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { PencilIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CompetitionCountdownBreakRowProps {
@@ -22,21 +20,15 @@ export function CompetitionCountdownBreakRow({
     <TableRow
       className={cn(
         isPast ? "text-muted-foreground opacity-70" : "",
-        "bg-gray-100 dark:bg-gray-800"
+        "cursor-pointer"
       )}
+      onClick={onEdit}
     >
-      <TableCell colSpan={2} className="text-center italic py-3">
+      <TableCell 
+        colSpan={3} 
+        className="text-center italic py-3"
+      >
         {text}
-      </TableCell>
-      <TableCell className="text-right py-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onEdit}
-          aria-label="Edit break text"
-        >
-          <PencilIcon className="h-4 w-4" />
-        </Button>
       </TableCell>
     </TableRow>
   );

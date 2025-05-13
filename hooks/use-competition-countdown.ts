@@ -9,6 +9,17 @@ import { type OfficialTop } from "@/types/OfficialTop";
 import { MINUTE } from "@/lib/constants";
 // import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
+// Sort function for consistent ordering across all state updates
+const sortOfficialTops = (officialTops: OfficialTop[]) => 
+  officialTops.toSorted((a, b) => {
+    const timeA = new Date(a.timestamp).getTime();
+    const timeB = new Date(b.timestamp).getTime();
+    if (timeA === timeB) {
+      return a.zone.localeCompare(b.zone);
+    }
+    return timeA - timeB;
+  });
+
 //
 type CompetitionCountdownState = {
   isMuted: boolean;
@@ -65,7 +76,9 @@ export const useCompetitionCountdown = create<
       setPreventDeviceSleep: (preventDeviceSleep: boolean) =>
         set({ preventDeviceSleep }),
 
-      setOfficialTops: (officialTops: OfficialTop[]) => set({ officialTops }),
+      setOfficialTops: (officialTops: OfficialTop[]) => {
+        set({ officialTops: sortOfficialTops(officialTops) });
+      },
 
       addStarts: (
         firstOfficialTop: string,
@@ -131,16 +144,7 @@ export const useCompetitionCountdown = create<
           ...newOfficialTops,
         ];
 
-        set({
-          officialTops: updatedOfficialTops.toSorted((a, b) => {
-            const timeA = new Date(a.timestamp).getTime();
-            const timeB = new Date(b.timestamp).getTime();
-            if (timeA === timeB) {
-              return a.zone.localeCompare(b.zone);
-            }
-            return timeA - timeB;
-          }),
-        });
+        set({ officialTops: sortOfficialTops(updatedOfficialTops) });
         toast.success(
           "Starts added successfully. You can add more via the menu if needed."
         );
@@ -154,7 +158,7 @@ export const useCompetitionCountdown = create<
           (_, i) => i !== index
         );
 
-        set({ officialTops: updatedOfficialTops });
+        set({ officialTops: sortOfficialTops(updatedOfficialTops) });
         toast.success("Start deleted successfully.");
       },
 
@@ -172,7 +176,7 @@ export const useCompetitionCountdown = create<
           }
           return top;
         });
-        set({ officialTops: updatedOfficialTops });
+        set({ officialTops: sortOfficialTops(updatedOfficialTops) });
         toast.success("Break text updated.");
       },
     }),
