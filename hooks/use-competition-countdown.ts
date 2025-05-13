@@ -10,7 +10,7 @@ import { MINUTE } from "@/lib/constants";
 // import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
 // Sort function for consistent ordering across all state updates
-const sortOfficialTops = (officialTops: OfficialTop[]) => 
+const sortOfficialTops = (officialTops: OfficialTop[]) =>
   officialTops.toSorted((a, b) => {
     const timeA = new Date(a.timestamp).getTime();
     const timeB = new Date(b.timestamp).getTime();
@@ -78,6 +78,10 @@ export const useCompetitionCountdown = create<
 
       setOfficialTops: (officialTops: OfficialTop[]) => {
         set({ officialTops: sortOfficialTops(officialTops) });
+
+        toast.success(
+          "Starts set successfully. You can add more via the menu if needed."
+        );
       },
 
       addStarts: (

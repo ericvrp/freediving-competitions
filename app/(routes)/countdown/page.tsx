@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { PlusCircle } from "lucide-react";
+import { FileUp, PlusCircle } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 // import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
+import { CompetitionCountdownImportButton } from "@/components/competition-countdown/competition-countdown-import-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
 import { CompetitionCountdownTable } from "@/components/competition-countdown/competition-countdown-table";
 import { Button } from "@/components/ui/button";
@@ -88,13 +89,22 @@ export default function CompetitionCountdownPage() {
       )}
       {!hasUpcomingOfficialTops && (
         <div className="text-center">
-          <Button
-            onClick={() => setIsAddStartsDialogOpen(true)}
-            variant="outline"
-          >
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Starts
-          </Button>
+          <div className="flex gap-2 justify-center">
+            <Button
+              onClick={() => setIsAddStartsDialogOpen(true)}
+              variant="outline"
+            >
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Starts
+            </Button>
+            <CompetitionCountdownImportButton
+              setOfficialTops={async (tops) => {
+                competitionCountdown.setOfficialTops(tops);
+                return Promise.resolve();
+              }}
+              existingStartsCount={competitionCountdown.officialTops.length}
+            />
+          </div>
 
           {isAddStartsDialogOpen && (
             <CompetitionCountdownAddStartsDialog

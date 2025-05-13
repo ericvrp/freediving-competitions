@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import {
   Menu,
   Speech,
   Volume2,
   VolumeX,
   PlusCircle,
+  FileUp,
   FilePenLine,
   MinusCircle,
   Trash2,
@@ -27,7 +28,9 @@ import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
 import { useSettings } from "@/hooks/use-settings";
 import { toast } from "sonner";
+import { importOfficialTopsFromCSV } from "@/lib/import-official-tops";
 import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
+import { ConfirmCsvImportDialog } from "@/components/competition-countdown/confirm-csv-import-dialog";
 import { DeleteLastStartAlertDialog } from "@/components/competition-countdown/delete-last-start-alert-dialog";
 import { DeleteAllStartsAlertDialog } from "@/components/competition-countdown/delete-all-starts-alert-dialog";
 import { CompetitionCountdownRowDetailsDialog } from "@/components/competition-countdown/competition-countdown-row-details-dialog";
@@ -36,6 +39,8 @@ import { CompetitionCountdownRowDetailsDialog } from "@/components/competition-c
 type MenuDialog =
   | "none"
   | "add-starts"
+  | "import-csv"
+  | "confirm-csv-import"
   | "edit-last-start"
   | "delete-last"
   | "delete-all";
@@ -45,10 +50,84 @@ export const CompetitionCountdownMenu = () => {
   const competitionCountdown = useCompetitionCountdown();
   const { voice } = useSettings();
   const [openDialog, setOpenDialog] = useState<MenuDialog>("none");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [pendingCsvFile, setPendingCsvFile] = useState<File | null>(null);
+
+  const processCsvFile = useCallback(
+    async (file: File) => {
+      try {
+        const newOfficialTops = await importOfficialTopsFromCSV(file);
+        await competitionCountdown.setOfficialTops(newOfficialTops);
+      } catch (error) {
+        alert("Error processing CSV file: " + error);
+      } finally {
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+        setPendingCsvFile(null);
+        setOpenDialog("none");
+      }
+    },
+    [competitionCountdown]
+  );
+
+  const handleFileSelect = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        setOpenDialog("none");
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+        return;
+      }
+
+      if (competitionCountdown.officialTops.length > 0) {
+        setPendingCsvFile(file);
+        setOpenDialog("confirm-csv-import");
+      } else {
+        await processCsvFile(file);
+      }
+    },
+    [competitionCountdown.officialTops.length, processCsvFile]
+  );
+
+  useEffect(() => {
+    if (openDialog === "import-csv") {
+      fileInputRef.current?.click();
+    }
+  }, [openDialog]);
+
+  useEffect(() => {
+    const handleFocus = () => {
+      if (
+        openDialog === "import-csv" &&
+        !pendingCsvFile &&
+        fileInputRef.current?.files?.length === 0
+      ) {
+        setOpenDialog("none");
+      }
+    };
+    if (openDialog === "import-csv") {
+      window.addEventListener("focus", handleFocus);
+    }
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [openDialog, pendingCsvFile]);
+
+  const handleImportConfirm = useCallback(async () => {
+    if (pendingCsvFile) {
+      await processCsvFile(pendingCsvFile);
+    } else {
+      setOpenDialog("none");
+    }
+  }, [pendingCsvFile, processCsvFile]);
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="icon">
             <Menu />
@@ -57,9 +136,10 @@ export const CompetitionCountdownMenu = () => {
         <DropdownMenuContent align="end">
           <DropdownMenuGroup>
             <DropdownMenuItem
-              onClick={() =>
-                competitionCountdown.setIsMuted(!competitionCountdown.isMuted)
-              }
+              onClick={() => {
+                competitionCountdown.setIsMuted(!competitionCountdown.isMuted);
+                setMenuOpen(false);
+              }}
               className="justify-center"
             >
               <Button variant="ghost">
@@ -71,6 +151,7 @@ export const CompetitionCountdownMenu = () => {
               onClick={() => {
                 playAudioSampleWithVoice("testing123", voice);
                 toast.info("You should hear a sound sample now.");
+                setMenuOpen(false);
               }}
             >
               <Speech />
@@ -82,7 +163,7 @@ export const CompetitionCountdownMenu = () => {
 
           <DropdownMenuGroup>
             <DropdownMenuLabel>Settings</DropdownMenuLabel>
-
+            {/* Checkbox items handle their own state, no dialogs */}
             <DropdownMenuCheckboxItem
               checked={competitionCountdown.hidePastOfficialTops}
               onCheckedChange={() =>
@@ -93,7 +174,6 @@ export const CompetitionCountdownMenu = () => {
             >
               Hide past Official Tops
             </DropdownMenuCheckboxItem>
-
             <DropdownMenuCheckboxItem
               checked={competitionCountdown.showOfficialTopOffsets}
               onCheckedChange={() =>
@@ -104,7 +184,6 @@ export const CompetitionCountdownMenu = () => {
             >
               Show Official Top Changes
             </DropdownMenuCheckboxItem>
-
             <DropdownMenuCheckboxItem
               disabled={!("wakeLock" in navigator)}
               checked={
@@ -125,12 +204,32 @@ export const CompetitionCountdownMenu = () => {
 
           <DropdownMenuGroup>
             <DropdownMenuLabel>Management</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => setOpenDialog("add-starts")}>
+            <DropdownMenuItem
+              onClick={() => {
+                setOpenDialog("add-starts");
+                setMenuOpen(false);
+              }}
+            >
               <PlusCircle className="mr-2 h-4 w-4" />
               <span>Add Starts</span>
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => setOpenDialog("edit-last-start")}
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.value = "";
+                }
+                setOpenDialog("import-csv");
+                setMenuOpen(false);
+              }}
+            >
+              <FileUp className="mr-2 h-4 w-4" />
+              <span>Import from CSV</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setOpenDialog("edit-last-start");
+                setMenuOpen(false);
+              }}
               disabled={competitionCountdown.officialTops.length === 0}
             >
               <FilePenLine className="mr-2 h-4 w-4" />
@@ -145,14 +244,20 @@ export const CompetitionCountdownMenu = () => {
               Danger zone
             </DropdownMenuLabel>
             <DropdownMenuItem
-              onClick={() => setOpenDialog("delete-last")}
+              onClick={() => {
+                setOpenDialog("delete-last");
+                setMenuOpen(false);
+              }}
               disabled={competitionCountdown.officialTops.length === 0}
             >
               <MinusCircle className="mr-2 h-4 w-4" />
               <span>Delete Last Start</span>
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => setOpenDialog("delete-all")}
+              onClick={() => {
+                setOpenDialog("delete-all");
+                setMenuOpen(false);
+              }}
               disabled={competitionCountdown.officialTops.length === 0}
             >
               <Trash2 className="mr-2 h-4 w-4" />
@@ -162,10 +267,33 @@ export const CompetitionCountdownMenu = () => {
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv"
+        className="hidden"
+        onChange={handleFileSelect}
+      />
+
       {openDialog === "add-starts" && (
         <CompetitionCountdownAddStartsDialog
           onOpenChange={() => setOpenDialog("none")}
           onAddStarts={competitionCountdown.addStarts}
+        />
+      )}
+
+      {openDialog === "confirm-csv-import" && (
+        <ConfirmCsvImportDialog
+          onOpenChange={(open) => {
+            if (!open) {
+              setOpenDialog("none");
+              setPendingCsvFile(null);
+              if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+              }
+            }
+          }}
+          onConfirm={handleImportConfirm}
         />
       )}
 

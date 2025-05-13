@@ -22,8 +22,6 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { officialTopString } from "@/lib/freediving";
-
-//
 const MINIMUM_N_STARTS = 1;
 const DEFAULT_N_STARTS = 20;
 const MAXIMUM_N_STARTS = 100;
@@ -43,10 +41,8 @@ const DEFAULT_BREAK_MINUTES = 15;
 
 const DEFAULT_INCLUDE_BREAKS = false;
 
-//
 interface CompetitionCountdownAddStartsDialogPropsProps {
   onOpenChange: (isOpen: boolean) => void;
-
   onAddStarts: (
     firstOfficialTop: string,
     nStarts: number,
@@ -249,26 +245,30 @@ export function CompetitionCountdownAddStartsDialog({
             )}
           </div>
 
-          <DialogFooter className="flex gap-2">
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button
-              disabled={
-                Number(nStarts) < MINIMUM_N_STARTS ||
-                Number(intervalMinutes) < MINIMUM_INTERVAL_MINUTES ||
-                Number(numZones) < MINIMUM_ZONES ||
-                Number(numZones) > MAXIMUM_ZONES ||
-                (includeBreaks &&
-                  (Number(breakAfterEveryXStarts) <
-                    MINIMUM_BREAK_AFTER_X_STARTS ||
-                    Number(breakMinutes) < MINIMUM_BREAK_MINUTES))
-              }
-              onClick={handleAddOfficialTop}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add
-            </Button>
+          <DialogFooter className="flex justify-between">
+            <div>
+              <Button variant="secondary" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                disabled={
+                  Number(nStarts) < MINIMUM_N_STARTS ||
+                  Number(intervalMinutes) < MINIMUM_INTERVAL_MINUTES ||
+                  Number(numZones) < MINIMUM_ZONES ||
+                  Number(numZones) > MAXIMUM_ZONES ||
+                  (includeBreaks &&
+                    (Number(breakAfterEveryXStarts) <
+                      MINIMUM_BREAK_AFTER_X_STARTS ||
+                      Number(breakMinutes) < MINIMUM_BREAK_MINUTES))
+                }
+                onClick={handleAddOfficialTop}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add
+              </Button>
+            </div>
           </DialogFooter>
         </div>
       </DialogContent>
