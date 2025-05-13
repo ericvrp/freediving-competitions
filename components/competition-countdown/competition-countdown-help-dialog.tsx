@@ -120,8 +120,10 @@ export function CompetitionCountdownHelpDialog() {
                 the next start.
               </li>
               <li>
-                <span className="font-bold">Highlight:</span> The next
-                competitor is highlighted in green for clear visibility.
+                <span className="font-bold">Highlight:</span> The next active
+                starts are highlighted in green for clear visibility. All starts
+                sharing the same time as the next active start will be highlighted
+                together.
               </li>
             </ul>
           </section>
