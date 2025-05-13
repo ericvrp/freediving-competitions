@@ -52,11 +52,13 @@ interface CompetitionCountdownAddStartsDialogPropsProps {
     includeBreaks: boolean,
     numZones: number
   ) => void;
+  lastExistingStart?: string;
 }
 
 export function CompetitionCountdownAddStartsDialog({
   onOpenChange,
   onAddStarts,
+  lastExistingStart,
 }: CompetitionCountdownAddStartsDialogPropsProps) {
   const now = new Date();
   now.setSeconds(0);
@@ -81,11 +83,20 @@ export function CompetitionCountdownAddStartsDialog({
   );
   const [includeBreaks, setIncludeBreaks] = useState(DEFAULT_INCLUDE_BREAKS);
 
-  const handleAddOfficialTop = () => {
+  const handleAddOfficialTop = async () => {
     if (!firstOfficialTopDate) return alert("No Official Top Date set");
     if (!firstOfficialTopTime) return alert("No Official Top Time set");
 
     const firstOfficialTop = firstOfficialTopDate.toISOString();
+
+    // Check if the new first start is not later than the last existing start
+    if (lastExistingStart && firstOfficialTop <= lastExistingStart) {
+      const confirmed = window.confirm(
+        "The first new start is not later than the last existing start. Are you sure you want to proceed?"
+      );
+      if (!confirmed) return;
+    }
+
     onAddStarts(
       firstOfficialTop,
       Math.min(Number(nStarts), MAXIMUM_N_STARTS),

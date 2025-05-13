@@ -110,6 +110,13 @@ export default function CompetitionCountdownPage() {
             <CompetitionCountdownAddStartsDialog
               onOpenChange={() => setIsAddStartsDialogOpen(false)}
               onAddStarts={competitionCountdown.addStarts}
+              lastExistingStart={
+                competitionCountdown.officialTops.length > 0
+                  ? competitionCountdown.officialTops[
+                      competitionCountdown.officialTops.length - 1
+                    ].timestamp
+                  : undefined
+              }
             />
           )}
         </div>

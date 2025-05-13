@@ -107,6 +107,12 @@ export function CompetitionCountdownHelpDialog() {
                   duration. Breaks are marked with a customizable text (click to
                   edit) in the highest zone number of each break slot.
                 </li>
+                <li>
+                  <span className="font-bold">Safety Check:</span> When adding
+                  starts, if the first new start time is not later than the last
+                  existing start, you&apos;ll receive a confirmation prompt.
+                  This helps prevent accidental scheduling conflicts.
+                </li>
               </ul>
 
               <div className="mt-4">

@@ -279,6 +279,13 @@ export const CompetitionCountdownMenu = () => {
         <CompetitionCountdownAddStartsDialog
           onOpenChange={() => setOpenDialog("none")}
           onAddStarts={competitionCountdown.addStarts}
+          lastExistingStart={
+            competitionCountdown.officialTops.length > 0
+              ? competitionCountdown.officialTops[
+                  competitionCountdown.officialTops.length - 1
+                ].timestamp
+              : undefined
+          }
         />
       )}
 
