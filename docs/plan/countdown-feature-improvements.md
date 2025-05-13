@@ -45,6 +45,9 @@
   - Added confirmation dialog for batch zone updates
   - Maintains string zone type during edits
   - Updated navigation to handle zone state properly
+- ✅ Enhanced sorting:
+  - Added secondary sort by zone when timestamps are identical
+  - Using localeCompare for proper string-based zone sorting
 
 7.  **CSV import functionality** (new tab in "Add Starts" dialog, parsing, validation)
 8.  **Header layout customization** (configurable display areas for clock, info lines, etc.)
