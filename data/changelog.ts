@@ -6,6 +6,19 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.51",
+    date: "2025-05-13",
+    features: [
+      "🚀 Added support for multiple lanes/zones in competition countdown",
+      "✨ Enhanced 'Add Starts' dialog with breaks configuration",
+      "🔔 Improved notification system with clearer code structure",
+      "🎨 Enhanced countdown UI with better break row visualization",
+      "💡 Improved help dialog content and added icons to menu",
+      "🎯 Added informative toast messages for user actions",
+      "✅ Highlight all active starts with identical times",
+    ],
+  },
+  {
     version: "0.2.50",
     date: "2025-05-10",
     features: [
