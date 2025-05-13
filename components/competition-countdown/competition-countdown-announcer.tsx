@@ -88,7 +88,7 @@ export const CompetitionCountdownAnnouncer = () => {
   let nextOfficialTop: OfficialTop | undefined;
   competitionCountdown.officialTops.forEach((ot) => {
     const diff = new Date(ot.timestamp).getTime() - Date.now();
-    if (!nextOfficialTop && diff > 0 && diff < 1 * HOUR) {
+    if (!nextOfficialTop && diff > 0 && diff < 12 * HOUR) {
       nextOfficialTop = ot;
     }
   });

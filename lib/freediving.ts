@@ -6,17 +6,14 @@ export const timeToOfficialTop = (officialTop: string) => {
     Math.floor((new Date(officialTop).getTime() - now) / 1000)
   );
 
-  // const hours = differenceInSeconds.getHours().toString().padStart(2, "0");
-  const hours = Math.floor(differenceInSeconds / 3600).toString();
-  // .padStart(2, "0");
+  const differenceInHours = Math.floor(differenceInSeconds / 3600)
+  const hours = differenceInHours.toString();
   const minutes = Math.floor((differenceInSeconds / 60) % 60).toString();
-  // .padStart(2, "0");
   const seconds = Math.floor(differenceInSeconds % 60)
     .toString()
     .padStart(2, "0");
 
-  return `${minutes}:${seconds}`;
-  // return `${hours}:${minutes}:${seconds}`;
+  return differenceInHours > 0 ? `${hours}:${minutes.padStart(2, "0")}:${seconds}`: `${minutes}:${seconds}`;
 };
 
 //
