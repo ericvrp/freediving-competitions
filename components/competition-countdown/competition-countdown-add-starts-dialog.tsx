@@ -172,7 +172,7 @@ export function CompetitionCountdownAddStartsDialog({
               </PopoverContent>
             </Popover>
 
-            <Label htmlFor="nStarts">Number of Starts</Label>
+            <Label htmlFor="nStarts">Number of Start Times</Label>
             <Input
               id="nStarts"
               type="number"

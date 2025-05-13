@@ -81,8 +81,8 @@ export function CompetitionCountdownHelpDialog() {
                 baseline for all upcoming intervals.
               </li>
               <li>
-                <span className="font-bold">Number of Starts:</span> Indicate
-                how many starts you need for the session.
+                <span className="font-bold">Number of Start Times:</span> Indicate
+                how many start times you need for the session.
               </li>
               <li>
                 <span className="font-bold">Interval (minutes):</span> Define
