@@ -16,7 +16,13 @@ import {
 } from "@/components/ui/tooltip";
 import { EMOJI } from "@/lib/constants";
 import { useState } from "react";
-import { PlusCircle, FilePenLine, MinusCircle, Trash2 } from "lucide-react";
+import {
+  PlusCircle,
+  FilePenLine,
+  MinusCircle,
+  Trash2,
+  FileUp,
+} from "lucide-react";
 
 export function CompetitionCountdownHelpDialog() {
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
@@ -73,35 +79,62 @@ export function CompetitionCountdownHelpDialog() {
           </section>
 
           <section>
-            <h1 className="font-bold">2. Configuring Starts</h1>
-            <ul style={{ listStyleType: "disc" }} className="px-8">
-              <li>
-                <span className="font-bold">First Official Top:</span> Set the
-                exact date and time for the first start. This will serve as the
-                baseline for all upcoming intervals.
-              </li>
-              <li>
-                <span className="font-bold">Number of Start Times:</span>{" "}
-                Indicate how many start times you need for the session.
-              </li>
-              <li>
-                <span className="font-bold">Interval (minutes):</span> Define
-                the time gap between each start.
-              </li>
-              <li>
-                <span className="font-bold">Number of Zones:</span> Choose how
-                many parallel zones or lanes you need (1-10). Each zone
-                represents a separate competition area.
-              </li>
-              <li>
-                <span className="font-bold">Breaks:</span> Toggle automatic
-                break insertion. When enabled, configure break frequency and
-                duration. Breaks are marked with a customizable text (click to
-                edit) in the highest zone number of each break slot.
-              </li>
-            </ul>
-            <span className="font-bold">⚡ Pro Tip:</span> This structure helps
-            account for judge resets, safety checks, and competitor rotation.
+            <h1 className="font-bold">2. Adding Starts</h1>
+            <div className="px-8">
+              <h2 className="font-bold">Method 1: Manual Configuration</h2>
+              <ul style={{ listStyleType: "disc" }} className="px-8">
+                <li>
+                  <span className="font-bold">First Official Top:</span> Set the
+                  exact date and time for the first start. This will serve as
+                  the baseline for all upcoming intervals.
+                </li>
+                <li>
+                  <span className="font-bold">Number of Start Times:</span>{" "}
+                  Indicate how many start times you need for the session.
+                </li>
+                <li>
+                  <span className="font-bold">Interval (minutes):</span> Define
+                  the time gap between each start.
+                </li>
+                <li>
+                  <span className="font-bold">Number of Zones:</span> Choose how
+                  many parallel zones or lanes you need (1-10). Each zone
+                  represents a separate competition area.
+                </li>
+                <li>
+                  <span className="font-bold">Breaks:</span> Toggle automatic
+                  break insertion. When enabled, configure break frequency and
+                  duration. Breaks are marked with a customizable text (click to
+                  edit) in the highest zone number of each break slot.
+                </li>
+              </ul>
+
+              <div className="mt-4">
+                <h2 className="font-bold">Method 2: CSV Import</h2>
+                <ul style={{ listStyleType: "disc" }} className="px-8">
+                  <li>
+                    Click the menu icon and select{" "}
+                    <FileUp className="inline h-4 w-4 mr-2" />
+                    <span className="font-bold">{'"Import from CSV"'}</span>.
+                  </li>
+                  <li>
+                    The CSV file should contain the required start information.
+                  </li>
+                  <li>
+                    If you already have starts configured, you&apos;ll be asked
+                    to confirm before the import replaces existing starts.
+                  </li>
+                  <li>
+                    The system will validate the CSV content before importing.
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="px-8">
+              <span className="font-bold">⚡ Pro Tip:</span> This structure
+              helps account for judge resets, safety checks, and competitor
+              rotation.
+            </div>
           </section>
 
           <section>
