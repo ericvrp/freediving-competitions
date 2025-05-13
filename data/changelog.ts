@@ -6,6 +6,18 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.52",
+    date: "2025-05-13",
+    features: [
+      "🚀 Enhanced competition countdown header with upcoming athletes table",
+      "✨ Added CSV import support for competition starts",
+      "🎨 Improved countdown display with hours format",
+      "⚡️ Increased margin for next official time display",
+      "🔒 Added prevention for accidental start time overlaps",
+      "📝 Updated help dialog and documentation",
+    ],
+  },
+  {
     version: "0.2.51",
     date: "2025-05-13",
     features: [
