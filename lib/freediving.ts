@@ -1,19 +1,20 @@
 import { OfficialTop } from "@/types/OfficialTop";
 
-export const timeToOfficialTop = (officialTop: string) => {
-  const now = Date.now();
+export const timeToOfficialTop = (officialTop: string, now: Date) => {
   const differenceInSeconds = Math.abs(
-    Math.floor((new Date(officialTop).getTime() - now) / 1000)
+    Math.floor((new Date(officialTop).getTime() - now.getTime()) / 1000)
   );
 
-  const differenceInHours = Math.floor(differenceInSeconds / 3600)
+  const differenceInHours = Math.floor(differenceInSeconds / 3600);
   const hours = differenceInHours.toString();
   const minutes = Math.floor((differenceInSeconds / 60) % 60).toString();
   const seconds = Math.floor(differenceInSeconds % 60)
     .toString()
     .padStart(2, "0");
 
-  return differenceInHours > 0 ? `${hours}:${minutes.padStart(2, "0")}:${seconds}`: `${minutes}:${seconds}`;
+  return differenceInHours > 0
+    ? `${hours}:${minutes.padStart(2, "0")}:${seconds}`
+    : `${minutes}:${seconds}`;
 };
 
 //

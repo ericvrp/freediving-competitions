@@ -29,7 +29,7 @@ export function CompetitionCountdownRow({
   const now = new Date();
   const timestamp = new Date(top.timestamp);
   const isActive = now <= timestamp;
-  
+
   // If this is the first active start we've found, store its timestamp
   if (isActive && firstActive.index === -1) {
     firstActive.index = index;
@@ -67,7 +67,7 @@ export function CompetitionCountdownRow({
       </TableCell>
       <TableCell className="w-20">{top.zone}</TableCell> {/* Added Zone cell */}
       <TableCell>{top.name}</TableCell>
-      {/* <TableCell>{timeToOfficialTop(top.timestamp)}</TableCell> */}
+      {/* <TableCell>{timeToOfficialTop(top.timestamp, new Date())}</TableCell> */}
     </TableRow>
   );
 }

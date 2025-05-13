@@ -81,23 +81,23 @@ export function CompetitionCountdownHelpDialog() {
                 baseline for all upcoming intervals.
               </li>
               <li>
-                <span className="font-bold">Number of Start Times:</span> Indicate
-                how many start times you need for the session.
+                <span className="font-bold">Number of Start Times:</span>{" "}
+                Indicate how many start times you need for the session.
               </li>
               <li>
                 <span className="font-bold">Interval (minutes):</span> Define
                 the time gap between each start.
               </li>
               <li>
-                <span className="font-bold">Number of Zones:</span> Choose how many
-                parallel zones or lanes you need (1-10). Each zone represents a
-                separate competition area.
+                <span className="font-bold">Number of Zones:</span> Choose how
+                many parallel zones or lanes you need (1-10). Each zone
+                represents a separate competition area.
               </li>
               <li>
-                <span className="font-bold">Breaks:</span> Toggle automatic break
-                insertion. When enabled, configure break frequency and duration.
-                Breaks are marked with a customizable text (click to edit) in the
-                highest zone number of each break slot.
+                <span className="font-bold">Breaks:</span> Toggle automatic
+                break insertion. When enabled, configure break frequency and
+                duration. Breaks are marked with a customizable text (click to
+                edit) in the highest zone number of each break slot.
               </li>
             </ul>
             <span className="font-bold">⚡ Pro Tip:</span> This structure helps
@@ -107,23 +107,37 @@ export function CompetitionCountdownHelpDialog() {
           <section>
             <h1 className="font-bold">3. Managing Starts</h1>
             <ul style={{ listStyleType: "disc" }} className="px-8">
-                <li>
-                  Starts are displayed in a chronological table with columns for:
-                  <ul className="pl-8" style={{ listStyleType: "circle" }}>
-                    <li><span className="font-bold">Official Top:</span> The scheduled competition time</li>
-                    <li><span className="font-bold">Zone:</span> The designated area/lane number for the start</li>
-                    <li><span className="font-bold">Athlete:</span> The competitor&apos;s name</li>
-                  </ul>
-                </li>
+              <li>
+                Starts are displayed in a chronological table with columns for:
+                <ul className="pl-8" style={{ listStyleType: "circle" }}>
+                  <li>
+                    <span className="font-bold">Official Top:</span> The
+                    scheduled competition time
+                  </li>
+                  <li>
+                    <span className="font-bold">Zone:</span> The designated
+                    area/lane number for the start
+                  </li>
+                  <li>
+                    <span className="font-bold">Athlete:</span> The
+                    competitor&apos;s name
+                  </li>
+                </ul>
+              </li>
               <li>
                 The countdown at the top will indicate the time remaining until
-                the next start.
+                the next start time.
+              </li>
+              <li>
+                When multiple athletes are scheduled to start at the same time,
+                they will all be displayed together in a table format showing
+                their respective zones.
               </li>
               <li>
                 <span className="font-bold">Highlight:</span> The next active
                 starts are highlighted in green for clear visibility. All starts
-                sharing the same time as the next active start will be highlighted
-                together.
+                sharing the same time as the next active start will be
+                highlighted together.
               </li>
             </ul>
           </section>
@@ -134,9 +148,10 @@ export function CompetitionCountdownHelpDialog() {
               <li>
                 <FilePenLine className="inline h-4 w-4 mr-2" />
                 <span className="font-bold">Edit Last Start:</span> Adjust the
-                most recent start&apos;s time, zone, or athlete name. When editing a zone,
-                you&apos;ll have the option to update either just the current start or
-                all starts with the same original zone.
+                most recent start&apos;s time, zone, or athlete name. When
+                editing a zone, you&apos;ll have the option to update either
+                just the current start or all starts with the same original
+                zone.
               </li>
               <li>
                 <MinusCircle className="inline h-4 w-4 mr-2" />
@@ -174,13 +189,13 @@ export function CompetitionCountdownHelpDialog() {
               </li>
               <li>
                 <span className="font-bold">Show Official Top Changes:</span>{" "}
-                Toggle to display any modifications made to the original official
-                top times, helping track schedule adjustments.
+                Toggle to display any modifications made to the original
+                official top times, helping track schedule adjustments.
               </li>
               <li>
-                <span className="font-bold">Prevent Device Sleep:</span>{" "}
-                When enabled, keeps your device awake during active countdowns
-                to ensure uninterrupted timing (browser support required).
+                <span className="font-bold">Prevent Device Sleep:</span> When
+                enabled, keeps your device awake during active countdowns to
+                ensure uninterrupted timing (browser support required).
               </li>
             </ul>
           </section>

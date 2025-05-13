@@ -50,7 +50,10 @@
   - Using localeCompare for proper string-based zone sorting
 
 7.  **CSV import functionality** (new tab in "Add Starts" dialog, parsing, validation)
-8.  **Header layout customization** (configurable display areas for clock, info lines, etc.)
-9.  **Nice to haves:** ✅ **Completed**
+8.  ~~**Header layout customization**~~ ✅ **Not Needed**
+    - Initially planned for configurable display areas (clock, info lines, etc.)
+    - Decided against this as we have implemented a clean, simple, hardcoded countdown header that works well
+9.  **Display Improvements:** ✅ **Completed**
+    - Display all athletes starting at the same time in a table format with their zones
     - ~~Editable break text (database approach)~~ (Implemented via localStorage as part of Step 6)
-    - ~~Update countdown help dialog~~ (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Updated for menu icons, mute/unmute toast, "Add Starts" dialog changes including default break state, "Zone" column in table display, break text editing, and simultaneous start highlighting)
+    - ~~Update countdown help dialog~~ (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Updated for menu icons, mute/unmute toast, "Add Starts" dialog changes including default break state, "Zone" column in table display, break text editing, simultaneous start highlighting, and multiple athlete display)

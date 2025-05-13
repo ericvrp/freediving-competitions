@@ -1,5 +1,8 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { VolumeX } from "lucide-react";
+
 import {
   AIDA_COUNTDOWN_PROTOCOL,
   AIDA_COUNTUP_PROTOCOL,
@@ -7,15 +10,12 @@ import {
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { useSettings } from "@/hooks/use-settings";
 import { playAudioSampleWithVoice } from "@/lib/training-feedback";
-import { useState, useEffect } from "react";
-import { VolumeX } from "lucide-react"; // Added import
 import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
 import { timeToOfficialTop } from "@/lib/freediving";
 import { OfficialTop } from "@/types/OfficialTop";
-import { HOUR, SECOND } from "@/lib/constants";
-import Delay from "../delay";
+import { HOUR } from "@/lib/constants";
 
 //
 export const CompetitionCountdownAnnouncer = () => {
@@ -85,13 +85,16 @@ export const CompetitionCountdownAnnouncer = () => {
   ]);
 
   //
-  let nextOfficialTop: OfficialTop | undefined;
-  competitionCountdown.officialTops.forEach((ot) => {
-    const diff = new Date(ot.timestamp).getTime() - Date.now();
-    if (!nextOfficialTop && diff > 0 && diff < 12 * HOUR) {
-      nextOfficialTop = ot;
-    }
-  });
+  const nextOfficialTops: OfficialTop[] =
+    competitionCountdown.officialTops.reduce((tops: OfficialTop[], ot) => {
+      const diff = new Date(ot.timestamp).getTime() - Date.now();
+      if (diff > 0 && diff < 12 * HOUR) {
+        if (tops.length === 0 || ot.timestamp === tops[0].timestamp) {
+          tops.push(ot);
+        }
+      }
+      return tops;
+    }, []);
 
   //
   return (
@@ -109,15 +112,31 @@ export const CompetitionCountdownAnnouncer = () => {
             <VolumeX className="h-5 w-5 md:h-6 lg:h-7 md:w-6 lg:w-7" />
             <span className="font-semibold">MUTED</span>
           </div>
-          <div className="text-5xl md:text-8xl lg:text-9xl">
-            {officialTime.toLocaleTimeString()}
-          </div>
-          <div className="text-2xl md:text-5xl lg:text-6xl text-muted-foreground">
-            {nextOfficialTop
-              ? `Next (${nextOfficialTop.name}) in ${timeToOfficialTop(
-                  nextOfficialTop.timestamp
-                )}`
-              : "No Upcoming Starts"}
+
+          <div className="text-2xl md:text-5xl lg:text-6xl --text-muted-foreground">
+            {nextOfficialTops.length > 0 ? (
+              <>
+                <div className="text-5xl md:text-8xl lg:text-9xl mb-8">
+                  {timeToOfficialTop(
+                    nextOfficialTops[0].timestamp,
+                    officialTime
+                  )}
+                </div>
+                <table className="w-full">
+                  <tbody>
+                    {nextOfficialTops.map((top) => (
+                      <tr key={`${top.timestamp}-${top.name}`}>
+                        <td className="text-right pr-2">{top.zone}.</td>
+                        <td className="text-left">{top.name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            ) : (
+              "No Upcoming Starts"
+            )}
+            {/* <div className="text-base">{officialTime.toLocaleTimeString()}</div> */}
           </div>
         </div>
       )}
