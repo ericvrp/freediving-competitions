@@ -36,7 +36,7 @@ export const CronjobTestNotification = async (
     }
 
     if (userError || !userId) {
-      console.error(
+      console.warn(
         `Could not find user ID for email ${recipientEmail}, skipping notification. Error: `,
         userError?.message || "User not found"
       );

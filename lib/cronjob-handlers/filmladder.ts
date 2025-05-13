@@ -51,7 +51,7 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
     }
 
     if (userError || !userId) {
-      console.error(
+      console.warn(
         `Could not find user ID for email ${recipientEmail}, skipping Filmladder notification. Error: `,
         userError?.message || "User not found"
       );

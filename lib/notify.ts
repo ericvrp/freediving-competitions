@@ -481,6 +481,8 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   //   `DEBUG changedCompetitions: ${JSON.stringify(changedCompetitions, null, 2)}`
   // );
 
+  // TODO: DEBUG THIS FUNCTION
+
   //
   const filterSubscriptions = await db.getAllFilterSubscriptions();
   const siteUrl = "https://freedivingcompetitions.be-water.nl";
@@ -490,6 +492,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
     let userError: any = null;
 
     try {
+      // TODO: move this outside of the loop
       const { data: listUserData, error: listUserError } =
         await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Fetch first 100000, adjust if needed
 
@@ -509,7 +512,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
     }
 
     if (userError || !userId) {
-      console.error(
+      console.warn(
         `Could not find user ID for email ${filterSubscription.ownerEmail}:`,
         userError?.message || "User not found"
       );
