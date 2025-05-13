@@ -1,13 +1,8 @@
-import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
+import { ServiceQueueItem } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
-import { MINUTE } from "../constants";
 import { sendPushNotificationToUser } from "@/lib/webpush-sender";
 import { handleTaskFailure, handleTaskSuccess } from "./utils";
 import type { PushPayload } from "@/lib/notify";
-
-// Constants for push processing (similar to email)
-const MAX_SIMULTANEOUS_PUSH = 10; // Adjust as needed
-const RETRY_INTERVAL_MINUTES_PUSH = 10; // Shorter retry for push? Adjust as needed
 
 // Define structure for push notification data stored in the queue - Ensure this matches PushPayload
 type PushQueueData = {
@@ -62,43 +57,5 @@ export const handlePush = async (item: ServiceQueueItem) => {
 
     // Use shared failure handler
     await handleTaskFailure(item, error);
-  }
-};
-
-// Fetches and processes pending push notifications from the queue
-export const handleTaskProcessPushQueue = async (
-  _dataField: any, // Not used directly here, but matches signature
-  _task: Task // Not used directly here, but matches signature
-) => {
-  const { data, error } = await serviceClient
-    .from("service_queue")
-    .select("*")
-    .eq("type", "push")
-    .order("n_retries_remaining", { ascending: false })
-    .limit(MAX_SIMULTANEOUS_PUSH);
-
-  if (error) {
-    console.error("Error fetching push items from service_queue:", error);
-    return;
-  }
-
-  const pushQueue = (data as ServiceQueueItem[]).filter(
-    (item) =>
-      !item.updated_at || // Process if never updated (never failed)
-      Date.now() >=
-        new Date(item.updated_at).getTime() +
-          RETRY_INTERVAL_MINUTES_PUSH * MINUTE // Or if retry interval passed
-  );
-
-  if (pushQueue.length) {
-    console.log(
-      `Processing ${pushQueue.length} push notification${
-        pushQueue.length === 1 ? "" : "s"
-      }`
-    );
-    const processingPromises = pushQueue.map((item) => handlePush(item));
-    await Promise.all(processingPromises);
-  } else {
-    // console.log("No pending push notifications to process.");
   }
 };

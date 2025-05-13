@@ -1,13 +1,7 @@
 import nodemailer from "nodemailer";
 
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
-import { serviceClient } from "@/lib/supabase/service-client";
-import { MINUTE } from "../constants";
 import { handleTaskFailure, handleTaskSuccess } from "./utils"; // Import shared handlers
-
-//
-export const MAX_SIMULTANEOUS_EMAILS = 10;
-export const RETRY_INTERVAL_MINUTES = 60;
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
@@ -19,43 +13,6 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_SERVER_PASSWORD,
   },
 });
-
-//
-export const handleTaskEmail = async (dataField: any, task: Task) => {
-  // console.log(JSON.stringify(task));
-
-  const { data } = await serviceClient
-    .from("service_queue")
-    .select("*")
-    .eq("type", "email")
-    .order("n_retries_remaining", { ascending: false })
-    .limit(MAX_SIMULTANEOUS_EMAILS);
-
-  const service_queue = (data as ServiceQueueItem[]).filter(
-    (item) =>
-      !item.updated_at ||
-      Date.now() >=
-        new Date(item.updated_at).getTime() + RETRY_INTERVAL_MINUTES * MINUTE
-  );
-  //   console.log(JSON.stringify(service_queue, null, 2));
-
-  if (service_queue.length) {
-    console.log(
-      `Sending ${service_queue.length} email${
-        service_queue.length === 1 ? "" : "s"
-      }`
-    );
-  }
-
-  if (service_queue.length === 0) return; // nothing to do
-
-  // Call the single item handler for each item
-  const notificationQueue = service_queue.map((item) =>
-    handleSingleEmailItem(item)
-  );
-
-  await Promise.all(notificationQueue);
-};
 
 // Handles sending a single email item and updating/deleting it from the queue
 export const handleSingleEmailItem = async (item: ServiceQueueItem) => {
@@ -74,7 +31,7 @@ export const handleSingleEmailItem = async (item: ServiceQueueItem) => {
     //   return;
     // }
 
-    console.log("sendNotication ->", mailOptions.to);
+    console.log("sendNotication email to", mailOptions.to);
 
     const sendMailResult = await transporter.sendMail(mailOptions);
     // console.log(JSON.stringify(sendMailResult, null, 2));
