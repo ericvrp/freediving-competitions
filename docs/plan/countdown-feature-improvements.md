@@ -51,6 +51,6 @@
 
 7.  **CSV import functionality** (new tab in "Add Starts" dialog, parsing, validation)
 8.  **Header layout customization** (configurable display areas for clock, info lines, etc.)
-9.  **Nice to haves:**
+9.  **Nice to haves:** ✅ **Completed**
     - ~~Editable break text (database approach)~~ (Implemented via localStorage as part of Step 6)
-    - Update countdown help dialog (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Updated for menu icons, mute/unmute toast, "Add Starts" dialog changes including default break state, and new "Zone" column in table display)
+    - ~~Update countdown help dialog~~ (`components/competition-countdown/competition-countdown-help-dialog.tsx`) (Updated for menu icons, mute/unmute toast, "Add Starts" dialog changes including default break state, "Zone" column in table display, break text editing, and simultaneous start highlighting)
