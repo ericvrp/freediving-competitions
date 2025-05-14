@@ -1,7 +1,7 @@
 import { CronjobFunctionParams } from "@/lib/task-handlers/cronjobs";
 import { createAndQueueNotification } from "@/lib/notify";
-import { serviceClient } from "@/lib/supabase/service-client";
 import { NotificationType } from "@/types/NotificationType";
+import { getUserEmailToIdMap } from "@/lib/db/user-utils";
 
 export const CronjobTestNotification = async (
   params: CronjobFunctionParams
@@ -10,35 +10,15 @@ export const CronjobTestNotification = async (
 
   // console.log(`CronjobTestNotification ${JSON.stringify(params)}`);
 
+  // Fetch all users once to map emails to user IDs efficiently using the utility function
+  const userEmailToIdMap = await getUserEmailToIdMap();
+
   for (const recipientEmail of recipients) {
-    let userId: string | null = null;
-    let userError: any = null;
+    const userId = userEmailToIdMap[recipientEmail];
 
-    try {
-      // Attempt to find the user by email to get their ID
-      // This part remains similar, as createAndQueueNotification needs userId
-      const { data: listUserData, error: listUserError } =
-        await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME!
-
-      if (listUserError) throw listUserError;
-
-      const foundUser = listUserData.users.find(
-        (user) => user.email === recipientEmail
-      );
-
-      if (foundUser) {
-        userId = foundUser.id;
-      } else {
-        userError = new Error(`User not found with email ${recipientEmail}`);
-      }
-    } catch (err) {
-      userError = err;
-    }
-
-    if (userError || !userId) {
+    if (!userId) {
       console.warn(
-        `Could not find user ID for email ${recipientEmail}, skipping notification. Error: `,
-        userError?.message || "User not found"
+        `Could not find user ID for email ${recipientEmail}, skipping notification. User not found.`
       );
       continue; // Skip if user ID cannot be found
     }

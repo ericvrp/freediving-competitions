@@ -2,8 +2,8 @@ import * as cheerio from "cheerio";
 
 import { CronjobFunctionParams } from "@/lib/task-handlers/cronjobs";
 import { createAndQueueNotification } from "@/lib/notify";
-import { serviceClient } from "@/lib/supabase/service-client";
 import { NotificationType } from "@/types/NotificationType";
+import { getUserEmailToIdMap } from "@/lib/db/user-utils";
 
 export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
   const [_from, subject, city, minimumScore, earliestScreening, recipients] =
@@ -27,33 +27,14 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
     return; // No relevant movies, so no notifications needed.
   }
 
+  const userEmailToIdMap = await getUserEmailToIdMap();
+
   for (const recipientEmail of recipients) {
-    let userId: string | null = null;
-    let userError: any = null;
+    const userId = userEmailToIdMap[recipientEmail];
 
-    try {
-      const { data: listUserData, error: listUserError } =
-        await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME!
-
-      if (listUserError) throw listUserError;
-
-      const foundUser = listUserData.users.find(
-        (user) => user.email === recipientEmail
-      );
-
-      if (foundUser) {
-        userId = foundUser.id;
-      } else {
-        userError = new Error(`User not found with email ${recipientEmail}`);
-      }
-    } catch (err) {
-      userError = err;
-    }
-
-    if (userError || !userId) {
+    if (!userId) {
       console.warn(
-        `Could not find user ID for email ${recipientEmail}, skipping Filmladder notification. Error: `,
-        userError?.message || "User not found"
+        `Could not find user ID for email ${recipientEmail} in the map, skipping Filmladder notification.`
       );
       continue;
     }
