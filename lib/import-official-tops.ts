@@ -1,5 +1,7 @@
-import { type OfficialTop } from "@/types/OfficialTop";
 import Papa from "papaparse";
+
+import { type OfficialTop } from "@/types/OfficialTop";
+import { parseDateTimeAndRemoveSeconds } from "./dates";
 
 const normalizeHeader = (header: string): string =>
   header.toLowerCase().replace(/[_-]/g, " ");
@@ -83,20 +85,22 @@ export async function importOfficialTopsFromCSV(
 
   // Convert each row to an OfficialTop object
   return result.data.map((row) => {
-    const time = row[officialTopKey!];
+    // const time = row[officialTopKey!];
 
-    const hours =
-      parseInt(time.split(":")[0]) +
-      (time.toLowerCase().includes("pm") ? 12 : 0);
+    // const hours =
+    //   parseInt(time.split(":")[0]) +
+    //   (time.toLowerCase().includes("pm") ? 12 : 0);
 
-    const minutes = parseInt(time.split(":")[1]);
+    // const minutes = parseInt(time.split(":")[1]);
 
-    // Create timestamp for today with the given time
-    const today = new Date();
-    today.setHours(hours, minutes, 0, 0);
+    // // Create timestamp for today with the given time
+    // const timestamp = new Date();
+    // timestamp.setHours(hours, minutes, 0, 0);
+
+    const timestamp = parseDateTimeAndRemoveSeconds(row[officialTopKey!]);
 
     return {
-      timestamp: today.toISOString(),
+      timestamp: timestamp.toISOString(),
       name: row[athleteKey!],
       timeOffsetMinutesSinceCreation: 0,
       zone: row[zoneKey!],

@@ -9,7 +9,7 @@ export const changelog: ChangelogEntry[] = [
     version: "0.2.53",
     date: "2025-05-14",
     features: [
-      "⚡️ Improved CSV import with AM/PM support and better time formatting",
+      "⚡️ Improved CSV import with AM/PM and date support and better time formatting",
       "🔄 Enhanced service queue processing",
       "📊 Added Papa Parse for robust CSV parsing",
     ],
