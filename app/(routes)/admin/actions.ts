@@ -7,6 +7,7 @@ import {
 } from "@/lib/notify";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { NotificationType } from "@/types/NotificationType";
+import { getUserEmailToIdMap } from "@/lib/db/user-utils";
 
 // Server Action to create and queue notifications, respecting user preferences
 export async function queueNotificationAction(data: {
@@ -36,16 +37,8 @@ export async function queueNotificationAction(data: {
       throw new Error("No valid email addresses provided.");
     }
 
-    // Fetch all users once to map emails to user IDs efficiently
-    const { data: allUsersData, error: listUserError } =
-      await supabase.auth.admin.listUsers({ page: 1, perPage: 100000 }); // Adjust perPage if necessary
-
-    if (listUserError) {
-      throw new Error(`Failed to list users: ${listUserError.message}`);
-    }
-    const userMap = new Map(
-      allUsersData.users.map((user) => [user.email, user.id])
-    );
+    // Fetch all users once to map emails to user IDs efficiently using the utility function
+    const userEmailToIdMap = await getUserEmailToIdMap();
 
     for (const email of emailList) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -55,7 +48,7 @@ export async function queueNotificationAction(data: {
         continue;
       }
 
-      const userId = userMap.get(email);
+      const userId = userEmailToIdMap[email];
       if (!userId) {
         console.warn(`Skipping email, user not found: ${email}`);
         failureCount++;
