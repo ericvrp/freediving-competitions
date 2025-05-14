@@ -481,7 +481,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   //   `DEBUG changedCompetitions: ${JSON.stringify(changedCompetitions, null, 2)}`
   // );
 
-  // TODO: DEBUG THIS FUNCTION
+  // TODO: DEBUG THIS FUNCTION...
 
   //
   const filterSubscriptions = await db.getAllFilterSubscriptions();
@@ -492,7 +492,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
     let userError: any = null;
 
     try {
-      // TODO: move this outside of the loop
+      // TODO: move this outside of the loop...
       const { data: listUserData, error: listUserError } =
         await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Fetch first 100000, adjust if needed
 

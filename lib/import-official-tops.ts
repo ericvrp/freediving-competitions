@@ -1,4 +1,5 @@
 import { type OfficialTop } from "@/types/OfficialTop";
+import Papa from "papaparse";
 
 const normalizeHeader = (header: string): string =>
   header.toLowerCase().replace(/[_-]/g, " ");
@@ -33,37 +34,44 @@ export async function importOfficialTopsFromCSV(
   file: File
 ): Promise<OfficialTop[]> {
   const text = await file.text();
-  const rows = text
-    .split("\n")
-    .map((row) => row.trim())
-    .filter(Boolean);
 
-  if (rows.length < 2) {
-    throw new Error(
-      "CSV file must contain headers and at least one row of data"
-    );
+  const result = Papa.parse<Record<string, string>>(text, {
+    header: true,
+    skipEmptyLines: "greedy", // also skips lines that have delimiters but no content
+    transformHeader: normalizeHeader,
+  });
+
+  if (result.errors.length > 0) {
+    const errorMessages = result.errors
+      .map((err) => `Row ${err.row}: ${err.message}`)
+      .join("\n");
+    throw new Error(`CSV parsing errors:\n${errorMessages}`);
   }
 
-  // Skip header row
-  const [headerRow, ...dataRows] = rows;
-  const headers = headerRow.split(",");
+  if (result.data.length === 0) {
+    throw new Error("CSV file must contain at least one row of data");
+  }
 
-  // Validate required columns exist
-  const officialTopIndex = findColumnIndex(headers, "officialTop");
-  const zoneIndex = findColumnIndex(headers, "zone");
-  const athleteIndex = findColumnIndex(headers, "athlete");
+  const headers = result.meta.fields || [];
+
+  // Find column names using our flexible alias system
+  const officialTopKey = headers.find((header) =>
+    aliasLookup.officialTop.has(header)
+  );
+  const zoneKey = headers.find((header) => aliasLookup.zone.has(header));
+  const athleteKey = headers.find((header) => aliasLookup.athlete.has(header));
 
   // Build error message with all accepted column names if not found
   const errors: string[] = [];
-  if (officialTopIndex === -1) {
+  if (!officialTopKey) {
     errors.push(
       `Official Top column (one of: ${officialTopAliases.join(", ")})`
     );
   }
-  if (zoneIndex === -1) {
+  if (!zoneKey) {
     errors.push(`Zone column (one of: ${zoneAliases.join(", ")})`);
   }
-  if (athleteIndex === -1) {
+  if (!athleteKey) {
     errors.push(`Athlete column (one of: ${athleteAliases.join(", ")})`);
   }
 
@@ -74,9 +82,8 @@ export async function importOfficialTopsFromCSV(
   }
 
   // Convert each row to an OfficialTop object
-  return dataRows.map((row) => {
-    const columns = row.split(",");
-    const time = columns[officialTopIndex];
+  return result.data.map((row) => {
+    const time = row[officialTopKey!];
     const [hours, minutes] = time.split(":").map(Number);
 
     // Create timestamp for today with the given time
@@ -85,9 +92,9 @@ export async function importOfficialTopsFromCSV(
 
     return {
       timestamp: today.toISOString(),
-      name: columns[athleteIndex],
+      name: row[athleteKey!],
       timeOffsetMinutesSinceCreation: 0,
-      zone: columns[zoneIndex],
+      zone: row[zoneKey!],
       followingBreakText: "",
     };
   });
