@@ -84,7 +84,12 @@ export async function importOfficialTopsFromCSV(
   // Convert each row to an OfficialTop object
   return result.data.map((row) => {
     const time = row[officialTopKey!];
-    const [hours, minutes] = time.split(":").map(Number);
+
+    const hours =
+      parseInt(time.split(":")[0]) +
+      (time.toLowerCase().includes("pm") ? 12 : 0);
+
+    const minutes = parseInt(time.split(":")[1]);
 
     // Create timestamp for today with the given time
     const today = new Date();
