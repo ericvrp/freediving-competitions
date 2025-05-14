@@ -11,6 +11,7 @@ import { serviceClient } from "@/lib/supabase/service-client";
 import { createGoogleMapsUrl } from "@/lib/freediving";
 import { FilterSubscription } from "@/types/FilterSubscription";
 import { type NotificationType } from "@/types/NotificationType";
+import { getUserEmailToIdMap } from "@/lib/db/user-utils";
 
 export const MAX_RETRIES = 3;
 
@@ -458,7 +459,7 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
 
   await serviceClient.from("competitions").upsert(upsertCompetitions);
 
-  //
+  // compute array for changed competitions
   const changedCompetitions: Competition[] = [];
 
   for (const competition of competitions) {
@@ -481,61 +482,43 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   //   `DEBUG changedCompetitions: ${JSON.stringify(changedCompetitions, null, 2)}`
   // );
 
-  // TODO: DEBUG THIS FUNCTION...
-
   //
   const filterSubscriptions = await db.getAllFilterSubscriptions();
   const siteUrl = "https://freedivingcompetitions.be-water.nl";
 
+  const userEmailToIdMap = await getUserEmailToIdMap();
+
   for (const filterSubscription of filterSubscriptions) {
-    let userId: string | null = null;
-    let userError: any = null;
+    const userId = userEmailToIdMap[filterSubscription.ownerEmail];
 
-    try {
-      // TODO: move this outside of the loop...
-      const { data: listUserData, error: listUserError } =
-        await serviceClient.auth.admin.listUsers({ page: 1, perPage: 100000 }); // FIXME! Fetch first 100000, adjust if needed
-
-      if (listUserError) throw listUserError;
-      const foundUser = listUserData.users.find(
-        (user) => user.email === filterSubscription.ownerEmail
-      );
-      if (foundUser) {
-        userId = foundUser.id;
-      } else {
-        userError = new Error(
-          `User not found with email ${filterSubscription.ownerEmail}`
-        );
-      }
-    } catch (err) {
-      userError = err;
-    }
-
-    if (userError || !userId) {
+    if (!userId) {
       console.warn(
-        `Could not find user ID for email ${filterSubscription.ownerEmail}:`,
-        userError?.message || "User not found"
-      );
-      continue;
-    }
-
-    // Skip disabled filterSubscriptions or unimplemented 'ALL' case
-    if (filterSubscription.include === "NOTHING") continue;
-    if (filterSubscription.include === "ALL") {
-      console.warn(
-        `Warning: notification.include === "ALL" not implemented yet for ${filterSubscription.name}`
+        `Could not find user ID for email ${filterSubscription.ownerEmail}: User not found in fetched list.`
       );
       continue;
     }
 
     const competitionsToNotifyAbout = [];
-    for (const changedCompetition of changedCompetitions) {
-      const shouldNotifyAboutThisCompetition = await notifyAboutThisCompetition(
-        changedCompetition,
-        filterSubscription.filters
+
+    if (filterSubscription.include === "ALL") {
+      console.log(
+        `Notification include set to "ALL" for ${filterSubscription.name}. Notifying about all changed competitions.`
       );
-      if (shouldNotifyAboutThisCompetition) {
-        competitionsToNotifyAbout.push(changedCompetition);
+      competitionsToNotifyAbout.push(...changedCompetitions);
+    } else if (filterSubscription.include === "NOTHING") {
+      // Skip disabled filterSubscriptions
+      continue;
+    } else {
+      // Existing logic for filtering based on criteria
+      for (const changedCompetition of changedCompetitions) {
+        const shouldNotifyAboutThisCompetition =
+          await notifyAboutThisCompetition(
+            changedCompetition,
+            filterSubscription.filters
+          );
+        if (shouldNotifyAboutThisCompetition) {
+          competitionsToNotifyAbout.push(changedCompetition);
+        }
       }
     }
 
