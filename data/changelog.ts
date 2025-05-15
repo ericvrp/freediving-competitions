@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.54",
+    date: "2025-05-15",
+    features: [
+      "🐛 Skip copy&paste text for BPM/SpO2/PI columns of trainingsessions that do not contain values",
+      "📅 Date support for imports",
+    ],
+  },
+  {
     version: "0.2.53",
     date: "2025-05-14",
     features: [
