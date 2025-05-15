@@ -31,7 +31,6 @@ import {
   NotificationType,
   USER_CONFIGURABLE_NOTIFICATION_TYPES,
 } from "@/types/NotificationType";
-// Removed MailOptions, serviceQueueItem, createClient imports as they are now in actions.ts
 import { queueNotificationAction } from "@/app/(routes)/admin/actions"; // Import the server action
 
 // Zod schema for form validation

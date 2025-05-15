@@ -65,7 +65,7 @@
   6.  **Prepare & Insert `service_queue` Items:**
       - Create a list to hold the `ServiceQueueItem`s to be inserted.
       - For each enabled channel:
-        - Create the `ServiceQueueItem` data (using `serviceQueueItem` for email, `getPushServiceQueueItem` for push).
+        - Create the `ServiceQueueItem` data (using `getEmailServiceQueueItem` for email, `getPushServiceQueueItem` for push).
         - Add the created item to the list.
       - If the list is not empty, insert all prepared `ServiceQueueItem`s into `service_queue` in one batch.
   7.  Return status (e.g., success/failure, channels attempted).
