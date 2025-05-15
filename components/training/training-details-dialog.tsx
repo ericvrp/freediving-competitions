@@ -316,28 +316,43 @@ Minimum    : ${formatTime(trainingsStats.minTime)}
 Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
 Category   : ${editedTraining.category}
-   | Duration | Recovery |  SpO2 |  HR |   PI | Comments
--- | -------- | -------- | ------| --- | ---- | --------
+   | Duration | Recovery ${
+     breathholdDataWithoutInitialTimerSetting.some(
+       (bh) => bh.samples && bh.samples.length > 0
+     )
+       ? "|  SpO2 |  HR |   PI "
+       : ""
+   }| Comments
+-- | -------- | -------- ${
+    breathholdDataWithoutInitialTimerSetting.some(
+      (bh) => bh.samples && bh.samples.length > 0
+    )
+      ? "| ------| --- | ---- "
+      : ""
+  }| --------
 ${breathholdDataWithoutInitialTimerSetting
-  .map(
-    (breathhold: any, index: number) =>
-      `${(index + 1).toString().padStart(2, " ")} |     ${
-        breathhold.name
-      } |     ${
-        breathhold.recovery ? formatTime(breathhold.recovery) : `    `
-      } | ${lowestMeasurementAsString(breathhold.samples, "spo2", "%").padStart(
-        5,
-        " "
-      )} | ${lowestMeasurementAsString(breathhold.samples, "hr").padStart(
-        3,
-        " "
-      )} | ${lowestMeasurementAsString(
-        breathhold.samples,
-        "pi",
-        "%",
-        1
-      ).padStart(4, " ")} | ${breathhold.comments}`
-  )
+  .map((breathhold: any, index: number) => {
+    const hasOximeterData = breathhold.samples && breathhold.samples.length > 0;
+    return `${(index + 1).toString().padStart(2, " ")} |     ${
+      breathhold.name
+    } |     ${breathhold.recovery ? formatTime(breathhold.recovery) : `    `} ${
+      hasOximeterData
+        ? `| ${lowestMeasurementAsString(
+            breathhold.samples,
+            "spo2",
+            "%"
+          ).padStart(5, " ")} | ${lowestMeasurementAsString(
+            breathhold.samples,
+            "hr"
+          ).padStart(3, " ")} | ${lowestMeasurementAsString(
+            breathhold.samples,
+            "pi",
+            "%",
+            1
+          ).padStart(4, " ")} `
+        : ""
+    }| ${breathhold.comments}`;
+  })
   .join("\n")}
 ${editedTraining.comments.split("\n").join("\n             ")}`;
 
