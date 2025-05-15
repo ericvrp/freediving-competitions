@@ -145,7 +145,6 @@ export const getPushServiceQueueItem = (
     type: "push", // Set type to 'push'
     data: JSON.stringify({ userId, payload }), // Store userId and payload
     n_retries_remaining: MAX_RETRIES, // Use same retry logic for now
-    updated_at: undefined, // set to undefined because otherwise it will be set to now() in the database which causes only handled by process_queueu after 10 minutes
   };
   return item;
 };

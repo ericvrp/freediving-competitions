@@ -29,11 +29,13 @@ export const handleTaskProcessQueue = async (
     return;
   }
 
+  // find out which items are ready to be tried again (or for the first time (updated === created))
   const itemsToProcess = (
     (queueData as ServiceQueueItem[] | null) ?? []
   ).filter(
     (item) =>
       !item.updated_at ||
+      item.updated_at === item.created_at ||
       Date.now() >=
         new Date(item.updated_at).getTime() +
           RETRY_INTERVAL_MINUTES_QUEUE * MINUTE
