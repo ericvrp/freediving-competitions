@@ -26,11 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  NOTIFICATION_TYPES,
-  NotificationType,
-  USER_CONFIGURABLE_NOTIFICATION_TYPES,
-} from "@/types/NotificationType";
+import { NOTIFICATION_TYPES, NotificationType } from "@/types/NotificationType";
 import { queueNotificationAction } from "@/app/(routes)/admin/actions"; // Import the server action
 
 // Zod schema for form validation
@@ -43,7 +39,7 @@ const formSchema = z.object({
 // .refine logic removed as emails are always required now
 
 // Use the first available user-configurable type as the default
-const defaultNotificationType = USER_CONFIGURABLE_NOTIFICATION_TYPES[0];
+const defaultNotificationType: NotificationType = "FROM_ADMIN";
 
 export default function AdminNotify() {
   // No need for selectedType state anymore, form state handles it
@@ -142,8 +138,7 @@ export default function AdminNotify() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {/* Map over user-configurable types only */}
-                      {USER_CONFIGURABLE_NOTIFICATION_TYPES.map((type) => (
+                      {Object.keys(NOTIFICATION_TYPES).map((type) => (
                         <SelectItem key={type} value={type}>
                           {type.replace(/_/g, " ")}{" "}
                           {/* Make it more readable */}
