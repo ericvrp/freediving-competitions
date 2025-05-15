@@ -68,4 +68,11 @@
 - **Important Patterns/Preferences:** Adherence to `.clinerules` is critical, especially regarding memory bank maintenance, tech stack (Bun, Next.js, Supabase, Tailwind), SWR for data fetching/caching, and minimal code changes. Use of `@/` imports. `"use client";` directive for client components.
 - **Learnings/Insights:** The project is a reasonably complex Next.js application with Supabase integration, focusing on freediving competitions and training. The memory bank system is crucial for maintaining context between sessions. Consistency in system behavior (e.g., notification logging) is important.
 
+## Reflections on .clinerules
+
+- Identified potential improvements based on user interaction during the bump command:
+  - Clarify the distinction between `deploy` and `bump` commands in their respective `.clinerules`.
+  - Specify that only user-facing changes should be included in the changelog in `.clinerules/bump command.md`.
+  - User prefers reflection questions to be presented as clickable options in the UI (already using `ask_followup_question` for this).
+
 _This file tracks the current work focus, recent changes, next steps, active decisions, important patterns, and project insights._
