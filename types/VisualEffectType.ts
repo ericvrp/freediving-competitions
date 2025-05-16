@@ -3,7 +3,10 @@ import { Selectable } from "@/components/select-generic";
 
 export const VisualEffectTypeSchema = z.enum([
   "None",
-  "Particles",
+  "Confetti",
+  "Bubbles",
+  "WaterCaustics",
+  "Coral",
   // Add other effect types as they are implemented
 ]);
 export type VisualEffectType = z.infer<typeof VisualEffectTypeSchema>;
