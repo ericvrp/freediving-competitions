@@ -120,6 +120,7 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@types/bun": "^1.2.12",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/google-one-tap": "^1.2.6",
     "@types/howler": "^2.2.12",
     "@types/node": "^20.17.32",
