@@ -16,6 +16,8 @@ export class BubblesEffect {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
+    this.handleResize(); // make sure with and height are properly set
+
     this.ctx = canvas.getContext("2d")!;
     this.bubbles = [];
     this.animationId = null;
