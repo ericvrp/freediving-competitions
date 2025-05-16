@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, ComponentProps } from "react";
+import React, { useState, useEffect, ComponentProps, useRef } from "react";
 import { useTheme } from "next-themes";
 import useSWR, { useSWRConfig } from "swr"; // Import useSWR
 import { useRouter } from "next/navigation";
@@ -46,7 +46,10 @@ import { sidebarContent as staticSidebarContent } from "@/data/sidebar-content";
 // Removed import of SidebarMenuItemType as it's not exported and not used directly here
 
 //
+import VisualEffectsRenderer from "@/components/visual-effects-renderer";
+
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isClient = useIsClient();
 
   const { theme, setTheme } = useTheme();
@@ -232,9 +235,22 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   return (
     <>
       <Sidebar collapsible="icon" variant="inset" {...props}>
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 9,
+            pointerEvents: "none",
+          }}
+        />
+        {/* Hardcoded Bubbles effect for testing */}
+        <VisualEffectsRenderer effectType="Bubbles" canvasRef={canvasRef} />
         <SidebarHeader>&nbsp;</SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="relative z-0">
+          {" "}
+          {/* Remove testing background */}
           {currentSidebarContent.navMain.length > 0 && ( // Use currentSidebarContent
             <NavMain
               isAuthenticated={!!user}

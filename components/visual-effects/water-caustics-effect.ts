@@ -18,7 +18,6 @@ export class WaterCausticsEffect {
   private ctx: CanvasRenderingContext2D;
   private time: number;
   private animationId: number | null;
-  private resizeObserver: ResizeObserver;
   private config: Required<WaterCausticsConfig>;
 
   constructor(canvas: HTMLCanvasElement, config: WaterCausticsConfig = {}) {
@@ -42,20 +41,6 @@ export class WaterCausticsEffect {
       opacityVariation: config.opacityVariation ?? 20, // More dynamic
       noiseAmount: config.noiseAmount ?? 12, // More texture
     };
-
-    // Create resize observer to handle canvas resizing
-    this.resizeObserver = new ResizeObserver(() => {
-      this.handleResize();
-    });
-    this.resizeObserver.observe(canvas);
-
-    this.handleResize();
-  }
-
-  private handleResize() {
-    const rect = this.canvas.getBoundingClientRect();
-    this.canvas.width = rect.width;
-    this.canvas.height = rect.height;
   }
 
   private drawCaustics() {
@@ -123,7 +108,6 @@ export class WaterCausticsEffect {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
     }
-    this.resizeObserver.disconnect();
   }
 
   // Method to update configuration at runtime

@@ -6,13 +6,12 @@ interface Coral {
   segments: number;
 }
 
-export class CoralEffect {
+export class EelsEffect {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private time: number;
   private corals: Coral[];
   private animationId: number | null;
-  private resizeObserver: ResizeObserver;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -21,20 +20,7 @@ export class CoralEffect {
     this.animationId = null;
     this.corals = [];
 
-    // Create resize observer to handle canvas resizing
-    this.resizeObserver = new ResizeObserver(() => {
-      this.handleResize();
-    });
-    this.resizeObserver.observe(canvas);
-
-    this.handleResize();
     this.initCorals();
-  }
-
-  private handleResize() {
-    const rect = this.canvas.getBoundingClientRect();
-    this.canvas.width = rect.width;
-    this.canvas.height = rect.height;
   }
 
   private initCorals() {
@@ -107,6 +93,5 @@ export class CoralEffect {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
     }
-    this.resizeObserver.disconnect();
   }
 }

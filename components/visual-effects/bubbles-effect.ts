@@ -11,31 +11,16 @@ export class BubblesEffect {
   private ctx: CanvasRenderingContext2D;
   private bubbles: Bubble[];
   private animationId: number | null;
-  private resizeObserver: ResizeObserver;
   private isDarkMode: boolean = true;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    this.handleResize(); // make sure with and height are properly set
-
     this.ctx = canvas.getContext("2d")!;
     this.bubbles = [];
     this.animationId = null;
 
-    // Create resize observer to handle canvas resizing
-    this.resizeObserver = new ResizeObserver(() => {
-      this.handleResize();
-    });
-    this.resizeObserver.observe(canvas);
-
     // Initialize bubbles
     this.initBubbles();
-  }
-
-  private handleResize() {
-    const rect = this.canvas.getBoundingClientRect();
-    this.canvas.width = rect.width;
-    this.canvas.height = rect.height;
   }
 
   private initBubbles() {
@@ -50,11 +35,18 @@ export class BubblesEffect {
   }
 
   private createBubble(yPos?: number, xPos?: number): Bubble {
+    const baseSize = 8; // Baseline size for scaling
+    const sizeVariation = 4; // Variation around the baseline
+    const minDimensionBaseline = 600; // Baseline for minimum dimension scaling
+
+    const scaleFactor =
+      Math.min(this.canvas.width, this.canvas.height) / minDimensionBaseline;
+
     return {
       x: xPos ?? Math.random() * this.canvas.width,
       y: yPos ?? this.canvas.height + Math.random() * 20,
-      size: Math.random() * 8 + 4,
-      speed: Math.random() * 0.25 + 0.1, // Half the original speed
+      size: (Math.random() * sizeVariation + baseSize) * scaleFactor, // Scale size with the minimum of canvas width/height
+      speed: (Math.random() * 0.25 + 0.1) * scaleFactor, // Scale speed with the minimum of canvas width/height
       opacity: Math.random() * 0.4 + 0.1,
     };
   }
@@ -70,11 +62,18 @@ export class BubblesEffect {
         : `rgba(0, 0, 0, ${bubble.opacity * 0.8})`; // Darker bubbles in light mode with higher opacity
       this.ctx.fill();
 
-      // Move bubble upward
+      // Move bubble upward, scaled by speed
       bubble.y -= bubble.speed;
 
-      // Add slight horizontal movement
-      bubble.x += Math.sin(bubble.y / 30) * 0.3;
+      // Add slight horizontal movement, scale frequency by canvas height and amplitude by min dimension
+      const horizontalFrequency = this.canvas.height / 30; // Scale frequency with canvas height
+      const minDimensionBaseline = 600; // Baseline for minimum dimension scaling
+      const horizontalAmplitude =
+        0.3 *
+        (Math.min(this.canvas.width, this.canvas.height) /
+          minDimensionBaseline); // Scale amplitude with the minimum of canvas width/height
+      bubble.x +=
+        Math.sin(bubble.y / horizontalFrequency) * horizontalAmplitude;
 
       // Reset bubble when it goes off screen
       if (bubble.y < -bubble.size) {
@@ -104,6 +103,5 @@ export class BubblesEffect {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
     }
-    this.resizeObserver.disconnect();
   }
 }

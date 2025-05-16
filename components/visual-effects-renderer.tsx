@@ -1,124 +1,143 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import confetti from "canvas-confetti";
 
 import { VisualEffectType } from "@/types/VisualEffectType";
 import { BubblesEffect } from "@/components/visual-effects/bubbles-effect";
 import { WaterCausticsEffect } from "@/components/visual-effects/water-caustics-effect";
-import { CoralEffect } from "@/components/visual-effects/coral-effect";
+import { EelsEffect } from "@/components/visual-effects/eels-effect";
 
 interface VisualEffectsRendererProps {
   effectType: VisualEffectType;
-  containerRef: React.RefObject<HTMLElement>;
+  canvasRef: React.RefObject<HTMLCanvasElement>;
 }
 
 const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
   effectType,
-  containerRef,
+  canvasRef,
 }) => {
   const { resolvedTheme } = useTheme();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const confettiInstance = useRef<confetti.CreateTypes | null>(null);
+  const confettiIntervalRef = useRef<number | null>(null); // Ref to store the confetti interval ID
+  const effectInstanceRef = useRef<any>(null); // Ref to store the current effect instance
 
+  // State to track container size for triggering effect recreation on resize
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+
+  // Effect to update containerSize state on canvas resize
   useEffect(() => {
-    if (
-      effectType === "Confetti" ||
-      effectType === "Bubbles" ||
-      effectType === "WaterCaustics" ||
-      effectType === "Coral"
-    ) {
-      // Always create a new canvas when changing effects
-      if (canvasRef.current) {
-        canvasRef.current.remove();
-        canvasRef.current = null;
-      }
-      if (containerRef.current) {
-        const canvas = document.createElement("canvas");
-        canvas.style.position = "absolute";
-        canvas.style.inset = "0";
-        canvas.style.zIndex = "-1";
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
-        canvas.style.pointerEvents = "none";
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-        // Insert the canvas as the first child of the container
-        if (containerRef.current.firstChild) {
-          containerRef.current.insertBefore(
-            canvas,
-            containerRef.current.firstChild
-          );
-        } else {
-          containerRef.current.appendChild(canvas);
-        }
+    const resizeObserver = new ResizeObserver(() => {
+      setContainerSize({
+        width: canvas.clientWidth,
+        height: canvas.clientHeight,
+      });
+    });
 
-        canvasRef.current = canvas;
-      }
+    resizeObserver.observe(canvas);
 
-      if (effectType === "Confetti") {
-        confettiInstance.current = confetti.create(canvasRef.current!, {
-          resize: true,
-          useWorker: true,
-        });
-
-        // Create a continuous gentle confetti fall
-        const dropConfetti = () => {
-          if (confettiInstance.current) {
-            confettiInstance.current({
-              // particleCount: 2,
-              // startVelocity: 1,
-              // spread: 45,
-              origin: { x: Math.random(), y: 0.0 },
-              // gravity: 0.25,
-              // scalar: 1.4,
-              // ticks: 400,
-            });
-          }
-        };
-        dropConfetti();
-
-        // Start the interval
-        const interval = setInterval(dropConfetti, 150);
-
-        // Return cleanup function
-        return () => {
-          clearInterval(interval);
-          if (confettiInstance.current) {
-            confettiInstance.current.reset();
-          }
-        };
-      } else if (effectType === "Bubbles") {
-        const bubblesEffect = new BubblesEffect(canvasRef.current!);
-        bubblesEffect.setTheme(resolvedTheme === "dark");
-        bubblesEffect.start();
-        return () => bubblesEffect.stop();
-      } else if (effectType === "WaterCaustics") {
-        const causticsEffect = new WaterCausticsEffect(canvasRef.current!);
-        causticsEffect.start();
-        return () => causticsEffect.stop();
-      } else if (effectType === "Coral") {
-        const coralEffect = new CoralEffect(canvasRef.current!);
-        coralEffect.start();
-        return () => coralEffect.stop();
-      }
-    } else {
-      // Clean up when no effect is selected
-      if (canvasRef.current) {
-        (canvasRef.current as HTMLElement).remove();
-        canvasRef.current = null;
-      }
-    }
+    // Initial size update
+    setContainerSize({
+      width: canvas.clientWidth,
+      height: canvas.clientHeight,
+    });
 
     return () => {
-      if (canvasRef.current) {
-        (canvasRef.current as HTMLElement).remove();
-        canvasRef.current = null;
-      }
+      resizeObserver.unobserve(canvas);
     };
-  }, [effectType, containerRef, resolvedTheme]);
+  }, [canvasRef]); // Depend only on canvasRef
 
-  // No need for a wrapper div since we're managing the canvas directly
+  // Effect to initialize and clean up effects, triggered by effectType and containerSize
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || containerSize.width === 0 || containerSize.height === 0)
+      return;
+
+    let cleanup: (() => void) | undefined;
+    let currentEffect: any = null; // Variable to hold the current effect instance
+
+    // Explicitly clear previous confetti interval and reset instance
+    // This is important for cleanup on resize
+    if (confettiIntervalRef.current !== null) {
+      clearInterval(confettiIntervalRef.current);
+      confettiIntervalRef.current = null;
+    }
+    if (confettiInstance.current) {
+      confettiInstance.current.reset();
+      confettiInstance.current = null;
+    }
+
+    // Cleanup previous effect instance (for custom effects)
+    if (
+      effectInstanceRef.current &&
+      typeof effectInstanceRef.current.stop === "function"
+    ) {
+      effectInstanceRef.current.stop();
+    }
+    effectInstanceRef.current = null; // Reset the ref
+
+    // Clear the canvas before drawing a new effect or showing no effect
+    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (effectType === "Confetti") {
+      confettiInstance.current = confetti.create(canvas, {
+        resize: true,
+        useWorker: false, // Disable web worker to avoid InvalidStateError with existing contexts
+      });
+
+      const dropConfetti = () => {
+        if (confettiInstance.current) {
+          confettiInstance.current({
+            origin: { x: Math.random(), y: 0.0 },
+          });
+        }
+      };
+      dropConfetti();
+
+      const interval = setInterval(dropConfetti, 150);
+      confettiIntervalRef.current = interval as any; // Store interval ID
+
+      // Cleanup for confetti is handled explicitly at the beginning of the effect
+      // No effect instance to store for confetti, it's managed by confettiInstance ref
+    } else if (effectType === "Bubbles") {
+      currentEffect = new BubblesEffect(canvas);
+      currentEffect.setTheme(resolvedTheme === "dark");
+      currentEffect.start();
+      // No need to call resize here, it's handled by recreating the effect
+      cleanup = () => currentEffect.stop();
+    } else if (effectType === "WaterCaustics") {
+      currentEffect = new WaterCausticsEffect(canvas);
+      currentEffect.start();
+      // No need to call resize here, it's handled by recreating the effect
+      cleanup = () => currentEffect.stop();
+    } else if (effectType === "Eels") {
+      currentEffect = new EelsEffect(canvas);
+      currentEffect.start();
+      // No need to call resize here, it's handled by recreating the effect
+      cleanup = () => currentEffect.stop();
+    }
+
+    // Store the current effect instance if it exists
+    if (currentEffect) {
+      effectInstanceRef.current = currentEffect;
+    }
+
+    // The cleanup function for the interval is handled within the if block
+    // Custom effects have their stop method called at the beginning of the effect
+    // The effect instance is recreated on resize due to dependencies
+  }, [
+    effectType,
+    canvasRef,
+    resolvedTheme,
+    containerSize.width, // Add containerSize dimensions as dependencies
+    containerSize.height,
+  ]);
+
+  // The canvas element is rendered in the parent component
   return null;
 };
 

@@ -11,6 +11,7 @@ const VisualEffectsTestPage = () => {
   const [selectedEffect, setSelectedEffect] =
     useState<VisualEffectType>("None");
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const handleEffectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedEffect(event.target.value as VisualEffectType);
@@ -46,9 +47,19 @@ const VisualEffectsTestPage = () => {
 
       {/* Card simulating sidebar content - no z-index needed */}
       <div className="mt-8 p-8 border rounded-lg relative" ref={cardRef}>
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+          }}
+        />
         <VisualEffectsRenderer
           effectType={selectedEffect}
-          containerRef={cardRef}
+          canvasRef={canvasRef}
         />
         <h2 className="text-xl font-semibold mb-4">
           Simulated Sidebar Content

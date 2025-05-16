@@ -6,7 +6,7 @@ export const VisualEffectTypeSchema = z.enum([
   "Confetti",
   "Bubbles",
   "WaterCaustics",
-  "Coral",
+  "Eels",
   // Add other effect types as they are implemented
 ]);
 export type VisualEffectType = z.infer<typeof VisualEffectTypeSchema>;
