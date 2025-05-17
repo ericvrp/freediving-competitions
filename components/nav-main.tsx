@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, BellDot } from "lucide-react";
 
 import {
   Collapsible,
@@ -37,7 +37,7 @@ export function NavMain({
 } & React.ComponentPropsWithoutRef<typeof SidebarMenu>) {
   // const items = sidebarContent.navMain; // Remove static import usage
 
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, state } = useSidebar();
   const { experimental } = useSettings();
   const pathname = "/" + usePathname().split("/")[1];
   // console.log("pathname:", pathname);
@@ -84,19 +84,23 @@ export function NavMain({
                     asChild
                     tooltip={item.title}
                     className={cn(
+                      "group",
                       item.url === pathname && "font-extrabold bg-accent"
                     )}
                   >
                     <Link href={item.url} onClick={() => setOpenMobile(false)}>
-                      <item.icon
-                        strokeWidth={item.url === pathname ? 3 : undefined}
-                      />
+                      <span className="relative">
+                        {item.unreadCount && item.unreadCount > 0 ? (
+                          <BellDot
+                            strokeWidth={item.url === pathname ? 3 : undefined}
+                          />
+                        ) : (
+                          <item.icon
+                            strokeWidth={item.url === pathname ? 3 : undefined}
+                          />
+                        )}
+                      </span>
                       <span className="flex-grow">{item.title}</span>
-                      {item.unreadCount && item.unreadCount > 0 ? (
-                        <span className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-semibold text-white">
-                          {item.unreadCount > 99 ? "99+" : item.unreadCount}
-                        </span>
-                      ) : null}
                     </Link>
                   </SidebarMenuButton>
                 )}

@@ -96,10 +96,10 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
           });
         }
       };
-      dropConfetti();
 
       const interval = setInterval(dropConfetti, 150);
       confettiIntervalRef.current = interval as any; // Store interval ID
+      dropConfetti(); // start immediately
 
       // Cleanup for confetti is handled explicitly at the beginning of the effect
       // No effect instance to store for confetti, it's managed by confettiInstance ref
