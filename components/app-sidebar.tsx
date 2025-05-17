@@ -40,6 +40,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { detectAppleDevice } from "@/lib/detect-apple-devices";
 import { useIsClient } from "@/hooks/use-is-client";
+import { useSettings } from "@/hooks/use-settings";
 import { useCapacitor } from "@/hooks/use-capacitor";
 import { useStatusBar } from "@/hooks/use-status-bar";
 import { sidebarContent as staticSidebarContent } from "@/data/sidebar-content"; // Renamed to avoid conflict
@@ -51,7 +52,7 @@ import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isClient = useIsClient();
-
+  const settings = useSettings();
   const { theme, setTheme } = useTheme();
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
@@ -244,8 +245,11 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             pointerEvents: "none",
           }}
         />
-        {/* Hardcoded Bubbles effect for testing */}
-        <VisualEffectsRenderer effectType="Bubbles" canvasRef={canvasRef} />
+        <VisualEffectsRenderer
+          effectType={settings?.experimental["sidebar-visual-effect"]}
+          canvasRef={canvasRef}
+        />
+
         <SidebarHeader>&nbsp;</SidebarHeader>
 
         <SidebarContent className="relative z-0">

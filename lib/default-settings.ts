@@ -3,12 +3,20 @@ import { TrainingFeedback, TrainingFeedbackEvent } from "@/types/Training";
 import { TimerVisualType } from "@/types/TimerVisualType";
 import { CompetitionOrganization } from "@/types/Competition";
 import { Voice } from "@/types/Voice";
+import { VisualEffectType } from "@/types/VisualEffectType";
 
 //
 export type ExperimentalFeature =
   | "dayschedule"
   | "ui-improvements"
   | "points-page";
+
+export interface ExperimentalSettings {
+  dayschedule: boolean;
+  "ui-improvements": boolean;
+  "points-page": boolean;
+  "sidebar-visual-effect": VisualEffectType;
+}
 
 //
 export interface SettingsState {
@@ -36,7 +44,7 @@ export interface SettingsState {
   coach: AICoachSettings;
 
   //
-  experimental: Record<ExperimentalFeature, boolean>;
+  experimental: ExperimentalSettings;
 }
 
 export interface SettingsStateWithActions extends SettingsState {
@@ -128,5 +136,6 @@ PB      = Personal Best\
     dayschedule: false,
     "ui-improvements": false,
     "points-page": false,
+    "sidebar-visual-effect": "None",
   },
 };

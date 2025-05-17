@@ -9,10 +9,15 @@ import {
 } from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { SelectGeneric } from "@/components/select-generic";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useHash } from "@/hooks/use-hash";
 import { EMOJI } from "@/lib/constants";
+import {
+  VisualEffectType,
+  VisualEffectTypeSelectables,
+} from "@/types/VisualEffectType";
 
 export function ExperimentalSettings() {
   const settings = useSettings();
@@ -41,7 +46,7 @@ export function ExperimentalSettings() {
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 pl-4">
             <div className="flex items-center justify-between">
-              <Label>UI Improvements</Label>
+              <Label className="w-32">UI Improvements</Label>
               <Switch
                 checked={settings.experimental["ui-improvements"]}
                 onCheckedChange={(checked) => {
@@ -53,7 +58,7 @@ export function ExperimentalSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label>Day Schedule</Label>
+              <Label className="w-32">Day Schedule</Label>
               <Switch
                 checked={settings.experimental["dayschedule"]}
                 onCheckedChange={(checked) => {
@@ -65,12 +70,27 @@ export function ExperimentalSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label>Points Page</Label>
+              <Label className="w-32">Points Page</Label>
               <Switch
                 checked={settings.experimental["points-page"]}
                 onCheckedChange={(checked) => {
                   const newSettings = { ...settings };
                   newSettings.experimental["points-page"] = checked;
+                  settings.set(newSettings);
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label className="w-32">Sidebar Effect</Label>
+              <SelectGeneric
+                placeholder="Select Effect..."
+                defaultValue={settings.experimental["sidebar-visual-effect"]}
+                selectables={VisualEffectTypeSelectables}
+                onSelect={({ id }) => {
+                  const newSettings = { ...settings };
+                  newSettings.experimental["sidebar-visual-effect"] =
+                    id as VisualEffectType;
                   settings.set(newSettings);
                 }}
               />
