@@ -1,6 +1,7 @@
 "use server";
 
 import { serviceClient } from "@/lib/supabase/service-client";
+import { createDatabaseUtils } from "@/lib/db";
 
 export interface AdminData {
   verified_users: number;
@@ -55,4 +56,10 @@ export async function getAdminData(): Promise<AdminData> {
     service_queue,
     trainings,
   };
+}
+
+// Add new function to get all filtersubscriptions
+export async function getAllFilterSubscriptions() {
+  const db = await createDatabaseUtils(serviceClient);
+  return db.getAllFilterSubscriptions();
 }

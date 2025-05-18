@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 
 import { getUser } from "@/lib/supabase/get-user";
 import AdminTable from "@/components/admin/AdminTable";
-import AdminNotify from "@/components/admin/AdminNotify"; // Import the new component
-import { getAdminData } from "@/lib/admin-data";
+import AdminNotify from "@/components/admin/AdminNotify";
+import AdminFindSubscriptions from "@/components/admin/AdminFindSubscriptions";
+import { getAdminData, getAllFilterSubscriptions } from "@/lib/admin-data";
 
 //
 export default async function AdminPage() {
@@ -21,12 +22,16 @@ export default async function AdminPage() {
     // return null; // unreachable
   }
 
-  const adminData = await getAdminData();
+  const [adminData, allFilterSubscriptions] = await Promise.all([
+    getAdminData(),
+    getAllFilterSubscriptions(),
+  ]);
 
   return (
     <>
       <AdminTable adminData={adminData} />
       <AdminNotify />
+      <AdminFindSubscriptions filterSubscriptions={allFilterSubscriptions} />
     </>
   );
 }
