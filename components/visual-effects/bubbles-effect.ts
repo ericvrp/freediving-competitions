@@ -25,7 +25,11 @@ export class BubblesEffect {
 
   private initBubbles() {
     // Create initial bubbles distributed across the width and at different heights
-    this.bubbles = Array.from({ length: 15 }, () => {
+    const numberOfBubbles = Math.floor(
+      (this.canvas.width * this.canvas.height) / 5000
+    );
+    // console.log(`Number of bubbles: ${numberOfBubbles}`);
+    this.bubbles = Array.from({ length: numberOfBubbles }, () => {
       const yOffset = Math.random() * this.canvas.height; // Distribute vertically
       return this.createBubble(
         this.canvas.height - yOffset,
@@ -35,19 +39,19 @@ export class BubblesEffect {
   }
 
   private createBubble(yPos?: number, xPos?: number): Bubble {
-    const baseSize = 8; // Baseline size for scaling
-    const sizeVariation = 4; // Variation around the baseline
-    const minDimensionBaseline = 600; // Baseline for minimum dimension scaling
+    const baseSize = 4; // Baseline size for scaling
+    const sizeVariation = 20; // Variation around the baseline
+    const minDimensionBaseline = 1000; // Baseline for minimum dimension scaling
 
     const scaleFactor =
-      Math.min(this.canvas.width, this.canvas.height) / minDimensionBaseline;
+      Math.max(this.canvas.width, this.canvas.height) / minDimensionBaseline;
 
     return {
       x: xPos ?? Math.random() * this.canvas.width,
       y: yPos ?? this.canvas.height + Math.random() * 20,
       size: (Math.random() * sizeVariation + baseSize) * scaleFactor, // Scale size with the minimum of canvas width/height
-      speed: (Math.random() * 0.25 + 0.1) * scaleFactor, // Scale speed with the minimum of canvas width/height
-      opacity: Math.random() * 0.4 + 0.1,
+      speed: (Math.random() * 0.05 + 0.01) * scaleFactor,
+      opacity: Math.random() * 0.2 + 0.01,
     };
   }
 

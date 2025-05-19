@@ -24,13 +24,13 @@ export class EelsEffect {
   }
 
   private initCorals() {
-    const numberOfCorals = Math.floor(this.canvas.width / 100);
+    const numberOfCorals = Math.floor(this.canvas.width / 80 + 2);
     this.corals = Array.from({ length: numberOfCorals }, () => ({
       x: Math.random() * this.canvas.width,
       y: this.canvas.height,
-      height: 100 + Math.random() * 100,
-      width: 20 + Math.random() * 20,
-      segments: 8 + Math.floor(Math.random() * 4),
+      height: this.canvas.height / 3 + (Math.random() * this.canvas.height) / 2,
+      width: 20 + Math.random() * 40,
+      segments: 10 + Math.floor(Math.random() * 5),
     }));
   }
 
@@ -63,8 +63,8 @@ export class EelsEffect {
       coral.x,
       coral.y - coral.height
     );
-    gradient.addColorStop(0, "rgba(255, 127, 127, 0.4)");
-    gradient.addColorStop(1, "rgba(255, 127, 127, 0.1)");
+    gradient.addColorStop(0, "rgba(255, 127, 127, 0.50)");
+    gradient.addColorStop(1, "rgba(255, 127, 127, 0.05");
 
     this.ctx.strokeStyle = gradient;
     this.ctx.lineWidth = 3;
@@ -78,7 +78,7 @@ export class EelsEffect {
       this.drawCoral(coral);
     });
 
-    this.time += 0.02;
+    this.time += 0.01;
     this.animationId = requestAnimationFrame(this.animate);
   };
 
