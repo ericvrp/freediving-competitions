@@ -81,18 +81,28 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     effectInstanceRef.current = null; // Reset the ref
 
     // Clear the canvas before drawing a new effect or showing no effect
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width; // this is use by the effects but should not really be necessary
+    canvas.height = rect.height;
     canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+
+    // console.log(
+    //   `Cleared canvas ${canvas.width}x${canvas.height} ${JSON.stringify(
+    //     canvas.getBoundingClientRect().toJSON()
+    //   )}`
+    // );
 
     if (effectType === "Confetti") {
       confettiInstance.current = confetti.create(canvas, {
         resize: true,
-        useWorker: false, // Disable web worker to avoid InvalidStateError with existing contexts
+        // useWorker: true,
       });
 
       const dropConfetti = () => {
-        if (confettiInstance.current) {
+        if (confettiInstance.current && !document.hidden) {
           confettiInstance.current({
-            origin: { x: Math.random(), y: 0.0 },
+            origin: { x: Math.random(), y: Math.random() },
+            particleCount: 20,
           });
         }
       };
