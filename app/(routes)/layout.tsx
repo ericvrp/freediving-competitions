@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
-import { RoutesLayoutClient } from "@/components/routes-layout-client"; // Import the new client component
+import { RoutesLayoutClient } from "@/components/routes-layout-client";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",

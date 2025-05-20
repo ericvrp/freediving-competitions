@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NOTIFICATION_TYPES, NotificationType } from "@/types/NotificationType";
-import { queueNotificationAction } from "@/app/(routes)/admin/actions"; // Import the server action
+import { queueNotificationAction } from "@/app/(routes)/admin/actions";
 
 // Zod schema for form validation
 const formSchema = z.object({

@@ -5,9 +5,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { FileUp, PlusCircle } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
-// import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import { CompetitionCountdownImportButton } from "@/components/competition-countdown/competition-countdown-import-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
 import { CompetitionCountdownTable } from "@/components/competition-countdown/competition-countdown-table";

@@ -18,12 +18,12 @@
  * - Filters are sorted alphabetically for easy navigation
  */
 
-import { useEffect } from "react"; // Import useEffect
+import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import useSWR from "swr";
 
 import { FilterSubscription } from "@/types/FilterSubscription";
-import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 import { useAuth } from "@/hooks/use-auth";
 import { ErrorResponse } from "@/types/ErrorResponse";

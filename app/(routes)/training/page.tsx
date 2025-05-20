@@ -25,7 +25,7 @@ import { TrainingDetailsDialog } from "@/components/training/training-details-di
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import { Search } from "lucide-react";
 import {
   Tooltip,

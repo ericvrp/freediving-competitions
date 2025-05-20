@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react"; // Added useRef
+import { useState, useEffect, useRef } from "react";
 import { Howl } from "howler";
 
 import { type VOICES_TYPE, VOICES } from "@/lib/kokoro-js/voices";

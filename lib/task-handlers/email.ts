@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 
-import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
-import { handleTaskFailure, handleTaskSuccess } from "./utils"; // Import shared handlers
+import { ServiceQueueItem } from "@/types/ServiceQueueItem";
+import { handleTaskFailure, handleTaskSuccess } from "./utils";
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
@@ -48,5 +48,3 @@ export const handleSingleEmailItem = async (item: ServiceQueueItem) => {
     await handleTaskFailure(item, error); // Use shared failure handler
   }
 };
-
-// Removed handleEmailFailure and handleEmailSuccess as they are now in utils.ts

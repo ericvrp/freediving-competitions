@@ -1,10 +1,6 @@
 "use server";
 
-import {
-  // MailOptions, // No longer needed directly here
-  // PushPayload, // No longer needed directly here
-  createAndQueueNotification, // Import the central notification function
-} from "@/lib/notify";
+import { createAndQueueNotification } from "@/lib/notify";
 import { serviceClient } from "@/lib/supabase/service-client";
 import { NotificationType } from "@/types/NotificationType";
 import { getUserEmailToIdMap } from "@/lib/db/user-utils";

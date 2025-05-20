@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react"; // Import useEffect
+import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import { DayScheduleHelpDialog } from "@/components/dayschedule/dayschedule-help-dialog";
 import { useDayScheduleTemplates } from "@/hooks/use-dayschedule-templates";
 import { SelectGeneric } from "@/components/select-generic";

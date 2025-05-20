@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
-import { useSWRConfig } from "swr"; // Import useSWRConfig
+import { useSWRConfig } from "swr";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -22,8 +22,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  // DialogClose, // Not explicitly needed for the main dialog close if actions handle it
-} from "@/components/ui/dialog"; // Import Dialog components
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,14 +33,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle as AlertDialogHeaderTitle, // Alias for clarity
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"; // Import AlertDialog components
-import { Checkbox } from "@/components/ui/checkbox";
-import { Trash2, Eye, EyeOff, ExternalLink } from "lucide-react"; // Import ExternalLink icon
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"; // Import Tabs components
+} from "@/components/ui/alert-dialog";
+import { Trash2, Eye, EyeOff, ExternalLink } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import DOMPurify from "isomorphic-dompurify";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Import Card components
-import { Database } from "@/lib/db/database.types"; // Assuming this is the correct path
-import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates"; // Import the date formatting function
+import { Database } from "@/lib/db/database.types";
+import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
 
 type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 

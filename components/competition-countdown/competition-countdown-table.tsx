@@ -10,10 +10,10 @@ import {
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { CompetitionCountdownRow } from "./competition-countdown-row";
-import { CompetitionCountdownBreakRow } from "./competition-countdown-break-row"; // Import new component
+import { CompetitionCountdownBreakRow } from "./competition-countdown-break-row";
 import { CompetitionCountdownRowDetailsDialog } from "./competition-countdown-row-details-dialog";
-import { EditBreakTextDialog } from "./edit-break-text-dialog"; // Import the new dialog
-import React, { useState } from "react"; // Import React for Fragment
+import { EditBreakTextDialog } from "./edit-break-text-dialog";
+import React, { useState } from "react";
 import { MINUTE } from "@/lib/constants";
 
 const PAST_OFFICIALTOPS_MINUTES = 10; // items that started longer ago then this will not be shown

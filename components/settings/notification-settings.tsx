@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react"; // Added useMemo
-import { Button } from "@/components/ui/button"; // Added Button
+import { useState, useEffect, useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"; // Added Tooltip components
+} from "@/components/ui/tooltip";
 import {
   Accordion,
   AccordionContent,
@@ -25,10 +25,8 @@ import {
 import { EMOJI } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
-import { useAuth } from "@/hooks/use-auth"; // Added useAuth
-import Link from "next/link"; // Import Link
-
-// Import the new server action
+import { useAuth } from "@/hooks/use-auth";
+import Link from "next/link";
 import { subscribePushNotification } from "@/lib/actions/push-notifications";
 
 // Helper to format notification type labels

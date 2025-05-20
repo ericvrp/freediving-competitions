@@ -9,13 +9,13 @@ import { persist } from "zustand/middleware";
 type LocalStorageState = {
   trainingPhase: TrainingPhase;
   lastTrainingType: TrainingType;
-  lastVisitedPageUrl: string | null; // Added state for last visited page URL
+  lastVisitedPageUrl: string | null;
 };
 
 type LocalStorageActions = {
   setTrainingPhase: (trainingPhase: TrainingPhase) => void;
   setLastTrainingType: (trainingType: TrainingType) => void;
-  setLastVisitedPageUrl: (url: string | null) => void; // Added action setter
+  setLastVisitedPageUrl: (url: string | null) => void;
 };
 
 export const useLocalStorage = create<

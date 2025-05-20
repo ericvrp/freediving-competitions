@@ -23,13 +23,12 @@ import Link from "next/link";
 import { useSettings } from "@/hooks/use-settings";
 import { ExperimentalFeature } from "@/lib/default-settings";
 import { cn } from "@/lib/utils";
-// import { sidebarContent } from "@/data/sidebar-content"; // Will be passed as prop
-import { SidebarContent } from "@/types/SidebarContent"; // Import the type for the prop
+import { SidebarContent } from "@/types/SidebarContent";
 
 //
 export function NavMain({
   isAuthenticated,
-  items, // Add items prop
+  items,
   ...props
 }: {
   isAuthenticated: boolean;

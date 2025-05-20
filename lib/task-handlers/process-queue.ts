@@ -1,8 +1,8 @@
 import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 import { serviceClient } from "@/lib/supabase/service-client";
-import { MINUTE } from "../constants"; // Assuming constants file exists
-import { handlePush } from "./push"; // Import the single push item handler
-import { handleSingleEmailItem } from "./email"; // Import the single email item handler
+import { MINUTE } from "../constants";
+import { handlePush } from "./push";
+import { handleSingleEmailItem } from "./email";
 
 //
 const MAX_SIMULTANEOUS_ITEMS = 8;

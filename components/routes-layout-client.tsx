@@ -10,7 +10,6 @@ import { Toaster } from "sonner";
 import { PreloadAudioAndVoiceSamples } from "@/components/PreloadAudioAndVoiceSamples";
 import { useStatusBar } from "@/hooks/use-status-bar";
 import { Header } from "@/components/header";
-// import { Footer } from "@/components/footer"; // Footer is commented out in layout
 
 export function RoutesLayoutClient({
   children,

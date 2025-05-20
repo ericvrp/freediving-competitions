@@ -9,7 +9,7 @@ export type TaskType =
   | "remove-outdated"
   | "error-message"
   | "cronjobs"
-  | "process_queue"; // Added combined queue processing task
+  | "process_queue";
 
 export type TaskParams = {
   organization?: CompetitionOrganization;

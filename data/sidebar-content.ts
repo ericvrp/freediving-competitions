@@ -10,7 +10,7 @@ import {
   BookOpen,
   Timer,
   GlobeLock,
-  Bell, // Added Bell icon
+  Bell,
 } from "lucide-react";
 
 import { SidebarContent } from "@/types/SidebarContent";
@@ -87,7 +87,7 @@ export const sidebarContent: SidebarContent = {
       alt: "Competition Countdown",
     },
     {
-      icon: Bell, // Added Bell icon
+      icon: Bell,
       title: "Notifications",
       url: "/notifications",
       submenuDefaultOpen: false,

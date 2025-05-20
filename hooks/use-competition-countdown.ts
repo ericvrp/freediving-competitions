@@ -4,10 +4,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 
-// import { useSettings } from "@/hooks/use-settings"; // No longer needed for defaultBreakText
 import { type OfficialTop } from "@/types/OfficialTop";
 import { MINUTE } from "@/lib/constants";
-// import { supabaseKeyValueStorage } from "@/lib/supabase/zustand-keyvalue-storage";
 
 // Sort function for consistent ordering across all state updates
 const sortOfficialTops = (officialTops: OfficialTop[]) =>

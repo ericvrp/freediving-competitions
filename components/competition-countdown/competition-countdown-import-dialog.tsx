@@ -7,8 +7,6 @@ import { type OfficialTop } from "@/types/OfficialTop";
 import { importOfficialTopsFromCSV } from "@/lib/import-official-tops";
 import { ConfirmCsvImportDialog } from "./confirm-csv-import-dialog";
 
-import { useEffect } from "react"; // Added useEffect
-
 interface CompetitionCountdownImportButtonProps {
   setOfficialTops: (officialTops: OfficialTop[]) => Promise<void>;
   existingStartsCount?: number;

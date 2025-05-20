@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect } from "react"; // Import useEffect
+import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useLocalStorage } from "@/hooks/use-local-storage"; // Import the hook
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import { CalculatorTable } from "@/components/calculator/calculator-table";
 
 export default function CalculatorPage() {
   const router = useRouter();
   const pathname = usePathname();
-  const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
+  const { setLastVisitedPageUrl } = useLocalStorage();
   const { user, userStateFetched } = useAuth();
 
   useEffect(() => {

@@ -36,21 +36,21 @@ const RELATED = [
 ];
 
 const containerVariants = {
-  hidden: { opacity: 0, y: 100 }, // Increased initial y for more dramatic slide
+  hidden: { opacity: 0, y: 100 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      staggerChildren: 0.2, // Increased stagger for more spread
-      duration: 0.8, // Increased duration
-      ease: "easeOut", // Added easing
+      staggerChildren: 0.2,
+      duration: 0.8,
+      ease: "easeOut",
     },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 50 }, // Increased initial y for more dramatic slide
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }, // Added duration and easing
+  hidden: { opacity: 0, y: 50 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
 export default function RelatedSitesPage() {
@@ -73,8 +73,8 @@ export default function RelatedSitesPage() {
                 key={link.path}
                 className="hover:underline"
                 variants={itemVariants}
-                whileHover={{ scale: 1.05 }} // Added hover effect
-                whileTap={{ scale: 0.95 }} // Added tap effect
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
                 <a href={link.path} target="_blank" rel="noopener noreferrer">
                   {link.title}

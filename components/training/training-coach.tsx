@@ -105,7 +105,7 @@ export const TrainingCoach = ({
     coach.myName,
     coach.coachName,
     coach.backstory,
-  ]); // Added coach details dependencies
+  ]);
 
   // Function to call the AI Coach API
   const getCoachText = useCallback(
