@@ -47,6 +47,8 @@ import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
 import { TrainingHelpDialog } from "@/components/training/training-help-dialog";
 import { EMOJI, SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
+import { getPartyTime, PartyTimeResult } from "@/lib/ai-coach-utils";
+import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
@@ -67,6 +69,11 @@ export default function TrainingPage() {
   const { user, userStateFetched } = useAuth();
 
   // const { experimental } = useSettings();
+
+  const [partyTime, setPartyTime] = useState<PartyTimeResult>({
+    message: "",
+    effectType: "None",
+  });
 
   const [isTrainingDetailsDialogOpen, setIsTrainingDetailsDialogOpen] =
     useState(false);
@@ -169,8 +176,14 @@ export default function TrainingPage() {
         )
       );
 
-      toast.success("Training session saved successfully");
+      toast.info("Training session saved.");
       setIsTrainingDetailsDialogOpen(false);
+
+      const partyTime = getPartyTime(editedTraining);
+      setPartyTime(partyTime);
+      if (partyTime.effectType !== "None") {
+        toast.success(partyTime.message);
+      }
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Unexpected error saving training:", error);
@@ -295,6 +308,8 @@ export default function TrainingPage() {
   //
   return (
     <div className="space-y-2">
+      <VisualEffectsRenderer effectType={partyTime.effectType} />
+
       <div className="flex flex-wrap justify-between items-center gap-2">
         {/* help buttons */}
         <div className="flex gap-2">

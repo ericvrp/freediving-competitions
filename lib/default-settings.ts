@@ -136,6 +136,6 @@ PB      = Personal Best\
     dayschedule: false,
     "ui-improvements": false,
     "points-page": false,
-    "sidebar-visual-effect": "None",
+    "sidebar-visual-effect": "Bubbles",
   },
 };

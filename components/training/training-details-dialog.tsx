@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  BarChart,
   YAxis,
   XAxis,
   Bar,
@@ -698,7 +697,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
 
             setSelectedBreathholdIndex(null);
 
-            toast.success(
+            toast.info(
               "Breathhold saved. Don't forget to save the training session!"
             );
           }}
