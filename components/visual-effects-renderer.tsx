@@ -11,7 +11,7 @@ import { EelsEffect } from "@/components/visual-effects/eels-effect";
 
 interface VisualEffectsRendererProps {
   effectType: VisualEffectType;
-  canvasRef: React.RefObject<HTMLCanvasElement>;
+  canvasRef?: React.RefObject<HTMLCanvasElement>;
 }
 
 const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
@@ -19,6 +19,8 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
   canvasRef,
 }) => {
   const { resolvedTheme } = useTheme();
+  const internalCanvasRef = useRef<HTMLCanvasElement>(null);
+  const activeCanvasRef = canvasRef || internalCanvasRef;
   const confettiInstance = useRef<confetti.CreateTypes | null>(null);
   const confettiIntervalRef = useRef<number | null>(null); // Ref to store the confetti interval ID
   const effectInstanceRef = useRef<any>(null); // Ref to store the current effect instance
@@ -28,7 +30,7 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
 
   // Effect to update containerSize state on canvas resize
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const canvas = activeCanvasRef.current;
     if (!canvas) return;
 
     const resizeObserver = new ResizeObserver(() => {
@@ -49,11 +51,11 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     return () => {
       resizeObserver.unobserve(canvas);
     };
-  }, [canvasRef]); // Depend only on canvasRef
+  }, [activeCanvasRef]); // Depend on activeCanvasRef instead of canvasRef
 
   // Effect to initialize and clean up effects, triggered by effectType and containerSize
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const canvas = activeCanvasRef.current;
     if (!canvas || containerSize.width === 0 || containerSize.height === 0)
       return;
 
@@ -141,14 +143,18 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     // The effect instance is recreated on resize due to dependencies
   }, [
     effectType,
-    canvasRef,
+    activeCanvasRef,
     resolvedTheme,
     containerSize.width, // Add containerSize dimensions as dependencies
     containerSize.height,
   ]);
 
-  // The canvas element is rendered in the parent component
-  return null;
+  return canvasRef ? null : (
+    <canvas
+      ref={internalCanvasRef}
+      className="absolute inset-0 w-full h-full pointer-events-none"
+    />
+  );
 };
 
 export default VisualEffectsRenderer;

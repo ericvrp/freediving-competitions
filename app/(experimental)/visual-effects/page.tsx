@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 import {
   VisualEffectType,
@@ -10,9 +10,6 @@ import {
 const VisualEffectsTestPage = () => {
   const [selectedEffect, setSelectedEffect] =
     useState<VisualEffectType>("None");
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
   const handleEffectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedEffect(event.target.value as VisualEffectType);
   };
@@ -46,21 +43,8 @@ const VisualEffectsTestPage = () => {
       </div>
 
       {/* Card simulating sidebar content - no z-index needed */}
-      <div className="mt-8 p-8 border rounded-lg relative" ref={cardRef}>
-        <canvas
-          ref={canvasRef}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
-          }}
-        />
-        <VisualEffectsRenderer
-          effectType={selectedEffect}
-          canvasRef={canvasRef}
-        />
+      <div className="mt-8 p-8 border rounded-lg relative">
+        <VisualEffectsRenderer effectType={selectedEffect} />
         <h2 className="text-xl font-semibold mb-4">
           Simulated Sidebar Content
         </h2>

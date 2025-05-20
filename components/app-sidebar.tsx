@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, ComponentProps, useRef } from "react";
+import React, { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
-import useSWR, { useSWRConfig } from "swr"; // Import useSWR
+import useSWR, { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
 
 import {
@@ -44,13 +44,11 @@ import { useSettings } from "@/hooks/use-settings";
 import { useCapacitor } from "@/hooks/use-capacitor";
 import { useStatusBar } from "@/hooks/use-status-bar";
 import { sidebarContent as staticSidebarContent } from "@/data/sidebar-content"; // Renamed to avoid conflict
-// Removed import of SidebarMenuItemType as it's not exported and not used directly here
 
 //
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isClient = useIsClient();
   const settings = useSettings();
   const { theme, setTheme } = useTheme();
@@ -236,20 +234,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   return (
     <>
       <Sidebar collapsible="icon" variant="inset" {...props}>
-        <canvas
-          ref={canvasRef}
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 9,
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
-          }}
-        />
         <VisualEffectsRenderer
           effectType={settings?.experimental["sidebar-visual-effect"]}
-          canvasRef={canvasRef}
         />
 
         <SidebarHeader>&nbsp;</SidebarHeader>
