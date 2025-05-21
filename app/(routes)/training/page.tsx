@@ -70,7 +70,9 @@ export default function TrainingPage() {
 
   // const { experimental } = useSettings();
 
+  const [isPartyTimeOver, setIsPartyTimeOver] = useState(false);
   const [partyTime, setPartyTime] = useState<PartyTimeResult>({
+    title: "",
     message: "",
     effectType: "None",
   });
@@ -135,9 +137,9 @@ export default function TrainingPage() {
   }, [timeRangeFilter]);
 
   useEffect(() => {
-    const partyTime = getPartyTime(trainingData);
-    setPartyTime(partyTime);
-  }, [trainingData]);
+    if (isPartyTimeOver) return;
+    setPartyTime(getPartyTime(trainingData));
+  }, [isPartyTimeOver, trainingData]);
 
   //
   const onAdd = async (newTraining: Training) => {
@@ -183,6 +185,8 @@ export default function TrainingPage() {
 
       toast.success("Training session saved.");
       setIsTrainingDetailsDialogOpen(false);
+
+      setIsPartyTimeOver(false); // fetch new information in useEffect
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Unexpected error saving training:", error);
@@ -307,7 +311,9 @@ export default function TrainingPage() {
   //
   return (
     <div className="space-y-2">
-      <VisualEffectsRenderer effectType={partyTime.effectType} />
+      {!isPartyTimeOver && (
+        <VisualEffectsRenderer effectType={partyTime.effectType} />
+      )}
 
       <div className="flex flex-wrap justify-between items-center gap-2">
         {/* help buttons */}
@@ -398,6 +404,23 @@ export default function TrainingPage() {
       {/* table information */}
       {trainingData.length > 0 ? (
         <>
+          {/* optional partyTime text */}
+          {!isPartyTimeOver && partyTime.title && (
+            <div className="flex justify-center gap-2 text-center items-center">
+              <div className="animate-pulse font-extrabold">
+                <div className="text-5xl">{partyTime.title}</div>
+                <div className="text-2xl">{partyTime.message}</div>
+              </div>
+              <Button
+                variant="outline"
+                // className="text-sm text-muted-foreground"
+                onClick={() => setIsPartyTimeOver(true)}
+              >
+                x
+              </Button>
+            </div>
+          )}
+
           <div className="flex gap-2 text-sm text-muted-foreground">
             <div>Sessions: {filteredData.length}</div>
             <Separator orientation="vertical" className="h-6" />
@@ -405,24 +428,6 @@ export default function TrainingPage() {
                 <Separator orientation="vertical" className="h-6" /> */}
             <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
           </div>
-
-          {/* optional partyTime text */}
-          {partyTime.message && (
-            <div className="flex justify-center gap-2 text-center items-center">
-              <div className="animate-pulse font-extrabold text-2xl">
-                {partyTime.message}
-              </div>
-              <Button
-                variant="outline"
-                // className="text-sm text-muted-foreground"
-                onClick={() =>
-                  setPartyTime({ message: "", effectType: "None" })
-                }
-              >
-                x
-              </Button>
-            </div>
-          )}
 
           {/* table with filtered training sessions */}
           <Table>
@@ -483,11 +488,11 @@ export default function TrainingPage() {
                         </TableCell>
                       </TableRow>
                     </TooltipTrigger>
-                    <TooltipContent>
+                    {/* <TooltipContent>
                       {`Click for ${DateTimeStringtoLocaleStringWithoutSeconds(
                         training.created_at
                       )} session details`}
-                    </TooltipContent>
+                    </TooltipContent> */}
                   </Tooltip>
                 );
               })}
@@ -506,7 +511,9 @@ export default function TrainingPage() {
       ) : (
         <Delay ms={SECOND / 2}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
-            {partyTime.message || "For all your training needs!"}
+            {partyTime.title}
+            <br />
+            {partyTime.message}
           </div>
         </Delay>
       )}

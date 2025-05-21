@@ -7,6 +7,7 @@ import withoutTrainingSessions from "@/data/ai-coach/phrases/without-training-se
 import firstTrainingSessionPhrases from "@/data/ai-coach/phrases/first-training-session.json";
 
 export type PartyTimeResult = {
+  title: string;
   message: string;
   effectType: VisualEffectType;
 };
@@ -32,14 +33,16 @@ export const getPartyTime = (
 
   if (trainingData.length === 0) {
     return {
-      message: withoutTrainingSessionsPhrase,
+      title: withoutTrainingSessionsPhrase,
+      message: "",
       effectType: "None",
     };
   }
 
   if (trainingData.length === 1) {
     return {
-      message: `${positivePhrase} ${firstTrainingSessionPhrase}`,
+      title: positivePhrase,
+      message: firstTrainingSessionPhrase,
       effectType: "Confetti",
     };
   }
@@ -47,11 +50,12 @@ export const getPartyTime = (
   const last = trainingData[0];
   if (last.comments === "Confetti!") {
     return {
-      message: `${positivePhrase} Party Time!!`,
+      title: positivePhrase,
+      message: "Party Time!!",
       effectType: "Confetti",
     };
   }
 
   // nothing special this time
-  return { message: "", effectType: "None" };
+  return { title: "", message: "", effectType: "None" };
 };
