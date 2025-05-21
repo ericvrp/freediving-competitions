@@ -46,6 +46,7 @@ export const getPartyTime = (
     };
   }
 
+  //
   if (trainingData.length === 1) {
     return {
       title: positivePhrase,
@@ -54,6 +55,7 @@ export const getPartyTime = (
     };
   }
 
+  //
   const last = trainingData[0];
   if (last.comments === "Party Time!") {
     return {
@@ -63,10 +65,12 @@ export const getPartyTime = (
     };
   }
 
+  //
   if (!last.category) {
     return { title: "", message: "", effectType: "None" };
   }
 
+  //
   const nTimesLastCategory = trainingData.filter(
     (training) => training.category === last.category
   ).length;
@@ -77,6 +81,15 @@ export const getPartyTime = (
       effectType: "Confetti",
     };
   }
+
+  // category-longest-breathhold.json
+  console.log(last.data);
+
+  // category-longest-session-total-breathhold.json
+
+  // lowest heartrate
+
+  // lowest SpO2%
 
   // nothing special this time
   return { title: "", message: "", effectType: "None" };
