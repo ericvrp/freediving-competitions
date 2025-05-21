@@ -697,7 +697,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
 
             setSelectedBreathholdIndex(null);
 
-            toast.info(
+            toast.success(
               "Breathhold saved. Don't forget to save the training session!"
             );
           }}

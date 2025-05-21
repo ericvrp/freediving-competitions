@@ -134,6 +134,11 @@ export default function TrainingPage() {
     getTrainingData();
   }, [timeRangeFilter]);
 
+  useEffect(() => {
+    const partyTime = getPartyTime(trainingData);
+    setPartyTime(partyTime);
+  }, [trainingData]);
+
   //
   const onAdd = async (newTraining: Training) => {
     const { data, error } = await supabase
@@ -176,14 +181,8 @@ export default function TrainingPage() {
         )
       );
 
-      toast.info("Training session saved.");
+      toast.success("Training session saved.");
       setIsTrainingDetailsDialogOpen(false);
-
-      const partyTime = getPartyTime(editedTraining);
-      setPartyTime(partyTime);
-      if (partyTime.effectType !== "None") {
-        toast.success(partyTime.message);
-      }
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Unexpected error saving training:", error);
@@ -403,9 +402,27 @@ export default function TrainingPage() {
             <div>Sessions: {filteredData.length}</div>
             <Separator orientation="vertical" className="h-6" />
             {/* <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
-        <Separator orientation="vertical" className="h-6" /> */}
+                <Separator orientation="vertical" className="h-6" /> */}
             <div>Breathhold: {formatTimeHHMM(totalBreathholdTime)}</div>
           </div>
+
+          {/* optional partyTime text */}
+          {partyTime.message && (
+            <div className="flex justify-center gap-2 text-center items-center">
+              <div className="animate-pulse font-extrabold text-2xl">
+                {partyTime.message}
+              </div>
+              <Button
+                variant="outline"
+                // className="text-sm text-muted-foreground"
+                onClick={() =>
+                  setPartyTime({ message: "", effectType: "None" })
+                }
+              >
+                x
+              </Button>
+            </div>
+          )}
 
           {/* table with filtered training sessions */}
           <Table>
@@ -476,7 +493,6 @@ export default function TrainingPage() {
               })}
             </TableBody>
           </Table>
-
           {/* dialogs */}
           <TrainingDetailsDialog
             initial={selectedTraining}
@@ -490,7 +506,7 @@ export default function TrainingPage() {
       ) : (
         <Delay ms={SECOND / 2}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
-            For all your training needs!
+            {partyTime.message || "For all your training needs!"}
           </div>
         </Delay>
       )}

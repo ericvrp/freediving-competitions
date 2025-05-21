@@ -14,6 +14,8 @@ interface VisualEffectsRendererProps {
   canvasRef?: React.RefObject<HTMLCanvasElement>;
 }
 
+const DROP_CONFETTI_INTERVAL = 250; // milliseconds
+
 const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
   effectType,
   canvasRef,
@@ -109,7 +111,7 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
         }
       };
 
-      const interval = setInterval(dropConfetti, 150);
+      const interval = setInterval(dropConfetti, DROP_CONFETTI_INTERVAL);
       confettiIntervalRef.current = interval as any; // Store interval ID
       dropConfetti(); // start immediately
 
