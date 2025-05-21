@@ -49,6 +49,7 @@ import { EMOJI, SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
 import { getPartyTime, PartyTimeResult } from "@/lib/ai-coach-utils";
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
+import { type TimeRange } from "@/types/TimeRange";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
@@ -81,9 +82,10 @@ export default function TrainingPage() {
     useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
 
+  const [fetchedTrainingData, setFetchedTrainingData] = useState(false);
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
   const [selectedType, setSelectedType] = useState<string>(ALL_TRAINING_TYPES);
-  const [timeRangeFilter, setTimeRangeFilter] = useState<string>("month");
+  const [timeRangeFilter, setTimeRangeFilter] = useState<TimeRange>("month");
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -101,9 +103,6 @@ export default function TrainingPage() {
       let startDate = new Date();
 
       switch (timeRangeFilter) {
-        case "allways":
-          startDate = new Date(2000, 0, 1); // Jan 1, 2000
-          break;
         case "day":
           startDate.setDate(now.getDate() - 1);
           break;
@@ -115,6 +114,9 @@ export default function TrainingPage() {
           break;
         case "year":
           startDate.setFullYear(now.getFullYear() - 1);
+          break;
+        case "allways":
+          startDate = new Date(2000, 0, 1); // Jan 1, 2000
           break;
         default:
           console.error(`Unknown time range filter: ${timeRangeFilter}`);
@@ -131,15 +133,27 @@ export default function TrainingPage() {
         console.error(error);
       } else {
         setTrainingData(data);
+        setFetchedTrainingData(true);
       }
     };
     getTrainingData();
-  }, [timeRangeFilter]);
+  }, [timeRangeFilter, setFetchedTrainingData]);
 
   useEffect(() => {
-    if (isPartyTimeOver) return;
+    if (
+      !fetchedTrainingData ||
+      isPartyTimeOver ||
+      partyTime.effectType !== "None"
+    )
+      return;
+
     setPartyTime(getPartyTime(trainingData));
-  }, [isPartyTimeOver, trainingData]);
+  }, [
+    fetchedTrainingData,
+    isPartyTimeOver,
+    partyTime.effectType,
+    trainingData,
+  ]);
 
   //
   const onAdd = async (newTraining: Training) => {
@@ -151,6 +165,7 @@ export default function TrainingPage() {
 
     // Update local state
     setTrainingData([data, ...trainingData]);
+    setIsPartyTimeOver(false); // fetch new information in useEffect
 
     toast.success("Session added");
   };
@@ -211,6 +226,8 @@ export default function TrainingPage() {
 
       toast.success("Training deleted successfully");
       setIsTrainingDetailsDialogOpen(false);
+
+      setIsPartyTimeOver(false); // fetch new information in useEffect
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Unexpected error saving training:", error);
@@ -350,7 +367,7 @@ export default function TrainingPage() {
             defaultValue={timeRangeFilter}
             selectables={selectableTimeRanges}
             onSelect={(selected: Selectable) => {
-              setTimeRangeFilter(selected.id);
+              setTimeRangeFilter(selected.id as TimeRange);
             }}
           />
 
