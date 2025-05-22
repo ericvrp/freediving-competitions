@@ -2,18 +2,18 @@ import { type TrainingWithMeta } from "@/types/Training";
 import { VisualEffectType } from "@/types/VisualEffectType";
 
 import positivePhrases from "@/data/ai-coach/phrases/positive.json";
-// import negativePhrases from "@/data/ai-coach/phrases/negative.json";
-// import neutralPhrases from "@/data/ai-coach/phrases/neutral.json";
 import withoutTrainingSessions from "@/data/ai-coach/phrases/without-training-sessions.json";
 import firstTrainingSessionPhrases from "@/data/ai-coach/phrases/first-training-session.json";
 import newCategoryPhrases from "@/data/ai-coach/phrases/new-category.json";
 
+//
 export type PartyTimeResult = {
   title: string;
   message: string;
   effectType: VisualEffectType;
 };
 
+//
 export const getPartyTime = (
   trainingData: TrainingWithMeta[]
 ): PartyTimeResult => {
@@ -22,10 +22,6 @@ export const getPartyTime = (
   //
   const positivePhrase =
     positivePhrases[Math.floor(Math.random() * positivePhrases.length)];
-  // const negativePhrase =
-  //   negativePhrases[Math.floor(Math.random() * negativePhrases.length)];
-  // const neutralPhrase =
-  //   neutralPhrases[Math.floor(Math.random() * neutralPhrases.length)];
   const withoutTrainingSessionsPhrase =
     withoutTrainingSessions[
       Math.floor(Math.random() * withoutTrainingSessions.length)
