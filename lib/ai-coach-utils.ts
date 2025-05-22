@@ -9,6 +9,7 @@ import firstTrainingSessionPhrases from "@/data/ai-coach/phrases/2. first-traini
 import newCategoryPhrases from "@/data/ai-coach/phrases/3. new-category.json";
 import longestBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/4. longest-breathhold-in-category.json";
 import longestSessionTotalBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/5. longest-session-total-breathhold-in-category.json";
+import mostBreathholdsInCategoryPhrases from "@/data/ai-coach/phrases/6. most-breathholds-in-category.json";
 
 //
 export type PartyTimeResult = {
@@ -136,6 +137,34 @@ export const getPartyTime = (
     return {
       title: pickRandomFrom(positivePhrases),
       message: pickRandomFrom(longestSessionTotalBreathholdInCategoryPhrases),
+      effectType: "Confetti",
+    };
+  }
+
+  // number of breathholds
+  const lastSessionBreathholds = lastSessionStats
+    ? lastSessionStats.nBreathholds
+    : 0;
+  const maxBreathholdsInCategory = sessionsStats.reduce(
+    (maxBreathholds, sessionStats) => {
+      const currentBreathholds = sessionStats ? sessionStats.nBreathholds : 0;
+      return Math.max(maxBreathholds, currentBreathholds);
+    },
+    0
+  );
+
+  const isMostBreathholdsInCategory =
+    lastSessionBreathholds > 0 &&
+    lastSessionBreathholds === maxBreathholdsInCategory &&
+    sessionsStats.filter(
+      (sessionStats) =>
+        sessionStats && sessionStats.nBreathholds === maxBreathholdsInCategory
+    ).length === 1;
+
+  if (isMostBreathholdsInCategory) {
+    return {
+      title: pickRandomFrom(positivePhrases),
+      message: pickRandomFrom(mostBreathholdsInCategoryPhrases),
       effectType: "Confetti",
     };
   }
