@@ -2,11 +2,13 @@ import { type TrainingWithMeta } from "@/types/Training";
 import { VisualEffectType } from "@/types/VisualEffectType";
 import { computeTrainingStats } from "./training-stats";
 
-import positivePhrases from "@/data/ai-coach/phrases/positive.json";
-import withoutTrainingSessionsPhrases from "@/data/ai-coach/phrases/without-training-sessions.json";
-import firstTrainingSessionPhrases from "@/data/ai-coach/phrases/first-training-session.json";
-import newCategoryPhrases from "@/data/ai-coach/phrases/new-category.json";
-import longestBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/longest-breathhold-in-category.json";
+import positivePhrases from "@/data/ai-coach/phrases/0. positive.json";
+
+import withoutTrainingSessionsPhrases from "@/data/ai-coach/phrases/1. without-training-sessions.json";
+import firstTrainingSessionPhrases from "@/data/ai-coach/phrases/2. first-training-session.json";
+import newCategoryPhrases from "@/data/ai-coach/phrases/3. new-category.json";
+import longestBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/4. longest-breathhold-in-category.json";
+import longestSessionTotalBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/5. longest-session-total-breathhold-in-category.json";
 
 //
 export type PartyTimeResult = {
@@ -24,20 +26,6 @@ export const getPartyTime = (
   const pickRandomFrom = (phrases: string[]) => {
     return phrases[Math.floor(Math.random() * phrases.length)];
   };
-
-  //
-  // const positivePhrase =
-  //   positivePhrases[Math.floor(Math.random() * positivePhrases.length)];
-  // const withoutTrainingSessionsPhrase =
-  //   withoutTrainingSessions[
-  //     Math.floor(Math.random() * withoutTrainingSessions.length)
-  //   ];
-  // const firstTrainingSessionPhrase =
-  //   firstTrainingSessionPhrases[
-  //     Math.floor(Math.random() * firstTrainingSessionPhrases.length)
-  //   ];
-  // const newCategoryPhrase =
-  //   newCategoryPhrases[Math.floor(Math.random() * newCategoryPhrases.length)];
 
   //
   if (trainingData.length === 0) {
@@ -118,7 +106,39 @@ export const getPartyTime = (
     };
   }
 
-  // longest-session-total-breathhold-in-category
+  //
+  const lastSessionTotalBreathholdDuration = lastSessionStats
+    ? lastSessionStats.totalBreathholdDuration
+    : 0;
+
+  const maxTotalBreathholdDurationInCategory = sessionsStats.reduce(
+    (maxDuration, sessionStats) => {
+      const currentTotalDuration = sessionStats
+        ? sessionStats.totalBreathholdDuration
+        : 0;
+      return Math.max(maxDuration, currentTotalDuration);
+    },
+    0
+  );
+
+  const isLongestSessionTotalBreathholdInCategory =
+    lastSessionTotalBreathholdDuration > 0 &&
+    lastSessionTotalBreathholdDuration ===
+      maxTotalBreathholdDurationInCategory &&
+    sessionsStats.filter(
+      (sessionStats) =>
+        sessionStats &&
+        sessionStats.totalBreathholdDuration ===
+          maxTotalBreathholdDurationInCategory
+    ).length === 1;
+
+  if (isLongestSessionTotalBreathholdInCategory) {
+    return {
+      title: pickRandomFrom(positivePhrases),
+      message: pickRandomFrom(longestSessionTotalBreathholdInCategoryPhrases),
+      effectType: "Confetti",
+    };
+  }
 
   // lowest heartrate
 
