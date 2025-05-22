@@ -12,6 +12,11 @@ import longestSessionTotalBreathholdInCategoryPhrases from "@/data/ai-coach/phra
 import mostBreathholdsInCategoryPhrases from "@/data/ai-coach/phrases/6. most-breathholds-in-category.json";
 
 //
+const pickRandomFrom = (phrases: string[]) => {
+  return phrases[Math.floor(Math.random() * phrases.length)];
+};
+
+//
 export type PartyTimeResult = {
   title: string;
   message: string;
@@ -24,11 +29,7 @@ export const getPartyTime = (
 ): PartyTimeResult => {
   // console.log(`getPartyTime ${trainingData.length} sessions`);
 
-  const pickRandomFrom = (phrases: string[]) => {
-    return phrases[Math.floor(Math.random() * phrases.length)];
-  };
-
-  //
+  // no training sessions
   if (trainingData.length === 0) {
     return {
       title: pickRandomFrom(withoutTrainingSessionsPhrases),
@@ -37,7 +38,7 @@ export const getPartyTime = (
     };
   }
 
-  //
+  // first training session
   if (trainingData.length === 1) {
     return {
       title: pickRandomFrom(positivePhrases),
@@ -46,22 +47,13 @@ export const getPartyTime = (
     };
   }
 
-  //
+  // category is required to compute the stats (early exit here)
   const last = trainingData[0];
-  if (last.comments === "Party Time!") {
-    return {
-      title: pickRandomFrom(positivePhrases),
-      message: last.comments,
-      effectType: "Confetti",
-    };
-  }
-
-  // we want the category for most coach replies so exit when we don't have one
   if (!last.category) {
     return { title: "", message: "", effectType: "None" };
   }
 
-  //
+  // new category
   const trainingDataWithLastCategory = trainingData.filter(
     (training) => training.category === last.category
   );
@@ -74,12 +66,11 @@ export const getPartyTime = (
     };
   }
 
-  //
+  // longest breathhold in category
   const sessionsStats = trainingDataWithLastCategory.map((trainingSession) =>
     computeTrainingStats(trainingSession)
   );
 
-  //
   const lastSessionStats = sessionsStats[0];
   const lastBreathholdMaxTime = lastSessionStats ? lastSessionStats.maxTime : 0;
 
@@ -107,7 +98,11 @@ export const getPartyTime = (
     };
   }
 
-  //
+  // TODO: highest minimum (stats minTime) in category
+
+  // TODO: highest average (stats avgTime) in category
+
+  // longest session total breathhold duration
   const lastSessionTotalBreathholdDuration = lastSessionStats
     ? lastSessionStats.totalBreathholdDuration
     : 0;
@@ -169,10 +164,10 @@ export const getPartyTime = (
     };
   }
 
-  // lowest heartrate
+  // TODO: lowest heartrate
 
-  // lowest SpO2%
+  // TODO: lowest SpO2%
 
-  // nothing special this time
+  // do not show anything if no condition is met
   return { title: "", message: "", effectType: "None" };
 };
