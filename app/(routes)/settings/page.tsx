@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ExperimentalSettings } from "@/components/settings/experimental-settings";
 import { UISettings } from "@/components/settings/ui-settings";
+import { PartyTimeSettings } from "@/components/settings/partytime-settings";
 import { AICoachSettings } from "@/components/settings/ai-coach-settings";
 
 export default function SettingsPage() {
@@ -64,6 +65,7 @@ export default function SettingsPage() {
         <TrainingSettings />
         <TrainingFeedbackSettings />
         <UISettings />
+        <PartyTimeSettings />
         <AICoachSettings />
         <ExperimentalSettings />
       </div>

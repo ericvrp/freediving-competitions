@@ -17,6 +17,7 @@ export const EMOJI = {
 
   TRAINING_STATUS: "🎯",
   TRAINING_PROGRESS: "📈",
+  TRAINING_PARTYTIME: "🎉",
   TRAINING_AI_COACH: "🤖",
   TRAINING_START: "💪🏻",
 } as const;

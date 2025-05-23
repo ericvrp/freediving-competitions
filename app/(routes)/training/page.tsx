@@ -47,9 +47,10 @@ import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
 import { TrainingHelpDialog } from "@/components/training/training-help-dialog";
 import { EMOJI, SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
-import { getPartyTime, PartyTimeResult } from "@/lib/ai-coach-utils";
+import { getPartyTime, PartyTimeResult } from "@/lib/partytime";
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 import { type TimeRange } from "@/types/TimeRange";
+import { useSettings } from "@/hooks/use-settings";
 
 //
 const ALL_TRAINING_TYPES = "all-training-types";
@@ -69,7 +70,7 @@ export default function TrainingPage() {
 
   const { user, userStateFetched } = useAuth();
 
-  // const { experimental } = useSettings();
+  const { partyTime: partyTimeSettings } = useSettings();
 
   const [isPartyTimeOver, setIsPartyTimeOver] = useState(false);
   const [partyTime, setPartyTime] = useState<PartyTimeResult>({
@@ -147,12 +148,13 @@ export default function TrainingPage() {
     )
       return;
 
-    setPartyTime(getPartyTime(trainingData));
+    setPartyTime(getPartyTime(trainingData, partyTimeSettings));
   }, [
     fetchedTrainingData,
     isPartyTimeOver,
     partyTime.effectType,
     trainingData,
+    partyTimeSettings,
   ]);
 
   //

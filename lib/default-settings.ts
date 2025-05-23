@@ -4,6 +4,7 @@ import { TimerVisualType } from "@/types/TimerVisualType";
 import { CompetitionOrganization } from "@/types/Competition";
 import { Voice } from "@/types/Voice";
 import { VisualEffectType } from "@/types/VisualEffectType";
+import { PartyTimeSettings } from "@/types/PartyTime";
 
 //
 export type ExperimentalFeature =
@@ -39,6 +40,9 @@ export interface SettingsState {
   voice: Voice;
   timerVisualType: TimerVisualType;
   timerImagesTypeIndex: number;
+
+  // PartyTime
+  partyTime: PartyTimeSettings;
 
   // AI Coach
   coach: AICoachSettings;
@@ -94,6 +98,12 @@ export const DEFAULT_SETTINGS: SettingsState = {
   voice: "Onyx",
   timerVisualType: "Text",
   timerImagesTypeIndex: 1,
+
+  // PartyTime
+  partyTime: {
+    isEnabled: true,
+    visualEffect: "Confetti",
+  },
 
   // AI Coach
   coach: {

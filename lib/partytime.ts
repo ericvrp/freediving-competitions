@@ -12,6 +12,7 @@ import highestAverageBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/5
 import highestMinimumBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/6. highest-minimum-breathhold-in-category.json";
 import longestSessionTotalBreathholdInCategoryPhrases from "@/data/ai-coach/phrases/7. longest-session-total-breathhold-in-category.json";
 import mostBreathholdsInCategoryPhrases from "@/data/ai-coach/phrases/8. most-breathholds-in-category.json";
+import { PartyTimeSettings } from "@/types/PartyTime";
 
 //
 const pickRandomFrom = (phrases: string[]) => {
@@ -27,9 +28,14 @@ export type PartyTimeResult = {
 
 //
 export const getPartyTime = (
-  trainingData: TrainingWithMeta[]
+  trainingData: TrainingWithMeta[],
+  partyTimeSettings: PartyTimeSettings
 ): PartyTimeResult => {
   // console.log(`getPartyTime ${trainingData.length} sessions`);
+
+  if (!partyTimeSettings.isEnabled) {
+    return { title: "", message: "", effectType: "None" };
+  }
 
   // no training sessions
   if (trainingData.length === 0) {
@@ -40,12 +46,14 @@ export const getPartyTime = (
     };
   }
 
+  const effectType = partyTimeSettings.visualEffect;
+
   // first training session
   if (trainingData.length === 1) {
     return {
       title: pickRandomFrom(positivePhrases),
       message: pickRandomFrom(firstTrainingSessionPhrases),
-      effectType: "Confetti",
+      effectType,
     };
   }
 
@@ -64,7 +72,7 @@ export const getPartyTime = (
     return {
       title: pickRandomFrom(positivePhrases),
       message: pickRandomFrom(newCategoryPhrases),
-      effectType: "Confetti",
+      effectType,
     };
   }
 
@@ -103,7 +111,7 @@ export const getPartyTime = (
       return {
         title: pickRandomFrom(positivePhrases),
         message: pickRandomFrom(messagePhrases),
-        effectType: "Confetti",
+        effectType,
       };
     }
     return null;
