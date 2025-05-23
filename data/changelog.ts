@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.56",
+    date: "2025-05-23",
+    features: [
+      "🎉 Party time for various reasons (defaults to Confetti and motivational speech)",
+      "⚙️ Settings for party time",
+    ],
+  },
+  {
     version: "0.2.55",
     date: "2025-05-20",
     features: [

@@ -72,6 +72,7 @@ export default function TrainingPage() {
 
   const { partyTime: partyTimeSettings } = useSettings();
 
+  const [isPartyTimeUpToDate, setIsPartyTimeUpToDate] = useState(false);
   const [isPartyTimeOver, setIsPartyTimeOver] = useState(false);
   const [partyTime, setPartyTime] = useState<PartyTimeResult>({
     reason: "",
@@ -142,18 +143,14 @@ export default function TrainingPage() {
   }, [timeRangeFilter, setFetchedTrainingData]);
 
   useEffect(() => {
-    if (
-      !fetchedTrainingData ||
-      isPartyTimeOver ||
-      partyTime.effectType !== "None"
-    )
-      return;
+    if (!fetchedTrainingData || isPartyTimeUpToDate) return;
 
+    // we have training data and partytime needs updating
     setPartyTime(getPartyTime(trainingData, partyTimeSettings));
+    setIsPartyTimeUpToDate(true);
   }, [
     fetchedTrainingData,
-    isPartyTimeOver,
-    partyTime.effectType,
+    isPartyTimeUpToDate,
     trainingData,
     partyTimeSettings,
   ]);
@@ -168,7 +165,7 @@ export default function TrainingPage() {
 
     // Update local state
     setTrainingData([data, ...trainingData]);
-    setIsPartyTimeOver(false); // fetch new information in useEffect
+    setIsPartyTimeUpToDate(false);
 
     toast.success("Session added");
   };
@@ -204,7 +201,7 @@ export default function TrainingPage() {
       toast.success("Training session saved.");
       setIsTrainingDetailsDialogOpen(false);
 
-      setIsPartyTimeOver(false); // fetch new information in useEffect
+      setIsPartyTimeUpToDate(false);
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Unexpected error saving training:", error);
@@ -230,7 +227,7 @@ export default function TrainingPage() {
       toast.success("Training deleted successfully");
       setIsTrainingDetailsDialogOpen(false);
 
-      setIsPartyTimeOver(false); // fetch new information in useEffect
+      setIsPartyTimeUpToDate(false);
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Unexpected error saving training:", error);
