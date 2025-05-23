@@ -74,6 +74,7 @@ export default function TrainingPage() {
 
   const [isPartyTimeOver, setIsPartyTimeOver] = useState(false);
   const [partyTime, setPartyTime] = useState<PartyTimeResult>({
+    reason: "",
     title: "",
     message: "",
     effectType: "None",
@@ -427,6 +428,7 @@ export default function TrainingPage() {
           {!isPartyTimeOver && partyTime.title && (
             <div className="flex justify-center gap-2 text-center items-center">
               <div className="animate-pulse font-extrabold">
+                <div className="text-xl underline">{partyTime.reason}</div>
                 <div className="text-5xl">{partyTime.title}</div>
                 <div className="text-2xl">{partyTime.message}</div>
               </div>
@@ -530,6 +532,8 @@ export default function TrainingPage() {
       ) : (
         <Delay ms={SECOND / 2}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
+            {partyTime.reason}
+            <br />
             {partyTime.title}
             <br />
             {partyTime.message}

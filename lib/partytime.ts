@@ -20,9 +20,21 @@ const pickRandomFrom = (phrases: string[]) => {
 };
 
 //
+export type PartyTimeReason =
+  | ""
+  | "Welcome!"
+  | "First training session"
+  | "New category"
+  | "Longest breathhold in category"
+  | "Highest average breathhold in category"
+  | "Highest minimum breathhold in category"
+  | "Longest session in category"
+  | "Most breathholds in category";
+
 export type PartyTimeResult = {
-  title: string;
-  message: string;
+  reason: PartyTimeReason; // printable reason
+  title: string; // motivational phrase
+  message: string; // reason specific phrase
   effectType: VisualEffectType;
 };
 
@@ -34,14 +46,15 @@ export const getPartyTime = (
   // console.log(`getPartyTime ${trainingData.length} sessions`);
 
   if (!partyTimeSettings.isEnabled) {
-    return { title: "", message: "", effectType: "None" };
+    return { reason: "", title: "", message: "", effectType: "None" };
   }
 
   // no training sessions
   if (trainingData.length === 0) {
     return {
+      reason: "Welcome!",
       title: pickRandomFrom(withoutTrainingSessionsPhrases),
-      message: "",
+      message: "Start by clicking the 💪🏻 Train button above.",
       effectType: "None",
     };
   }
@@ -51,6 +64,7 @@ export const getPartyTime = (
   // first training session
   if (trainingData.length === 1) {
     return {
+      reason: "First training session",
       title: pickRandomFrom(positivePhrases),
       message: pickRandomFrom(firstTrainingSessionPhrases),
       effectType,
@@ -60,7 +74,7 @@ export const getPartyTime = (
   // category is required to compute the stats (early exit here)
   const last = trainingData[0];
   if (!last.category) {
-    return { title: "", message: "", effectType: "None" };
+    return { reason: "", title: "", message: "", effectType: "None" };
   }
 
   // new category
@@ -70,6 +84,7 @@ export const getPartyTime = (
 
   if (trainingDataWithLastCategory.length == 1) {
     return {
+      reason: "New category",
       title: pickRandomFrom(positivePhrases),
       message: pickRandomFrom(newCategoryPhrases),
       effectType,
@@ -84,6 +99,7 @@ export const getPartyTime = (
   const lastSessionStats = sessionsStats[0];
 
   const isNewRecord = (
+    reason: PartyTimeReason,
     key:
       | "maxTime"
       | "avgTime"
@@ -109,6 +125,7 @@ export const getPartyTime = (
 
     if (isRecord) {
       return {
+        reason,
         title: pickRandomFrom(positivePhrases),
         message: pickRandomFrom(messagePhrases),
         effectType,
@@ -118,22 +135,39 @@ export const getPartyTime = (
   };
 
   let result;
-  result = isNewRecord("maxTime", longestBreathholdInCategoryPhrases);
-  if (result) return result;
-
-  result = isNewRecord("avgTime", highestAverageBreathholdInCategoryPhrases);
-  if (result) return result;
-
-  result = isNewRecord("minTime", highestMinimumBreathholdInCategoryPhrases);
+  result = isNewRecord(
+    "Longest breathhold in category",
+    "maxTime",
+    longestBreathholdInCategoryPhrases
+  );
   if (result) return result;
 
   result = isNewRecord(
+    "Highest average breathhold in category",
+    "avgTime",
+    highestAverageBreathholdInCategoryPhrases
+  );
+  if (result) return result;
+
+  result = isNewRecord(
+    "Highest minimum breathhold in category",
+    "minTime",
+    highestMinimumBreathholdInCategoryPhrases
+  );
+  if (result) return result;
+
+  result = isNewRecord(
+    "Longest session in category",
     "totalBreathholdDuration",
     longestSessionTotalBreathholdInCategoryPhrases
   );
   if (result) return result;
 
-  result = isNewRecord("nBreathholds", mostBreathholdsInCategoryPhrases);
+  result = isNewRecord(
+    "Most breathholds in category",
+    "nBreathholds",
+    mostBreathholdsInCategoryPhrases
+  );
   if (result) return result;
 
   // TODO: lowest heartrate
@@ -141,5 +175,5 @@ export const getPartyTime = (
   // TODO: lowest SpO2%
 
   // do not show anything if no condition is met
-  return { title: "", message: "", effectType: "None" };
+  return { reason: "", title: "", message: "", effectType: "None" };
 };
