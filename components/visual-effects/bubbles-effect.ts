@@ -50,11 +50,12 @@ export class BubblesEffect {
       x: xPos ?? Math.random() * this.canvas.width,
       y: yPos ?? this.canvas.height + Math.random() * 20,
       size: (Math.random() * sizeVariation + baseSize) * scaleFactor, // Scale size with the minimum of canvas width/height
-      speed: (Math.random() * 0.05 + 0.01) * scaleFactor,
+      speed: (Math.random() * 0.2 + 0.01) * scaleFactor,
       opacity: Math.random() * 0.2 + 0.01,
     };
   }
 
+  // TODO: get currentTimestamp parameter and computer deltaTime (also in watercaustics and eels)
   private animate = () => {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
@@ -73,7 +74,7 @@ export class BubblesEffect {
       const horizontalFrequency = this.canvas.height / 30; // Scale frequency with canvas height
       const minDimensionBaseline = 600; // Baseline for minimum dimension scaling
       const horizontalAmplitude =
-        0.3 *
+        0.1 *
         (Math.min(this.canvas.width, this.canvas.height) /
           minDimensionBaseline); // Scale amplitude with the minimum of canvas width/height
       bubble.x +=

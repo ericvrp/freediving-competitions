@@ -20,7 +20,7 @@ import { Switch } from "../ui/switch";
 //
 export function PartyTimeSettings() {
   const settings = useSettings();
-  console.log(settings?.experimental);
+  // console.log(settings?.experimental);
 
   return (
     <Accordion type="single" collapsible>
