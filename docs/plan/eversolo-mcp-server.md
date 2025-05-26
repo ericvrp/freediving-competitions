@@ -24,19 +24,6 @@ Create an MCP server to control the Eversolo A6 streamer via its HTTP API endpoi
   - `/ZidooMusicControl/v2/next` - Next track
   - `/ZidooMusicControl/v2/previous` - Previous track
 
-### 3. Streaming Services Integration
-
-- Qobuz Connect implementation:
-  - Connect via Qobuz Connect protocol
-  - Direct streaming control without additional apps
-  - Queue management and playlist access
-- YouTube Music:
-  - Cast functionality for playback control
-  - Search and browse library
-- Spotify:
-  - Spotify Connect protocol integration
-  - Playlist and library access
-
 ## MCP Tools to Implement
 
 1. Device Management Tools
@@ -55,17 +42,7 @@ Create an MCP server to control the Eversolo A6 streamer via its HTTP API endpoi
 3. Media Library Tools
 
    - browse_local_files: Navigate local storage
-   - search_media: Search across all sources
-   - manage_playlists: Create/edit playlists
-
-4. Streaming Service Tools
-   - connect_service: Initialize streaming service connection
-   - browse_service: Navigate service-specific content
-   - manage_queue: Control playback queue
 
 ## Implementation Phases
 
 1. Base device control and local playback
-2. Qobuz Connect integration
-3. YouTube Music casting support
-4. Spotify Connect implementation

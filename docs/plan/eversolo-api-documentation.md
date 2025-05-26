@@ -28,27 +28,6 @@ Local network access, no authentication required
   - Get current playback information
   - Returns: source, track info, playback status
 
-#### Qobuz Integration
-
-- Uses Qobuz Connect Protocol (as of May 2025)
-- Direct streaming control without intermediary apps
-- Endpoints exposed through Qobuz Connect API
-- Authentication handled by Qobuz app
-
-#### YouTube Music
-
-- Cast Receiver functionality
-- Local API endpoints:
-  - `/YTMusic/search` - Search content
-  - `/YTMusic/browse` - Browse library
-  - `/YTMusic/queue` - Manage play queue
-
-#### Spotify
-
-- Implements Spotify Connect protocol
-- Device appears as Spotify Connect target
-- Controlled through standard Spotify Connect endpoints
-
 ### Common Control Endpoints
 
 - `/ZidooMusicControl/v2/play`
@@ -61,6 +40,5 @@ Local network access, no authentication required
 
 ### References and Resources
 
-1. [Qobuz Connect Documentation](https://help.qobuz.com/en/articles/307885-what-is-qobuz-connect)
 2. [Home Assistant Integration](https://github.com/hchris1/Eversolo)
 3. [Eversolo Support Documentation](https://www.eversolo.com/Support/)
