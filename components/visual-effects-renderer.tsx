@@ -1,5 +1,9 @@
 "use client";
 
+/*
+  Every effect needs to implement a constructor and start(), animate(secondsPerFrame: number) and stop() methods.
+*/
+
 import React, { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 
@@ -8,6 +12,7 @@ import { BubblesEffect } from "@/components/visual-effects/bubbles-effect";
 import { WaterCausticsEffect } from "@/components/visual-effects/water-caustics-effect";
 import { EelsEffect } from "@/components/visual-effects/eels-effect";
 import { ConfettiEffect } from "@/components/visual-effects/confetti-effect";
+import { VisualEffect } from "@/components/visual-effects/visual-effect";
 
 interface VisualEffectsRendererProps {
   effectType: VisualEffectType;
@@ -21,7 +26,7 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
   const { resolvedTheme } = useTheme();
   const internalCanvasRef = useRef<HTMLCanvasElement>(null);
   const activeCanvasRef = canvasRef || internalCanvasRef;
-  const effectInstanceRef = useRef<any>(null); // Ref to store the current effect instance
+  const effectInstanceRef = useRef<VisualEffect | null>(null); // Ref to store the current effect instance
 
   // State to track container size for triggering effect recreation on resize
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
@@ -57,13 +62,10 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     if (!canvas || containerSize.width === 0 || containerSize.height === 0)
       return;
 
-    let currentEffect: any = null; // Variable to hold the current effect instance
+    let currentEffect: VisualEffect | null = null; // Variable to hold the current effect instance
 
     // Cleanup previous effect instance (for custom effects)
-    if (
-      effectInstanceRef.current &&
-      typeof effectInstanceRef.current.stop === "function"
-    ) {
+    if (effectInstanceRef.current) {
       effectInstanceRef.current.stop();
     }
     effectInstanceRef.current = null; // Reset the ref
@@ -74,18 +76,21 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     canvas.height = rect.height;
     canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
 
+    const options = {
+      isDarkMode: resolvedTheme === "dark",
+    };
+
     if (effectType === "Confetti") {
-      currentEffect = new ConfettiEffect(canvas);
+      currentEffect = new ConfettiEffect(canvas, options);
       currentEffect.start();
     } else if (effectType === "Bubbles") {
-      currentEffect = new BubblesEffect(canvas);
-      currentEffect.setTheme(resolvedTheme === "dark");
+      currentEffect = new BubblesEffect(canvas, options);
       currentEffect.start();
     } else if (effectType === "WaterCaustics") {
-      currentEffect = new WaterCausticsEffect(canvas);
+      currentEffect = new WaterCausticsEffect(canvas, options);
       currentEffect.start();
     } else if (effectType === "Eels") {
-      currentEffect = new EelsEffect(canvas);
+      currentEffect = new EelsEffect(canvas, options);
       currentEffect.start();
     }
 
@@ -93,6 +98,14 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     if (currentEffect) {
       effectInstanceRef.current = currentEffect;
     }
+
+    // Cleanup function to stop the effect when the component unmounts or dependencies change
+    return () => {
+      if (effectInstanceRef.current) {
+        effectInstanceRef.current.stop();
+      }
+      effectInstanceRef.current = null; // Reset the ref
+    };
   }, [
     effectType,
     activeCanvasRef,

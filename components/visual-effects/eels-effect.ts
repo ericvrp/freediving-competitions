@@ -1,3 +1,5 @@
+import { VisualEffect } from "./visual-effect";
+
 interface Coral {
   x: number;
   y: number;
@@ -6,16 +8,13 @@ interface Coral {
   segments: number;
 }
 
-export class EelsEffect {
-  private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
+export class EelsEffect extends VisualEffect {
   private time: number;
   private corals: Coral[];
   private animationId: number | null;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d")!;
+  constructor(canvas: HTMLCanvasElement, options: any) {
+    super(canvas, options);
     this.time = 0;
     this.animationId = null;
     this.corals = [];
@@ -71,20 +70,26 @@ export class EelsEffect {
     this.ctx.stroke();
   }
 
-  private animate = () => {
+  public animate(secondsPerFrame: number): void {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     this.corals.forEach((coral) => {
       this.drawCoral(coral);
     });
 
-    this.time += 0.01;
-    this.animationId = requestAnimationFrame(this.animate);
-  };
+    this.time += 0.01 * secondsPerFrame * 60; // Adjust speed based on secondsPerFrame
+  }
 
   public start() {
     if (!this.animationId) {
-      this.animate();
+      let lastTimestamp = performance.now();
+      const loop = (currentTimestamp: DOMHighResTimeStamp) => {
+        const secondsPerFrame = (currentTimestamp - lastTimestamp) / 1000;
+        lastTimestamp = currentTimestamp;
+        this.animate(secondsPerFrame);
+        this.animationId = requestAnimationFrame(loop);
+      };
+      this.animationId = requestAnimationFrame(loop);
     }
   }
 

@@ -1,3 +1,5 @@
+import { VisualEffect } from "./visual-effect";
+
 interface Bubble {
   x: number;
   y: number;
@@ -6,16 +8,12 @@ interface Bubble {
   opacity: number;
 }
 
-export class BubblesEffect {
-  private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
+export class BubblesEffect extends VisualEffect {
   private bubbles: Bubble[];
   private animationId: number | null;
-  private isDarkMode: boolean = true;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d")!;
+  constructor(canvas: HTMLCanvasElement, options: any) {
+    super(canvas, options);
     this.bubbles = [];
     this.animationId = null;
 
@@ -55,14 +53,13 @@ export class BubblesEffect {
     };
   }
 
-  // TODO: get currentTimestamp parameter and computer deltaTime (also in watercaustics and eels)
-  private animate = () => {
+  public animate(secondsPerFrame: number): void {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     this.bubbles.forEach((bubble, index) => {
       this.ctx.beginPath();
       this.ctx.arc(bubble.x, bubble.y, bubble.size, 0, Math.PI * 2);
-      this.ctx.fillStyle = this.isDarkMode
+      this.ctx.fillStyle = this.options.isDarkMode
         ? `rgba(255, 255, 255, ${bubble.opacity})`
         : `rgba(0, 0, 0, ${bubble.opacity * 0.8})`; // Darker bubbles in light mode with higher opacity
       this.ctx.fill();
@@ -89,18 +86,16 @@ export class BubblesEffect {
         );
       }
     });
-
-    this.animationId = requestAnimationFrame(this.animate);
-  };
+  }
 
   public start() {
     if (!this.animationId) {
-      this.animate();
+      const loop = (timestamp: DOMHighResTimeStamp) => {
+        this.animate(1 / 60); // Assuming 60 FPS for now, will refine later
+        this.animationId = requestAnimationFrame(loop);
+      };
+      this.animationId = requestAnimationFrame(loop);
     }
-  }
-
-  public setTheme(isDark: boolean) {
-    this.isDarkMode = isDark;
   }
 
   public stop() {

@@ -1,3 +1,5 @@
+import { VisualEffect } from "./visual-effect";
+
 interface WaterCausticsConfig {
   color?: {
     red: number; // 0-1, default 0.8
@@ -13,20 +15,18 @@ interface WaterCausticsConfig {
   noiseAmount?: number; // default 7.5
 }
 
-export class WaterCausticsEffect {
-  private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
+export class WaterCausticsEffect extends VisualEffect {
   private time: number;
   private animationId: number | null;
   private config: Required<WaterCausticsConfig>;
 
-  constructor(canvas: HTMLCanvasElement, config: WaterCausticsConfig = {}) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d")!;
+  constructor(canvas: HTMLCanvasElement, options: any) {
+    super(canvas, options);
     this.time = 0;
     this.animationId = null;
 
     // Set default configuration with override from provided config
+    const config: WaterCausticsConfig = {};
     this.config = {
       color: {
         red: config.color?.red ?? 0.5, // Much more blue tint
@@ -91,15 +91,21 @@ export class WaterCausticsEffect {
     this.ctx.putImageData(imageData, 0, 0);
   }
 
-  private animate = () => {
-    this.time += this.config.speed;
+  public animate(secondsPerFrame: number): void {
+    this.time += this.config.speed * secondsPerFrame * 60; // Adjust speed based on secondsPerFrame
     this.drawCaustics();
-    this.animationId = requestAnimationFrame(this.animate);
-  };
+  }
 
   public start() {
     if (!this.animationId) {
-      this.animate();
+      let lastTimestamp = performance.now();
+      const loop = (currentTimestamp: DOMHighResTimeStamp) => {
+        const secondsPerFrame = (currentTimestamp - lastTimestamp) / 1000;
+        lastTimestamp = currentTimestamp;
+        this.animate(secondsPerFrame);
+        this.animationId = requestAnimationFrame(loop);
+      };
+      this.animationId = requestAnimationFrame(loop);
     }
   }
 
