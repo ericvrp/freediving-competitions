@@ -17,13 +17,11 @@ interface WaterCausticsConfig {
 
 export class WaterCausticsEffect extends VisualEffect {
   private time: number;
-  private animationId: number | null;
   private config: Required<WaterCausticsConfig>;
 
   constructor(canvas: HTMLCanvasElement, options: any) {
     super(canvas, options);
     this.time = 0;
-    this.animationId = null;
 
     // Set default configuration with override from provided config
     const config: WaterCausticsConfig = {};
@@ -43,7 +41,11 @@ export class WaterCausticsEffect extends VisualEffect {
     };
   }
 
-  private drawCaustics() {
+  public start() {}
+
+  public animate(deltaTime: number): void {
+    this.time += this.config.speed * deltaTime; // Adjust speed based on secondsPerFrame
+
     const { width, height } = this.canvas;
     const imageData = this.ctx.createImageData(width, height);
     const data = imageData.data;
@@ -81,7 +83,7 @@ export class WaterCausticsEffect extends VisualEffect {
           Math.sin(this.time * 0.5) * this.config.opacityVariation +
           this.config.baseOpacity;
 
-        data[index] = finalBrightness * this.config.color.red; // Red
+        data[index + 0] = finalBrightness * this.config.color.red; // Red
         data[index + 1] = finalBrightness * this.config.color.green; // Green
         data[index + 2] = finalBrightness * this.config.color.blue; // Blue
         data[index + 3] = opacity; // Alpha (transparency)
@@ -91,40 +93,5 @@ export class WaterCausticsEffect extends VisualEffect {
     this.ctx.putImageData(imageData, 0, 0);
   }
 
-  public animate(secondsPerFrame: number): void {
-    this.time += this.config.speed * secondsPerFrame * 60; // Adjust speed based on secondsPerFrame
-    this.drawCaustics();
-  }
-
-  public start() {
-    if (!this.animationId) {
-      let lastTimestamp = performance.now();
-      const loop = (currentTimestamp: DOMHighResTimeStamp) => {
-        const secondsPerFrame = (currentTimestamp - lastTimestamp) / 1000;
-        lastTimestamp = currentTimestamp;
-        this.animate(secondsPerFrame);
-        this.animationId = requestAnimationFrame(loop);
-      };
-      this.animationId = requestAnimationFrame(loop);
-    }
-  }
-
-  public stop() {
-    if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
-      this.animationId = null;
-    }
-  }
-
-  // Method to update configuration at runtime
-  public updateConfig(newConfig: Partial<WaterCausticsConfig>) {
-    this.config = {
-      ...this.config,
-      color: {
-        ...this.config.color,
-        ...newConfig.color,
-      },
-      ...newConfig,
-    };
-  }
+  public stop() {}
 }

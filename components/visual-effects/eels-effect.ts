@@ -8,21 +8,19 @@ interface Coral {
   segments: number;
 }
 
+const EELS_SPEED = 0.01;
+
 export class EelsEffect extends VisualEffect {
   private time: number;
   private corals: Coral[];
-  private animationId: number | null;
 
   constructor(canvas: HTMLCanvasElement, options: any) {
     super(canvas, options);
     this.time = 0;
-    this.animationId = null;
     this.corals = [];
-
-    this.initCorals();
   }
 
-  private initCorals() {
+  public start() {
     const numberOfCorals = Math.floor(this.canvas.width / 80 + 2);
     this.corals = Array.from({ length: numberOfCorals }, () => ({
       x: Math.random() * this.canvas.width,
@@ -33,6 +31,19 @@ export class EelsEffect extends VisualEffect {
     }));
   }
 
+  public animate(deltaTime: number): void {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    this.corals.forEach((coral) => {
+      this.drawCoral(coral);
+    });
+
+    this.time += EELS_SPEED * deltaTime;
+  }
+
+  public stop() {}
+
+  //
   private drawCoral(coral: Coral) {
     this.ctx.beginPath();
     this.ctx.moveTo(coral.x, coral.y);
@@ -68,35 +79,5 @@ export class EelsEffect extends VisualEffect {
     this.ctx.strokeStyle = gradient;
     this.ctx.lineWidth = 3;
     this.ctx.stroke();
-  }
-
-  public animate(secondsPerFrame: number): void {
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-    this.corals.forEach((coral) => {
-      this.drawCoral(coral);
-    });
-
-    this.time += 0.01 * secondsPerFrame * 60; // Adjust speed based on secondsPerFrame
-  }
-
-  public start() {
-    if (!this.animationId) {
-      let lastTimestamp = performance.now();
-      const loop = (currentTimestamp: DOMHighResTimeStamp) => {
-        const secondsPerFrame = (currentTimestamp - lastTimestamp) / 1000;
-        lastTimestamp = currentTimestamp;
-        this.animate(secondsPerFrame);
-        this.animationId = requestAnimationFrame(loop);
-      };
-      this.animationId = requestAnimationFrame(loop);
-    }
-  }
-
-  public stop() {
-    if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
-      this.animationId = null;
-    }
   }
 }

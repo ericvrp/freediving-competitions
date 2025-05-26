@@ -1,7 +1,7 @@
 "use client";
 
 /*
-  Every effect needs to implement a constructor and start(), animate(secondsPerFrame: number) and stop() methods.
+  Every effect needs to implement a constructor and start(), animate(deltaTime: number) and stop() methods.
 */
 
 import React, { useEffect, useRef, useState } from "react";
@@ -27,6 +27,8 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
   const internalCanvasRef = useRef<HTMLCanvasElement>(null);
   const activeCanvasRef = canvasRef || internalCanvasRef;
   const effectInstanceRef = useRef<VisualEffect | null>(null); // Ref to store the current effect instance
+  const lastTime = useRef<number>(new Date().getTime()); // Initialize with a unique ID based on current time
+  const animationId = useRef<number>(0);
 
   // State to track container size for triggering effect recreation on resize
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
@@ -65,10 +67,15 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     let currentEffect: VisualEffect | null = null; // Variable to hold the current effect instance
 
     // Cleanup previous effect instance (for custom effects)
+    if (animationId.current) {
+      cancelAnimationFrame(animationId.current);
+      animationId.current = 0;
+    }
+
     if (effectInstanceRef.current) {
       effectInstanceRef.current.stop();
+      effectInstanceRef.current = null; // Reset the ref
     }
-    effectInstanceRef.current = null; // Reset the ref
 
     // Clear the canvas before drawing a new effect or showing no effect
     const rect = canvas.getBoundingClientRect();
@@ -82,29 +89,44 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
 
     if (effectType === "Confetti") {
       currentEffect = new ConfettiEffect(canvas, options);
-      currentEffect.start();
     } else if (effectType === "Bubbles") {
       currentEffect = new BubblesEffect(canvas, options);
-      currentEffect.start();
     } else if (effectType === "WaterCaustics") {
       currentEffect = new WaterCausticsEffect(canvas, options);
-      currentEffect.start();
     } else if (effectType === "Eels") {
       currentEffect = new EelsEffect(canvas, options);
-      currentEffect.start();
     }
 
     // Store the current effect instance if it exists
     if (currentEffect) {
+      currentEffect.start();
       effectInstanceRef.current = currentEffect;
+
+      const animateOneStep = () => {
+        if (!effectInstanceRef.current) return;
+
+        const currentTime = new Date().getTime();
+        const deltaTime = ((currentTime - lastTime.current) * 120) / 1000; // 0.5 when running at 120 fps, 1.0 when running at 60 fps, 2.0 when running at 30 fps
+        lastTime.current = currentTime;
+        // console.log("deltaTime", deltaTime);
+
+        effectInstanceRef.current.animate(deltaTime); // call the actual effect's animate method
+        animationId.current = requestAnimationFrame(animateOneStep);
+      };
+      animateOneStep();
     }
 
     // Cleanup function to stop the effect when the component unmounts or dependencies change
     return () => {
+      if (animationId.current) {
+        cancelAnimationFrame(animationId.current);
+        animationId.current = 0;
+      }
+
       if (effectInstanceRef.current) {
         effectInstanceRef.current.stop();
+        effectInstanceRef.current = null; // Reset the ref
       }
-      effectInstanceRef.current = null; // Reset the ref
     };
   }, [
     effectType,
