@@ -9,12 +9,12 @@ import { PartyTimeSettings } from "@/types/PartyTime";
 //
 export type ExperimentalFeature =
   | "dayschedule"
-  | "ui-improvements"
+  // | "ui-improvements"
   | "points-page";
 
 export interface ExperimentalSettings {
   dayschedule: boolean;
-  "ui-improvements": boolean;
+  // "ui-improvements": boolean;
   "points-page": boolean;
   "sidebar-visual-effect": VisualEffectType;
 }
@@ -144,7 +144,7 @@ PB      = Personal Best\
   //
   experimental: {
     dayschedule: false,
-    "ui-improvements": false,
+    // "ui-improvements": false,
     "points-page": false,
     "sidebar-visual-effect": "Bubbles",
   },

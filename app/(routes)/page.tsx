@@ -229,7 +229,7 @@ function HomeContent() {
   // --- Main logic for selecting homepage version ---
   // Determine which version to show based on the experimental flag
   // Currently, V1 is unused, so we toggle between V0 and V2.
-  const homepageVersionToShow: number = experimental["ui-improvements"] ? 1 : 2;
+  const homepageVersionToShow: number = 2; // experimental["ui-improvements"] ? 1 : 2;
 
   // Render the selected homepage version
   switch (homepageVersionToShow) {
