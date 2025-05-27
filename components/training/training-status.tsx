@@ -68,12 +68,12 @@ const TRAINING_PHASES = [
 ];
 
 const TRAINING_PHASE_FACTOR: Record<TrainingPhase, ActivityFactor> = {
-  base: { quality: 0.5, quantity: 0.5, categories: 0.5 },
-  build: { quality: 0.7, quantity: 0.7, categories: 0.7 },
-  specialization: { quality: 0.9, quantity: 1.0, categories: 0.8 },
-  competition: { quality: 1.2, quantity: 1.2, categories: 1.0 },
+  base: { quality: 0.5, quantity: 0.5, categories: 1.0 },
+  build: { quality: 0.7, quantity: 0.7, categories: 0.8 },
+  specialization: { quality: 0.9, quantity: 1.0, categories: 0.6 },
+  competition: { quality: 1.2, quantity: 1.2, categories: 0.4 },
   tapering: { quality: 1.1, quantity: 0.5, categories: 0.1 },
-  recovery: { quality: 0.3, quantity: 0.4, categories: 1.0 },
+  recovery: { quality: 0.3, quantity: 0.4, categories: 0.7 },
 };
 
 //
