@@ -73,6 +73,7 @@
     "@types/bcrypt": "^5.0.2",
     "@types/nodemailer": "^6.4.17",
     "@types/papaparse": "^5.3.16",
+    "@xyflow/react": "^12.6.4",
     "bcrypt": "^5.1.1",
     "canvas-confetti": "^1.9.3",
     "cheerio": "^1.0.0",
