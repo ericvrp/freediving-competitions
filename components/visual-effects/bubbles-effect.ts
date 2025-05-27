@@ -72,19 +72,25 @@ export class BubblesEffect extends VisualEffect {
 
   //
   private createBubble(yPos?: number, xPos?: number): Bubble {
-    const baseSize = 4; // Baseline size for scaling
+    const minSize = 4; // Baseline size for scaling
     const sizeVariation = 20; // Variation around the baseline
     const minDimensionBaseline = 1000; // Baseline for minimum dimension scaling
 
+    const minSpeed = 0.02;
+    const maxSpeedAddition = 0.1;
+
+    const minOpacity = 0.01;
+    const maxOpacityAddition = 0.2;
+
     const scaleFactor =
-      Math.max(this.canvas.width, this.canvas.height) / minDimensionBaseline;
+      Math.max(this.canvas.width, this.canvas.height) / minDimensionBaseline; // XXX a bit arbitrary, but scales the effect based on canvas size
 
     return {
-      x: xPos ?? Math.random() * this.canvas.width,
-      y: yPos ?? this.canvas.height + Math.random() * 20,
-      size: (Math.random() * sizeVariation + baseSize) * scaleFactor, // Scale size with the minimum of canvas width/height
-      speed: (Math.random() * 0.2 + 0.01) * scaleFactor,
-      opacity: Math.random() * 0.2 + 0.01,
+      x: xPos ?? Math.random() * this.canvas.width, // Random x position across the width
+      y: yPos ?? this.canvas.height + Math.random() * 20, // somewhere slightly below the bottom
+      size: (minSize + Math.random() * sizeVariation) * scaleFactor, // Scale based on canvas size
+      speed: (minSpeed + Math.random() * maxSpeedAddition) * scaleFactor,
+      opacity: minOpacity + Math.random() * maxOpacityAddition,
     };
   }
 }
