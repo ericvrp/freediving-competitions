@@ -47,7 +47,7 @@ export function DayScheduleHelpDialog({}: {}) {
         <DialogHeader>
           <DialogTitle>Competition Day Schedule</DialogTitle>
           <DialogDescription>
-            Help you get everywhere in time for your competition.
+            Helps you get everywhere in time for your competition.
           </DialogDescription>
         </DialogHeader>
 

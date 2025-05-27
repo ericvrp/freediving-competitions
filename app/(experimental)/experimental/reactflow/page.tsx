@@ -4,24 +4,36 @@ import { useCallback } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import {
   ReactFlow,
-  MiniMap,
+  // MiniMap,
   Controls,
   Background,
   useNodesState,
   useEdgesState,
   addEdge,
+  Node,
+  Edge,
 } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
 
-const initialNodes = [
+//
+const initialNodes: Node[] = [
   { id: "1", position: { x: 0, y: 0 }, data: { label: "First Node" } },
   { id: "2", position: { x: 0, y: 100 }, data: { label: "Second Node" } },
 ];
 
-const initialEdges = [{ id: "e1-2", source: "1", target: "2" }];
+const initialEdges: Edge[] = [
+  {
+    id: "e1-2",
+    source: "1",
+    target: "2",
+    animated: true,
+    // label: "Edge from 1 to 2",
+  },
+];
 
-const FlowTestPage = () => {
+//
+const FlowTest = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
@@ -38,8 +50,9 @@ const FlowTestPage = () => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        fitView
       >
-        <MiniMap />
+        {/* <MiniMap /> */}
         <Controls />
         <Background />
       </ReactFlow>
@@ -47,10 +60,10 @@ const FlowTestPage = () => {
   );
 };
 
-export default function Page() {
+export default function ReactFlowPage() {
   return (
     <ReactFlowProvider>
-      <FlowTestPage />
+      <FlowTest />
     </ReactFlowProvider>
   );
 }

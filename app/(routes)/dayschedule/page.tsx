@@ -13,6 +13,7 @@ import { DaySchedule } from "@/types/DaySchedule";
 import { DayScheduleTable } from "@/components/dayschedule/dayschedule-table";
 import { SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
+import { DayScheduleFlow } from "@/components/dayschedule/dayschedule-flow";
 
 //
 export default function DaySchedulePage() {
@@ -56,11 +57,16 @@ export default function DaySchedulePage() {
       </div>
 
       {daySchedules.daySchedules.length > 0 ? (
-        <DayScheduleTable />
+        <div>
+          <div className="h-[80vh]">
+            <DayScheduleFlow daySchedule={daySchedules.daySchedules[0]} />
+          </div>
+          <DayScheduleTable />
+        </div>
       ) : (
         <Delay ms={SECOND / 10}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
-            Help you get everywhere in time for your competition.
+            Helps you get everywhere in time for your competition.
           </div>
         </Delay>
       )}
