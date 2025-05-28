@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import {
   addEdge,
   Background,
@@ -15,8 +15,6 @@ import {
 import "@xyflow/react/dist/style.css";
 
 import { DaySchedule } from "@/types/DaySchedule";
-import { DayScheduleHelpDialog } from "./dayschedule-help-dialog";
-import { SelectGeneric } from "../select-generic";
 import { useTheme } from "next-themes";
 
 //
@@ -36,6 +34,14 @@ const initialEdges: Edge[] = [
 ];
 
 //
+const getNodesAndEdges = (daySchedule: DaySchedule) => {
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+
+  return { nodes, edges };
+};
+
+//
 export const DayScheduleFlow = ({
   daySchedule,
 }: {
@@ -50,6 +56,18 @@ export const DayScheduleFlow = ({
     (params: any) => setEdges((eds) => addEdge(params, eds)),
     [setEdges]
   );
+
+  useEffect(() => {
+    console.log("daySchedule:", JSON.stringify(daySchedule, null, 2));
+    const { nodes: computedNodes, edges: computedEdges } =
+      getNodesAndEdges(daySchedule);
+    console.log("computedNodes:", JSON.stringify(computedNodes, null, 2));
+    console.log("computedEdges:", JSON.stringify(computedEdges, null, 2));
+    console.log("----------------------------------------");
+
+    // setNodes(computedNodes);
+    // setEdges(computedEdges);
+  }, [daySchedule, nodes, edges]);
 
   return (
     <ReactFlowProvider>
@@ -67,5 +85,4 @@ export const DayScheduleFlow = ({
       </ReactFlow>
     </ReactFlowProvider>
   );
-  // return <pre>{JSON.stringify(daySchedule, null, 2)}</pre>;
 };
