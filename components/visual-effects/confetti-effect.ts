@@ -22,7 +22,6 @@ export class ConfettiEffect extends VisualEffect {
     const now = new Date();
     if (
       this.confettiInstance &&
-      !document.hidden &&
       now.getTime() >=
         this.lastConfettiDropTime.getTime() + DROP_CONFETTI_INTERVAL
     ) {

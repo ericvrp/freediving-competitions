@@ -103,14 +103,18 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
       effectInstanceRef.current = currentEffect;
 
       const animateOneStep = () => {
-        if (!effectInstanceRef.current) return;
+        if (
+          effectInstanceRef.current &&
+          !document.hidden &&
+          document.hasFocus()
+        ) {
+          const currentTime = new Date().getTime();
+          const deltaTime = ((currentTime - lastTime.current) * 120) / 1000; // 0.5 when running at 120 fps, 1.0 when running at 60 fps, 2.0 when running at 30 fps
+          lastTime.current = currentTime;
+          // console.log("deltaTime", deltaTime);
+          effectInstanceRef.current.animate(deltaTime); // call the actual effect's animate method
+        }
 
-        const currentTime = new Date().getTime();
-        const deltaTime = ((currentTime - lastTime.current) * 120) / 1000; // 0.5 when running at 120 fps, 1.0 when running at 60 fps, 2.0 when running at 30 fps
-        lastTime.current = currentTime;
-        // console.log("deltaTime", deltaTime);
-
-        effectInstanceRef.current.animate(deltaTime); // call the actual effect's animate method
         animationId.current = requestAnimationFrame(animateOneStep);
       };
       animateOneStep();
