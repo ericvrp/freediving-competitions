@@ -58,17 +58,17 @@ export const DEFAULT_DAYSCHEDULE_TEMPLATES: DaySchedule[] = [
       },
       {
         id: "150e8400-e29b-41d4-a716-446655440101",
-        name: "Put suit on",
+        name: "Start warmup",
         comments: "",
         when: {
           type: "relative",
           relativeToEvent: "150e8400-e29b-41d4-a716-446655440100", // OT
-          offsetMinutes: -40,
+          offsetMinutes: -30,
         },
       },
       {
         id: "150e8400-e29b-41d4-a716-446655440102",
-        name: "Start warmup",
+        name: "Put suit on",
         comments: "",
         when: {
           type: "relative",
