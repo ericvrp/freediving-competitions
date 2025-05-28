@@ -6,18 +6,21 @@ import {
   Background,
   Controls,
   ReactFlow,
-  ReactFlowProvider,
   useEdgesState,
   useNodesState,
   Node,
   Edge,
   Position,
   Connection,
+  useReactFlow,
+  MiniMap,
+  ReactFlowProvider,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 import { DaySchedule } from "@/types/DaySchedule";
 import { useTheme } from "next-themes";
+import { timeIntervalInSecondsToString } from "@/lib/freediving";
 
 //
 const getNodesAndEdges = (daySchedule: DaySchedule) => {
@@ -113,7 +116,7 @@ const getNodesAndEdges = (daySchedule: DaySchedule) => {
         id: `e${source}-${target}`,
         source,
         target,
-        label: `${offset} min`,
+        label: timeIntervalInSecondsToString(-offset * 60), // `${-offset} min`,
         animated: true,
       });
     });
@@ -128,7 +131,21 @@ export const DayScheduleFlow = ({
 }: {
   daySchedule: DaySchedule;
 }) => {
+  return (
+    <ReactFlowProvider>
+      <DayScheduleFlowComponent daySchedule={daySchedule} />
+    </ReactFlowProvider>
+  );
+};
+
+// inside ReactFlowProvider so we can use useReactFlow()
+const DayScheduleFlowComponent = ({
+  daySchedule,
+}: {
+  daySchedule: DaySchedule;
+}) => {
   const { resolvedTheme } = useTheme();
+  const { fitView } = useReactFlow();
 
   const [nodes, setNodes, onNodesChange] = useNodesState([] as Node[]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([] as Edge[]);
@@ -150,22 +167,23 @@ export const DayScheduleFlow = ({
 
     setNodes(nodes);
     setEdges(edges);
-  }, [daySchedule, setNodes, setEdges]);
+
+    fitView();
+  }, [daySchedule, setNodes, setEdges, fitView]);
 
   return (
-    <ReactFlowProvider>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        colorMode={resolvedTheme === "dark" ? "dark" : "light"}
-        fitView
-      >
-        <Controls />
-        <Background />
-      </ReactFlow>
-    </ReactFlowProvider>
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+      fitView
+    >
+      <Background />
+      <Controls />
+      <MiniMap />
+    </ReactFlow>
   );
 };

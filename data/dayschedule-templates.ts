@@ -28,7 +28,7 @@ export const DEFAULT_DAYSCHEDULE_TEMPLATES: DaySchedule[] = [
       },
       {
         id: "550e8400-e29b-41d4-a716-446655440008",
-        name: "Change",
+        name: "Put suit on",
         comments: "Get dressed and go to the water",
         when: {
           type: "relative",

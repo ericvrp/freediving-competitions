@@ -4,21 +4,28 @@ import {
   DateTimetoLocaleTimeStringWithoutSeconds,
 } from "./dates";
 
-export const timeToOfficialTop = (officialTop: string, now: Date) => {
-  const differenceInSeconds = Math.abs(
-    Math.floor((new Date(officialTop).getTime() - now.getTime()) / 1000)
-  );
-
-  const differenceInHours = Math.floor(differenceInSeconds / 3600);
+//
+export const timeIntervalInSecondsToString = (
+  timeIntervalInSeconds: number
+) => {
+  const differenceInHours = Math.floor(timeIntervalInSeconds / 3600);
   const hours = differenceInHours.toString();
-  const minutes = Math.floor((differenceInSeconds / 60) % 60).toString();
-  const seconds = Math.floor(differenceInSeconds % 60)
+  const minutes = Math.floor((timeIntervalInSeconds / 60) % 60).toString();
+  const seconds = Math.floor(timeIntervalInSeconds % 60)
     .toString()
     .padStart(2, "0");
 
   return differenceInHours > 0
     ? `${hours}:${minutes.padStart(2, "0")}:${seconds}`
     : `${minutes}:${seconds}`;
+};
+
+//
+export const timeToOfficialTop = (officialTop: string, now: Date) => {
+  const differenceInSeconds = Math.abs(
+    Math.floor((new Date(officialTop).getTime() - now.getTime()) / 1000)
+  );
+  return timeIntervalInSecondsToString(differenceInSeconds);
 };
 
 //
