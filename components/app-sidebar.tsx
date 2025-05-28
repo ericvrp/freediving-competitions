@@ -51,7 +51,7 @@ import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const isClient = useIsClient();
   const settings = useSettings();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const { user, userStateFetched } = useAuth();
   const { mutate } = useSWRConfig();
   const router = useRouter();
@@ -314,7 +314,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                 asChild
                 onClick={() => {
                   setOpenMobile(false);
-                  setTheme(theme === "dark" ? "light" : "dark");
+                  setTheme(resolvedTheme === "dark" ? "light" : "dark");
                 }}
                 tooltip="Toggle theme"
               >

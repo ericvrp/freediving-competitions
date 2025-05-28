@@ -36,11 +36,10 @@ export default function DaySchedulePage() {
     return null;
   }
 
-  return (
-    <div className="space-y-4">
+  const DayScheduleHeader = () => {
+    return (
       <div className="flex items-center gap-2">
         <DayScheduleHelpDialog />
-
         <SelectGeneric
           placeholder="Add template"
           selectables={dayScheduleTemplates}
@@ -55,21 +54,31 @@ export default function DaySchedulePage() {
           }
         />
       </div>
+    );
+  };
 
-      {daySchedules.daySchedules.length > 0 ? (
-        <div>
-          <div className="h-[80vh]">
-            <DayScheduleFlow daySchedule={daySchedules.daySchedules[0]} />
-          </div>
-          <DayScheduleTable />
-        </div>
-      ) : (
+  if (daySchedules.daySchedules.length <= 0) {
+    return (
+      <>
+        <DayScheduleHeader />
+
         <Delay ms={SECOND / 10}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             Helps you get everywhere in time for your competition.
           </div>
         </Delay>
-      )}
-    </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="h-[80vh] mb-4">
+        <DayScheduleFlow daySchedule={daySchedules.daySchedules[0]} />
+      </div>
+
+      <DayScheduleHeader />
+      <DayScheduleTable />
+    </>
   );
 }

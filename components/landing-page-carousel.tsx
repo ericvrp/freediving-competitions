@@ -50,13 +50,13 @@ const CAROUSEL_DELAY = 5000;
 
 //
 export function LandingPageCarousel() {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [clientTheme, setClientTheme] = useState<"light" | "dark" | "">("");
   useEffect(() => {
-    if (theme !== "light" && theme !== "dark") return;
+    if (resolvedTheme !== "light" && resolvedTheme !== "dark") return;
     // console.log(theme);
-    setClientTheme(theme);
-  }, [theme, setClientTheme]);
+    setClientTheme(resolvedTheme);
+  }, [resolvedTheme, setClientTheme]);
 
   const plugin = React.useRef(
     Autoplay({ delay: CAROUSEL_DELAY, stopOnInteraction: true })
@@ -80,7 +80,7 @@ export function LandingPageCarousel() {
                   className={`flex aspect-[${SCREENSHOTS_WIDTH}/${SCREENSHOTS_HEIGHT}] items-center justify-center p-0`}
                 >
                   <Image
-                    src={`/slideshows/landingpage/${slide.name} ${theme}.png`}
+                    src={`/slideshows/landingpage/${slide.name} ${resolvedTheme}.png`}
                     alt={`Screenshot ${index + 1}`}
                     width={SCREENSHOTS_WIDTH}
                     height={SCREENSHOTS_HEIGHT}

@@ -41,7 +41,7 @@ export const DayScheduleFlow = ({
 }: {
   daySchedule: DaySchedule;
 }) => {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
@@ -59,7 +59,7 @@ export const DayScheduleFlow = ({
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        colorMode={theme === "dark" ? "dark" : "light"}
+        colorMode={resolvedTheme === "dark" ? "dark" : "light"}
         fitView
       >
         <Controls />
