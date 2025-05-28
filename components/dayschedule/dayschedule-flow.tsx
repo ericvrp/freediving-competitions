@@ -11,6 +11,8 @@ import {
   useNodesState,
   Node,
   Edge,
+  Position,
+  Connection,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
@@ -18,25 +20,89 @@ import { DaySchedule } from "@/types/DaySchedule";
 import { useTheme } from "next-themes";
 
 //
-const initialNodes: Node[] = [
-  { id: "1", position: { x: 0, y: 0 }, data: { label: "First Node" } },
-  { id: "2", position: { x: 0, y: 100 }, data: { label: "Second Node" } },
-];
-
-const initialEdges: Edge[] = [
-  {
-    id: "e1-2",
-    source: "1",
-    target: "2",
-    animated: true,
-    // label: "Edge from 1 to 2",
-  },
-];
-
-//
 const getNodesAndEdges = (daySchedule: DaySchedule) => {
   const nodes: Node[] = [];
   const edges: Edge[] = [];
+
+  // Map events by id for quick lookup
+  const eventMap = new Map<string, (typeof daySchedule.events)[0]>();
+  daySchedule.events.forEach((event) => {
+    eventMap.set(event.id, event);
+  });
+
+  // Helper to compute absolute offset from OT (root absolute event)
+  const computeOffset = (
+    event: (typeof daySchedule.events)[0],
+    visited = new Set<string>()
+  ): number => {
+    if (visited.has(event.id)) {
+      console.warn(`Cycle detected at event ${event.id}`);
+      return 0;
+    }
+    visited.add(event.id);
+
+    if (event.when.type === "absolute") {
+      return 0;
+    } else {
+      const parent = eventMap.get(event.when.relativeToEvent);
+      if (!parent) {
+        console.warn(
+          `Missing relativeToEvent ${event.when.relativeToEvent} for event ${event.id}`
+        );
+        return 0;
+      }
+      return event.when.offsetMinutes + computeOffset(parent, visited);
+    }
+  };
+
+  // Compute offsets for all events
+  const offsets = new Map<string, number>();
+  daySchedule.events.forEach((event) => {
+    offsets.set(event.id, computeOffset(event));
+  });
+
+  // Create nodes with position based on offset
+  const scale = 20; // pixels per minute (adjusted from 40)
+  daySchedule.events.forEach((event) => {
+    const offset = offsets.get(event.id) ?? 0;
+    // Adjust position so edge length is offset * scale regardless of node size
+    nodes.push({
+      id: event.id,
+      data: { label: event.name, comments: event.comments },
+      position: { x: offset * scale, y: 0 },
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+    });
+  });
+
+  // Create edges for relative events
+  // Group edges by target to sort by offset ascending
+  const edgesByTarget = new Map<string, { source: string; offset: number }[]>();
+  daySchedule.events.forEach((event) => {
+    if (event.when.type === "relative") {
+      const target = event.when.relativeToEvent;
+      const source = event.id;
+      const offset = event.when.offsetMinutes;
+      if (!edgesByTarget.has(target)) {
+        edgesByTarget.set(target, []);
+      }
+      edgesByTarget.get(target)!.push({ source, offset });
+    }
+  });
+
+  // Sort edges by offset ascending (more negative first)
+  edgesByTarget.forEach((sources, target) => {
+    sources.sort((a, b) => a.offset - b.offset);
+    sources.forEach(({ source, offset }) => {
+      edges.push({
+        id: `e${source}-${target}`,
+        source,
+        target,
+        label: `${offset} min`,
+        animated: true,
+      });
+    });
+  });
 
   return { nodes, edges };
 };
@@ -49,25 +115,27 @@ export const DayScheduleFlow = ({
 }) => {
   const { resolvedTheme } = useTheme();
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState([] as Node[]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([] as Edge[]);
 
   const onConnect = useCallback(
-    (params: any) => setEdges((eds) => addEdge(params, eds)),
+    (edgeParams: Edge | Connection) =>
+      setEdges((existingEdges: Edge[]) =>
+        addEdge({ ...edgeParams, animated: true }, existingEdges)
+      ),
     [setEdges]
   );
 
   useEffect(() => {
-    console.log("daySchedule:", JSON.stringify(daySchedule, null, 2));
-    const { nodes: computedNodes, edges: computedEdges } =
-      getNodesAndEdges(daySchedule);
-    console.log("computedNodes:", JSON.stringify(computedNodes, null, 2));
-    console.log("computedEdges:", JSON.stringify(computedEdges, null, 2));
-    console.log("----------------------------------------");
+    const { nodes, edges } = getNodesAndEdges(daySchedule);
+    // console.log("daySchedule:", JSON.stringify(daySchedule, null, 2));
+    // console.log("nodes:", JSON.stringify(nodes, null, 2));
+    // console.log("edges:", JSON.stringify(edges, null, 2));
+    // console.log("----------------------------------------");
 
-    // setNodes(computedNodes);
-    // setEdges(computedEdges);
-  }, [daySchedule, nodes, edges]);
+    setNodes(nodes);
+    setEdges(edges);
+  }, [daySchedule, setNodes, setEdges]);
 
   return (
     <ReactFlowProvider>
