@@ -93,6 +93,21 @@ const getNodesAndEdges = (daySchedule: DaySchedule) => {
   // Sort edges by offset ascending (more negative first)
   edgesByTarget.forEach((sources, target) => {
     sources.sort((a, b) => a.offset - b.offset);
+
+    // Adjust y positions of source nodes to be stacked above each other centered on target node y
+    const targetNode = nodes.find((node) => node.id === target);
+    if (targetNode) {
+      const baseY = targetNode.position.y;
+      const spacing = 160; // vertical spacing between nodes (4 times 40)
+      const totalHeight = (sources.length - 1) * spacing;
+      sources.forEach(({ source }, index) => {
+        const node = nodes.find((n) => n.id === source);
+        if (node) {
+          node.position.y = baseY - totalHeight / 2 + index * spacing;
+        }
+      });
+    }
+
     sources.forEach(({ source, offset }) => {
       edges.push({
         id: `e${source}-${target}`,
