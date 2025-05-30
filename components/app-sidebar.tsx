@@ -4,6 +4,7 @@ import React, { useState, useEffect, ComponentProps } from "react";
 import { useTheme } from "next-themes";
 import useSWR, { useSWRConfig } from "swr";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 import {
   Sun,
@@ -225,6 +226,24 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     }
   };
 
+  const UserAvatarIcon = () => {
+    if (!user) return <UserIcon />;
+
+    // user is signed in
+
+    if (!user?.user_metadata?.avatar_url) return <UserCheck />;
+
+    return (
+      <Image
+        src={user?.user_metadata?.avatar_url}
+        alt="User Profile Picture"
+        width={32}
+        height={32}
+        className="rounded-full shadow-xl"
+      />
+    );
+  };
+
   if (!userStateFetched) return null;
 
   // if (isClient) {
@@ -344,7 +363,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                 }
               >
                 <div className="cursor-pointer">
-                  {user ? <UserCheck /> : <UserIcon />}
+                  <UserAvatarIcon />
+
                   <span>
                     {userStateFetched &&
                       (user ? "Sign Out" : "Sign In / Register")}
@@ -365,7 +385,18 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             <AlertDialogTitle>
               Are you sure you want to sign out?
             </AlertDialogTitle>
-            <AlertDialogDescription>{user?.email}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {user?.user_metadata?.avatar_url && (
+                <Image
+                  src={user?.user_metadata?.avatar_url}
+                  alt="User Avatar"
+                  width={64}
+                  height={64}
+                  className="rounded-full shadow-xl inline-block mr-4 mt-2"
+                />
+              )}
+              {user?.email}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
