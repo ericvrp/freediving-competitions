@@ -6,6 +6,19 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.58",
+    date: "2025-05-30",
+    features: [
+      "🎨 Hide SpO2%, HR and PI on the graph when there are no measurements",
+      "👤 Show user avatar image in UI",
+      "⚡️ Optimize visual effects to not run when browser window is hidden/lacks focus",
+      "🛠️ Fix theme toggle by using resolvedTheme instead of theme",
+      "🎨 Finetuned bubble visual effects",
+      "🗑️ Remove unused UI improvements setting",
+      "🏋️ Adjusted training phase factor for competition phase",
+    ],
+  },
+  {
     version: "0.2.57",
     date: "2025-05-26",
     features: [
