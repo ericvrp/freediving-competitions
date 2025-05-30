@@ -308,6 +308,10 @@ export function TrainingDetailsDialog({
   // //   : editedTraining.type;
   // Type       : ${trainingType}
 
+  const hasMeasurements = breathholdDataWithoutInitialTimerSetting.some(
+    (bh) => bh.samples && bh.samples.length > 0
+  );
+
   const trainingSessionText = `Training   : ${DateTimetoLocaleStringWithoutSeconds(
     created_at
   )}
@@ -316,18 +320,10 @@ Average    : ${formatTime(trainingsStats.avgTime)}
 Maximum    : ${formatTime(trainingsStats.maxTime)}
 Category   : ${editedTraining.category}
    | Duration | Recovery ${
-     breathholdDataWithoutInitialTimerSetting.some(
-       (bh) => bh.samples && bh.samples.length > 0
-     )
-       ? "|  SpO2 |  HR |   PI "
-       : ""
+     hasMeasurements ? "|  SpO2 |  HR |   PI " : ""
    }| Comments
 -- | -------- | -------- ${
-    breathholdDataWithoutInitialTimerSetting.some(
-      (bh) => bh.samples && bh.samples.length > 0
-    )
-      ? "| ------| --- | ---- "
-      : ""
+    hasMeasurements ? "| ------| --- | ---- " : ""
   }| --------
 ${breathholdDataWithoutInitialTimerSetting
   .map((breathhold: any, index: number) => {
@@ -394,28 +390,32 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 }}
                 tickFormatter={(value) => formatTime(value)}
               />
-              <YAxis
-                yAxisId="spo2"
-                orientation="right"
-                domain={[0, 100]}
-                label={{
-                  value: "SpO2 (%)",
-                  angle: 90,
-                  position: "insideRight",
-                }}
-              />
-              <YAxis
-                yAxisId="hr"
-                orientation="right"
-                domain={[0, 100]}
-                hide={true}
-              />
-              <YAxis
-                yAxisId="pi"
-                orientation="right"
-                domain={[0, 10]}
-                hide={true}
-              />
+              {hasMeasurements && (
+                <>
+                  <YAxis
+                    yAxisId="spo2"
+                    orientation="right"
+                    domain={[0, 100]}
+                    label={{
+                      value: "SpO2 (%)",
+                      angle: 90,
+                      position: "insideRight",
+                    }}
+                  />
+                  <YAxis
+                    yAxisId="hr"
+                    orientation="right"
+                    domain={[0, 100]}
+                    hide={true}
+                  />
+                  <YAxis
+                    yAxisId="pi"
+                    orientation="right"
+                    domain={[0, 10]}
+                    hide={true}
+                  />
+                </>
+              )}
               <Bar
                 dataKey="breathhold"
                 name="Duration"
@@ -436,39 +436,43 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 isAnimationActive={false}
                 yAxisId="duration"
               />
-              <Line
-                type="monotone"
-                dataKey="lowestSpo2"
-                name="SpO2%"
-                stroke="var(--color-spo2)"
-                strokeWidth={2}
-                dot={false}
-                // connectNulls={true}
-                isAnimationActive={false}
-                yAxisId="spo2"
-              />
-              <Line
-                type="monotone"
-                dataKey="lowestHr"
-                name="HR"
-                stroke="var(--color-hr)"
-                strokeWidth={2}
-                dot={false}
-                // connectNulls={true}
-                isAnimationActive={false}
-                yAxisId="hr"
-              />
-              <Line
-                type="monotone"
-                dataKey="lowestPi"
-                name="PI%"
-                stroke="var(--color-pi)"
-                strokeWidth={2}
-                dot={false}
-                // connectNulls={true}
-                isAnimationActive={false}
-                yAxisId="pi"
-              />
+              {hasMeasurements && (
+                <>
+                  <Line
+                    type="monotone"
+                    dataKey="lowestSpo2"
+                    name="SpO2%"
+                    stroke="var(--color-spo2)"
+                    strokeWidth={2}
+                    dot={false}
+                    // connectNulls={true}
+                    isAnimationActive={false}
+                    yAxisId="spo2"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="lowestHr"
+                    name="HR"
+                    stroke="var(--color-hr)"
+                    strokeWidth={2}
+                    dot={false}
+                    // connectNulls={true}
+                    isAnimationActive={false}
+                    yAxisId="hr"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="lowestPi"
+                    name="PI%"
+                    stroke="var(--color-pi)"
+                    strokeWidth={2}
+                    dot={false}
+                    // connectNulls={true}
+                    isAnimationActive={false}
+                    yAxisId="pi"
+                  />
+                </>
+              )}
               <ReferenceLine
                 y={trainingsStats.minTime}
                 stroke="var(--color-min)"
