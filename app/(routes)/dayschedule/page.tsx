@@ -43,6 +43,7 @@ export default function DaySchedulePage() {
         <SelectGeneric
           placeholder="Add template"
           selectables={dayScheduleTemplates}
+          className="bg-background"
           onSelect={(daySchedule) =>
             daySchedules.set({
               ...daySchedules,
@@ -74,10 +75,12 @@ export default function DaySchedulePage() {
   return (
     <>
       <div className="h-[80vh] mb-4">
-        <DayScheduleFlow daySchedule={daySchedules.daySchedules[0]} />
+        <DayScheduleFlow daySchedule={daySchedules.daySchedules[0]}>
+          <div className="absolute top-4 left-4 z-10">
+            <DayScheduleHeader />
+          </div>
+        </DayScheduleFlow>
       </div>
-
-      <DayScheduleHeader />
       <DayScheduleTable />
     </>
   );

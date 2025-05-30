@@ -128,12 +128,16 @@ const getNodesAndEdges = (daySchedule: DaySchedule) => {
 //
 export const DayScheduleFlow = ({
   daySchedule,
-}: {
+  children,
+}: Readonly<{
   daySchedule: DaySchedule;
-}) => {
+  children?: React.ReactNode;
+}>) => {
   return (
     <ReactFlowProvider>
-      <DayScheduleFlowComponent daySchedule={daySchedule} />
+      <DayScheduleFlowComponent daySchedule={daySchedule}>
+        {children}
+      </DayScheduleFlowComponent>
     </ReactFlowProvider>
   );
 };
@@ -141,9 +145,11 @@ export const DayScheduleFlow = ({
 // inside ReactFlowProvider so we can use useReactFlow()
 const DayScheduleFlowComponent = ({
   daySchedule,
-}: {
+  children,
+}: Readonly<{
   daySchedule: DaySchedule;
-}) => {
+  children?: React.ReactNode;
+}>) => {
   const { resolvedTheme } = useTheme();
   const { fitView } = useReactFlow();
 
@@ -184,6 +190,7 @@ const DayScheduleFlowComponent = ({
       <Background />
       <Controls />
       <MiniMap />
+      {children}
     </ReactFlow>
   );
 };

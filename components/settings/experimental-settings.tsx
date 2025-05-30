@@ -58,7 +58,7 @@ export function ExperimentalSettings() {
             </div> */}
 
             <div className="flex items-center justify-between">
-              <Label className="w-32">Day Schedule</Label>
+              <Label className="w-32">Day Schedule Page</Label>
               <Switch
                 checked={settings.experimental["dayschedule"]}
                 onCheckedChange={(checked) => {
