@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { useTheme } from "next-themes";
 import { ReactFlowProvider } from "@xyflow/react";
 import {
   ReactFlow,
@@ -42,6 +43,8 @@ const FlowTest = () => {
     [setEdges]
   );
 
+  const { resolvedTheme } = useTheme();
+
   return (
     <div className="w-screen h-screen">
       <ReactFlow
@@ -50,6 +53,7 @@ const FlowTest = () => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        colorMode={resolvedTheme === "dark" ? "dark" : "light"}
         fitView
       >
         {/* <MiniMap /> */}

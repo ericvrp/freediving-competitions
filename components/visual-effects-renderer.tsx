@@ -12,6 +12,7 @@ import { BubblesEffect } from "@/components/visual-effects/bubbles-effect";
 import { WaterCausticsEffect } from "@/components/visual-effects/water-caustics-effect";
 import { EelsEffect } from "@/components/visual-effects/eels-effect";
 import { ConfettiEffect } from "@/components/visual-effects/confetti-effect";
+import { FireworkEffect } from "@/components/visual-effects/firework-effect";
 import { VisualEffect } from "@/components/visual-effects/visual-effect";
 
 interface VisualEffectsRendererProps {
@@ -95,6 +96,8 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
       currentEffect = new WaterCausticsEffect(canvas, options);
     } else if (effectType === "Eels") {
       currentEffect = new EelsEffect(canvas, options);
+    } else if (effectType === "Firework") {
+      currentEffect = new FireworkEffect(canvas, options);
     }
 
     // Store the current effect instance if it exists
