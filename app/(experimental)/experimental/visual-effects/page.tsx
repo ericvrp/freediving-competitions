@@ -6,6 +6,7 @@ import {
   VisualEffectType,
   VisualEffectTypeSelectables,
 } from "@/types/VisualEffectType";
+import { useSettings } from "@/hooks/use-settings";
 
 const VisualEffectsTestPage = () => {
   const [selectedEffect, setSelectedEffect] =
@@ -13,6 +14,8 @@ const VisualEffectsTestPage = () => {
   const handleEffectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedEffect(event.target.value as VisualEffectType);
   };
+
+  const { partyTime } = useSettings();
 
   return (
     <div className="p-4">
@@ -44,8 +47,11 @@ const VisualEffectsTestPage = () => {
 
       {/* Card simulating sidebar content - no z-index needed */}
       <div className="mt-8 p-8 border rounded-lg relative">
-        <VisualEffectsRenderer effectType={selectedEffect} />
-        <h2 className="text-xl font-semibold mb-4">
+        <VisualEffectsRenderer
+          effectType={selectedEffect}
+          effectDurationInSeconds={partyTime.visualEffectDurationInSeconds}
+        />
+        <h2 className="text-xl font-semibold mb-4 h-96">
           Simulated Sidebar Content
         </h2>
         <p className="mb-4">

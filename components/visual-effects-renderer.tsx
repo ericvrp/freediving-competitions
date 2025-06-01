@@ -17,23 +17,25 @@ import { VisualEffect } from "@/components/visual-effects/visual-effect";
 
 interface VisualEffectsRendererProps {
   effectType: VisualEffectType;
-  effectDurationInSeconds?: number; // Duration in seconds, 0 means infinite
+  effectDurationInSeconds: number; // Duration in seconds, 0 means infinite
 
   canvasRef?: React.RefObject<HTMLCanvasElement>;
 }
 
 const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
-  effectType,
+  effectType = "None",
   effectDurationInSeconds = 0, // Default to 0 for infinite duration
-
-  canvasRef,
+  canvasRef = null,
 }) => {
+  // console.log("VisualEffectsRenderer", effectType, effectDurationInSeconds);
+
   const { resolvedTheme } = useTheme();
   const internalCanvasRef = useRef<HTMLCanvasElement>(null);
   const activeCanvasRef = canvasRef || internalCanvasRef;
   const effectInstanceRef = useRef<VisualEffect | null>(null); // Ref to store the current effect instance
   const lastTime = useRef<number>(new Date().getTime()); // Initialize with a unique ID based on current time
   const animationId = useRef<number>(0);
+  const [startTime, setStartTime] = useState<number>(0);
 
   // State to track container size for triggering effect recreation on resize
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
@@ -65,6 +67,8 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
 
   // Effect to initialize and clean up effects, triggered by effectType and containerSize
   useEffect(() => {
+    setStartTime(new Date().getTime()); // Reset start time when effectType changes
+
     const canvas = activeCanvasRef.current;
     if (!canvas || containerSize.width === 0 || containerSize.height === 0)
       return;
@@ -86,7 +90,6 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width; // this is use by the effects but should not really be necessary
     canvas.height = rect.height;
-    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
 
     const options = {
       isDarkMode: resolvedTheme === "dark",
@@ -110,6 +113,18 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
       effectInstanceRef.current = currentEffect;
 
       const animateOneStep = () => {
+        // clear the canvas if the effect duration has passed
+        if (
+          activeCanvasRef?.current &&
+          effectDurationInSeconds &&
+          (new Date().getTime() - startTime) / 1000 >= effectDurationInSeconds
+        ) {
+          activeCanvasRef.current
+            .getContext("2d")
+            ?.clearRect(0, 0, canvas.width, canvas.height);
+          return; // do not request another animation frame
+        }
+
         if (
           effectInstanceRef.current &&
           !document.hidden &&
@@ -143,8 +158,10 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
     effectType,
     activeCanvasRef,
     resolvedTheme,
-    containerSize.width, // Add containerSize dimensions as dependencies
+    containerSize.width,
     containerSize.height,
+    effectDurationInSeconds,
+    startTime,
   ]);
 
   return canvasRef ? null : (

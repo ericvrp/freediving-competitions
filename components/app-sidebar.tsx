@@ -255,6 +255,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
       <Sidebar collapsible="icon" variant="inset" {...props}>
         <VisualEffectsRenderer
           effectType={settings?.experimental["sidebar-visual-effect"]}
+          effectDurationInSeconds={0}
         />
 
         <SidebarHeader>&nbsp;</SidebarHeader>

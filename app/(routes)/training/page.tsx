@@ -329,7 +329,12 @@ export default function TrainingPage() {
   return (
     <div className="space-y-2">
       {!isPartyTimeOver && (
-        <VisualEffectsRenderer effectType={partyTime.effectType} />
+        <VisualEffectsRenderer
+          effectType={partyTime.effectType}
+          effectDurationInSeconds={
+            partyTimeSettings.visualEffectDurationInSeconds
+          }
+        />
       )}
 
       <div className="flex flex-wrap justify-between items-center gap-2">
