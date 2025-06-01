@@ -98,9 +98,8 @@ export class FireworkEffect extends VisualEffect {
 
   private createFirework() {
     const x =
-      this.canvas.width * 0.5 + (Math.random() - 0.5) * this.canvas.width * 0.8;
-    const y =
-      this.canvas.height * 0.3 + Math.random() * this.canvas.height * 0.2;
+      this.canvas.width * 0.5 + (Math.random() - 0.5) * this.canvas.width * 0.8; // center with some random offset
+    const y = this.canvas.height * Math.random() * 0.4; // only top part of the canvas
 
     const particleCount =
       MIN_N_PARTICLES +
