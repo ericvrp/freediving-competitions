@@ -17,11 +17,15 @@ import { VisualEffect } from "@/components/visual-effects/visual-effect";
 
 interface VisualEffectsRendererProps {
   effectType: VisualEffectType;
+  effectDurationInSeconds?: number; // Duration in seconds, 0 means infinite
+
   canvasRef?: React.RefObject<HTMLCanvasElement>;
 }
 
 const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
   effectType,
+  effectDurationInSeconds = 0, // Default to 0 for infinite duration
+
   canvasRef,
 }) => {
   const { resolvedTheme } = useTheme();

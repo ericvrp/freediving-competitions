@@ -43,19 +43,40 @@ export function PartyTimeSettings() {
             </div>
 
             {settings.partyTime.isEnabled && (
-              <div className="flex items-center justify-between">
-                <Label className="w-32">Visual Effect</Label>
-                <SelectGeneric
-                  placeholder="Select Effect..."
-                  defaultValue={settings.partyTime.visualEffect}
-                  selectables={VisualEffectTypeSelectables}
-                  onSelect={({ id }) => {
-                    const newSettings = { ...settings };
-                    newSettings.partyTime.visualEffect = id as VisualEffectType;
-                    settings.set(newSettings);
-                  }}
-                />
-              </div>
+              <>
+                <div className="flex items-center justify-between">
+                  <Label className="w-32">Visual Effect</Label>
+                  <SelectGeneric
+                    placeholder="Select Effect..."
+                    defaultValue={settings.partyTime.visualEffect}
+                    selectables={VisualEffectTypeSelectables}
+                    onSelect={({ id }) => {
+                      const newSettings = { ...settings };
+                      newSettings.partyTime.visualEffect =
+                        id as VisualEffectType;
+                      settings.set(newSettings);
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label className="w-32">Duration (s)</Label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="w-16 rounded-md border border-input bg-background px-2 py-1 text-sm"
+                    value={settings.partyTime.visualEffectDurationInSeconds}
+                    onChange={(e) => {
+                      const newSettings = { ...settings };
+                      newSettings.partyTime.visualEffectDurationInSeconds =
+                        Number(e.target.value);
+                      settings.set(newSettings);
+                    }}
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground pt-2">
+                  * 0 = infinite
+                </p>
+              </>
             )}
           </div>
         </AccordionContent>

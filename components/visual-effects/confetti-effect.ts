@@ -1,9 +1,13 @@
-import confetti from "canvas-confetti";
+import confetti from "canvas-confetti"; // demo: https://www.kirilv.com/canvas-confetti/
 import { VisualEffect } from "./visual-effect";
 
 //
 const DROP_CONFETTI_INTERVAL = 300; // milliseconds
 const PARTICLE_COUNT = 15; // number of confetti particles per drop
+
+const randomInRange = (min: number, max: number) => {
+  return Math.random() * (max - min) + min;
+};
 
 //
 export class ConfettiEffect extends VisualEffect {
@@ -30,6 +34,8 @@ export class ConfettiEffect extends VisualEffect {
 
       this.confettiInstance({
         origin: { x: Math.random(), y: Math.random() },
+        // angle: randomInRange(90, 110),
+        // spread: randomInRange(50, 70),
         particleCount: PARTICLE_COUNT,
       });
     }

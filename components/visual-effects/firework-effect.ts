@@ -16,8 +16,13 @@ interface Particle {
 }
 
 //
-const MIN_INTERVAL = SECOND / 2; // milliseconds
-const MAX_INTERVAL = SECOND * 2;
+const MIN_INTERVAL = 200; // milliseconds
+const MAX_INTERVAL = 600;
+
+const MIN_N_PARTICLES = 50;
+const MAX_N_PARTICLES = 150;
+
+const GRAVITY = 0.08;
 
 //
 export class FireworkEffect extends VisualEffect {
@@ -40,10 +45,12 @@ export class FireworkEffect extends VisualEffect {
     const now = Date.now();
 
     // Clear canvas with slight fade effect
-    this.ctx.fillStyle = this.options.isDarkMode
-      ? "rgba(0, 0, 0, 0.1)"
-      : "rgba(255, 255, 255, 0.1)";
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // this.ctx.fillStyle = this.options.isDarkMode
+    //   ? "rgba(0, 0, 0, 0.1)"
+    //   : "rgba(255, 255, 255, 0.1)";
+    // this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
     // Create new firework if time has come
     if (now - this.lastFireworkTime > this.nextFireworkDelay) {
@@ -61,8 +68,8 @@ export class FireworkEffect extends VisualEffect {
       p.x += p.velocity.x * deltaTime;
       p.y += p.velocity.y * deltaTime;
 
-      // Apply gravity (scaled to match deltaTime calculation)
-      p.velocity.y += 0.0006 * deltaTime;
+      // Apply stronger gravity (scaled to match deltaTime calculation)
+      p.velocity.y += GRAVITY * deltaTime;
 
       // Update life
       p.life -= deltaTime;
@@ -95,7 +102,9 @@ export class FireworkEffect extends VisualEffect {
     const y =
       this.canvas.height * 0.3 + Math.random() * this.canvas.height * 0.2;
 
-    const particleCount = 50 + Math.floor(Math.random() * 100);
+    const particleCount =
+      MIN_N_PARTICLES +
+      Math.floor(Math.random() * (MAX_N_PARTICLES - MIN_N_PARTICLES));
     const colors = this.getFireworkColors();
 
     for (let i = 0; i < particleCount; i++) {

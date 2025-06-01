@@ -102,7 +102,8 @@ export const DEFAULT_SETTINGS: SettingsState = {
   // PartyTime
   partyTime: {
     isEnabled: true,
-    visualEffect: "Confetti",
+    visualEffect: "Firework",
+    visualEffectDurationInSeconds: 5, // 0 means infinite
   },
 
   // AI Coach
