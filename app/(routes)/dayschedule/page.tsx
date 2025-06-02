@@ -68,6 +68,7 @@ export default function DaySchedulePage() {
 
         <SelectGeneric
           placeholder="Select day schedule"
+          defaultValue={dayScheduleSelectables[selectedDayscheduleIndex]?.id}
           selectables={dayScheduleSelectables}
           className="bg-background"
           onSelect={(daySchedule) => {
@@ -119,7 +120,14 @@ export default function DaySchedulePage() {
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
-                  alert("Not implemented yet");
+                  daySchedules.set({
+                    ...daySchedules,
+                    daySchedules: daySchedules.daySchedules.filter(
+                      (_, index) => index !== selectedDayscheduleIndex
+                    ),
+                  });
+                  // Reset to first item if available
+                  setSelectedDayscheduleIndex(0);
                 }}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
