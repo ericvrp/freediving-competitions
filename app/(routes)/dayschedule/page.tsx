@@ -2,6 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -10,10 +27,10 @@ import { useDayScheduleTemplates } from "@/hooks/use-dayschedule-templates";
 import { Selectable, SelectGeneric } from "@/components/select-generic";
 import { useDaySchedules } from "@/hooks/use-dayschedules";
 import { DaySchedule } from "@/types/DaySchedule";
-// import { DayScheduleTable } from "@/components/dayschedule/dayschedule-table";
 import { SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
 import { DayScheduleFlow } from "@/components/dayschedule/dayschedule-flow";
+import { Button } from "@/components/ui/button";
 
 //
 export default function DaySchedulePage() {
@@ -50,7 +67,7 @@ export default function DaySchedulePage() {
         <DayScheduleHelpDialog />
 
         <SelectGeneric
-          placeholder="Select planning"
+          placeholder="Select day schedule"
           selectables={dayScheduleSelectables}
           className="bg-background"
           onSelect={(daySchedule) => {
@@ -77,6 +94,40 @@ export default function DaySchedulePage() {
             })
           }
         />
+
+        <AlertDialog>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="icon">
+                  <Trash2 />
+                </Button>
+              </AlertDialogTrigger>
+            </TooltipTrigger>
+            <TooltipContent>Delete day schedule</TooltipContent>
+          </Tooltip>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Day Schedule</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete this day schedule?
+                <br />
+                This action cannot be undone!
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  alert("Not implemented yet");
+                }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     );
   };
@@ -106,7 +157,6 @@ export default function DaySchedulePage() {
           </div>
         </DayScheduleFlow>
       </div>
-      {/* <DayScheduleTable /> */}
     </>
   );
 }
