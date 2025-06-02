@@ -13,14 +13,21 @@ import {
   Position,
   Connection,
   useReactFlow,
-  MiniMap,
+  // MiniMap,
   ReactFlowProvider,
+  NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 import { DaySchedule } from "@/types/DaySchedule";
 import { useTheme } from "next-themes";
 import { timeIntervalInSecondsToString } from "@/lib/freediving";
+
+//
+const nodeTypes: NodeTypes = {
+  // Define your custom node types here if needed
+  // myNodeType: MyCustomNodeComponent,
+};
 
 //
 const getNodesAndEdges = (daySchedule: DaySchedule) => {
@@ -71,10 +78,12 @@ const getNodesAndEdges = (daySchedule: DaySchedule) => {
     // Adjust position so edge length is offset * scale regardless of node size
     nodes.push({
       id: event.id,
+      type: event.when.type,
       data: { label: event.name, comments: event.comments },
       position: { x: offset * scale, y: 0 },
       sourcePosition: Position.Right,
       targetPosition: Position.Left,
+      style: { color: event.when.type === "absolute" ? "red" : "" },
     });
   });
 
@@ -179,17 +188,19 @@ const DayScheduleFlowComponent = ({
 
   return (
     <ReactFlow
+      nodeTypes={nodeTypes}
       nodes={nodes}
       edges={edges}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
       onConnect={onConnect}
       colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+      className="-m-4"
       fitView
     >
       <Background />
-      <Controls />
-      <MiniMap />
+      <Controls showInteractive={false} />
+      {/* <MiniMap /> */}
       {children}
     </ReactFlow>
   );

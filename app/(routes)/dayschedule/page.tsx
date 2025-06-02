@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { DayScheduleHelpDialog } from "@/components/dayschedule/dayschedule-help-dialog";
 import { useDayScheduleTemplates } from "@/hooks/use-dayschedule-templates";
-import { SelectGeneric } from "@/components/select-generic";
+import { Selectable, SelectGeneric } from "@/components/select-generic";
 import { useDaySchedules } from "@/hooks/use-dayschedules";
 import { DaySchedule } from "@/types/DaySchedule";
-import { DayScheduleTable } from "@/components/dayschedule/dayschedule-table";
+// import { DayScheduleTable } from "@/components/dayschedule/dayschedule-table";
 import { SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
 import { DayScheduleFlow } from "@/components/dayschedule/dayschedule-flow";
@@ -23,6 +23,7 @@ export default function DaySchedulePage() {
   const { user, userStateFetched } = useAuth();
   const { dayScheduleTemplates } = useDayScheduleTemplates();
   const daySchedules = useDaySchedules();
+  const [selectedDayscheduleIndex, setSelectedDayscheduleIndex] = useState(0);
 
   useEffect(() => {
     // Set the last visited page URL when the component mounts
@@ -36,10 +37,32 @@ export default function DaySchedulePage() {
     return null;
   }
 
+  const dayScheduleSelectables: Selectable[] = daySchedules.daySchedules.map(
+    (daySchedule) => ({
+      id: daySchedule.id,
+      name: daySchedule.name,
+    })
+  );
+
   const DayScheduleHeader = () => {
     return (
       <div className="flex items-center gap-2">
         <DayScheduleHelpDialog />
+
+        <SelectGeneric
+          placeholder="Select planning"
+          selectables={dayScheduleSelectables}
+          className="bg-background"
+          onSelect={(daySchedule) => {
+            const index = daySchedules.daySchedules.findIndex(
+              (ds) => ds.id === daySchedule.id
+            );
+            // console.log(daySchedule);
+            // console.log("index:", index);
+            setSelectedDayscheduleIndex(index);
+          }}
+        />
+
         <SelectGeneric
           placeholder="Add template"
           selectables={dayScheduleTemplates}
@@ -74,14 +97,16 @@ export default function DaySchedulePage() {
 
   return (
     <>
-      <div className="h-[80vh] mb-4">
-        <DayScheduleFlow daySchedule={daySchedules.daySchedules[0]}>
+      <div className="absolute top-12 left-4 -bottom-4 -right-4">
+        <DayScheduleFlow
+          daySchedule={daySchedules.daySchedules[selectedDayscheduleIndex]}
+        >
           <div className="absolute top-4 left-4 z-10">
             <DayScheduleHeader />
           </div>
         </DayScheduleFlow>
       </div>
-      <DayScheduleTable />
+      {/* <DayScheduleTable /> */}
     </>
   );
 }
