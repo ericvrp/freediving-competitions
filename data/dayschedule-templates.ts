@@ -2,6 +2,13 @@ import { DaySchedule } from "@/types/DaySchedule";
 
 export const DEFAULT_DAYSCHEDULE_TEMPLATES: DaySchedule[] = [
   {
+    id: "abc12345-6789-0123-4567-890123450000",
+    name: "Empty Day Schedule",
+    events: [],
+    comments: "",
+  },
+
+  {
     id: "550e8400-e29b-41d4-a716-446655440005",
     name: "Depth competition",
     comments: "Bring pool noodles and airplane pillow",

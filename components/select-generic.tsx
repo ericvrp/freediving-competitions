@@ -50,7 +50,7 @@ export const SelectGeneric = ({
       }}
     >
       <SelectTrigger className={cn("w-fit", className)}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder} className="text-green-500" />
       </SelectTrigger>
       <SelectContent>
         {selectables.map((selectable) => {

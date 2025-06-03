@@ -67,10 +67,27 @@ export default function DaySchedulePage() {
         <DayScheduleHelpDialog />
 
         <SelectGeneric
+          placeholder="＋"
+          selectables={dayScheduleTemplates}
+          className="bg-background"
+          onSelect={(daySchedule) => {
+            daySchedules.set({
+              ...daySchedules,
+              daySchedules: [
+                ...daySchedules.daySchedules,
+                { ...daySchedule, id: crypto.randomUUID() } as DaySchedule,
+              ],
+            });
+            setSelectedDayscheduleIndex(daySchedules.daySchedules.length);
+          }}
+        />
+
+        <SelectGeneric
           placeholder="Select day schedule"
           defaultValue={dayScheduleSelectables[selectedDayscheduleIndex]?.id}
           selectables={dayScheduleSelectables}
-          className="bg-background"
+          className="bg-background w-64"
+          disabled={dayScheduleSelectables.length === 0}
           onSelect={(daySchedule) => {
             const index = daySchedules.daySchedules.findIndex(
               (ds) => ds.id === daySchedule.id
@@ -81,26 +98,15 @@ export default function DaySchedulePage() {
           }}
         />
 
-        <SelectGeneric
-          placeholder="Add template"
-          selectables={dayScheduleTemplates}
-          className="bg-background"
-          onSelect={(daySchedule) =>
-            daySchedules.set({
-              ...daySchedules,
-              daySchedules: [
-                ...daySchedules.daySchedules,
-                { ...daySchedule, id: crypto.randomUUID() } as DaySchedule,
-              ],
-            })
-          }
-        />
-
         <AlertDialog>
           <Tooltip>
             <TooltipTrigger asChild>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="icon">
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  disabled={dayScheduleSelectables.length === 0}
+                >
                   <Trash2 />
                 </Button>
               </AlertDialogTrigger>
@@ -147,7 +153,9 @@ export default function DaySchedulePage() {
 
         <Delay ms={SECOND / 10}>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
-            Helps you get everywhere in time for your competition.
+            Plan your comp-day and get everywhere in time.
+            <br />
+            Use the &apos;＋&apos; button above to create a new day schedule.
           </div>
         </Delay>
       </>
