@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { SquarePen, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -86,17 +86,39 @@ export default function DaySchedulePage() {
           placeholder="Select day schedule"
           defaultValue={dayScheduleSelectables[selectedDayscheduleIndex]?.id}
           selectables={dayScheduleSelectables}
-          className="bg-background w-64"
+          className="bg-background"
           disabled={dayScheduleSelectables.length === 0}
           onSelect={(daySchedule) => {
             const index = daySchedules.daySchedules.findIndex(
               (ds) => ds.id === daySchedule.id
             );
-            // console.log(daySchedule);
-            // console.log("index:", index);
             setSelectedDayscheduleIndex(index);
           }}
         />
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={dayScheduleSelectables.length === 0}
+              onClick={() => {
+                const schedule =
+                  daySchedules.daySchedules[selectedDayscheduleIndex];
+                const newName = prompt("Day schedule name", schedule.name);
+                if (!newName || newName === schedule.name) return;
+                // console.log("newName:", newName);
+                const newDaySchedules = { ...daySchedules };
+                newDaySchedules.daySchedules[selectedDayscheduleIndex].name =
+                  newName;
+                daySchedules.set(newDaySchedules);
+              }}
+            >
+              <SquarePen />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Edit day schedule</TooltipContent>
+        </Tooltip>
 
         <AlertDialog>
           <Tooltip>
