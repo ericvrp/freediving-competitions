@@ -13,20 +13,20 @@ import {
   Position,
   Connection,
   useReactFlow,
-  // MiniMap,
   ReactFlowProvider,
   NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { useTheme } from "next-themes";
 
 import { DaySchedule } from "@/types/DaySchedule";
-import { useTheme } from "next-themes";
 import { timeIntervalInSecondsToString } from "@/lib/freediving";
+import NodeDefault from "./dayschedule-node-default";
 
 //
 const nodeTypes: NodeTypes = {
-  // Define your custom node types here if needed
-  // myNodeType: MyCustomNodeComponent,
+  // absolute: NodeDefault,
+  // relative: NodeDefault,
 };
 
 //
@@ -159,6 +159,10 @@ const DayScheduleFlowComponent = ({
   daySchedule: DaySchedule;
   children?: React.ReactNode;
 }>) => {
+  console.log(
+    `1) ${daySchedule.events.length} events for day schedule: ${daySchedule.name}`
+  );
+
   const { resolvedTheme } = useTheme();
   const { fitView } = useReactFlow();
 
@@ -174,6 +178,11 @@ const DayScheduleFlowComponent = ({
   );
 
   useEffect(() => {
+    // XXX why is this not called when daySchedule changes?
+    console.log(
+      `2) ${daySchedule.events.length} events for day schedule: ${daySchedule.name}`
+    );
+
     const { nodes, edges } = getNodesAndEdges(daySchedule);
     // console.log("daySchedule:", JSON.stringify(daySchedule, null, 2));
     // console.log("nodes:", JSON.stringify(nodes, null, 2));
@@ -200,7 +209,6 @@ const DayScheduleFlowComponent = ({
     >
       <Background />
       <Controls showInteractive={false} />
-      {/* <MiniMap /> */}
       {children}
     </ReactFlow>
   );

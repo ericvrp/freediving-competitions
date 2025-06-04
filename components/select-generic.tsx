@@ -5,6 +5,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 
@@ -25,6 +30,7 @@ export const SelectGeneric = ({
   defaultValue = "",
   selectables,
   className = "",
+  tooltip,
   onSelect,
 }: {
   disabled?: boolean;
@@ -32,6 +38,7 @@ export const SelectGeneric = ({
   defaultValue?: string;
   selectables: Selectable[];
   className?: string;
+  tooltip?: string;
   onSelect: (selectable: Selectable) => void;
 }) => {
   return (
@@ -49,9 +56,23 @@ export const SelectGeneric = ({
         onSelect(selected);
       }}
     >
-      <SelectTrigger className={cn("w-fit", className)}>
-        <SelectValue placeholder={placeholder} className="text-green-500" />
-      </SelectTrigger>
+      {tooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <SelectTrigger className={cn("w-fit", className)}>
+              <SelectValue
+                placeholder={placeholder}
+                className="text-green-500"
+              />
+            </SelectTrigger>
+          </TooltipTrigger>
+          <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+      ) : (
+        <SelectTrigger className={cn("w-fit", className)}>
+          <SelectValue placeholder={placeholder} className="text-green-500" />
+        </SelectTrigger>
+      )}
       <SelectContent>
         {selectables.map((selectable) => {
           return selectable.id === SEPERATOR_ID ? (
