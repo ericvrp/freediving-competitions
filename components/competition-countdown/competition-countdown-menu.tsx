@@ -55,10 +55,20 @@ export const CompetitionCountdownMenu = () => {
   const [pendingCsvFile, setPendingCsvFile] = useState<File | null>(null);
 
   const processCsvFile = useCallback(
-    async (file: File) => {
+    async (file: File, mode: "merge" | "overwrite") => {
       try {
         const newOfficialTops = await importOfficialTopsFromCSV(file);
-        await competitionCountdown.setOfficialTops(newOfficialTops);
+        if (mode === "merge") {
+          // Merge new tops with existing ones
+          const existingTops = competitionCountdown.officialTops;
+          const mergedTops = [...existingTops, ...newOfficialTops];
+          await competitionCountdown.setOfficialTops(mergedTops);
+        } else if (mode === "overwrite") {
+          // Overwrite existing tops
+          await competitionCountdown.setOfficialTops(newOfficialTops);
+        } else {
+          throw new Error("Invalid mode for CSV import");
+        }
       } catch (error) {
         alert("Error processing CSV file: " + error);
       } finally {
@@ -87,7 +97,7 @@ export const CompetitionCountdownMenu = () => {
         setPendingCsvFile(file);
         setOpenDialog("confirm-csv-import");
       } else {
-        await processCsvFile(file);
+        await processCsvFile(file, "overwrite");
       }
     },
     [competitionCountdown.officialTops.length, processCsvFile]
@@ -117,13 +127,16 @@ export const CompetitionCountdownMenu = () => {
     };
   }, [openDialog, pendingCsvFile]);
 
-  const handleImportConfirm = useCallback(async () => {
-    if (pendingCsvFile) {
-      await processCsvFile(pendingCsvFile);
-    } else {
-      setOpenDialog("none");
-    }
-  }, [pendingCsvFile, processCsvFile]);
+  const handleImportConfirm = useCallback(
+    async (mode: "merge" | "overwrite") => {
+      if (pendingCsvFile) {
+        await processCsvFile(pendingCsvFile, mode);
+      } else {
+        setOpenDialog("none");
+      }
+    },
+    [pendingCsvFile, processCsvFile]
+  );
 
   return (
     <>

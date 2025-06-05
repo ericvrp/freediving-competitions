@@ -13,7 +13,7 @@ import {
 
 interface ConfirmCsvImportDialogProps {
   onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
+  onConfirm: (mode: "merge" | "overwrite") => void;
 }
 
 export function ConfirmCsvImportDialog({
@@ -26,17 +26,19 @@ export function ConfirmCsvImportDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Import New Starts</AlertDialogTitle>
           <AlertDialogDescription>
-            This will replace all existing starts with the imported data. Are
-            you sure you want to continue?
+            There are existing starts. Are you sure you want to continue?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={() => onConfirm("merge")}>
+            Yes, merge
+          </AlertDialogAction>
           <AlertDialogAction
-            onClick={onConfirm}
+            onClick={() => onConfirm("overwrite")}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Yes, overwrite existing starts
+            Yes, overwrite
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

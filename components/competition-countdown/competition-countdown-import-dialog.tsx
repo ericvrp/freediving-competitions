@@ -84,7 +84,8 @@ export function CompetitionCountdownImportButton({
               onImportComplete?.(); // Call when confirm dialog is cancelled
             }
           }}
-          onConfirm={async () => {
+          onConfirm={async (mode: "merge" | "overwrite") => {
+            // mode will always be overwrite here
             await setOfficialTops(pendingImportTops!); // pendingImportTops is guaranteed to be non-null here
             setShowConfirmDialog(false);
             setPendingImportTops(null);
