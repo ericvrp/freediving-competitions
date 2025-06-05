@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.2.59",
+    date: "2025-05-06",
+    features: [
+      "🎉 Added fireworks visual effect with configurable duration",
+      "📅 Implemented day schedule planning with create/edit/delete functionality",
+      "📊 Enhanced countdown page with CSV import merging support",
+      "🎨 Improved visual effects positioning and settings",
+    ],
+  },
+  {
     version: "0.2.58",
     date: "2025-05-30",
     features: [
