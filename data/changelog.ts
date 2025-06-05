@@ -10,7 +10,6 @@ export const changelog: ChangelogEntry[] = [
     date: "2025-05-06",
     features: [
       "🎉 Added fireworks visual effect with configurable duration",
-      "📅 Implemented day schedule planning with create/edit/delete functionality",
       "📊 Enhanced countdown page with CSV import merging support",
       "🎨 Improved visual effects positioning and settings",
     ],
