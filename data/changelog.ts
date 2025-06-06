@@ -9,7 +9,7 @@ export const changelog: ChangelogEntry[] = [
     version: "0.3.0",
     date: "2025-06-06",
     features: [
-      "⚙️ Voice playback speed is no user selectable in Settings -> User Interface",
+      "⚙️ Voice playback speed is now user selectable in Settings -> User Interface",
     ],
   },
   {
