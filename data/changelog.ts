@@ -6,6 +6,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.0",
+    date: "2025-06-06",
+    features: [
+      "⚙️ Voice playback speed is no user selectable in Settings -> User Interface",
+    ],
+  },
+  {
     version: "0.2.59",
     date: "2025-05-06",
     features: [
