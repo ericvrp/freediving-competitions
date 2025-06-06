@@ -48,7 +48,7 @@ type MenuDialog =
 //
 export const CompetitionCountdownMenu = () => {
   const competitionCountdown = useCompetitionCountdown();
-  const { voice } = useSettings();
+  const { voice, voiceRate } = useSettings();
   const [openDialog, setOpenDialog] = useState<MenuDialog>("none");
   const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -162,7 +162,7 @@ export const CompetitionCountdownMenu = () => {
             <DropdownMenuItem
               disabled={competitionCountdown.isMuted}
               onClick={() => {
-                playAudioSampleWithVoice("testing123", voice);
+                playAudioSampleWithVoice("testing123", voice, voiceRate);
                 toast.info("You should hear a sound sample now.");
                 setMenuOpen(false);
               }}

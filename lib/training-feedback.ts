@@ -8,13 +8,16 @@ import { DEFAULT_SETTINGS, SettingsState } from "./default-settings";
 export const playAudioSampleWithVoice = (
   voiceSample: string,
   voice: string,
+  voiceRate: number,
   displayWithToast: boolean = false
 ) => {
+  // console.log(voiceSample, voice, voiceRate, displayWithToast);
+
   if (displayWithToast) toast(voiceSample);
 
   const path = `/voices/${voice}/${voiceSample}.mp3`;
   // console.log(path);
-  new Howl({ src: path }).play();
+  new Howl({ src: path, rate: voiceRate }).play();
 };
 
 //
@@ -25,7 +28,7 @@ export const trainingFeedback = (
 ) => {
   try {
     if (voiceSample) {
-      playAudioSampleWithVoice(voiceSample, settings.voice);
+      playAudioSampleWithVoice(voiceSample, settings.voice, settings.voiceRate);
     }
 
     const trainingFeedback =
@@ -42,7 +45,10 @@ export const trainingFeedback = (
     if (trainingFeedback.audio) {
       // const playSample = async () => {
       // console.log(`playSample: ${JSON.stringify(trainingFeedback.audio)}`);
-      new Howl({ src: trainingFeedback.audio }).play();
+      new Howl({
+        src: trainingFeedback.audio,
+        rate: settings.voiceRate,
+      }).play();
       // };
       // playSample(); // do not await so we don't block/delay on this
     }

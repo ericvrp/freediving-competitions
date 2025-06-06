@@ -21,7 +21,7 @@ import { HOUR } from "@/lib/constants";
 export const CompetitionCountdownAnnouncer = () => {
   const competitionCountdown = useCompetitionCountdown();
   const [officialTime, setOfficialTime] = useState(new Date());
-  const { voice } = useSettings();
+  const { voice, voiceRate } = useSettings();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -46,7 +46,7 @@ export const CompetitionCountdownAnnouncer = () => {
         );
 
         if (secondsToOfficialTop === 0) {
-          playAudioSampleWithVoice("official_top", voice);
+          playAudioSampleWithVoice("official_top", voice, voiceRate);
           isSamplePlayed = true;
         }
 
@@ -54,7 +54,7 @@ export const CompetitionCountdownAnnouncer = () => {
           secondsToOfficialTop ===
           AIDA_COUNTUP_PROTOCOL[AIDA_COUNTUP_PROTOCOL.length - 1] - 1
         ) {
-          playAudioSampleWithVoice("start_canceled", voice);
+          playAudioSampleWithVoice("start_canceled", voice, voiceRate);
           isSamplePlayed = true;
         }
 
@@ -65,7 +65,11 @@ export const CompetitionCountdownAnnouncer = () => {
           return;
         }
 
-        playAudioSampleWithVoice(secondsToOfficialTop.toString(), voice);
+        playAudioSampleWithVoice(
+          secondsToOfficialTop.toString(),
+          voice,
+          voiceRate
+        );
         isSamplePlayed = true;
 
         // console.log(
@@ -82,6 +86,7 @@ export const CompetitionCountdownAnnouncer = () => {
     competitionCountdown.officialTops,
     competitionCountdown.isMuted,
     voice,
+    voiceRate,
   ]);
 
   //

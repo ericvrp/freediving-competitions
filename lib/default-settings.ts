@@ -38,6 +38,7 @@ export interface SettingsState {
 
   // User Interface
   voice: Voice;
+  voiceRate: number; // playback rate for voice samples (1.0 = normal speed, 1.1 = 10% faster, etc.)
   timerVisualType: TimerVisualType;
   timerImagesTypeIndex: number;
 
@@ -96,6 +97,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
 
   // User Interface
   voice: "Onyx",
+  voiceRate: 1.0, // playback rate for voice samples (1.0 = normal speed, 1.1 = 10% faster, etc.)
   timerVisualType: "Text",
   timerImagesTypeIndex: 1,
 

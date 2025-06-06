@@ -30,6 +30,7 @@ import VoiceSelect from "../VoiceSelect";
 import { Voice } from "@/types/Voice";
 import { useHash } from "@/hooks/use-hash";
 import { EMOJI } from "@/lib/constants";
+import { Input } from "../ui/input";
 
 //
 const N_BUILTIN_TUBE_TIMER = 7;
@@ -83,7 +84,25 @@ export function UISettings() {
                   });
                   const path = `/voices/${voice.id}/testing123.mp3`;
                   // console.log(path);
-                  new Howl({ src: path }).play();
+                  new Howl({ src: path, rate: settings.voiceRate }).play();
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Voice Rate</Label>
+              <Input
+                type="number"
+                min="0.75"
+                max="1.25"
+                step="0.01"
+                className="w-24"
+                value={settings.voiceRate}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    voiceRate: Number(e.target.value),
+                  });
                 }}
               />
             </div>
