@@ -428,19 +428,22 @@ export default function TrainingPage() {
         <>
           {/* optional partyTime text */}
           {!isPartyTimeOver && partyTime.title && (
-            <div className="flex justify-center gap-2 text-center items-center">
-              <div className="animate-pulse font-extrabold">
-                <div className="text-xl underline">{partyTime.reason}</div>
-                <div className="text-5xl">{partyTime.title}</div>
-                <div className="text-2xl">{partyTime.message}</div>
+            <div className="relative">
+              <div className="flex justify-center gap-2 text-center items-center bg-primary/5 rounded-s-lg py-4 opacity-80">
+                <div className="font-extrabold --animate-pulse">
+                  <div className="text-xl --underline">{partyTime.reason}</div>
+                  <div className="text-5xl">{partyTime.title}</div>
+                  <div className="text-2xl">{partyTime.message}</div>
+                </div>
+                {/* close button */}
+                <Button
+                  variant="outline"
+                  className="absolute right-2 top-2"
+                  onClick={() => setIsPartyTimeOver(true)}
+                >
+                  x
+                </Button>
               </div>
-              <Button
-                variant="outline"
-                // className="text-sm text-muted-foreground"
-                onClick={() => setIsPartyTimeOver(true)}
-              >
-                x
-              </Button>
             </div>
           )}
 
