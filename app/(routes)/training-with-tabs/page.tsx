@@ -9,13 +9,28 @@ export default function TrainingWithTabsPage() {
   const [activeTab, setActiveTab] = useState("History");
 
   return (
-    <Tabs defaultValue="History" className="w-full">
-      <TabsList className="grid w-full grid-cols-5">
-        <TabsTrigger value="History">History</TabsTrigger>
-        <TabsTrigger value="Status">Status</TabsTrigger>
-        <TabsTrigger value="Progress">Progress (TODO)</TabsTrigger>
-        <TabsTrigger value="AI Coach">AI Coach (TODO)</TabsTrigger>
-        <TabsTrigger value="Train">Train (TODO)</TabsTrigger>
+    <Tabs defaultValue="History">
+      <TabsList className="grid grid-cols-5">
+        <TabsTrigger value="History" className="space-x-2">
+          <span>📋</span>
+          <span className="hidden lg:inline">History</span>
+        </TabsTrigger>
+        <TabsTrigger value="Status" className="space-x-2">
+          <span>🎯</span>
+          <span className="hidden lg:inline">Status</span>
+        </TabsTrigger>
+        <TabsTrigger value="Progress" className="space-x-2">
+          <span>📈</span>
+          <span className="hidden lg:inline">Progress</span>
+        </TabsTrigger>
+        <TabsTrigger value="AI Coach" className="space-x-2">
+          <span>🤖</span>
+          <span className="hidden lg:inline">AI Coach</span>
+        </TabsTrigger>
+        <TabsTrigger value="Train" className="space-x-2">
+          <span>💪🏻</span>
+          <span className="hidden lg:inline">Train</span>
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="History">
         <TrainingPage />
@@ -24,13 +39,13 @@ export default function TrainingWithTabsPage() {
         <TrainingStatusPage />
       </TabsContent>
       <TabsContent value="Progress">
-        <div>Progress</div>
+        <div>TODO: Progress</div>
       </TabsContent>
       <TabsContent value="AI Coach">
-        <div>AI Coach</div>
+        <div>TODO: AI Coach</div>
       </TabsContent>
       <TabsContent value="Train">
-        <div>Train</div>
+        <div>TODO: Train</div>
       </TabsContent>
     </Tabs>
   );
