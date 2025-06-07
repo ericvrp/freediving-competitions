@@ -11,7 +11,7 @@ import { TrainingWithMeta } from "@/types/Training";
 
 const supabase = createClient();
 
-export default function TrainingPage() {
+export default function TrainingStatusPage() {
   const router = useRouter();
   const pathname = usePathname();
 

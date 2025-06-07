@@ -3,33 +3,34 @@
 import { useState } from "react";
 import TrainingPage from "../training/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import TrainingStatusPage from "../training/status/page";
 
 export default function TrainingWithTabsPage() {
-  const [activeTab, setActiveTab] = useState("history");
+  const [activeTab, setActiveTab] = useState("History");
 
   return (
-    <Tabs defaultValue="history" className="w-full">
+    <Tabs defaultValue="History" className="w-full">
       <TabsList className="grid w-full grid-cols-5">
-        <TabsTrigger value="history">History</TabsTrigger>
-        <TabsTrigger value="tab2">Status</TabsTrigger>
-        <TabsTrigger value="tab3">Progress</TabsTrigger>
-        <TabsTrigger value="tab4">Coach</TabsTrigger>
-        <TabsTrigger value="tab5">Train</TabsTrigger>
+        <TabsTrigger value="History">History</TabsTrigger>
+        <TabsTrigger value="Status">Status</TabsTrigger>
+        <TabsTrigger value="Progress">Progress (TODO)</TabsTrigger>
+        <TabsTrigger value="AI Coach">AI Coach (TODO)</TabsTrigger>
+        <TabsTrigger value="Train">Train (TODO)</TabsTrigger>
       </TabsList>
-      <TabsContent value="history">
+      <TabsContent value="History">
         <TrainingPage />
       </TabsContent>
-      <TabsContent value="tab2">
-        <div>Content for Tab 2</div>
+      <TabsContent value="Status">
+        <TrainingStatusPage />
       </TabsContent>
-      <TabsContent value="tab3">
-        <div>Content for Tab 3</div>
+      <TabsContent value="Progress">
+        <div>Progress</div>
       </TabsContent>
-      <TabsContent value="tab4">
-        <div>Content for Tab 4</div>
+      <TabsContent value="AI Coach">
+        <div>AI Coach</div>
       </TabsContent>
-      <TabsContent value="tab5">
-        <div>Content for Tab 5</div>
+      <TabsContent value="Train">
+        <div>Train</div>
       </TabsContent>
     </Tabs>
   );
