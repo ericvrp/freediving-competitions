@@ -269,7 +269,12 @@ export const TrainingCoach = ({
             <DialogTitle>
               AI Coach {coach.coachName} at your service
             </DialogTitle>
-            <DialogDescription className="flex items-center">
+            <DialogDescription className="flex items-center"></DialogDescription>
+          </DialogHeader>
+
+          {/* actual training coach content */}
+          <>
+            <div className="flex items-center">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon">
@@ -283,57 +288,48 @@ export const TrainingCoach = ({
                   settings
                 </TooltipContent>
               </Tooltip>
-              {model && <>model: {model}</>}
-            </DialogDescription>
-          </DialogHeader>
+              <div>{model && <>model: {model}</>}</div>
+            </div>
 
-          <div className="flex flex-wrap gap-4 justify-between">
-            <SelectGeneric
-              disabled={isCoachTalking}
-              placeholder="Standard question..."
-              selectables={STANDARD_QUESTIONS.map((question) => ({
-                id: question,
-                name: question,
-              }))}
-              onSelect={(selected: Selectable) => {
-                setCoachText(""); // Clear coach text when selection changes
-                setCustomUserQuestion(selected.id); // Set the input field value
-              }}
-            />
-            {/* Form now handles both standard and custom questions via the input field */}
-            <form
-              onSubmit={handleAskSubmit} // Use the new handler
-              className="flex gap-2 w-full md:w-1/2"
-            >
-              <Input
-                placeholder="Select or type question..." // Updated placeholder
-                value={customUserQuestion}
-                onChange={(e) => {
-                  setCoachText(""); // Clear coach text when selection changes
-                  setCustomUserQuestion(e.target.value);
-                }}
+            <div className="flex flex-wrap gap-4 justify-between">
+              <SelectGeneric
                 disabled={isCoachTalking}
+                placeholder="Standard question..."
+                selectables={STANDARD_QUESTIONS.map((question) => ({
+                  id: question,
+                  name: question,
+                }))}
+                onSelect={(selected: Selectable) => {
+                  setCoachText(""); // Clear coach text when selection changes
+                  setCustomUserQuestion(selected.id); // Set the input field value
+                }}
               />
-              <Button type="submit" disabled={isCoachTalking}>
-                Ask
-              </Button>
-            </form>
-          </div>
+              {/* Form now handles both standard and custom questions via the input field */}
+              <form
+                onSubmit={handleAskSubmit} // Use the new handler
+                className="flex gap-2 w-full md:w-1/2"
+              >
+                <Input
+                  placeholder="Select or type question..." // Updated placeholder
+                  value={customUserQuestion}
+                  onChange={(e) => {
+                    setCoachText(""); // Clear coach text when selection changes
+                    setCustomUserQuestion(e.target.value);
+                  }}
+                  disabled={isCoachTalking}
+                />
+                <Button type="submit" disabled={isCoachTalking}>
+                  Ask
+                </Button>
+              </form>
+            </div>
 
-          {isCoachTalking && !coachText && (
-            <div className="animate-bounce">🤔</div>
-          )}
+            {isCoachTalking && !coachText && (
+              <div className="animate-bounce">🤔</div>
+            )}
 
-          <ReactMarkdown>{coachText ? coachText : ""}</ReactMarkdown>
-
-          {/* <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setIsTrainingCoachDialogOpen(false)}
-            >
-              Close
-            </Button>
-          </DialogFooter> */}
+            <ReactMarkdown>{coachText ? coachText : ""}</ReactMarkdown>
+          </>
         </DialogContent>
       </Dialog>
     </>

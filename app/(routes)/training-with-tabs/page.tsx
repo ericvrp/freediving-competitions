@@ -6,6 +6,7 @@ import TrainingPage from "../training/page";
 import TrainingStatusPage from "../training/status/page";
 import ProgressPage from "../training/progress/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import CoachPage from "../training/coach/page";
 
 //
 export default function TrainingWithTabsPage() {
@@ -45,7 +46,7 @@ export default function TrainingWithTabsPage() {
         <ProgressPage />
       </TabsContent>
       <TabsContent value="AI Coach">
-        <div>TODO: AI Coach</div>
+        <CoachPage />
       </TabsContent>
       <TabsContent value="Train">
         <div>TODO: Train</div>
