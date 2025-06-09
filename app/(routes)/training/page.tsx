@@ -118,13 +118,13 @@ export default function TrainingPage() {
         case "year":
           startDate.setFullYear(now.getFullYear() - 1);
           break;
-        case "allways":
+        case "anytime":
           startDate = new Date(2000, 0, 1); // Jan 1, 2000
           break;
         default:
           console.error(`Unknown time range filter: ${timeRangeFilter}`);
           toast.error(`Unknown time range filter: ${timeRangeFilter}`);
-          startDate = new Date(2000, 0, 1); // Default to "allways" behavior
+          startDate = new Date(2000, 0, 1); // Default to "anytime" behavior
           break;
       }
 
@@ -249,12 +249,12 @@ export default function TrainingPage() {
 
   // time range filter
   const selectableTimeRanges: Selectable[] = [
-    { id: "allways", name: "Allways" },
-    { id: SEPERATOR_ID, name: SEPERATOR_ID },
     { id: "day", name: "Day" },
     { id: "week", name: "Week" },
     { id: "month", name: "Month" },
     { id: "year", name: "Year" },
+    // { id: SEPERATOR_ID, name: SEPERATOR_ID },
+    { id: "anytime", name: "Anytime" },
   ];
 
   // filter by category
@@ -328,15 +328,6 @@ export default function TrainingPage() {
   //
   return (
     <div className="space-y-2">
-      {!isPartyTimeOver && (
-        <VisualEffectsRenderer
-          effectType={partyTime.effectType}
-          effectDurationInSeconds={
-            partyTimeSettings.visualEffectDurationInSeconds
-          }
-        />
-      )}
-
       <div className="flex flex-wrap justify-between items-center gap-2">
         {/* help buttons */}
         <div className="flex gap-2">
@@ -376,7 +367,7 @@ export default function TrainingPage() {
             }}
           />
 
-          <Select
+          {/* <Select
             disabled={trainingData.length === 0}
             value={selectedType}
             onValueChange={(value: TrainingType) => setSelectedType(value)}
@@ -399,7 +390,7 @@ export default function TrainingPage() {
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
+          </Select> */}
 
           <SelectGeneric
             disabled={trainingData.length === 0}
@@ -460,7 +451,7 @@ export default function TrainingPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>When</TableHead>
-                <TableHead>Training Type</TableHead>
+                {/* <TableHead>Training Type</TableHead> */}
                 <TableHead>Category</TableHead>
                 <TableHead>Comments</TableHead>
                 <TableHead>#</TableHead>
@@ -491,9 +482,9 @@ export default function TrainingPage() {
                             training.created_at
                           )}
                         </TableCell>
-                        <TableCell>
+                        {/* <TableCell>
                           {truncate(training.type.split(" ")[0])}
-                        </TableCell>
+                        </TableCell> */}
                         <TableCell>{truncate(training.category)}</TableCell>
                         <TableCell>{truncate(training.comments)}</TableCell>
                         <TableCell>{trainingStats.nBreathholds}</TableCell>
@@ -544,6 +535,15 @@ export default function TrainingPage() {
             {partyTime.message}
           </div>
         </Delay>
+      )}
+
+      {!isPartyTimeOver && (
+        <VisualEffectsRenderer
+          effectType={partyTime.effectType}
+          effectDurationInSeconds={
+            partyTimeSettings.visualEffectDurationInSeconds
+          }
+        />
       )}
     </div>
   );

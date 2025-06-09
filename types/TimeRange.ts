@@ -1,1 +1,1 @@
-export type TimeRange = "day" | "week" | "month" | "year" | "allways";
+export type TimeRange = "day" | "week" | "month" | "year" | "anytime";

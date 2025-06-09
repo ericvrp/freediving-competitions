@@ -99,17 +99,6 @@ export function Header() {
     <header className="flex h-10 shrink-0 items-center gap-2 --shadow-md fixed w-screen backdrop-blur z-20 border-b -top-0">
       <div className="flex items-center gap-2 px-4">
         <SidebarTrigger />
-        {/* <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleSidebar}
-          className="-ml-2"
-        >
-          {(!open || isMobile) && <PanelLeft />}
-          {open && !isMobile && <PanelLeftClose />}
-        </Button> */}
-
-        {/* <Separator orientation="vertical" className="mr-1 h-4" /> */}
 
         <Breadcrumb>
           <BreadcrumbList>

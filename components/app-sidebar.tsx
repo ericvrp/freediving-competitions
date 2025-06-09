@@ -258,10 +258,18 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           effectDurationInSeconds={0}
         />
 
-        <SidebarHeader>&nbsp;</SidebarHeader>
+        {/* <SidebarHeader>&nbsp;</SidebarHeader> */}
+        <SidebarHeader>
+          <Image
+            src="/android-chrome-192x192.png"
+            width={48}
+            height={48}
+            alt="Logo"
+            className="mx-2"
+          />
+        </SidebarHeader>
 
         <SidebarContent className="relative z-0">
-          {" "}
           {/* Remove testing background */}
           {currentSidebarContent.navMain.length > 0 && ( // Use currentSidebarContent
             <NavMain
