@@ -45,7 +45,7 @@ export interface SettingsState {
   // PartyTime
   partyTime: PartyTimeSettings;
 
-  // AI Coach
+  // (AI) Coach
   coach: AICoachSettings;
 
   //
@@ -108,7 +108,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
     visualEffectDurationInSeconds: 5, // 0 means infinite
   },
 
-  // AI Coach
+  // (AI) Coach
   coach: {
     myName: "Freediver",
     coachName: "Jacques",

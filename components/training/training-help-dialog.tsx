@@ -77,11 +77,9 @@ export const TrainingHelpDialog = () => {
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold">
-                  {EMOJI.TRAINING_AI_COACH} AI Coach
-                </h3>
+                <h3 className="font-semibold">{EMOJI.TRAINING_COACH} Coach</h3>
                 <p className="text-muted-foreground">
-                  Chat with your AI Coach about your selected training sessions.
+                  Chat with your Coach about your selected training sessions.
                 </p>
               </div>
               <div>

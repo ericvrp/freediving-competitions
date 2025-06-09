@@ -7,6 +7,7 @@ import { TrainingWithMeta } from "@/types/Training";
 import { Separator } from "@/components/ui/separator";
 import { formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
+import { TrainingCoachContent } from "@/components/training/training-coach-content";
 
 //
 export default function CoachPage() {
@@ -33,7 +34,7 @@ export default function CoachPage() {
         Breathhold: {formatTimeHHMM(totalBreathholdTime)}
       </div>
 
-      <div>TODO: AI Coach</div>
+      <TrainingCoachContent trainingSessions={trainingSessions} />
     </div>
   );
 }

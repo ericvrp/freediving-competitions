@@ -62,7 +62,7 @@ export function AICoachSettings() {
   return (
     <Accordion type="single" collapsible defaultValue={hash}>
       <AccordionItem value="ai-coach">
-        <AccordionTrigger>{EMOJI.TRAINING_AI_COACH} AI Coach</AccordionTrigger>
+        <AccordionTrigger>{EMOJI.TRAINING_COACH} Coach</AccordionTrigger>
         <AccordionContent>
           <div className="pl-4">
             <div className="flex items-center justify-between">
@@ -79,9 +79,9 @@ export function AICoachSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label className="w-32">AI Coach Name</Label>
+              <Label className="w-32">Coach Name</Label>
               <Input
-                placeholder="AI Coach Name..."
+                placeholder="Coach Name..."
                 value={settings.coach.coachName}
                 onChange={(e) => {
                   const newSettings = { ...settings };

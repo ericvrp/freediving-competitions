@@ -23,7 +23,7 @@ const BasicLandingPage: React.FC = () => {
           For athletes we provide calendars to get informed about upcoming
           competitions. In addition you can access advanced training tools that
           keep track of your training status and progress. As a fun extra you
-          can talk to an AI coach about your training sessions.
+          can talk to a coach about your training sessions.
         </div>
         <div>
           For competition organizers we offer an elaborate countdown system.

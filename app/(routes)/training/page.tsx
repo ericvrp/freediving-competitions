@@ -26,8 +26,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-// import { TrainingProgressDialog } from "@/components/training/training-progress-dialog";
-import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
 import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
 import { TRAINING_TYPES } from "@/lib/training-types";
@@ -65,7 +63,9 @@ export default function TrainingPage() {
     useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
 
-  const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
+  const [trainingSessions, setTrainingSessions] = useState<TrainingWithMeta[]>(
+    []
+  );
   const [categories, setCategories] = useState<string[]>([]);
 
   useEffect(() => {
@@ -74,12 +74,12 @@ export default function TrainingPage() {
   }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
   useEffect(() => {
-    if (!trainingData.length || isPartyTimeUpToDate) return;
+    if (!trainingSessions.length || isPartyTimeUpToDate) return;
 
     // we have training data and partytime needs updating
-    setPartyTime(getPartyTime(trainingData, partyTimeSettings));
+    setPartyTime(getPartyTime(trainingSessions, partyTimeSettings));
     setIsPartyTimeUpToDate(true);
-  }, [isPartyTimeUpToDate, trainingData, partyTimeSettings]);
+  }, [isPartyTimeUpToDate, trainingSessions, partyTimeSettings]);
 
   //
   const onAdd = async (newTraining: Training) => {
@@ -90,7 +90,7 @@ export default function TrainingPage() {
       .single();
 
     // Update local state
-    setTrainingData([data, ...trainingData]);
+    setTrainingSessions([data, ...trainingSessions]);
     setIsPartyTimeUpToDate(false);
 
     toast.success("Session added");
@@ -118,9 +118,11 @@ export default function TrainingPage() {
       }
 
       // Update local state
-      setTrainingData((prevData) =>
-        prevData.map((training) =>
-          training.id === editedTraining.id ? editedTraining : training
+      setTrainingSessions((prevTrainingSessions) =>
+        prevTrainingSessions.map((trainingSession) =>
+          trainingSession.id === editedTraining.id
+            ? editedTraining
+            : trainingSession
         )
       );
 
@@ -146,8 +148,10 @@ export default function TrainingPage() {
       }
 
       // Update local state
-      setTrainingData((prevData) =>
-        prevData.filter((training) => training.id !== id)
+      setTrainingSessions((prevTrainingSessions) =>
+        prevTrainingSessions.filter(
+          (trainingSession) => trainingSession.id !== id
+        )
       );
 
       toast.success("Training deleted successfully");
@@ -167,10 +171,15 @@ export default function TrainingPage() {
     return null;
   }
 
-  const totalBreathholdTime = trainingData.reduce((total, training) => {
-    const trainingStats = computeTrainingStats(training);
-    return total + (trainingStats ? trainingStats.totalBreathholdDuration : 0);
-  }, 0);
+  const totalBreathholdTime = trainingSessions.reduce(
+    (total, trainingSession) => {
+      const trainingStats = computeTrainingStats(trainingSession);
+      return (
+        total + (trainingStats ? trainingStats.totalBreathholdDuration : 0)
+      );
+    },
+    0
+  );
 
   // console.log(`Total Training Time: ${formatTime(totalTrainingTime)}`);
   // console.log(`Total Breathhold Time: ${formatTime(totalBreathholdTime)}`);
@@ -221,9 +230,18 @@ export default function TrainingPage() {
             <TooltipContent>Show progress graph</TooltipContent>
           </Tooltip>
 
-          {/* <TrainingProgressDialog trainingSessions={trainingData} /> */}
-
-          <TrainingCoach trainings={trainingData} />
+          <Tooltip>
+            <TooltipTrigger>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => router.push("/training/coach")}
+              >
+                {EMOJI.TRAINING_COACH}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Talk with your coach</TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Render the components here */}
@@ -233,13 +251,13 @@ export default function TrainingPage() {
         />
 
         <FilteredTrainingSessions
-          onSetFilteredTrainingSessions={setTrainingData}
+          onSetFilteredTrainingSessions={setTrainingSessions}
           onSetCategories={setCategories}
         />
       </div>
 
       {/* table information */}
-      {trainingData.length > 0 ? (
+      {trainingSessions.length > 0 ? (
         <>
           {/* optional partyTime text */}
           {!isPartyTimeOver && partyTime.title && (
@@ -263,7 +281,7 @@ export default function TrainingPage() {
           )}
 
           <div className="flex gap-2 text-sm text-muted-foreground">
-            <div>Sessions: {trainingData.length}</div>
+            <div>Sessions: {trainingSessions.length}</div>
             <Separator orientation="vertical" className="h-6" />
             {/* <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
                 <Separator orientation="vertical" className="h-6" /> */}
@@ -287,30 +305,34 @@ export default function TrainingPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {trainingData.map((training) => {
-                const trainingStats = computeTrainingStats(training);
+              {trainingSessions.map((trainingSession) => {
+                const trainingStats = computeTrainingStats(trainingSession);
                 if (!trainingStats) return null;
 
                 return (
-                  <Tooltip key={training.id}>
+                  <Tooltip key={trainingSession.id}>
                     <TooltipTrigger asChild>
                       <TableRow
                         onClick={() => {
-                          setSelectedTraining(training);
+                          setSelectedTraining(trainingSession);
                           setIsTrainingDetailsDialogOpen(true);
                         }}
                         className="cursor-pointer"
                       >
                         <TableCell>
                           {DateTimeStringtoLocaleStringWithoutSeconds(
-                            training.created_at
+                            trainingSession.created_at
                           )}
                         </TableCell>
                         {/* <TableCell>
                           {truncate(training.type.split(" ")[0])}
                         </TableCell> */}
-                        <TableCell>{truncate(training.category)}</TableCell>
-                        <TableCell>{truncate(training.comments)}</TableCell>
+                        <TableCell>
+                          {truncate(trainingSession.category)}
+                        </TableCell>
+                        <TableCell>
+                          {truncate(trainingSession.comments)}
+                        </TableCell>
                         <TableCell>{trainingStats.nBreathholds}</TableCell>
                         {/* <TableCell>
                       {formatTime(trainingStats.totalTrainingDuration)}

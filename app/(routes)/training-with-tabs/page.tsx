@@ -27,9 +27,9 @@ export default function TrainingWithTabsPage() {
           <span>📈</span>
           <span className="hidden lg:inline">Progress</span>
         </TabsTrigger>
-        <TabsTrigger value="AI Coach" className="space-x-2">
+        <TabsTrigger value="Coach" className="space-x-2">
           <span>🤖</span>
-          <span className="hidden lg:inline">AI Coach</span>
+          <span className="hidden lg:inline">Coach</span>
         </TabsTrigger>
         <TabsTrigger value="Train" className="space-x-2">
           <span>💪🏻</span>
@@ -45,7 +45,7 @@ export default function TrainingWithTabsPage() {
       <TabsContent value="Progress">
         <ProgressPage />
       </TabsContent>
-      <TabsContent value="AI Coach">
+      <TabsContent value="Coach">
         <CoachPage />
       </TabsContent>
       <TabsContent value="Train">
