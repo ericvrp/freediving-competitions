@@ -4,13 +4,13 @@ import { createClient } from "@/lib/supabase/client";
 import { Training, TrainingType, TrainingWithMeta } from "@/types/Training";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -87,6 +87,7 @@ export default function TrainingPage() {
 
   const [fetchedTrainingData, setFetchedTrainingData] = useState(false);
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
+  // filtering settings
   const [selectedType, setSelectedType] = useState<string>(ALL_TRAINING_TYPES);
   const [timeRangeFilter, setTimeRangeFilter] = useState<TimeRange>("month");
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
@@ -359,7 +360,7 @@ export default function TrainingPage() {
         {/* filtering */}
         <div className="flex gap-2">
           <SelectGeneric
-            disabled={trainingData.length === 0}
+            // disabled={trainingData.length === 0}
             defaultValue={timeRangeFilter}
             selectables={selectableTimeRanges}
             onSelect={(selected: Selectable) => {
@@ -384,7 +385,7 @@ export default function TrainingPage() {
                 <SelectItem
                   key={training_type.path}
                   value={training_type.type}
-                  disabled={training_type.disabled}
+                  // disabled={training_type.disabled}
                 >
                   {training_type.title}
                 </SelectItem>
@@ -393,7 +394,7 @@ export default function TrainingPage() {
           </Select> */}
 
           <SelectGeneric
-            disabled={trainingData.length === 0}
+            // disabled={trainingData.length === 0}
             defaultValue={categoryFilter}
             selectables={selectableCategories}
             onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
@@ -415,7 +416,7 @@ export default function TrainingPage() {
       </div>
 
       {/* table information */}
-      {trainingData.length > 0 ? (
+      {filteredData.length > 0 ? (
         <>
           {/* optional partyTime text */}
           {!isPartyTimeOver && partyTime.title && (
