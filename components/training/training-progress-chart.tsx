@@ -114,7 +114,9 @@ export const TrainingProgressChart = ({
                     return (
                       <>
                         <div className="font-bold">
-                          {DateTimetoLocaleStringWithoutSeconds(created_at)}
+                          {DateTimetoLocaleStringWithoutSeconds(
+                            new Date(created_at)
+                          )}
                         </div>
                         <div className="text-muted-foreground">
                           {payload[0].payload.comments}
