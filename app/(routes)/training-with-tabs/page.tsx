@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import TrainingPage from "../training/page";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import TrainingStatusPage from "../training/status/page";
 
+import TrainingPage from "../training/page";
+import TrainingStatusPage from "../training/status/page";
+import ProgressPage from "../training/progress/page";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+//
 export default function TrainingWithTabsPage() {
   const [activeTab, setActiveTab] = useState("History");
 
@@ -39,7 +42,7 @@ export default function TrainingWithTabsPage() {
         <TrainingStatusPage />
       </TabsContent>
       <TabsContent value="Progress">
-        <div>TODO: Progress</div>
+        <ProgressPage />
       </TabsContent>
       <TabsContent value="AI Coach">
         <div>TODO: AI Coach</div>

@@ -1,16 +1,12 @@
 "use client";
 
+import { toast } from "sonner";
+import { usePathname, useRouter } from "next/navigation";
+
 import { createClient } from "@/lib/supabase/client";
-import { Training, TrainingType, TrainingWithMeta } from "@/types/Training";
+import { Training, TrainingWithMeta } from "@/types/Training";
 import { formatTime, formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
-// import {
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -20,27 +16,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { TrainingDetailsDialog } from "@/components/training/training-details-dialog";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import FilteredTrainingSessions from "@/components/training/FilteredTrainingSessions";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { Search } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { usePathname, useRouter } from "next/navigation";
 import { TrainingProgressDialog } from "@/components/training/training-progress-dialog";
 import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
-import {
-  Selectable,
-  SelectGeneric,
-  SEPERATOR_ID,
-} from "@/components/select-generic";
 import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
 import { TRAINING_TYPES } from "@/lib/training-types";
 import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
@@ -49,15 +37,7 @@ import { EMOJI, SECOND } from "@/lib/constants";
 import Delay from "@/components/delay";
 import { getPartyTime, PartyTimeResult } from "@/lib/partytime";
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
-import { type TimeRange } from "@/types/TimeRange";
 import { useSettings } from "@/hooks/use-settings";
-
-//
-const ALL_TRAINING_TYPES = "all-training-types";
-
-//
-const ALL_CATEGORIES = "All Categories";
-const WITHOUT_CATEGORY = "Without Category";
 
 //
 const supabase = createClient();
@@ -85,13 +65,8 @@ export default function TrainingPage() {
     useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingWithMeta>();
 
-  const [fetchedTrainingData, setFetchedTrainingData] = useState(false);
   const [trainingData, setTrainingData] = useState<TrainingWithMeta[]>([]);
-  // filtering settings
-  const [selectedType, setSelectedType] = useState<string>(ALL_TRAINING_TYPES);
-  const [timeRangeFilter, setTimeRangeFilter] = useState<TimeRange>("month");
-  const [categoryFilter, setCategoryFilter] = useState<string>(ALL_CATEGORIES);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [categories, setCategories] = useState<string[]>([]);
 
   useEffect(() => {
     // Set the last visited page URL when the component mounts
@@ -99,62 +74,12 @@ export default function TrainingPage() {
   }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
   useEffect(() => {
-    const getTrainingData = async () => {
-      const query = supabase.from("training").select("*");
-
-      // Apply time range filter
-      const now = new Date();
-      let startDate = new Date();
-
-      switch (timeRangeFilter) {
-        case "day":
-          startDate.setDate(now.getDate() - 1);
-          break;
-        case "week":
-          startDate.setDate(now.getDate() - 7);
-          break;
-        case "month":
-          startDate.setMonth(now.getMonth() - 1);
-          break;
-        case "year":
-          startDate.setFullYear(now.getFullYear() - 1);
-          break;
-        case "anytime":
-          startDate = new Date(2000, 0, 1); // Jan 1, 2000
-          break;
-        default:
-          console.error(`Unknown time range filter: ${timeRangeFilter}`);
-          toast.error(`Unknown time range filter: ${timeRangeFilter}`);
-          startDate = new Date(2000, 0, 1); // Default to "anytime" behavior
-          break;
-      }
-
-      const { data, error } = await query
-        .gte("created_at", startDate.toISOString())
-        .order("created_at", { ascending: false });
-      if (error) {
-        toast.error("Error loading training data");
-        console.error(error);
-      } else {
-        setTrainingData(data);
-        setFetchedTrainingData(true);
-      }
-    };
-    getTrainingData();
-  }, [timeRangeFilter, setFetchedTrainingData]);
-
-  useEffect(() => {
-    if (!fetchedTrainingData || isPartyTimeUpToDate) return;
+    if (!trainingData.length || isPartyTimeUpToDate) return;
 
     // we have training data and partytime needs updating
     setPartyTime(getPartyTime(trainingData, partyTimeSettings));
     setIsPartyTimeUpToDate(true);
-  }, [
-    fetchedTrainingData,
-    isPartyTimeUpToDate,
-    trainingData,
-    partyTimeSettings,
-  ]);
+  }, [isPartyTimeUpToDate, trainingData, partyTimeSettings]);
 
   //
   const onAdd = async (newTraining: Training) => {
@@ -242,72 +167,7 @@ export default function TrainingPage() {
     return null;
   }
 
-  //
-  const selectedTrainingType = TRAINING_TYPES.find(
-    (t) => t.type === selectedType
-  );
-  // console.log("selectedType", selectedType, selectedTrainingType);
-
-  // time range filter
-  const selectableTimeRanges: Selectable[] = [
-    { id: "day", name: "Day" },
-    { id: "week", name: "Week" },
-    { id: "month", name: "Month" },
-    { id: "year", name: "Year" },
-    // { id: SEPERATOR_ID, name: SEPERATOR_ID },
-    { id: "anytime", name: "Anytime" },
-  ];
-
-  // filter by category
-  const categoriesSet = new Set<string>();
-  trainingData.forEach((training) => {
-    if (training.category) categoriesSet.add(training.category);
-  });
-
-  const selectableCategories: Selectable[] = [
-    {
-      id: ALL_CATEGORIES,
-      name: ALL_CATEGORIES,
-    },
-    {
-      id: WITHOUT_CATEGORY,
-      name: WITHOUT_CATEGORY,
-    },
-    {
-      id: SEPERATOR_ID,
-      name: SEPERATOR_ID,
-    },
-  ];
-  categoriesSet.forEach((category) => {
-    selectableCategories.push({
-      id: category,
-      name: category,
-    });
-  });
-  // console.log(selectableCategories);
-
-  // some helper code...
-  const filteredData = trainingData
-    .filter((t) => !selectedTrainingType || t.type === selectedType)
-    .filter(
-      (t) =>
-        categoryFilter === ALL_CATEGORIES ||
-        (categoryFilter === WITHOUT_CATEGORY && !t.category) ||
-        t.category === categoryFilter
-    )
-    .filter(
-      (t) =>
-        searchQuery === "" ||
-        t.comments.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-
-  // console.log(filteredData[0]?.data);
-  // const totalTrainingTime = filteredData.reduce((total, training) => {
-  //   const trainingStats = computeTrainingStats(training);
-  //   return total + (trainingStats ? trainingStats.totalTrainingDuration : 0);
-  // }, 0);
-
-  const totalBreathholdTime = filteredData.reduce((total, training) => {
+  const totalBreathholdTime = trainingData.reduce((total, training) => {
     const trainingStats = computeTrainingStats(training);
     return total + (trainingStats ? trainingStats.totalBreathholdDuration : 0);
   }, 0);
@@ -348,75 +208,24 @@ export default function TrainingPage() {
             <TooltipContent>View training status</TooltipContent>
           </Tooltip>
 
-          <TrainingProgressDialog trainings={filteredData} />
-          <TrainingCoach trainings={filteredData} />
+          <TrainingProgressDialog trainings={trainingData} />
+          <TrainingCoach trainings={trainingData} />
         </div>
 
+        {/* Render the components here */}
         <SelectTrainingTypeForTraining
           trainingTypes={TRAINING_TYPES}
           onAdd={onAdd}
         />
 
-        {/* filtering */}
-        <div className="flex gap-2">
-          <SelectGeneric
-            // disabled={trainingData.length === 0}
-            defaultValue={timeRangeFilter}
-            selectables={selectableTimeRanges}
-            onSelect={(selected: Selectable) => {
-              setTimeRangeFilter(selected.id as TimeRange);
-            }}
-          />
-
-          {/* <Select
-            disabled={trainingData.length === 0}
-            value={selectedType}
-            onValueChange={(value: TrainingType) => setSelectedType(value)}
-          >
-            <SelectTrigger className="w-fit">
-              <SelectValue placeholder="Select training type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_TRAINING_TYPES}>
-                All Training Types
-              </SelectItem>
-              <Separator />
-              {TRAINING_TYPES.map((training_type) => (
-                <SelectItem
-                  key={training_type.path}
-                  value={training_type.type}
-                  // disabled={training_type.disabled}
-                >
-                  {training_type.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select> */}
-
-          <SelectGeneric
-            // disabled={trainingData.length === 0}
-            defaultValue={categoryFilter}
-            selectables={selectableCategories}
-            onSelect={(selected: Selectable) => setCategoryFilter(selected.id)}
-          />
-
-          <div className="relative">
-            <div className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hidden md:block">
-              <Search size={18} />
-            </div>
-            <Input
-              disabled={trainingData.length === 0}
-              placeholder="Search"
-              className="pl-3 md:pl-8"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
+        <FilteredTrainingSessions
+          onSetFilteredTrainingSessions={setTrainingData}
+          onSetCategories={setCategories}
+        />
       </div>
 
       {/* table information */}
-      {filteredData.length > 0 ? (
+      {trainingData.length > 0 ? (
         <>
           {/* optional partyTime text */}
           {!isPartyTimeOver && partyTime.title && (
@@ -440,7 +249,7 @@ export default function TrainingPage() {
           )}
 
           <div className="flex gap-2 text-sm text-muted-foreground">
-            <div>Sessions: {filteredData.length}</div>
+            <div>Sessions: {trainingData.length}</div>
             <Separator orientation="vertical" className="h-6" />
             {/* <div>Total: {formatTimeHHMM(totalTrainingTime)}</div>
                 <Separator orientation="vertical" className="h-6" /> */}
@@ -464,7 +273,7 @@ export default function TrainingPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData.map((training) => {
+              {trainingData.map((training) => {
                 const trainingStats = computeTrainingStats(training);
                 if (!trainingStats) return null;
 
@@ -519,7 +328,7 @@ export default function TrainingPage() {
           {/* dialogs */}
           <TrainingDetailsDialog
             initial={selectedTraining}
-            categories={Array.from(categoriesSet)}
+            categories={categories}
             open={isTrainingDetailsDialogOpen}
             onOpenChange={setIsTrainingDetailsDialogOpen}
             onSave={onSave}
