@@ -122,7 +122,7 @@ export default function CompetitionCountdownPage() {
       )}
 
       {competitionCountdown.officialTops.length === 0 && (
-        <Delay ms={SECOND / 10}>
+        <Delay>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             Countdown system for competition organizers.
           </div>

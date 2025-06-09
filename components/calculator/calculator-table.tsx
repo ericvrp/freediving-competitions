@@ -89,7 +89,7 @@ export function CalculatorTable() {
           </TableBody>
         </Table>
       ) : (
-        <Delay ms={SECOND / 10}>
+        <Delay>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             Add entries to begin using this scratchpad for points calculation
             based on AIDA rules and regulations 4.1.22.

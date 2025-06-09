@@ -3,10 +3,13 @@ import { useState, useEffect, ReactNode } from "react";
 
 interface DelayProps {
   children: ReactNode;
-  ms: number;
+  ms?: number;
 }
 
-const Delay = ({ children, ms }: DelayProps): JSX.Element | null => {
+const Delay = ({
+  children,
+  ms = SECOND / 4,
+}: DelayProps): JSX.Element | null => {
   const [show, setShow] = useState<boolean>(false);
 
   useEffect(() => {

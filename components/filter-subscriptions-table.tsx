@@ -407,7 +407,7 @@ export function FilterSubscriptionsTable({
           </div>
         </>
       ) : (
-        <Delay ms={SECOND / 10}>
+        <Delay>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             Receive emails about competition announcements using the example
             subscriptions above.

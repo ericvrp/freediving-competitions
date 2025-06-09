@@ -26,7 +26,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TrainingProgressDialog } from "@/components/training/training-progress-dialog";
+// import { TrainingProgressDialog } from "@/components/training/training-progress-dialog";
 import { TrainingCoach } from "@/components/training/training-coach";
 import { Separator } from "@/components/ui/separator";
 import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrainingTypeForTraining";
@@ -208,7 +208,21 @@ export default function TrainingPage() {
             <TooltipContent>View training status</TooltipContent>
           </Tooltip>
 
-          <TrainingProgressDialog trainings={trainingData} />
+          <Tooltip>
+            <TooltipTrigger>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => router.push("/training/progress")}
+              >
+                {EMOJI.TRAINING_PROGRESS}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Show progress graph</TooltipContent>
+          </Tooltip>
+
+          {/* <TrainingProgressDialog trainingSessions={trainingData} /> */}
+
           <TrainingCoach trainings={trainingData} />
         </div>
 
@@ -336,7 +350,7 @@ export default function TrainingPage() {
           />
         </>
       ) : (
-        <Delay ms={SECOND / 2}>
+        <Delay>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             {partyTime.reason}
             <br />

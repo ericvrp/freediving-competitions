@@ -47,7 +47,7 @@ export default function DaySchedulePage() {
           setSelectedDayscheduleIndex={setSelectedDayscheduleIndex}
         />
 
-        <Delay ms={SECOND / 10}>
+        <Delay>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             Plan your comp-day and get everywhere in time.
             <br />
