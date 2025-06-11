@@ -1,39 +1,42 @@
 "use client";
 
-import { useState } from "react";
-
 import TrainingPage from "../training/page";
 import TrainingStatusPage from "../training/status/page";
 import ProgressPage from "../training/progress/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CoachPage from "../training/coach/page";
+import TrainingTrainPage from "../training/train/page";
 
 //
 export default function TrainingWithTabsPage() {
-  const [activeTab, setActiveTab] = useState("History");
+  const triggerClassName =
+    "flex flex-col md:flex-row md:space-x-2 font-extrabolt";
 
   return (
     <Tabs defaultValue="History">
-      <TabsList className="grid grid-cols-5">
-        <TabsTrigger value="History" className="space-x-2">
+      <TabsList className="grid grid-cols-5 h-auto">
+        <TabsTrigger value="History" className={triggerClassName}>
           <span>📋</span>
-          <span className="hidden lg:inline">History</span>
+          <span>History</span>
         </TabsTrigger>
-        <TabsTrigger value="Status" className="space-x-2">
+        <TabsTrigger value="Status" className={triggerClassName}>
           <span>🎯</span>
-          <span className="hidden lg:inline">Status</span>
+          <span>Status</span>
         </TabsTrigger>
-        <TabsTrigger value="Progress" className="space-x-2">
+
+        <TabsTrigger value="Progress" className={triggerClassName}>
           <span>📈</span>
-          <span className="hidden lg:inline">Progress</span>
+          <span>Progress</span>
         </TabsTrigger>
-        <TabsTrigger value="Coach" className="space-x-2">
+
+        <TabsTrigger value="Coach" className={triggerClassName}>
           <span>🤖</span>
-          <span className="hidden lg:inline">Coach</span>
+          <span>Coach</span>
         </TabsTrigger>
-        <TabsTrigger value="Train" className="space-x-2">
+
+        <TabsTrigger value="Train" className={triggerClassName}>
           <span>💪🏻</span>
-          <span className="hidden lg:inline">Train</span>
+          <span>Train</span>
         </TabsTrigger>
       </TabsList>
       <TabsContent value="History">
@@ -49,7 +52,7 @@ export default function TrainingWithTabsPage() {
         <CoachPage />
       </TabsContent>
       <TabsContent value="Train">
-        <div>TODO: Train</div>
+        <TrainingTrainPage />
       </TabsContent>
     </Tabs>
   );
