@@ -34,7 +34,7 @@ export default function ProgressPage() {
         Breathhold: {formatTimeHHMM(totalBreathholdTime)}
       </div>
 
-      <div className="max-w-screen-xl">
+      <div className="max-w-screen-lg">
         <TrainingProgressChart trainingSessions={trainingSessions} />
       </div>
     </div>

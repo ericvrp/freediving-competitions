@@ -31,7 +31,7 @@ import { SelectTrainingTypeForTraining } from "@/components/training/SelectTrain
 import { TRAINING_TYPES } from "@/lib/training-types";
 import { DateTimeStringtoLocaleStringWithoutSeconds } from "@/lib/dates";
 import { TrainingHelpDialog } from "@/components/training/training-help-dialog";
-import { EMOJI, SECOND } from "@/lib/constants";
+import { EMOJI } from "@/lib/constants";
 import Delay from "@/components/delay";
 import { getPartyTime, PartyTimeResult } from "@/lib/partytime";
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
