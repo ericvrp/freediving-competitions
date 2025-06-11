@@ -4,13 +4,13 @@ import { useState } from "react";
 
 import FilteredTrainingSessions from "@/components/training/FilteredTrainingSessions";
 import { TrainingWithMeta } from "@/types/Training";
+import { TrainingProgressChart } from "@/components/training/training-progress-chart";
 import { Separator } from "@/components/ui/separator";
 import { formatTimeHHMM } from "@/components/Timer";
 import { computeTrainingStats } from "@/lib/training-stats";
-import { TrainingCoachContent } from "@/components/training/training-coach-content";
 
 //
-export default function CoachPage() {
+export default function TrainingProgressPage() {
   const [trainingSessions, setTrainingSessions] = useState<TrainingWithMeta[]>(
     []
   );
@@ -34,7 +34,9 @@ export default function CoachPage() {
         Breathhold: {formatTimeHHMM(totalBreathholdTime)}
       </div>
 
-      <TrainingCoachContent trainingSessions={trainingSessions} />
+      <div className="max-w-screen-lg">
+        <TrainingProgressChart trainingSessions={trainingSessions} />
+      </div>
     </div>
   );
 }
