@@ -108,7 +108,12 @@ export default function TrainingSetupPage() {
     }
 
     toast.success(msg);
-    router.push(trainingTypeConfig.path);
+
+    if (selectedTrainingType === "manual") {
+      window.location.reload(); // XXX a bit of a hack to refresh the page and show the new training in the history tab
+    } else {
+      router.push(trainingTypeConfig.path);
+    }
   };
 
   return (

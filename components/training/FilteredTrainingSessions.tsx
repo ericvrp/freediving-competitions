@@ -201,13 +201,15 @@ export default function FilteredTrainingSessions({
       />
 
       <div className="relative">
-        <div className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hidden md:block">
+        <div className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground --hidden --md:block">
+          {/* <div className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hidden md:block"> */}
           <Search size={18} />
         </div>
         <Input
           disabled={trainingData.length === 0}
           placeholder="Search"
-          className="pl-3 md:pl-8"
+          // className="pl-3 md:pl-8"
+          className="pl-8"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />

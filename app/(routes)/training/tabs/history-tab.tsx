@@ -199,56 +199,7 @@ export default function TrainingHistoryPage() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        {/* help buttons */}
-        <div className="flex gap-2">
-          <TrainingHelpDialog />
-
-          {/* actions */}
-          {/* <Tooltip>
-            <TooltipTrigger>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => router.push("/training/status")}
-              >
-                {EMOJI.TRAINING_STATUS}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>View training status</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => router.push("/training/progress")}
-              >
-                {EMOJI.TRAINING_PROGRESS}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Show progress graph</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => router.push("/training/coach")}
-              >
-                {EMOJI.TRAINING_COACH}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Talk with your coach</TooltipContent>
-          </Tooltip> */}
-        </div>
-
-        {/* Render the components here */}
-        {/* <SelectTrainingTypeForTraining
-          trainingTypes={TRAINING_TYPES}
-          onAdd={onAdd}
-        /> */}
+        <TrainingHelpDialog />
 
         <FilteredTrainingSessions
           onSetFilteredTrainingSessions={setTrainingSessions}
