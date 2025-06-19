@@ -38,6 +38,7 @@ export interface SettingsState {
 
   // User Interface
   keepAudioAliveSample: string;
+  keepAudioAliveIntervalSeconds: number;
   voice: Voice;
   voiceRate: number; // playback rate for voice samples (1.0 = normal speed, 1.1 = 10% faster, etc.)
   timerVisualType: TimerVisualType;
@@ -98,6 +99,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
 
   // User Interface
   keepAudioAliveSample: "/audio/keepalive.mp3",
+  keepAudioAliveIntervalSeconds: 30,
   voice: "Onyx",
   voiceRate: 1.0, // playback rate for voice samples (1.0 = normal speed, 1.1 = 10% faster, etc.)
   timerVisualType: "Text",

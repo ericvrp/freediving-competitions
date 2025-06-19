@@ -88,6 +88,27 @@ export function UISettings() {
             </div>
 
             <div className="flex items-center justify-between">
+              <Label>
+                Keep audio alive interval (seconds)&nbsp;
+                <span className="text-sm text-muted-foreground">*</span>
+              </Label>
+              <Input
+                type="number"
+                min="0"
+                max="60"
+                step="1"
+                className="w-24"
+                value={settings.keepAudioAliveIntervalSeconds}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    keepAudioAliveIntervalSeconds: Number(e.target.value),
+                  });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
               <Label>Voice</Label>
               <VoiceSelect
                 defaultValue={settings.voice}
@@ -169,6 +190,10 @@ export function UISettings() {
                 <div></div>
               </div>
             )}
+
+            <p className="text-sm text-muted-foreground pt-2">
+              * Set interval to 0 to disable keeping audio alive.
+            </p>
           </div>
         </AccordionContent>
       </AccordionItem>

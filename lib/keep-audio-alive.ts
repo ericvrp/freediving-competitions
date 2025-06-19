@@ -1,27 +1,24 @@
 import { useEffect } from "react";
-// import { toast } from "sonner";
 
-import { SECOND } from "./constants";
 import { useSettings } from "@/hooks/use-settings";
-
-//
-const KEEPALIVE_INTERVAL_MS = 60 * SECOND;
+import { SECOND } from "./constants";
 
 //
 export const KeepAudioAlive = () => {
-  const { keepAudioAliveSample, voiceRate } = useSettings();
+  const { keepAudioAliveSample, keepAudioAliveIntervalSeconds } = useSettings();
 
   useEffect(() => {
     const intervalId = setInterval(async () => {
-      if (!keepAudioAliveSample) return; // Exit if no sample is set
+      if (!keepAudioAliveSample || keepAudioAliveIntervalSeconds === 0) {
+        return; // Exit if no sample is set or if disabled
+      }
 
-      //   console.log("Keeping audio alive...");
-      //   toast.info("Keeping audio alive...");
-      new Howl({ src: keepAudioAliveSample, rate: voiceRate }).play();
-    }, KEEPALIVE_INTERVAL_MS);
+      // console.log("Keeping audio alive...");
+      new Howl({ src: keepAudioAliveSample }).play();
+    }, keepAudioAliveIntervalSeconds * SECOND);
 
     return () => clearInterval(intervalId);
-  }, [keepAudioAliveSample, voiceRate]);
+  }, [keepAudioAliveSample, keepAudioAliveIntervalSeconds]);
 
   return null; // this is a side-effect component, no UI needed
 };

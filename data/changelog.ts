@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.2",
+    date: "2025-06-19",
+    features: ["✨ Add setting for audio keep-alive interval"],
+  },
+  {
     version: "0.3.1",
     date: "2025-06-19",
     features: [
