@@ -153,12 +153,18 @@ export const CompetitionCountdownMenu = () => {
                 competitionCountdown.setIsMuted(!competitionCountdown.isMuted);
                 setMenuOpen(false);
               }}
-              className="justify-center"
             >
-              <Button variant="ghost">
-                {competitionCountdown.isMuted ? <VolumeX /> : <Volume2 />}
-              </Button>
+              {competitionCountdown.isMuted ? (
+                <>
+                  <Volume2 /> Unmute Sound
+                </>
+              ) : (
+                <>
+                  <VolumeX /> Mute Sound
+                </>
+              )}
             </DropdownMenuItem>
+
             <DropdownMenuItem
               disabled={competitionCountdown.isMuted}
               onClick={() => {
