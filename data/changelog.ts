@@ -6,6 +6,25 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.1",
+    date: "2025-06-19",
+    features: [
+      "✨ Keep audio alive support",
+      "🎨 Make mute/unmute in countdown menu more verbose",
+      "🐛 Small cleanup and bugfixes",
+      "🎨 Convert old training page to Training History tab",
+      "✨ Add training setup tab",
+      "📱 Improve tab navigation on mobile",
+      "🎨 Refactor AI Coach into a dedicated page",
+      "🐛 Fix progress chart timestamp display",
+      "🎨 Change training progress dialog to a page at /training/progress",
+      "✨ Implement training progress page with filtering",
+      "🎨 Show FC logo",
+      "🎨 Improve party time text and close button layout",
+      "🐛 Fix typo",
+    ],
+  },
+  {
     version: "0.3.0",
     date: "2025-06-06",
     features: [
