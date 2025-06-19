@@ -37,6 +37,7 @@ export interface SettingsState {
   trainingFeedback: Record<TrainingFeedbackEvent, TrainingFeedback>;
 
   // User Interface
+  keepAudioAliveSample: string;
   voice: Voice;
   voiceRate: number; // playback rate for voice samples (1.0 = normal speed, 1.1 = 10% faster, etc.)
   timerVisualType: TimerVisualType;
@@ -96,6 +97,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   },
 
   // User Interface
+  keepAudioAliveSample: "/audio/keepalive.mp3",
   voice: "Onyx",
   voiceRate: 1.0, // playback rate for voice samples (1.0 = normal speed, 1.1 = 10% faster, etc.)
   timerVisualType: "Text",

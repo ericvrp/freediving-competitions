@@ -23,6 +23,7 @@ export function PreloadAudioAndVoiceSamples() {
         "breathhold-finish",
         "breathhold-start",
         "breathhold-tap",
+        "keepalive",
       ];
 
       audioSamples.forEach((audioSample) => {

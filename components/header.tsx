@@ -1,5 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Breadcrumb,
@@ -8,8 +11,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { KeepAudioAlive } from "@/lib/keep-audio-alive";
 
 /**
  * Header component for the Freediving Competitions application.
@@ -99,6 +101,8 @@ export function Header() {
     <header className="flex h-10 shrink-0 items-center gap-2 --shadow-md fixed w-screen backdrop-blur z-20 border-b -top-0">
       <div className="flex items-center gap-2 px-4">
         <SidebarTrigger />
+
+        <KeepAudioAlive />
 
         <Breadcrumb>
           <BreadcrumbList>

@@ -74,6 +74,20 @@ export function UISettings() {
         <AccordionContent>
           <div className="grid grid-cols-1 pl-4">
             <div className="flex items-center justify-between">
+              <Label>Keep audio alive sample</Label>
+              <Input
+                className="w-64"
+                value={settings.keepAudioAliveSample}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    keepAudioAliveSample: e.target.value,
+                  });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
               <Label>Voice</Label>
               <VoiceSelect
                 defaultValue={settings.voice}
