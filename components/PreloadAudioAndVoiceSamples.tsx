@@ -4,10 +4,12 @@ import { useEffect } from "react";
 import { Howl } from "howler";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useSettings } from "@/hooks/use-settings";
+import { SECOND } from "@/lib/constants";
 
-const SECOND = 1000;
+//
 const PRELOAD_DELAY = 1 * SECOND;
 
+//
 export function PreloadAudioAndVoiceSamples() {
   const isClient = useIsClient();
   const settings = useSettings();

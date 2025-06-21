@@ -25,10 +25,9 @@ import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import { TrainingCategory } from "@/components/TrainingCategory";
 import { Oximeter } from "@/components/oximeter";
 import { OximeterMeasurement, OximeterSample } from "@/types/Oximeter";
-import { lowestMeasurement } from "@/lib/oximeter";
+import { SECOND } from "@/lib/constants";
 
 //
-const SECOND = 1000;
 const TIMER_INTERVAL = SECOND / 10;
 
 const MIN_OXIMETER_SAMPLES_SAVE_INTERVAL_DURING_COUNTDOWN = 5; // seconds

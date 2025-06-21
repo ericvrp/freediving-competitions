@@ -17,9 +17,6 @@ import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import Delay from "@/components/delay";
 
 //
-const SECOND = 1000;
-
-//
 export default function CompetitionCountdownPage() {
   const { preventSleep, setPreventSleep } = usePreventSleep();
 

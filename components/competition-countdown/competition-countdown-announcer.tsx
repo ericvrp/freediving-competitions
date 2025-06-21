@@ -15,24 +15,52 @@ import { CompetitionCountdownMenu } from "./competition-countdown-menu";
 import { cn } from "@/lib/utils";
 import { timeToOfficialTop } from "@/lib/freediving";
 import { OfficialTop } from "@/types/OfficialTop";
-import { HOUR } from "@/lib/constants";
+import { HOUR, SECOND } from "@/lib/constants";
 
 //
 export const CompetitionCountdownAnnouncer = () => {
+  const { audioOffsetInSeconds, voice, voiceRate } = useSettings();
   const competitionCountdown = useCompetitionCountdown();
-  const [officialTime, setOfficialTime] = useState(new Date());
-  const { voice, voiceRate } = useSettings();
+  const [officialTimeForDisplay, setOfficialForDisplayTime] = useState<Date>(
+    new Date()
+  );
+  const [officialTimeForAudio, setOfficialForAudioTime] = useState<Date>(
+    new Date()
+  );
 
+  // Update officialTimeForDisplay every second
   useEffect(() => {
     const timer = setInterval(() => {
-      const oldOfficialTimeSeconds = Math.floor(officialTime.getTime() / 1000);
-      const newOfficialTime = new Date();
-      const newOfficialTimeSeconds = Math.floor(
-        newOfficialTime.getTime() / 1000
+      const oldOfficialTimeForDisplaySeconds = Math.floor(
+        officialTimeForDisplay.getTime() / SECOND
       );
-      if (oldOfficialTimeSeconds === newOfficialTimeSeconds) return;
+      const newOfficialTimeForDisplay = new Date();
+      const newOfficialTimeForDisplaySeconds = Math.floor(
+        newOfficialTimeForDisplay.getTime() / SECOND
+      );
+      if (oldOfficialTimeForDisplaySeconds === newOfficialTimeForDisplaySeconds)
+        return;
 
-      setOfficialTime(newOfficialTime);
+      setOfficialForDisplayTime(newOfficialTimeForDisplay);
+    }, SECOND / 10);
+
+    return () => clearInterval(timer);
+  }, [officialTimeForDisplay]);
+
+  // Update officialTimeForAudio every second (for speaking countdowns) note: audioOffsetInSeconds <= 0
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const oldOfficialTimeForAudioSeconds = Math.floor(
+        officialTimeForAudio.getTime() / SECOND - audioOffsetInSeconds
+      );
+      const newOfficialTimeForAudio = new Date();
+      const newOfficialTimeForAudioSeconds = Math.floor(
+        newOfficialTimeForAudio.getTime() / SECOND - audioOffsetInSeconds
+      );
+      if (oldOfficialTimeForAudioSeconds === newOfficialTimeForAudioSeconds)
+        return;
+
+      setOfficialForAudioTime(newOfficialTimeForAudio);
 
       if (competitionCountdown.isMuted) return;
 
@@ -42,7 +70,8 @@ export const CompetitionCountdownAnnouncer = () => {
         if (isSamplePlayed) return;
 
         const secondsToOfficialTop = Math.floor(
-          new Date(ot.timestamp).getTime() / 1000 - newOfficialTimeSeconds
+          new Date(ot.timestamp).getTime() / SECOND -
+            newOfficialTimeForAudioSeconds
         );
 
         if (secondsToOfficialTop === 0) {
@@ -78,11 +107,12 @@ export const CompetitionCountdownAnnouncer = () => {
         //   ).toISOString()}`
         // );
       });
-    }, 100);
+    }, SECOND / 10);
 
     return () => clearInterval(timer);
   }, [
-    officialTime,
+    officialTimeForAudio,
+    audioOffsetInSeconds,
     competitionCountdown.officialTops,
     competitionCountdown.isMuted,
     voice,
@@ -124,7 +154,7 @@ export const CompetitionCountdownAnnouncer = () => {
                 <div className="text-5xl md:text-8xl lg:text-9xl mb-8">
                   {timeToOfficialTop(
                     nextOfficialTops[0].timestamp,
-                    officialTime
+                    officialTimeForDisplay
                   )}
                 </div>
                 <table className="w-full">
@@ -141,7 +171,6 @@ export const CompetitionCountdownAnnouncer = () => {
             ) : (
               "No Upcoming Starts"
             )}
-            {/* <div className="text-base">{officialTime.toLocaleTimeString()}</div> */}
           </div>
         </div>
       )}

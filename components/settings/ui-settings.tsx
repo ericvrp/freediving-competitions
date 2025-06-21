@@ -109,6 +109,27 @@ export function UISettings() {
             </div>
 
             <div className="flex items-center justify-between">
+              <Label>
+                Audio Offset (seconds)&nbsp;
+                <span className="text-sm text-muted-foreground">**</span>
+              </Label>
+              <Input
+                type="number"
+                min="-2.5"
+                max="0"
+                step="0.1"
+                className="w-24"
+                value={settings.audioOffsetInSeconds}
+                onChange={(e) => {
+                  settings.set({
+                    ...settings,
+                    audioOffsetInSeconds: Number(e.target.value),
+                  });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
               <Label>Voice</Label>
               <VoiceSelect
                 defaultValue={settings.voice}
@@ -193,6 +214,11 @@ export function UISettings() {
 
             <p className="text-sm text-muted-foreground pt-2">
               * Set interval to 0 to disable keeping audio alive.
+            </p>
+
+            <p className="text-sm text-muted-foreground pt-2">
+              ** For starting audio early to compensate for Bluetooth delay.
+              (Countdown page only for now)
             </p>
           </div>
         </AccordionContent>

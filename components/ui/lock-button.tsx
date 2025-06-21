@@ -10,11 +10,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { SECOND } from "@/lib/constants";
 
 //
 const DEFAULT_UNLOCK_SECONDS = 1;
-const SECOND = 1000;
 
+//
 interface LockButtonProps {
   isLocked?: boolean;
   onSetIsLocked?: (locked: boolean) => void;
