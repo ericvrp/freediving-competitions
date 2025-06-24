@@ -84,6 +84,18 @@ export function ExperimentalSettings() {
                 }}
               />
             </div>
+
+            <div className="flex items-center justify-between">
+              <Label className="w-32">Hide Disabled UI</Label>
+              <Switch
+                checked={settings.experimental["hide-disabled-ui"]}
+                onCheckedChange={(checked) => {
+                  const newSettings = { ...settings };
+                  newSettings.experimental["hide-disabled-ui"] = checked;
+                  settings.set(newSettings);
+                }}
+              />
+            </div>
           </div>
         </AccordionContent>
       </AccordionItem>

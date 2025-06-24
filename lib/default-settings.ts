@@ -17,6 +17,7 @@ export interface ExperimentalSettings {
   // "ui-improvements": boolean;
   "points-page": boolean;
   "sidebar-visual-effect": VisualEffectType;
+  "hide-disabled-ui": boolean; // if true, a locked screen will hide things like page header, sidebar and unused UI in general
 }
 
 //
@@ -156,5 +157,6 @@ PB      = Personal Best\
     // "ui-improvements": false,
     "points-page": false,
     "sidebar-visual-effect": "Bubbles",
+    "hide-disabled-ui": false,
   },
 };
