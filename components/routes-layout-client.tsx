@@ -10,12 +10,19 @@ import { Toaster } from "sonner";
 import { PreloadAudioAndVoiceSamples } from "@/components/PreloadAudioAndVoiceSamples";
 import { useStatusBar } from "@/hooks/use-status-bar";
 import { Header } from "@/components/header";
+import { KeepAudioAlive } from "@/lib/keep-audio-alive";
+import { useSettings } from "@/hooks/use-settings";
+import { useClientSideState } from "@/hooks/use-client-side-state";
 
 export function RoutesLayoutClient({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { experimental } = useSettings();
+  const { isLocked } = useClientSideState();
+  const showConditionalUI = !experimental["hide-disabled-ui"] || !isLocked;
+
   // Get the necessary functions from the hook
   const { isCapacitor, setStyleDefault, setOverlaysWebView } = useStatusBar();
 
@@ -39,9 +46,10 @@ export function RoutesLayoutClient({
         <SidebarProvider>
           <Toaster richColors closeButton />
           <PreloadAudioAndVoiceSamples />
-          <AppSidebar />
+          {showConditionalUI && <AppSidebar />}
           <SidebarInset>
-            <Header />
+            <KeepAudioAlive />
+            {showConditionalUI && <Header />}
             <main className="w-screen md:w-auto px-4 pb-4 pt-14 md:pt-12">
               {children}
             </main>

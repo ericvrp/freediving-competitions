@@ -47,7 +47,7 @@ export function ExperimentalSettings() {
         <AccordionContent>
           <div className="grid grid-cols-1 gap-2 pl-4">
             <div className="flex items-center justify-between">
-              <Label className="w-32">Day Schedule Page</Label>
+              <Label>Day Schedule Page</Label>
               <Switch
                 checked={settings.experimental["dayschedule"]}
                 onCheckedChange={(checked) => {
@@ -59,7 +59,7 @@ export function ExperimentalSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label className="w-32">Points Page</Label>
+              <Label>Points Page</Label>
               <Switch
                 checked={settings.experimental["points-page"]}
                 onCheckedChange={(checked) => {
@@ -71,7 +71,7 @@ export function ExperimentalSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label className="w-32">Sidebar Effect</Label>
+              <Label>Sidebar Effect</Label>
               <SelectGeneric
                 placeholder="Select Effect..."
                 defaultValue={settings.experimental["sidebar-visual-effect"]}
@@ -86,12 +86,25 @@ export function ExperimentalSettings() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label className="w-32">Hide Disabled UI</Label>
+              <Label>Hide Various UI on Locked Screen</Label>
               <Switch
                 checked={settings.experimental["hide-disabled-ui"]}
                 onCheckedChange={(checked) => {
                   const newSettings = { ...settings };
                   newSettings.experimental["hide-disabled-ui"] = checked;
+                  settings.set(newSettings);
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label>Lock Button on Countdown page</Label>
+              <Switch
+                checked={settings.experimental["lock-button-on-countdown-page"]}
+                onCheckedChange={(checked) => {
+                  const newSettings = { ...settings };
+                  newSettings.experimental["lock-button-on-countdown-page"] =
+                    checked;
                   settings.set(newSettings);
                 }}
               />

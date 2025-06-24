@@ -102,8 +102,6 @@ export function Header() {
       <div className="flex items-center gap-2 px-4">
         <SidebarTrigger />
 
-        <KeepAudioAlive />
-
         <Breadcrumb>
           <BreadcrumbList>
             {initialPathnames.map((pathname, index) => (

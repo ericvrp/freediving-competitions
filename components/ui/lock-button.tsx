@@ -30,7 +30,7 @@ interface LockButtonProps {
 export function LockButton({
   onLockedScreenClick,
   unlockDuration = DEFAULT_UNLOCK_SECONDS * SECOND,
-  overlayClassName = "bg-black/30",
+  overlayClassName = "", // "bg-black/30",
   className,
   ...props
 }: LockButtonProps &
