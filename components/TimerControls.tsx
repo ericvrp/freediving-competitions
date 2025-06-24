@@ -1,4 +1,6 @@
-import { Pause, Play, RotateCcw, Square } from "lucide-react";
+import { useCallback } from "react";
+import { Pause, Play, /*RotateCcw,*/ Square } from "lucide-react";
+
 import {
   Tooltip,
   TooltipContent,
@@ -16,8 +18,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { LockButton } from "@/components/ui/lock-button";
-import { useState } from "react";
 import { TimerMode } from "./Timer";
+import { useClientSideState } from "@/hooks/use-client-side-state";
+import { useSettings } from "@/hooks/use-settings";
 
 export const TimerControls = ({
   isRunning,
@@ -36,16 +39,18 @@ export const TimerControls = ({
   // handleReset: () => void;
   handleTimeClick: () => void;
 }) => {
-  const [isLocked, onSetIsLocked] = useState(false);
+  const { experimental } = useSettings();
+  const { isLocked } = useClientSideState();
+  const showConditionalUI = !experimental["hide-disabled-ui"] || !isLocked;
 
-  // const handleLockScreenClick = () => {
-  //   onSetIsLocked(!isLocked);
-  //   handleTimeClick();
-  // };
+  //
+  const PausePlayButton = useCallback(() => {
+    if (!showConditionalUI) {
+      return null;
+    }
 
-  return (
-    <div className="flex justify-center gap-16">
-      {isRunning ? (
+    if (isRunning) {
+      return (
         <Tooltip>
           <TooltipTrigger asChild>
             <Pause
@@ -58,7 +63,9 @@ export const TimerControls = ({
             <p>Pause Breathhold Timer</p>
           </TooltipContent>
         </Tooltip>
-      ) : (
+      );
+    } else {
+      return (
         <Tooltip>
           <TooltipTrigger asChild>
             <Play
@@ -69,14 +76,17 @@ export const TimerControls = ({
           </TooltipTrigger>
           <TooltipContent>Start Breathhold Timer</TooltipContent>
         </Tooltip>
-      )}
+      );
+    }
+  }, [handlePause, handleStart, isRunning, showConditionalUI]);
 
-      <LockButton
-        isLocked={isLocked}
-        onSetIsLocked={onSetIsLocked}
-        onLockedScreenClick={handleTimeClick}
-      />
+  //
+  const StopButton = useCallback(() => {
+    if (!showConditionalUI) {
+      return null;
+    }
 
+    return (
       <AlertDialog>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -118,38 +128,57 @@ export const TimerControls = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    );
+  }, [handleStop, mode, showConditionalUI]);
 
-      {/* <AlertDialog>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <AlertDialogTrigger asChild>
-              <RotateCcw
-                size={64}
-                className="hover:bg-accent p-2 rounded cursor-pointer"
-              />
-            </AlertDialogTrigger>
-          </TooltipTrigger>
-          <TooltipContent>Reset Breathhold Timer</TooltipContent>
-        </Tooltip>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset Breathhold Timer</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to reset the breathhold timer? This action
-              cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleReset}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Reset
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog> */}
+  //
+  // const CancelButton = useCallback(() => {
+  //   if (!showConditionalUI) {
+  //     return null;
+  //   }
+
+  //   return (
+  //     <AlertDialog>
+  //       <Tooltip>
+  //         <TooltipTrigger asChild>
+  //           <AlertDialogTrigger asChild>
+  //             <RotateCcw
+  //               size={64}
+  //               className="hover:bg-accent p-2 rounded cursor-pointer"
+  //             />
+  //           </AlertDialogTrigger>
+  //         </TooltipTrigger>
+  //         <TooltipContent>Reset Breathhold Timer</TooltipContent>
+  //       </Tooltip>
+  //       <AlertDialogContent>
+  //         <AlertDialogHeader>
+  //           <AlertDialogTitle>Reset Breathhold Timer</AlertDialogTitle>
+  //           <AlertDialogDescription>
+  //             Are you sure you want to reset the breathhold timer? This action
+  //             cannot be undone.
+  //           </AlertDialogDescription>
+  //         </AlertDialogHeader>
+  //         <AlertDialogFooter>
+  //           <AlertDialogCancel>Cancel</AlertDialogCancel>
+  //           <AlertDialogAction
+  //             onClick={handleReset}
+  //             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+  //           >
+  //             Reset
+  //           </AlertDialogAction>
+  //         </AlertDialogFooter>
+  //       </AlertDialogContent>
+  //     </AlertDialog>
+  //   );
+  // }, [handleReset, showConditionalUI]);
+
+  //
+  return (
+    <div className="flex justify-center gap-16">
+      <PausePlayButton />
+      <LockButton onLockedScreenClick={handleTimeClick} />
+      <StopButton />
+      {/* <CancelButton /> */}
     </div>
   );
 };

@@ -26,6 +26,7 @@ import { TrainingCategory } from "@/components/TrainingCategory";
 import { Oximeter } from "@/components/oximeter";
 import { OximeterMeasurement, OximeterSample } from "@/types/Oximeter";
 import { SECOND } from "@/lib/constants";
+import { useClientSideState } from "@/hooks/use-client-side-state";
 
 //
 const TIMER_INTERVAL = SECOND / 10;
@@ -48,6 +49,7 @@ export default function AdaptiveTrainingPage({
 
   const { user, userStateFetched } = useAuth();
   const settings = useSettings();
+  const { isLocked } = useClientSideState();
   const [time, setTime] = useState(0);
   const [timeSinceLastStart, setTimeSinceLastStart] = useState(0);
   const [lastTimestamp, setLastTimestamp] = useState(0);
@@ -60,6 +62,9 @@ export default function AdaptiveTrainingPage({
   const [category, setCategory] = useState(""); // current selected category
   const [breathholdId, setBreathholdId] = useState(0); // track current breathhold for oximeter reset
   const [samples, setSamples] = useState<OximeterSample[]>([]);
+
+  const showConditionalUI =
+    !settings.experimental["hide-disabled-ui"] || !isLocked;
 
   let trainingType: TrainingType = "adaptive recovery";
   switch (params["training-type"]) {
@@ -266,17 +271,17 @@ export default function AdaptiveTrainingPage({
     ]
   );
 
-  const handleTimeClick = () => {
+  const handleTimeClick = useCallback(() => {
     handleTimeToZero(false); // manual
-  };
+  }, [handleTimeToZero]);
 
-  const handlePause = () => {
+  const handlePause = useCallback(() => {
     setIsRunning(false);
-  };
+  }, [setIsRunning]);
 
-  const handleStop = () => {
+  const handleStop = useCallback(() => {
     router.push("/training");
-  };
+  }, [router]);
 
   //
   const handleMeasurement = useCallback((measurement: OximeterMeasurement) => {
@@ -521,17 +526,19 @@ export default function AdaptiveTrainingPage({
         handleTimeClick={handleTimeClick}
       />
 
-      <div className="flex flex-col items-center text-center gap-4">
-        <TrainingCategory
-          categories={categories}
-          defaultCategory={category}
-          onChange={(category: string) => setCategory(category)}
-        />
-        <Oximeter
-          breathholdId={breathholdId}
-          onMeasurement={handleMeasurement}
-        />
-      </div>
+      {showConditionalUI && (
+        <div className="flex flex-col items-center text-center gap-4">
+          <TrainingCategory
+            categories={categories}
+            defaultCategory={category}
+            onChange={(category: string) => setCategory(category)}
+          />
+          <Oximeter
+            breathholdId={breathholdId}
+            onMeasurement={handleMeasurement}
+          />
+        </div>
+      )}
 
       {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
       <br />
