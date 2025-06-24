@@ -9,8 +9,8 @@ export const changelog: ChangelogEntry[] = [
     version: "0.3.4",
     date: "2025-06-24",
     features: [
-      "✨ Add optional lock button for countdown page",
-      "🎨 Hide sidebar and header when lock-button is active",
+      "✨ Add optional lock button for countdown page (experimental setting) ",
+      "🎨 Hide sidebar and header when lock-button is active (experimental setting) ",
     ],
   },
   {
