@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.4",
+    date: "2025-06-24",
+    features: [
+      "✨ Add optional lock button for countdown page",
+      "🎨 Hide sidebar and header when lock-button is active",
+      "⚙️ Implement client-side state for lock screen and integrate with experimental UI hiding for training controls",
+      "⚙️ Replace magic numbers with constants from lib/constant.ts",
+    ],
+  },
+  {
     version: "0.3.3",
     date: "2025-06-21",
     features: ["✨ Add audio offset setting for countdown page"],
