@@ -187,8 +187,8 @@ export function LockButton({
         <TooltipContent>
           <p>
             {locked
-              ? `Hold for ${unlockDuration / 1000} second${
-                  unlockDuration / 1000 === 1 ? "" : "(s)"
+              ? `Hold for ${unlockDuration / SECOND} second${
+                  unlockDuration / SECOND === 1 ? "" : "(s)"
                 } to unlock`
               : "Click to lock"}
           </p>

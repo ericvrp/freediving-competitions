@@ -6,6 +6,7 @@ import FilterSubscriptionsClient from "@/components/filter-subscriptions-client"
 import { Competition } from "@/types/Competition";
 import { createDatabaseUtils } from "@/lib/db";
 import { serviceClient } from "@/lib/supabase/service-client";
+import { MINUTE } from "@/lib/constants";
 
 /**
  * Home Page Component
@@ -27,7 +28,7 @@ import { serviceClient } from "@/lib/supabase/service-client";
 
 const cache = new LRUCache({
   max: 10, // Maximum 10 item in the cache
-  ttl: 5 * 60 * 1000, // 5 minutes
+  ttl: 5 * MINUTE,
 });
 
 //

@@ -48,6 +48,7 @@ import { sidebarContent as staticSidebarContent } from "@/data/sidebar-content";
 
 //
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
+import { MINUTE, SECOND } from "@/lib/constants";
 
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const isClient = useIsClient();
@@ -91,8 +92,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
       : null, // Key is null if no user or auth state not fetched, SWR won't fetch
     () => unreadCountFetcher(user!.id), // Fetcher function
     {
-      refreshInterval: 5 * 60 * 1000, // Poll every 5 minutes
-      dedupingInterval: 2000, // Avoid rapid re-fetches on focus/reconnect
+      refreshInterval: 5 * MINUTE, // Poll every 5 minutes
+      dedupingInterval: 2 * SECOND, // Avoid rapid re-fetches on focus/reconnect
       // onErrorRetry: (error, key, config, revalidate, { retryCount }) => {
       //   // Customize retry logic if needed, e.g., stop after N retries
       //   if (retryCount >= 3) return;

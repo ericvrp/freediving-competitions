@@ -4,6 +4,7 @@ import useSWR from "swr";
 import packageJson from "../package.json";
 import { useState } from "react";
 import { toast } from "sonner";
+import { HOUR } from "@/lib/constants";
 
 export const UpdateNotifier = () => {
   const [myVersion, setMyVersion] = useState(packageJson.version);
@@ -16,7 +17,7 @@ export const UpdateNotifier = () => {
       return data;
     },
     {
-      refreshInterval: 60 * 60 * 1000, // Check at least once per hour. (moving to another app/tab and switching back also refreshes so this can be long)
+      refreshInterval: 1 * HOUR, // Check at least once per hour. (moving to another app/tab and switching back also refreshes so this can be long)
     }
   );
 

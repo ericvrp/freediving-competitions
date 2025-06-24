@@ -9,13 +9,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { SECOND } from "@/lib/constants";
 
 interface CopyButtonProps {
   text: string;
   tooltipText?: string;
 }
 
-const SHOW_HAS_COPIED_ICON_DURATION = 2 * 1000;
+const SHOW_HAS_COPIED_ICON_DURATION = 2 * SECOND;
 
 export function CopyButton({
   text,

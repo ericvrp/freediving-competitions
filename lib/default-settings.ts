@@ -130,7 +130,7 @@ Packing = TLC plus a number of extra inhales to overpressurize the lungs (useful
 HV      = Hyperventilation\
 PB      = Personal Best\
 ",
-    provider: "Freediving Competitions", // "OpenRouter",
+    provider: "OpenRouter", // defaultig to a free model
     providerSettings: {
       OpenRouter: {
         baseUrl: "https://openrouter.ai/api/v1",

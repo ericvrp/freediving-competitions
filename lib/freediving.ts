@@ -3,6 +3,7 @@ import {
   DateTimetoLocaleStringWithoutSeconds,
   DateTimetoLocaleTimeStringWithoutSeconds,
 } from "./dates";
+import { SECOND } from "./constants";
 
 //
 export const timeIntervalInSecondsToString = (
@@ -23,7 +24,7 @@ export const timeIntervalInSecondsToString = (
 //
 export const timeToOfficialTop = (officialTop: string, now: Date) => {
   const differenceInSeconds = Math.abs(
-    Math.floor((new Date(officialTop).getTime() - now.getTime()) / 1000)
+    Math.floor((new Date(officialTop).getTime() - now.getTime()) / SECOND)
   );
   return timeIntervalInSecondsToString(differenceInSeconds);
 };

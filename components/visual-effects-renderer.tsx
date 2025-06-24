@@ -14,6 +14,7 @@ import { EelsEffect } from "@/components/visual-effects/eels-effect";
 import { ConfettiEffect } from "@/components/visual-effects/confetti-effect";
 import { FireworkEffect } from "@/components/visual-effects/firework-effect";
 import { VisualEffect } from "@/components/visual-effects/visual-effect";
+import { SECOND } from "@/lib/constants";
 
 interface VisualEffectsRendererProps {
   effectType: VisualEffectType;
@@ -117,7 +118,7 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
         if (
           activeCanvasRef?.current &&
           effectDurationInSeconds &&
-          (new Date().getTime() - startTime) / 1000 >= effectDurationInSeconds
+          (new Date().getTime() - startTime) / SECOND >= effectDurationInSeconds
         ) {
           activeCanvasRef.current
             .getContext("2d")
@@ -131,7 +132,7 @@ const VisualEffectsRenderer: React.FC<VisualEffectsRendererProps> = ({
           document.hasFocus()
         ) {
           const currentTime = new Date().getTime();
-          const deltaTime = ((currentTime - lastTime.current) * 120) / 1000; // 0.5 when running at 120 fps, 1.0 when running at 60 fps, 2.0 when running at 30 fps
+          const deltaTime = ((currentTime - lastTime.current) * 120) / SECOND; // 0.5 when running at 120 fps, 1.0 when running at 60 fps, 2.0 when running at 30 fps
           lastTime.current = currentTime;
           // console.log("deltaTime", deltaTime);
           effectInstanceRef.current.animate(deltaTime); // call the actual effect's animate method

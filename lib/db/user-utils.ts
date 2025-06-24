@@ -1,9 +1,10 @@
 import { serviceClient } from "@/lib/supabase/service-client";
+import { MINUTE } from "../constants";
 
 // Simple in-memory cache for user email to ID map
 let userEmailToIdCache: Record<string, string> | null = null;
 let cacheTimestamp: number | null = null;
-const CACHE_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+const CACHE_DURATION_MS = 15 * MINUTE; // 15 minutes
 
 /**
  * Fetches all users and returns a map of user emails to user IDs, with a 1-minute cache.
