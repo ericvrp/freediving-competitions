@@ -15,6 +15,8 @@ import { CompetitionCountdownAddStartsDialog } from "@/components/competition-co
 import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import Delay from "@/components/delay";
+import { LockButton } from "@/components/ui/lock-button";
+import { useSettings } from "@/hooks/use-settings";
 
 //
 export default function CompetitionCountdownPage() {
@@ -28,6 +30,9 @@ export default function CompetitionCountdownPage() {
   const seconds = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
   const competitionCountdown = useCompetitionCountdown();
 
+  const { experimental } = useSettings();
+
+  //
   useEffect(() => {
     // Set the last visited page URL when the component mounts
     setLastVisitedPageUrl(pathname);
@@ -77,12 +82,20 @@ export default function CompetitionCountdownPage() {
 
   return (
     <div className="space-y-4">
-      {/* {competitionCountdown.officialTops.length > 0 && ( */}
       <CompetitionCountdownAnnouncer />
-      {/* )} */}
+
       {competitionCountdown.officialTops.length > 0 && (
-        <CompetitionCountdownTable />
+        <>
+          <CompetitionCountdownTable />
+
+          {experimental["lock-button-on-countdown-page"] && (
+            <div className="fixed bottom-8 right-8">
+              <LockButton />
+            </div>
+          )}
+        </>
       )}
+
       {!hasUpcomingOfficialTops && (
         <div className="text-center">
           <div className="flex gap-2 justify-center">

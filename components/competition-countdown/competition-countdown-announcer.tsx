@@ -16,10 +16,13 @@ import { cn } from "@/lib/utils";
 import { timeToOfficialTop } from "@/lib/freediving";
 import { OfficialTop } from "@/types/OfficialTop";
 import { HOUR, SECOND } from "@/lib/constants";
+import { useClientSideState } from "@/hooks/use-client-side-state";
 
 //
 export const CompetitionCountdownAnnouncer = () => {
-  const { audioOffsetInSeconds, voice, voiceRate } = useSettings();
+  const { isLocked } = useClientSideState();
+  const { audioOffsetInSeconds, voice, voiceRate, experimental } =
+    useSettings();
   const competitionCountdown = useCompetitionCountdown();
   const [officialTimeForDisplay, setOfficialForDisplayTime] = useState<Date>(
     new Date()
@@ -27,6 +30,8 @@ export const CompetitionCountdownAnnouncer = () => {
   const [officialTimeForAudio, setOfficialForAudioTime] = useState<Date>(
     new Date()
   );
+
+  const showConditionalUI = !experimental["hide-disabled-ui"] || !isLocked;
 
   // Update officialTimeForDisplay every second
   useEffect(() => {
@@ -133,21 +138,26 @@ export const CompetitionCountdownAnnouncer = () => {
 
   //
   return (
-    <div className="flex text-center justify-between">
-      <CompetitionCountdownHelpDialog />
+    <>
+      {showConditionalUI && (
+        <div className="flex text-center justify-between">
+          <CompetitionCountdownHelpDialog />
+          <CompetitionCountdownMenu />
+        </div>
+      )}
 
       {competitionCountdown.officialTops.length > 0 && (
-        <div className="relative flex flex-col items-center font-extrabold font-mono text-center gap-2 mb-6">
-          <div
-            className={cn(
-              "flex items-center justify-center space-x-1.5 md:space-x-2 text-red-500 p-1.5 md:p-2 rounded-md bg-background/80 text-base md:text-lg lg:text-xl",
-              competitionCountdown.isMuted ? "animate-pulse" : "invisible"
-            )}
-          >
-            <VolumeX className="h-5 w-5 md:h-6 lg:h-7 md:w-6 lg:w-7" />
-            <span className="font-semibold">MUTED</span>
-          </div>
-
+        <div className="flex flex-col items-center font-extrabold font-mono text-center gap-2 mb-6">
+          {competitionCountdown.isMuted && (
+            <div
+              className={
+                "flex items-center justify-center space-x-1.5 md:space-x-2 text-red-500 p-1.5 md:p-2 rounded-md bg-background/80 text-base md:text-lg lg:text-xl animate-pulse"
+              }
+            >
+              <VolumeX className="h-5 w-5 md:h-6 lg:h-7 md:w-6 lg:w-7" />
+              <span className="font-semibold">MUTED</span>
+            </div>
+          )}
           <div className="text-2xl md:text-5xl lg:text-6xl --text-muted-foreground">
             {nextOfficialTops.length > 0 ? (
               <>
@@ -174,8 +184,6 @@ export const CompetitionCountdownAnnouncer = () => {
           </div>
         </div>
       )}
-
-      <CompetitionCountdownMenu />
-    </div>
+    </>
   );
 };

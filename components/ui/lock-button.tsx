@@ -18,10 +18,7 @@ const DEFAULT_UNLOCK_SECONDS = 1;
 
 //
 interface LockButtonProps {
-  // isLocked?: boolean;
-  // onSetIsLocked?: (locked: boolean) => void;
-  onLockedScreenClick: () => void;
-  // optionals...
+  onLockedScreenClick?: () => void;
   unlockDuration?: number;
   overlayClassName?: string;
   className?: string;
@@ -181,7 +178,8 @@ export function LockButton({
       {isLocked && (
         <div
           className={cn(
-            "fixed inset-0 z-40 cursor-pointer select-none",
+            "fixed inset-0 z-40 select-none",
+            onLockedScreenClick && "cursor-pointer",
             overlayClassName
           )}
           onClick={handleOverlayClick}
