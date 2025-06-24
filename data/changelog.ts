@@ -11,8 +11,6 @@ export const changelog: ChangelogEntry[] = [
     features: [
       "✨ Add optional lock button for countdown page",
       "🎨 Hide sidebar and header when lock-button is active",
-      "⚙️ Implement client-side state for lock screen and integrate with experimental UI hiding for training controls",
-      "⚙️ Replace magic numbers with constants from lib/constant.ts",
     ],
   },
   {
