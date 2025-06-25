@@ -541,6 +541,7 @@ export default function AdaptiveTrainingPage({
       )}
 
       {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
+      {/* <br />
       <br />
       <br />
       <br />
@@ -548,8 +549,7 @@ export default function AdaptiveTrainingPage({
       <br />
       <br />
       <br />
-      <br />
-      <br />
+      <br /> */}
     </div>
   );
 }

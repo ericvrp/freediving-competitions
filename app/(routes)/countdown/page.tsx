@@ -89,7 +89,7 @@ export default function CompetitionCountdownPage() {
           <CompetitionCountdownTable />
 
           {experimental["lock-button-on-countdown-page"] && (
-            <div className="fixed bottom-8 right-8">
+            <div className="fixed bottom-4 right-4">
               <LockButton />
             </div>
           )}

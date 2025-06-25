@@ -44,7 +44,7 @@ export function RoutesLayoutClient({
     >
       <TooltipProvider>
         <SidebarProvider>
-          <Toaster richColors closeButton />
+          <Toaster richColors closeButton position="bottom-left" />
           <PreloadAudioAndVoiceSamples />
           {showConditionalUI && <AppSidebar />}
           <SidebarInset>

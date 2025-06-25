@@ -21,6 +21,7 @@ import { LockButton } from "@/components/ui/lock-button";
 import { TimerMode } from "./Timer";
 import { useClientSideState } from "@/hooks/use-client-side-state";
 import { useSettings } from "@/hooks/use-settings";
+import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 
 export const TimerControls = ({
   isRunning,
@@ -174,11 +175,17 @@ export const TimerControls = ({
 
   //
   return (
-    <div className="flex justify-center gap-16">
-      <PausePlayButton />
-      <LockButton onLockedScreenClick={handleTimeClick} />
-      <StopButton />
-      {/* <CancelButton /> */}
-    </div>
+    <>
+      {/* <VisualEffectsRenderer effectType="Bubbles" effectDurationInSeconds={0} /> */}
+      <div className="flex justify-center gap-16">
+        <PausePlayButton />
+        <div className=""></div>
+        <StopButton />
+        {/* <CancelButton /> */}
+      </div>
+      <div className="fixed bottom-4 right-4">
+        <LockButton onLockedScreenClick={handleTimeClick} />
+      </div>
+    </>
   );
 };

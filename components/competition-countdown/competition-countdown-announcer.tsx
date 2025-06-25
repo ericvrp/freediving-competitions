@@ -158,10 +158,10 @@ export const CompetitionCountdownAnnouncer = () => {
               <span className="font-semibold">MUTED</span>
             </div>
           )}
-          <div className="text-2xl md:text-5xl lg:text-6xl --text-muted-foreground">
+          <div className="text-2xl md:text-5xl lg:text-6xl">
             {nextOfficialTops.length > 0 ? (
               <>
-                <div className="text-5xl md:text-8xl lg:text-9xl mb-8">
+                <div className="text-9xl mb-8">
                   {timeToOfficialTop(
                     nextOfficialTops[0].timestamp,
                     officialTimeForDisplay
