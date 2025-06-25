@@ -6,6 +6,15 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.5",
+    date: "2025-06-25",
+    features: [
+      "⚙️ fix fullscreen state when lock(-button) bcomes inactive",
+      "🎨 Reduce size of lock button",
+      "🎨 Move toast to bottom-left and LockButton to fixed bottom-right",
+    ],
+  },
+  {
     version: "0.3.4",
     date: "2025-06-24",
     features: [
