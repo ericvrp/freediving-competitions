@@ -9,7 +9,7 @@ export const changelog: ChangelogEntry[] = [
     version: "0.3.5",
     date: "2025-06-25",
     features: [
-      "⚙️ fix fullscreen state when lock(-button) bcomes inactive",
+      "⚙️ fix fullscreen state when lock(-button) becomes inactive",
       "🎨 Reduce size of lock button",
       "🎨 Move toast to bottom-left and LockButton to fixed bottom-right",
     ],
