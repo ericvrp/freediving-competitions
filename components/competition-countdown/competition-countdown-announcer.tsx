@@ -147,7 +147,7 @@ export const CompetitionCountdownAnnouncer = () => {
       )}
 
       {competitionCountdown.officialTops.length > 0 && (
-        <div className="flex flex-col items-center font-extrabold font-mono text-center gap-2 mb-6">
+        <div className="flex flex-col items-center font-extrabold text-center gap-2 mb-6">
           {competitionCountdown.isMuted && (
             <div
               className={
@@ -161,13 +161,13 @@ export const CompetitionCountdownAnnouncer = () => {
           <div className="text-2xl md:text-5xl lg:text-6xl">
             {nextOfficialTops.length > 0 ? (
               <>
-                <div className="text-9xl mb-8">
+                <div className="text-9xl mb-8 font-mono">
                   {timeToOfficialTop(
                     nextOfficialTops[0].timestamp,
                     officialTimeForDisplay
                   )}
                 </div>
-                <table className="w-full">
+                <table className="w-full mb-8">
                   <tbody>
                     {nextOfficialTops.map((top) => (
                       <tr key={`${top.timestamp}-${top.name}`}>

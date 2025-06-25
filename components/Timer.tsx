@@ -129,10 +129,9 @@ export const Timer = ({
   };
 
   return (
-    <>
+    <div className="flex flex-col gap-14">
       {ActualTimer(time)}
-
       <div>{getExplaination()}</div>
-    </>
+    </div>
   );
 };
