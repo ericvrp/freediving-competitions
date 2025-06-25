@@ -44,12 +44,12 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { useSettings } from "@/hooks/use-settings";
 import { useCapacitor } from "@/hooks/use-capacitor";
 import { useStatusBar } from "@/hooks/use-status-bar";
+import { useClientSideState } from "@/hooks/use-client-side-state";
 import { sidebarContent as staticSidebarContent } from "@/data/sidebar-content"; // Renamed to avoid conflict
-
-//
 import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 import { MINUTE, SECOND } from "@/lib/constants";
 
+//
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const isClient = useIsClient();
   const settings = useSettings();
@@ -59,8 +59,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false); // Tracks desired browser fullscreen state
-  const [isVisuallyFullscreen, setIsVisuallyFullscreen] = useState(false); // Tracks button visual state
+  const { isFullscreen, setIsFullscreen } = useClientSideState(); // Tracks desired browser fullscreen state
   const [isStatusBarHidden, setIsStatusBarHidden] = useState(false); // State for Capacitor status bar
   const { isCapacitor } = useCapacitor();
   const { hideBar, showBar } = useStatusBar();
@@ -138,7 +137,6 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
       );
       // Sync internal state *from* the browser event
       setIsFullscreen(currentIsFullscreen);
-      setIsVisuallyFullscreen(currentIsFullscreen); // Keep visual state synced too
     };
 
     // Only manage browser fullscreen if not in Capacitor
@@ -169,7 +167,6 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           console.error("Error attempting to enable fullscreen:", err);
           // Reset desired state if request fails
           setIsFullscreen(false);
-          setIsVisuallyFullscreen(false);
         });
       } else if (!isFullscreen && currentIsFullscreen) {
         document.exitFullscreen().catch((err) => {
@@ -177,7 +174,6 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           // If exit fails, the browser is still fullscreen.
           // Re-sync internal state to reflect reality.
           setIsFullscreen(true);
-          setIsVisuallyFullscreen(true);
         });
       }
     }
@@ -204,7 +200,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
       }
     };
     // isFullscreen drives the effect to enter/exit, isCapacitor guards it
-  }, [isFullscreen, isCapacitor]);
+  }, [isFullscreen, setIsFullscreen, isCapacitor]);
 
   const handleSignOut = async () => {
     if (!userStateFetched) return;
@@ -295,8 +291,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                     onClick={() => {
                       setOpenMobile(false);
                       // Always toggle the visual state first
-                      const nextVisualState = !isVisuallyFullscreen;
-                      setIsVisuallyFullscreen(nextVisualState);
+                      const nextVisualState = !isFullscreen;
 
                       // Action depends on the environment
                       if (isCapacitor) {
@@ -321,8 +316,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                     }
                   >
                     <div className="cursor-pointer">
-                      {/* Display depends on the VISUAL state */}
-                      {isVisuallyFullscreen ? (
+                      {isFullscreen ? (
                         <>
                           <Minimize />
                           <span>Exit fullscreen</span>
