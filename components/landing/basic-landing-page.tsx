@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 /**
- * BasicLandingPage component for unauthenticated users when the ui-improvements feature flag is not enabled.
+ * BasicLandingPage component for unauthenticated users when the ui -improvements feature flag is not enabled.
  * Displays a simple text-based welcome message and a sign-in/register button.
  */
 const BasicLandingPage: React.FC = () => {

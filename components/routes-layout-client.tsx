@@ -11,7 +11,6 @@ import { PreloadAudioAndVoiceSamples } from "@/components/PreloadAudioAndVoiceSa
 import { useStatusBar } from "@/hooks/use-status-bar";
 import { Header } from "@/components/header";
 import { KeepAudioAlive } from "@/lib/keep-audio-alive";
-import { useSettings } from "@/hooks/use-settings";
 import { useClientSideState } from "@/hooks/use-client-side-state";
 
 export function RoutesLayoutClient({
@@ -19,9 +18,8 @@ export function RoutesLayoutClient({
 }: {
   children: React.ReactNode;
 }) {
-  const { experimental } = useSettings();
   const { isLocked } = useClientSideState();
-  const showConditionalUI = !experimental["hide-disabled-ui"] || !isLocked;
+  const showConditionalUI = !isLocked;
 
   // Get the necessary functions from the hook
   const { isCapacitor, setStyleDefault, setOverlaysWebView } = useStatusBar();

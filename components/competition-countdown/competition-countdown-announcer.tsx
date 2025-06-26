@@ -21,8 +21,7 @@ import { useClientSideState } from "@/hooks/use-client-side-state";
 //
 export const CompetitionCountdownAnnouncer = () => {
   const { isLocked } = useClientSideState();
-  const { audioOffsetInSeconds, voice, voiceRate, experimental } =
-    useSettings();
+  const { audioOffsetInSeconds, voice, voiceRate } = useSettings();
   const competitionCountdown = useCompetitionCountdown();
   const [officialTimeForDisplay, setOfficialForDisplayTime] = useState<Date>(
     new Date()
@@ -31,7 +30,7 @@ export const CompetitionCountdownAnnouncer = () => {
     new Date()
   );
 
-  const showConditionalUI = !experimental["hide-disabled-ui"] || !isLocked;
+  const showConditionalUI = !isLocked;
 
   // Update officialTimeForDisplay every second
   useEffect(() => {
@@ -171,7 +170,9 @@ export const CompetitionCountdownAnnouncer = () => {
                   <tbody>
                     {nextOfficialTops.map((top) => (
                       <tr key={`${top.timestamp}-${top.name}`}>
-                        <td className="text-right pr-2">{top.zone}.</td>
+                        {top.zone && (
+                          <td className="text-right pr-4">{top.zone}.</td>
+                        )}
                         <td className="text-left">{top.name}</td>
                       </tr>
                     ))}
@@ -179,7 +180,7 @@ export const CompetitionCountdownAnnouncer = () => {
                 </table>
               </>
             ) : (
-              "No Upcoming Starts"
+              "No Starts Today"
             )}
           </div>
         </div>

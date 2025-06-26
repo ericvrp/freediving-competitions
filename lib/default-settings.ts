@@ -7,18 +7,12 @@ import { VisualEffectType } from "@/types/VisualEffectType";
 import { PartyTimeSettings } from "@/types/PartyTime";
 
 //
-export type ExperimentalFeature =
-  | "dayschedule"
-  // | "ui-improvements"
-  | "points-page";
+export type ExperimentalFeature = "dayschedule" | "points-page";
 
 export interface ExperimentalSettings {
   dayschedule: boolean;
-  // "ui-improvements": boolean;
   "points-page": boolean;
   "sidebar-visual-effect": VisualEffectType;
-  "hide-disabled-ui": boolean; // if true, a locked screen will hide things like page header, sidebar and unused UI in general
-  "lock-button-on-countdown-page": boolean;
 }
 
 //
@@ -155,10 +149,7 @@ PB      = Personal Best\
   //
   experimental: {
     dayschedule: false,
-    // "ui-improvements": false,
     "points-page": false,
     "sidebar-visual-effect": "Bubbles",
-    "hide-disabled-ui": false,
-    "lock-button-on-countdown-page": false,
   },
 };

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 /**
- * AttractiveLandingPage component for unauthenticated users with the ui-improvements feature flag enabled.
+ * AttractiveLandingPage component for unauthenticated users with the ui -improvements feature flag enabled.
  * Displays a visually appealing landing page with images, headline, text, and a sign-in/register button.
  */
 const AttractiveLandingPage: React.FC = () => {

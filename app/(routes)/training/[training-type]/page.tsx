@@ -63,8 +63,7 @@ export default function AdaptiveTrainingPage({
   const [breathholdId, setBreathholdId] = useState(0); // track current breathhold for oximeter reset
   const [samples, setSamples] = useState<OximeterSample[]>([]);
 
-  const showConditionalUI =
-    !settings.experimental["hide-disabled-ui"] || !isLocked;
+  const showConditionalUI = !isLocked;
 
   let trainingType: TrainingType = "adaptive recovery";
   switch (params["training-type"]) {

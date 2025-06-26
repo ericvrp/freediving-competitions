@@ -20,8 +20,7 @@ import {
 import { LockButton } from "@/components/ui/lock-button";
 import { TimerMode } from "./Timer";
 import { useClientSideState } from "@/hooks/use-client-side-state";
-import { useSettings } from "@/hooks/use-settings";
-import VisualEffectsRenderer from "@/components/visual-effects-renderer";
+// import VisualEffectsRenderer from "@/components/visual-effects-renderer";
 
 export const TimerControls = ({
   isRunning,
@@ -40,9 +39,8 @@ export const TimerControls = ({
   // handleReset: () => void;
   handleTimeClick: () => void;
 }) => {
-  const { experimental } = useSettings();
   const { isLocked } = useClientSideState();
-  const showConditionalUI = !experimental["hide-disabled-ui"] || !isLocked;
+  const showConditionalUI = !isLocked;
 
   //
   const PausePlayButton = useCallback(() => {

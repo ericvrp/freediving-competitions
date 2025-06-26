@@ -85,7 +85,7 @@ export function ExperimentalSettings() {
               />
             </div>
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <Label>Hide Various UI on Locked Screen</Label>
               <Switch
                 checked={settings.experimental["hide-disabled-ui"]}
@@ -95,9 +95,9 @@ export function ExperimentalSettings() {
                   settings.set(newSettings);
                 }}
               />
-            </div>
+            </div> */}
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <Label>Lock Button on Countdown page</Label>
               <Switch
                 checked={settings.experimental["lock-button-on-countdown-page"]}
@@ -108,7 +108,7 @@ export function ExperimentalSettings() {
                   settings.set(newSettings);
                 }}
               />
-            </div>
+            </div> */}
           </div>
         </AccordionContent>
       </AccordionItem>
