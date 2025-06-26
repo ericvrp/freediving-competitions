@@ -259,7 +259,7 @@ export const CompetitionCountdownMenu = () => {
               onClick={() => {
                 const text = `${
                   process.env.NEXT_PUBLIC_SITE_URL
-                }/experimental/display/${encodeURIComponent(
+                }/countdown?new=${encodeURIComponent(
                   JSON.stringify(competitionCountdown)
                 )}`;
                 /*await*/ navigator.clipboard.writeText(text);
@@ -269,7 +269,7 @@ export const CompetitionCountdownMenu = () => {
               disabled={competitionCountdown.officialTops.length === 0}
             >
               <Copy className="mr-2 h-4 w-4" />
-              <span>Copy Schedule to Clipboard</span>
+              <span>Copy to Clipboard</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>
 

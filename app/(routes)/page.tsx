@@ -56,7 +56,6 @@ function HomeContent() {
 
   // useSettings returns the state directly, not nested under 'settings'
   const settingsState = useSettings();
-  const { experimental } = settingsState; // Destructure experimental for the outer check
 
   const isStable = useStable(); // for for experimental to become stable (upon 2nd render)
 

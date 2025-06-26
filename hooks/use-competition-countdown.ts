@@ -28,6 +28,7 @@ type CompetitionCountdownState = {
 };
 
 type CompetitionCountdownActions = {
+  set: (newState: CompetitionCountdownState) => void; // the whole thing
   setIsMuted: (isMuted: boolean) => void;
   setHidePastOfficialTops: (hidePastOfficialTops: boolean) => void;
   setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) => void;
@@ -60,6 +61,8 @@ export const useCompetitionCountdown = create<
       officialTops: [],
 
       // actions
+      set: (newState: CompetitionCountdownState) => set(newState),
+
       setIsMuted: (isMuted: boolean) => {
         set({ isMuted });
         toast.info(isMuted ? "Sound muted" : "Sound unmuted");

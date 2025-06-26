@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { FileUp, PlusCircle } from "lucide-react";
+import { Suspense, useState, useEffect } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { PlusCircle } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -16,9 +16,32 @@ import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import Delay from "@/components/delay";
 import { LockButton } from "@/components/ui/lock-button";
-import { useSettings } from "@/hooks/use-settings";
 
-//
+// This component handles the URL search param logic specifically.
+function HandleNewScheduleParam() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const competitionCountdown = useCompetitionCountdown();
+
+  const newSchedule = searchParams.get("new");
+
+  useEffect(() => {
+    if (newSchedule) {
+      const content = JSON.parse(decodeURIComponent(newSchedule));
+      competitionCountdown.set(content);
+
+      // toast.info("Created new schedule");
+
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("new");
+      router.replace(`${pathname}?${params.toString()}`);
+    }
+  }, [newSchedule, router, pathname, competitionCountdown, searchParams]);
+
+  return null; // This component does not render anything.
+}
+
 export default function CompetitionCountdownPage() {
   const { preventSleep, setPreventSleep } = usePreventSleep();
 
@@ -29,8 +52,6 @@ export default function CompetitionCountdownPage() {
 
   const seconds = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
   const competitionCountdown = useCompetitionCountdown();
-
-  const { experimental } = useSettings();
 
   //
   useEffect(() => {
@@ -82,6 +103,11 @@ export default function CompetitionCountdownPage() {
 
   return (
     <div className="space-y-4">
+      {/* This component now handles the side-effect, wrapped in Suspense */}
+      <Suspense>
+        <HandleNewScheduleParam />
+      </Suspense>
+
       <CompetitionCountdownAnnouncer />
 
       {competitionCountdown.officialTops.length > 0 && (
