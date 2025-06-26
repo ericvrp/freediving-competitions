@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.6",
+    date: "2025-06-26",
+    features: [
+      "🚀 Share countdown schedules via a link",
+      "✨ Add 'Copy schedule to clipboard' option to countdown menu",
+    ],
+  },
+  {
     version: "0.3.5",
     date: "2025-06-25",
     features: [
