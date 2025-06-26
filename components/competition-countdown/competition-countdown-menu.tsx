@@ -8,9 +8,10 @@ import {
   VolumeX,
   PlusCircle,
   FileUp,
-  FilePenLine,
-  MinusCircle,
+  // FilePenLine,
+  // MinusCircle,
   Trash2,
+  Copy,
 } from "lucide-react";
 
 import {
@@ -31,9 +32,9 @@ import { toast } from "sonner";
 import { importOfficialTopsFromCSV } from "@/lib/import-official-tops";
 import { CompetitionCountdownAddStartsDialog } from "@/components/competition-countdown/competition-countdown-add-starts-dialog";
 import { ConfirmCsvImportDialog } from "@/components/competition-countdown/confirm-csv-import-dialog";
-import { DeleteLastStartAlertDialog } from "@/components/competition-countdown/delete-last-start-alert-dialog";
+// import { DeleteLastStartAlertDialog } from "@/components/competition-countdown/delete-last-start-alert-dialog";
 import { DeleteAllStartsAlertDialog } from "@/components/competition-countdown/delete-all-starts-alert-dialog";
-import { CompetitionCountdownRowDetailsDialog } from "@/components/competition-countdown/competition-countdown-row-details-dialog";
+// import { CompetitionCountdownRowDetailsDialog } from "@/components/competition-countdown/competition-countdown-row-details-dialog";
 
 //
 type MenuDialog =
@@ -41,8 +42,8 @@ type MenuDialog =
   | "add-starts"
   | "import-csv"
   | "confirm-csv-import"
-  | "edit-last-start"
-  | "delete-last"
+  // | "edit-last-start"
+  // | "delete-last"
   | "delete-all";
 
 //
@@ -244,7 +245,7 @@ export const CompetitionCountdownMenu = () => {
               <FileUp className="mr-2 h-4 w-4" />
               <span>Import from CSV</span>
             </DropdownMenuItem>
-            <DropdownMenuItem
+            {/* <DropdownMenuItem
               onClick={() => {
                 setOpenDialog("edit-last-start");
                 setMenuOpen(false);
@@ -253,6 +254,22 @@ export const CompetitionCountdownMenu = () => {
             >
               <FilePenLine className="mr-2 h-4 w-4" />
               <span>Edit Last Start</span>
+            </DropdownMenuItem> */}
+            <DropdownMenuItem
+              onClick={() => {
+                const text = `${
+                  process.env.NEXT_PUBLIC_SITE_URL
+                }/experimental/display/${encodeURIComponent(
+                  JSON.stringify(competitionCountdown)
+                )}`;
+                /*await*/ navigator.clipboard.writeText(text);
+                toast.success("Copied to clipboard");
+                setMenuOpen(false);
+              }}
+              disabled={competitionCountdown.officialTops.length === 0}
+            >
+              <Copy className="mr-2 h-4 w-4" />
+              <span>Copy Schedule to Clipboard</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>
 
@@ -262,7 +279,7 @@ export const CompetitionCountdownMenu = () => {
             <DropdownMenuLabel className="text-red-500">
               Danger zone
             </DropdownMenuLabel>
-            <DropdownMenuItem
+            {/* <DropdownMenuItem
               onClick={() => {
                 setOpenDialog("delete-last");
                 setMenuOpen(false);
@@ -271,7 +288,7 @@ export const CompetitionCountdownMenu = () => {
             >
               <MinusCircle className="mr-2 h-4 w-4" />
               <span>Delete Last Start</span>
-            </DropdownMenuItem>
+            </DropdownMenuItem> */}
             <DropdownMenuItem
               onClick={() => {
                 setOpenDialog("delete-all");
@@ -323,15 +340,15 @@ export const CompetitionCountdownMenu = () => {
         />
       )}
 
-      {openDialog === "edit-last-start" && (
+      {/* {openDialog === "edit-last-start" && (
         <CompetitionCountdownRowDetailsDialog
           open={true}
           onOpenChange={() => setOpenDialog("none")}
           currentOfficialTopIndex={competitionCountdown.officialTops.length - 1}
         />
-      )}
+      )} */}
 
-      {openDialog === "delete-last" && (
+      {/* {openDialog === "delete-last" && (
         <DeleteLastStartAlertDialog
           onOpenChange={() => setOpenDialog("none")}
           onConfirm={() =>
@@ -340,7 +357,7 @@ export const CompetitionCountdownMenu = () => {
             )
           }
         />
-      )}
+      )} */}
 
       {openDialog === "delete-all" && (
         <DeleteAllStartsAlertDialog

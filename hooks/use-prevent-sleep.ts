@@ -33,11 +33,11 @@ export const usePreventSleep = () => {
         if (prevent) {
           const lock = await navigator.wakeLock.request("screen");
           setWakeLock(lock);
-          toast.info("Preventing device sleep");
+          // toast.info("Preventing device sleep");
         } else {
           wakeLock?.release();
           setWakeLock(null);
-          toast.info("Allowing device sleep");
+          // toast.info("Allowing device sleep");
         }
       } catch (err) {
         console.error("Failed to set wake lock:", err);
