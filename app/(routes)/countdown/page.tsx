@@ -26,22 +26,23 @@ function HandleNewScheduleParam() {
 
   const newSchedule = searchParams.get("new");
 
-  useEffect(() => {
-    if (newSchedule) {
-      const content = JSON.parse(decodeURIComponent(newSchedule));
-      competitionCountdown.set(content);
+  // useEffect(() => { // note: not using useEffect here because competitionCountdown.set(content); would cause a recursion
+  if (newSchedule) {
+    const content = JSON.parse(decodeURIComponent(newSchedule));
+    competitionCountdown.set(content);
 
-      // toast.info("Created new schedule");
+    // toast.info("Created new schedule");
 
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete("new");
-      router.replace(`${pathname}?${params.toString()}`);
-    }
-  }, [newSchedule, router, pathname, competitionCountdown, searchParams]);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("new");
+    router.replace(`${pathname}?${params.toString()}`);
+  }
+  // }, [newSchedule, router, pathname, competitionCountdown, searchParams]);
 
   return null; // This component does not render anything.
 }
 
+//
 export default function CompetitionCountdownPage() {
   const { preventSleep, setPreventSleep } = usePreventSleep();
 
