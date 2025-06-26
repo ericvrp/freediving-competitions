@@ -1,28 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { WorkInProgress } from "@/components/work-in-progress";
+// import { WorkInProgress } from "@/components/work-in-progress";
+
+const displayContent = { first: "Eric", last: "van Riet Paap" };
+const displayContentEncoded = encodeURIComponent(
+  JSON.stringify(displayContent)
+);
 
 const experiments = [
   {
     name: "Carousel",
     path: "carousel",
-    description: "Experimental carousel components and animations",
+    description: "YouTube videos",
   },
   {
     name: "Kokoro",
     path: "kokoro",
-    description: "Voice and audio experiments",
-  },
-  {
-    name: "React Flow",
-    path: "reactflow",
-    description: "Node-based editor experiments",
+    description: "Text to speech (TTS)",
   },
   {
     name: "Visual Effects",
     path: "visual-effects",
-    description: "Canvas and WebGL visual effects",
+    description: "Canvas animations",
+  },
+  {
+    name: "Display Encoded Content",
+    path: `display/${displayContentEncoded}`,
+    description: `${displayContentEncoded.length} bytes in URL`,
   },
 ];
 
@@ -50,9 +55,9 @@ export default function ExperimentalPage() {
         ))}
       </div>
 
-      <div className="mt-12">
+      {/* <div className="mt-12">
         <WorkInProgress />
-      </div>
+      </div> */}
     </div>
   );
 }
