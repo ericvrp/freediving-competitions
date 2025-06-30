@@ -64,6 +64,7 @@ import {
   lowestMeasurement,
   DEFAULT_MINIMUM,
 } from "@/lib/oximeter";
+import { SelectViewMode } from "../select-view-mode";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -365,10 +366,14 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
             <DialogTitle className="flex justify-between pr-6">
               <span>Training Details</span>
 
-              <CopyButton
-                text={trainingSessionText}
-                tooltipText="Copy training session to clipboard"
-              />
+              <div className="flex gap-2">
+                <SelectViewMode />
+
+                <CopyButton
+                  text={trainingSessionText}
+                  tooltipText="Copy training session to clipboard"
+                />
+              </div>
             </DialogTitle>
           </DialogHeader>
 

@@ -65,6 +65,7 @@ export function BreathholdDetailsDialog({
         : breathholdInfo.recovery
     ),
   });
+  const [isEdited, setIsEdited] = useState(false);
 
   //
   const timeStringToSeconds = (timeString: string) => {
@@ -89,7 +90,7 @@ export function BreathholdDetailsDialog({
                 variant="outline"
                 size="icon"
                 onClick={() => setSelectedBreathholdIndex(breathholdIndex - 1)}
-                disabled={breathholdIndex === 0}
+                disabled={breathholdIndex === 0 || isEdited}
               >
                 <ChevronLeft />
               </Button>
@@ -98,7 +99,7 @@ export function BreathholdDetailsDialog({
                 variant="outline"
                 size="icon"
                 onClick={() => setSelectedBreathholdIndex(breathholdIndex + 1)}
-                disabled={breathholdIndex + 1 === breathholdCount}
+                disabled={breathholdIndex + 1 === breathholdCount || isEdited}
               >
                 <ChevronRight />
               </Button>
@@ -122,6 +123,7 @@ export function BreathholdDetailsDialog({
                   ...editedBreathhold,
                   duration: e.target.value,
                 });
+                setIsEdited(true);
               }}
             />
           </div>
@@ -136,6 +138,7 @@ export function BreathholdDetailsDialog({
                   ...editedBreathhold,
                   recovery: e.target.value,
                 });
+                setIsEdited(true);
               }}
             />
           </div>
@@ -144,12 +147,13 @@ export function BreathholdDetailsDialog({
             <h3 className="font-semibold">Comments</h3>
             <Input
               value={editedBreathhold.comments}
-              onChange={(e) =>
+              onChange={(e) => {
                 setEditedBreathhold({
                   ...editedBreathhold,
                   comments: e.target.value,
-                })
-              }
+                });
+                setIsEdited(true);
+              }}
             />
           </div>
         </div>
@@ -210,7 +214,9 @@ export function BreathholdDetailsDialog({
               Cancel
             </Button>
             <Button
-              disabled={timeStringToSeconds(editedBreathhold.duration) <= 0}
+              disabled={
+                timeStringToSeconds(editedBreathhold.duration) <= 0 || !isEdited
+              }
               onClick={() => {
                 onSaveBreathhold({
                   ...editedBreathhold,
