@@ -32,6 +32,12 @@ export const formatTimeHHMM = (totalSeconds: number) => {
 };
 
 //
+export const timeStringToSeconds = (timeString: string) => {
+  const [minutes, seconds] = timeString.split(":");
+  return (parseInt(minutes) || 0) * 60 + (parseInt(seconds) || 0);
+};
+
+//
 export const timeToSeconds = (time: string) => {
   const [minutes, seconds] = time.split(":").map(Number);
   const t = minutes * 60 + seconds;

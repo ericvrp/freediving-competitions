@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatTime } from "../Timer";
+import { formatTime, timeStringToSeconds } from "../Timer";
 import { DEFAULT_SETTINGS } from "@/lib/default-settings";
 import { BreathholdInfo } from "@/types/BreathholdInfo";
 import { OximeterSamplesGraph } from "@/components/training/OximeterSamplesGraph";
@@ -68,11 +68,6 @@ export function BreathholdDetailsDialog({
   const [isEdited, setIsEdited] = useState(false);
 
   //
-  const timeStringToSeconds = (timeString: string) => {
-    const [minutes, seconds] = timeString.split(":");
-    return (parseInt(minutes) || 0) * 60 + (parseInt(seconds) || 0);
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

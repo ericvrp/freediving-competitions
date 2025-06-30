@@ -275,11 +275,9 @@ export default function TrainingHistoryPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>When</TableHead>
-                {/* <TableHead>Training Type</TableHead> */}
                 <TableHead>Category</TableHead>
                 <TableHead>Comments</TableHead>
                 <TableHead>#</TableHead>
-                {/* <TableHead>Total</TableHead> */}
                 <TableHead>Breathhold</TableHead>
                 <TableHead>Min</TableHead>
                 <TableHead>Avg</TableHead>

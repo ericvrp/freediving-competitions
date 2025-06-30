@@ -36,7 +36,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AdaptiveRecoveryTraining, TrainingWithMeta } from "@/types/Training";
 import { computeTrainingStats } from "@/lib/training-stats";
-import { formatTime } from "@/components/Timer";
+import { formatTime, timeStringToSeconds } from "@/components/Timer";
 import {
   ChartConfig,
   ChartContainer,
@@ -66,6 +66,15 @@ import {
 } from "@/lib/oximeter";
 import { SelectViewMode } from "../select-view-mode";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
+import { Tooltip, TooltipTrigger } from "../ui/tooltip";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -561,7 +570,91 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
 
   //
   const TableView = () => {
-    return "TODO: Table view";
+    return (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Duration</TableHead>
+            <TableHead>Recovery</TableHead>
+            <TableHead>Comments</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {breathholds.map((trainingSession, trainingSessionIndex) => {
+            const duration = formatTime(trainingSession.duration);
+            const recovery = formatTime(
+              typeof trainingSession.recovery === "undefined"
+                ? DEFAULT_SETTINGS.minimalRecoveryDuration
+                : trainingSession.recovery
+            );
+
+            return (
+              <TableRow key={trainingSessionIndex}>
+                <TableCell>
+                  <Input
+                    type="text"
+                    value={duration}
+                    onChange={(e) => {
+                      const breathholdInfo = JSON.parse(
+                        editedTraining.data
+                      ).breathholdInfo;
+                      breathholdInfo[trainingSessionIndex] = {
+                        ...trainingSession,
+                        duration: timeStringToSeconds(e.target.value),
+                      };
+                      setEditedTraining({
+                        ...editedTraining,
+                        data: JSON.stringify({ breathholdInfo }),
+                      });
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    type="text"
+                    value={recovery}
+                    onChange={(e) => {
+                      const breathholdInfo = JSON.parse(
+                        editedTraining.data
+                      ).breathholdInfo;
+                      breathholdInfo[trainingSessionIndex] = {
+                        ...trainingSession,
+                        recovery: timeStringToSeconds(e.target.value),
+                      };
+                      setEditedTraining({
+                        ...editedTraining,
+                        data: JSON.stringify({ breathholdInfo }),
+                      });
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    type="text"
+                    value={trainingSession.comments}
+                    onChange={(e) => {
+                      const breathholdInfo = JSON.parse(
+                        editedTraining.data
+                      ).breathholdInfo;
+                      breathholdInfo[trainingSessionIndex] = {
+                        ...trainingSession,
+                        comments: e.target.value,
+                      };
+                      setEditedTraining({
+                        ...editedTraining,
+                        data: JSON.stringify({ breathholdInfo }),
+                      });
+                    }}
+                  />
+                </TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    );
   };
 
   //
