@@ -708,19 +708,20 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                 />
               </PopoverContent>
             </Popover>
-            <SelectGeneric
+            {/* <SelectGeneric
               placeholder="Select..."
               selectables={selectableTrainingTypes}
               defaultValue={editedTraining.type}
               onSelect={updateTrainingType}
-            />
+            /> */}
             <TrainingCategory
               categories={categories}
               defaultCategory={editedTraining.category}
               onChange={(category: string) => updateTrainingCategory(category)}
             />
-            <div className="w-full"></div> {/* Forces line break */}
-            <div>
+            {/* Forces line break */}
+            {/* <div className="w-full"></div> */}
+            {/* <div>
               <div className="font-medium">Minimum</div>
               <div>{formatTime(trainingsStats.minTime)}</div>
             </div>
@@ -731,7 +732,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
             <div>
               <div className="font-medium">Maximum</div>
               <div>{formatTime(trainingsStats.maxTime)}</div>
-            </div>
+            </div> */}
           </div>
 
           <Textarea
