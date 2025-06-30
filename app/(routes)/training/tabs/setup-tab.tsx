@@ -70,8 +70,6 @@ export default function TrainingSetupPage() {
       return;
     }
 
-    let msg: string;
-
     if (selectedTrainingType === "manual") {
       const training: AdaptiveRecoveryTraining = {
         initialTimerSetting: 0,
@@ -93,25 +91,26 @@ export default function TrainingSetupPage() {
         data: JSON.stringify(training, null, 2),
       };
 
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("training")
         .insert([newManualTraining])
         .select("*")
         .single();
 
-      msg = "Manual session added";
-    } else {
-      msg =
-        selectedTrainingType === "minimal recovery"
-          ? `Train with ${settings.minimalRecoveryDuration} seconds recovery`
-          : `Train with ${trainingTypeConfig.title}`;
-    }
+      if (!data) {
+        toast.error("Failed to add manual training session");
+        return;
+      }
 
-    toast.success(msg);
-
-    if (selectedTrainingType === "manual") {
+      toast.success("Manual session added");
+      router.push(`${trainingTypeConfig.path}?action=edit&id=${data.id}`);
       window.location.reload(); // XXX a bit of a hack to refresh the page and show the new training in the history tab
     } else {
+      toast.success(
+        selectedTrainingType === "minimal recovery"
+          ? `Train with ${settings.minimalRecoveryDuration} seconds recovery`
+          : `Train with ${trainingTypeConfig.title}`
+      );
       router.push(trainingTypeConfig.path);
     }
   };

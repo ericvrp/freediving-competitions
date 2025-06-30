@@ -262,7 +262,10 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             width={48}
             height={48}
             alt="Logo"
-            className="mx-2"
+            className="mx-2 cursor-pointer"
+            onClick={() => {
+              router.push("/");
+            }}
           />
         </SidebarHeader>
 

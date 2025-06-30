@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/client";
 import { TrainingWithMeta } from "@/types/Training";
@@ -17,7 +18,6 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { TrainingDetailsDialog } from "@/components/training/training-details-dialog";
-import { useEffect, useState } from "react";
 import FilteredTrainingSessions from "@/components/training/FilteredTrainingSessions";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -68,11 +68,13 @@ export default function TrainingHistoryPage() {
   );
   const [categories, setCategories] = useState<string[]>([]);
 
+  // keep track of where to return to after login
   useEffect(() => {
     // Set the last visited page URL when the component mounts
     setLastVisitedPageUrl(pathname);
   }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
+  // do we need to show the partytime header and effects?
   useEffect(() => {
     if (!trainingSessions.length || isPartyTimeUpToDate) return;
 
@@ -80,6 +82,31 @@ export default function TrainingHistoryPage() {
     setPartyTime(getPartyTime(trainingSessions, partyTimeSettings));
     setIsPartyTimeUpToDate(true);
   }, [isPartyTimeUpToDate, trainingSessions, partyTimeSettings]);
+
+  // show the training session edit dialog when the query parameters say so
+  const HandleQueryParameters = () => {
+    const searchParams = useSearchParams();
+    const action = searchParams.get("action");
+    const id = searchParams.get("id");
+    if (action !== "edit" || !id || !trainingSessions?.length) {
+      return null;
+    }
+
+    const trainingSessionWithId = trainingSessions.find(
+      (session) => session.id == id // note: loosely compare on pupose here
+    );
+    if (!trainingSessionWithId) {
+      console.warn(`No training session found with id: ${id}`);
+      return null;
+    }
+
+    // console.log(trainingSessions.length, trainingSessionWithId);
+    setSelectedTraining(trainingSessionWithId);
+    setIsTrainingDetailsDialogOpen(true);
+    router.replace(pathname); // remove the query parameters from the URL
+
+    return null;
+  };
 
   //
   // const onAdd = async (newTraining: Training) => {
@@ -199,6 +226,10 @@ export default function TrainingHistoryPage() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap justify-between items-center gap-2">
+        <Suspense>
+          <HandleQueryParameters />
+        </Suspense>
+
         <TrainingHelpDialog />
 
         <FilteredTrainingSessions
@@ -275,52 +306,51 @@ export default function TrainingHistoryPage() {
                             trainingSession.created_at
                           )}
                         </TableCell>
-                        {/* <TableCell>
-                          {truncate(training.type.split(" ")[0])}
-                        </TableCell> */}
+
                         <TableCell>
                           {truncate(trainingSession.category)}
                         </TableCell>
+
                         <TableCell>
                           {truncate(trainingSession.comments)}
                         </TableCell>
+
                         <TableCell>{trainingStats.nBreathholds}</TableCell>
-                        {/* <TableCell>
-                      {formatTime(trainingStats.totalTrainingDuration)}
-                    </TableCell> */}
+
                         <TableCell>
                           {formatTime(trainingStats.totalBreathholdDuration)}
                         </TableCell>
+
                         <TableCell>
                           {formatTime(trainingStats.minTime)}
                         </TableCell>
+
                         <TableCell>
                           {formatTime(trainingStats.avgTime)}
                         </TableCell>
+
                         <TableCell>
                           {formatTime(trainingStats.maxTime)}
                         </TableCell>
                       </TableRow>
                     </TooltipTrigger>
-                    {/* <TooltipContent>
-                      {`Click for ${DateTimeStringtoLocaleStringWithoutSeconds(
-                        training.created_at
-                      )} session details`}
-                    </TooltipContent> */}
                   </Tooltip>
                 );
               })}
             </TableBody>
           </Table>
+
           {/* dialogs */}
-          <TrainingDetailsDialog
-            initial={selectedTraining}
-            categories={categories}
-            open={isTrainingDetailsDialogOpen}
-            onOpenChange={setIsTrainingDetailsDialogOpen}
-            onSave={onSave}
-            onDelete={onDelete}
-          />
+          {isTrainingDetailsDialogOpen && (
+            <TrainingDetailsDialog
+              initial={selectedTraining}
+              categories={categories}
+              open={isTrainingDetailsDialogOpen}
+              onOpenChange={setIsTrainingDetailsDialogOpen}
+              onSave={onSave}
+              onDelete={onDelete}
+            />
+          )}
         </>
       ) : (
         <Delay>
