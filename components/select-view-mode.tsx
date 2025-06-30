@@ -1,6 +1,7 @@
 "use client";
 
 import { ChartColumn, Table } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   Tooltip,
@@ -26,7 +27,9 @@ export function SelectViewMode({
           variant="outline"
           size="icon"
           onClick={() => {
-            setViewMode(viewMode === "Chart" ? "Table" : "Chart");
+            const newViewMode = viewMode === "Chart" ? "Table" : "Chart";
+            setViewMode(newViewMode);
+            toast.success(`Switched to ${newViewMode} view`);
           }}
         >
           {viewMode === "Chart" && <ChartColumn />}
