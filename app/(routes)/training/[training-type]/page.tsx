@@ -525,30 +525,19 @@ export default function AdaptiveTrainingPage({
         handleTimeClick={handleTimeClick}
       />
 
-      {showConditionalUI && (
-        <div className="flex flex-col items-center text-center gap-4">
+      <div className="flex flex-col items-center text-center gap-4">
+        {showConditionalUI && (
           <TrainingCategory
             categories={categories}
             defaultCategory={category}
             onChange={(category: string) => setCategory(category)}
           />
-          <Oximeter
-            breathholdId={breathholdId}
-            onMeasurement={handleMeasurement}
-          />
-        </div>
-      )}
-
-      {/* the following is so we can scroll up on mobile to hide the browser controls. Must be a better (tailwind) method!) */}
-      {/* <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br /> */}
+        )}
+        <Oximeter
+          breathholdId={breathholdId}
+          onMeasurement={handleMeasurement}
+        />
+      </div>
     </div>
   );
 }

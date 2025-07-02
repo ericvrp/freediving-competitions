@@ -23,6 +23,7 @@ import {
   DEFAULT_MINIMUM,
   HYPOXIC_THRESHOLD,
 } from "@/lib/oximeter";
+import { useClientSideState } from "@/hooks/use-client-side-state";
 
 const INITIAL_MIN_MEASUREMENT: OximeterMeasurement = {
   spo2: DEFAULT_MINIMUM,
@@ -43,6 +44,8 @@ type OximeterProps = {
 
 //
 export const Oximeter = ({ breathholdId, onMeasurement }: OximeterProps) => {
+  const { isLocked } = useClientSideState();
+
   const [latestMeasurement, setLatestMeasurement] =
     useState<OximeterMeasurement | null>(null);
   const [minOximeterMeasurement, setMinOximeterMeasurement] =
@@ -151,24 +154,32 @@ export const Oximeter = ({ breathholdId, onMeasurement }: OximeterProps) => {
     handleDisconnection();
   };
 
+  const ConnectButton = () => {
+    if (isLocked) return null;
+
+    return (
+      <Button
+        onClick={connectToOximeter}
+        disabled={isConnecting}
+        variant="outline"
+      >
+        {isConnecting ? (
+          <>
+            <BluetoothSearching /> Connecting Oximeter...
+          </>
+        ) : (
+          <>
+            <Bluetooth /> Connect Oximeter
+          </>
+        )}
+      </Button>
+    );
+  };
+
   return (
     <div className="space-x-2">
       {!device ? (
-        <Button
-          onClick={connectToOximeter}
-          disabled={isConnecting}
-          variant="outline"
-        >
-          {isConnecting ? (
-            <>
-              <BluetoothSearching /> Connecting Oximeter...
-            </>
-          ) : (
-            <>
-              <Bluetooth /> Connect Oximeter
-            </>
-          )}
-        </Button>
+        <ConnectButton />
       ) : (
         <>
           {/* <Button onClick={disconnect} variant="outline">
