@@ -40,10 +40,15 @@ const INITIAL_MAX_MEASUREMENT: OximeterMeasurement = {
 type OximeterProps = {
   breathholdId: number; // to detect when to reset min/max measurements
   onMeasurement: (measurement: OximeterMeasurement) => void; // Callback for new samples
+  onClickWhenConnected: () => void;
 };
 
 //
-export const Oximeter = ({ breathholdId, onMeasurement }: OximeterProps) => {
+export const Oximeter = ({
+  breathholdId,
+  onMeasurement,
+  onClickWhenConnected,
+}: OximeterProps) => {
   const { isLocked } = useClientSideState();
 
   const [latestMeasurement, setLatestMeasurement] =
@@ -188,7 +193,7 @@ export const Oximeter = ({ breathholdId, onMeasurement }: OximeterProps) => {
               </>
             </Button> */}
           {device && latestMeasurement && (
-            <Table>
+            <Table onClick={onClickWhenConnected} className="cursor-pointer">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead></TableHead>

@@ -536,6 +536,7 @@ export default function AdaptiveTrainingPage({
         <Oximeter
           breathholdId={breathholdId}
           onMeasurement={handleMeasurement}
+          onClickWhenConnected={handleTimeClick}
         />
       </div>
     </div>
