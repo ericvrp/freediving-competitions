@@ -5,7 +5,7 @@ import { handlePush } from "./push";
 import { handleSingleEmailItem } from "./email";
 
 //
-const MAX_SIMULTANEOUS_ITEMS = 8;
+const MAX_SIMULTANEOUS_ITEMS = 5;
 const RETRY_INTERVAL_MINUTES_QUEUE = 10;
 
 // Fetches and processes pending email and push notifications from the queue
