@@ -684,7 +684,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
               <span>Training Details</span>
 
               <div className="flex gap-2">
-                <SelectViewMode />
+                {/* <SelectViewMode /> */}
 
                 <CopyButton
                   text={trainingSessionText}
