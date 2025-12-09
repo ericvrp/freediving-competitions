@@ -1,4 +1,4 @@
-import webpush, { type PushSubscription } from "web-push";
+import type { PushSubscription } from "web-push";
 import { z } from "zod";
 
 import type { Database } from "@/lib/db/database.types";
@@ -14,32 +14,43 @@ const PushSubscriptionSchema = z.object({
   }),
 });
 
-// Configure web-push
-const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
-const vapidSubject =
-  process.env.VAPID_SUBJECT || `mailto:${process.env.EMAIL_FROM}`; // with fallback
+// Cache for the dynamically imported webpush module
+let webpushInstance: any = null;
 
-let vapidConfigured = false;
-if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
-  console.error("VAPID Configuration Error:");
-  if (!vapidPublicKey)
-    console.error(" - NEXT_PUBLIC_VAPID_PUBLIC_KEY is missing.");
-  if (!vapidPrivateKey) console.error(" - VAPID_PRIVATE_KEY is missing.");
-  if (!vapidSubject)
-    console.error(
-      " - VAPID_SUBJECT is missing and EMAIL_FROM is not set as fallback."
+/**
+ * Dynamically imports and configures the web-push module.
+ * Uses lazy initialization to avoid bundling issues during Next.js build.
+ */
+async function getWebPush() {
+  if (!webpushInstance) {
+    const webpush = await import("web-push");
+
+    const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
+    const vapidSubject =
+      process.env.VAPID_SUBJECT || `mailto:${process.env.EMAIL_FROM}`;
+
+    if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
+      const errors = [];
+      if (!vapidPublicKey)
+        errors.push("NEXT_PUBLIC_VAPID_PUBLIC_KEY is missing");
+      if (!vapidPrivateKey) errors.push("VAPID_PRIVATE_KEY is missing");
+      if (!vapidSubject)
+        errors.push(
+          "VAPID_SUBJECT is missing and EMAIL_FROM is not set as fallback"
+        );
+      throw new Error(`VAPID Configuration Error: ${errors.join(", ")}`);
+    }
+
+    const webpushModule = (webpush as any).default || webpush;
+    webpushModule.setVapidDetails(
+      vapidSubject,
+      vapidPublicKey,
+      vapidPrivateKey
     );
-  // Decide if the application should proceed without push notifications
-  // For now, we just log the error. Push notifications will fail.
-} else {
-  try {
-    webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
-    // console.log("Web-push VAPID details configured successfully.");
-    vapidConfigured = true;
-  } catch (error) {
-    console.error("Error setting VAPID details:", error);
+    webpushInstance = webpushModule;
   }
+  return webpushInstance;
 }
 
 // Define the type for the items in the subscriptions array from the DB
@@ -60,11 +71,6 @@ export async function sendPushNotificationToUser(
   userId: string,
   payload: PushPayload
 ) {
-  if (!vapidConfigured) {
-    console.error("VAPID not configured. Cannot send push notifications.");
-    return { error: "VAPID configuration missing on server." };
-  }
-
   if (!userId) {
     return { error: "Push notification recipient User ID is required." };
   }
@@ -77,6 +83,8 @@ export async function sendPushNotificationToUser(
   const supabase = serviceClient; // Use the service client
 
   try {
+    // Dynamically import and configure web-push
+    const webpush = await getWebPush();
     // Retrieve subscriptions for the specified user
     const { data: subscriptions, error: fetchError } = await supabase
       .from("push_subscriptions")

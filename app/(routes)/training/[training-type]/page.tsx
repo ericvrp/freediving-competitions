@@ -62,6 +62,7 @@ export default function AdaptiveTrainingPage({
   const [category, setCategory] = useState(""); // current selected category
   const [breathholdId, setBreathholdId] = useState(0); // track current breathhold for oximeter reset
   const [samples, setSamples] = useState<OximeterSample[]>([]);
+  const [trainingActive, setTrainingActive] = useState(false); // track if training has started to prevent redirects
 
   const showConditionalUI = !isLocked;
 
@@ -105,6 +106,9 @@ export default function AdaptiveTrainingPage({
 
   const handleStart = useCallback(() => {
     if (isRunning) return;
+
+    // Mark training as active to prevent auth-related redirects
+    setTrainingActive(true);
 
     // First time starting or after reset
     if (mode === "stopped") {
@@ -493,7 +497,9 @@ export default function AdaptiveTrainingPage({
 
   if (!userStateFetched || !categories) return null;
 
-  if (!user) {
+  // Only redirect to login if user is not authenticated AND training hasn't started
+  // This prevents mid-training redirects due to auth state changes
+  if (!user && !trainingActive) {
     router.push(`/auth/login?redirect=${pathname}`);
     return null;
   }
