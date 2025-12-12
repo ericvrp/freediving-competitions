@@ -168,7 +168,7 @@ export default function AdaptiveTrainingPage({
           .select("*")
           .single();
         if (error) {
-          toast.error(`Error updating training: ${error.message}`);
+          toast.error(`Error updating training: ${error}`);
           console.error(error);
         } else {
           // console.log(
