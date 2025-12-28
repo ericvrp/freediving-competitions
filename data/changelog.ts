@@ -6,11 +6,27 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.8",
+    date: "2025-12-28",
+    features: [
+      "🐛 Fixed unexpected page refreshes during training sessions by disabling automatic reload on network reconnection",
+    ],
+  },
+  {
+    version: "0.3.7",
+    date: "2025-12-09",
+    features: [
+      "🔒 Prevent authentication-related page redirects during training sessions",
+      "🐛 Fixed latent bug where missing webpush functionality could cause build errors",
+    ],
+  },
+  {
     version: "0.3.6",
     date: "2025-06-26",
     features: [
       "🚀 Share countdown schedules via a link",
       "✨ Add 'Copy schedule to clipboard' option to countdown menu",
+      "🧹 Remove unnecessary toasts when preventing/enabling device sleep",
     ],
   },
   {
