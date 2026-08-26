@@ -1,4 +1,4 @@
-import webpush, { type PushSubscription } from "web-push";
+import type { PushSubscription } from "web-push";
 import { z } from "zod";
 
 import type { Database } from "@/lib/db/database.types";
@@ -20,7 +20,6 @@ const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
 const vapidSubject =
   process.env.VAPID_SUBJECT || `mailto:${process.env.EMAIL_FROM}`; // with fallback
 
-let vapidConfigured = false;
 if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
   console.error("VAPID Configuration Error:");
   if (!vapidPublicKey)
@@ -32,14 +31,6 @@ if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
     );
   // Decide if the application should proceed without push notifications
   // For now, we just log the error. Push notifications will fail.
-} else {
-  try {
-    webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
-    // console.log("Web-push VAPID details configured successfully.");
-    vapidConfigured = true;
-  } catch (error) {
-    console.error("Error setting VAPID details:", error);
-  }
 }
 
 // Define the type for the items in the subscriptions array from the DB
@@ -60,9 +51,17 @@ export async function sendPushNotificationToUser(
   userId: string,
   payload: PushPayload
 ) {
-  if (!vapidConfigured) {
+  if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
     console.error("VAPID not configured. Cannot send push notifications.");
     return { error: "VAPID configuration missing on server." };
+  }
+
+  const { default: webpush } = await import("web-push");
+  try {
+    webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+  } catch (error) {
+    console.error("Error setting VAPID details:", error);
+    return { error: "Invalid VAPID configuration on server." };
   }
 
   if (!userId) {

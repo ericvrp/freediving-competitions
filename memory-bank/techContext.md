@@ -1,9 +1,0 @@
-# Tech Context
-
-- **Technologies Used:** TypeScript, Next.js (App Router), React, Bun, Tailwind CSS, Supabase (Authentication, Database), Shadcn/ui (likely, based on components.json), Sonner (for toasts), Capacitor (`@capacitor/cli`, `@capacitor/core`, `@capacitor/android`, `@capacitor/ios`), Capacitor Plugins (`@capacitor/assets`, `@capacitor/splash-screen`, `@capacitor/status-bar`).
-- **Development Setup:** Run `bun install` to install dependencies, `bun dev` to start the development server. Supabase local development or connection to a hosted instance is required. Capacitor setup requires native SDKs (Android Studio, Xcode).
-- **Technical Constraints:** Must adhere to `.clinerules` provided (global and workspace-specific). Use Bun runtime. Minimal changes to existing code formatting preferred. Requires testing on native platforms (iOS/Android) when Capacitor features are involved.
-- **Dependencies:** Next.js, React, Supabase, Tailwind CSS, Shadcn/ui components, Sonner, `@capacitor/cli`, `@capacitor/core`, `@capacitor/android`, `@capacitor/ios`, `@capacitor/assets`, `@capacitor/splash-screen`, `@capacitor/status-bar`. Check `package.json` for a full list.
-- **Tool Usage Patterns:** Bun for package management (`bun add`, `bun install`) and runtime (`bun dev`, `bun build`). `bunx --bun shadcn@latest add` for UI components. Capacitor CLI (`bun cap sync`, `bun cap run android`, `bun cap run ios`). `bun run capacitor:assets` to generate native icons/splash screens. Git for version control. Cline for development assistance, following `.clinerules` and maintaining this memory bank. Supabase CLI for database migrations (likely). Prettier for code formatting (settings defined in `.clinerules`). ESLint for linting.
-
-_This file covers the technologies used, development setup, technical constraints, dependencies, and tool usage patterns._

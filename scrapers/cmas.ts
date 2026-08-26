@@ -53,9 +53,9 @@ export const scrapeCmasCompetitions = async (
       }
 
       // Extract and format dates
-      const formatDate = (date: string) => {
+      const formatDate = (date: string, yearOverride?: string) => {
         const [day, month, year] = date.split("-");
-        return `${year}-${month}-${day}`;
+        return `${yearOverride || year}-${month}-${day}`;
       };
 
       const eventDateTime = $event
@@ -66,7 +66,10 @@ export const scrapeCmasCompetitions = async (
         .split(" - ");
 
       const startDate = formatDate(eventDateTime[0] || "<no event startDate>");
-      const endDate = formatDate(eventDateTime[1] || "<no event endDate>");
+      const endDate = formatDate(
+        eventDateTime[1] || "<no event endDate>",
+        eventDateTime[0]?.split("-")[2]
+      );
 
       // Extract URL
       const url = `${CMAS_URL}${

@@ -70,7 +70,13 @@ export const scrapeAidaCompetitions = async (
       // Extract dates
       const $dates = $event.find(".eventcalendar__events__single__country");
       const startDate = $dates.eq(0).text() || "<no startDate>";
-      const endDate = $dates.eq(1).text() || "<no endDate>";
+      const endDateText = $dates.eq(1).text() || "<no endDate>";
+      const startDateParts = startDate.split("-");
+      const endDateParts = endDateText.split("-");
+      const endDate =
+        startDateParts.length === 3 && endDateParts.length === 3
+          ? `${startDateParts[0]}-${endDateParts[1]}-${endDateParts[2]}`
+          : endDateText;
 
       // Create competition object
       const competition: Competition = {
@@ -108,16 +114,28 @@ const fetchWithCookies = fetchCookie(
 ); // give each instance its own cookie jar
 
 const BASE_URL = "https://www.aidainternational.org/Events/EventCalendar";
+const AIDA_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  Accept:
+    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9",
+};
 
 export const fetchAidaCalendar = async (
   year: string = "",
   month: string = ""
 ) => {
-  // First load the page normally to get any initial cookies
-  // const initialResponse = await fetchWithCookies(BASE_URL);
-  // await initialResponse.text(); // consume the response
+  const initialResponse = await fetchWithCookies(BASE_URL, {
+    headers: AIDA_HEADERS,
+  });
+  if (!initialResponse.ok) {
+    throw new Error(
+      `Failed to load AIDA calendar: ${initialResponse.status} ${initialResponse.statusText}`
+    );
+  }
+  await initialResponse.text();
 
-  // Now make the POST request with minimal form data
   const params = {
     event_type_id: "",
     country_id: "", // NL = 152
@@ -125,17 +143,51 @@ export const fetchAidaCalendar = async (
     month,
     search_button: "",
   };
-  // console.log(JSON.stringify(params, null, 2));
 
-  const postResponse = await fetchWithCookies(BASE_URL, {
-    method: "POST",
-    body: new URLSearchParams(params),
-  });
-  // Ensure POST request is fully complete
-  // await postResponse.text();
+  const pages: string[] = [];
+  const visitedPages = new Set<string>();
+  let page = "1";
 
-  // Finally make the GET request to get the filtered data
-  const getResponse = await fetchWithCookies(BASE_URL);
+  while (!visitedPages.has(page)) {
+    visitedPages.add(page);
 
-  return getResponse.text();
+    const response =
+      page === "1"
+        ? await fetchWithCookies(BASE_URL, {
+            method: "POST",
+            headers: {
+              ...AIDA_HEADERS,
+              Origin: AIDA_URL,
+              Referer: BASE_URL,
+            },
+            body: new URLSearchParams(params),
+          })
+        : await fetchWithCookies(BASE_URL, {
+            method: "POST",
+            headers: {
+              ...AIDA_HEADERS,
+              Referer: `${BASE_URL}#title`,
+            },
+            body: new URLSearchParams({ change_page: page }),
+          });
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch AIDA calendar page ${page}: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const html = await response.text();
+    pages.push(html);
+
+    const $ = cheerio.load(html);
+    const nextPage = $(".pagination-link[title='Next Page']").attr(
+      "pagination-target"
+    );
+
+    if (!nextPage || visitedPages.has(nextPage)) break;
+    page = nextPage;
+  }
+
+  return pages.join("\n");
 };
