@@ -75,6 +75,7 @@ import {
   TableRow,
 } from "../ui/table";
 import { Tooltip, TooltipTrigger } from "../ui/tooltip";
+import { cn } from "@/lib/utils";
 
 interface TrainingDetailsDialogProps {
   initial?: TrainingWithMeta;
@@ -591,7 +592,9 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
 
             return (
               <TableRow key={trainingSessionIndex}>
-                <TableCell>
+                <TableCell
+                  className={cn(!isValidTime(recovery) && "text-red-500")}
+                >
                   <Input
                     type="text"
                     value={duration}
@@ -610,7 +613,9 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
                     }}
                   />
                 </TableCell>
-                <TableCell>
+                <TableCell
+                  className={cn(!isValidTime(recovery) && "text-red-500")}
+                >
                   <Input
                     type="text"
                     value={recovery}
@@ -658,6 +663,12 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
   };
 
   //
+  const isValidTime = (time: string): boolean => {
+    // console.log("isValidTime", time, timeStringToSeconds(time));
+    return timeStringToSeconds(time) > 0;
+  };
+
+  //
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -673,7 +684,7 @@ ${editedTraining.comments.split("\n").join("\n             ")}`;
               <span>Training Details</span>
 
               <div className="flex gap-2">
-                <SelectViewMode />
+                {/* <SelectViewMode /> */}
 
                 <CopyButton
                   text={trainingSessionText}
