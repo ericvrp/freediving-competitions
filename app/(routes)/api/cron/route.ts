@@ -29,6 +29,9 @@ import { handleRemoveOutdatedCompetitions } from "@/lib/task-handlers/remove-out
 import { handleTaskCronjobs } from "@/lib/task-handlers/cronjobs";
 import { serviceClient } from "@/lib/supabase/service-client";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 //
 const getDataFieldAndTaskAndUpdateState = async (
   next_task: number
@@ -47,12 +50,13 @@ const getDataFieldAndTaskAndUpdateState = async (
 
   // note: this prefends infinite type: "state" tasks in case of any errors but it also means we need to have this in the database already!
   if (result.error || !result.data) {
-    console.log(result.error.message);
+    const message = result.error?.message || "Service queue state is missing";
+    console.log(message);
     return {
       dataField: {},
       task: {
         type: "error-message",
-        params: { message: result.error.message },
+        params: { message },
       },
       row: DEFAULT_STATE,
     };
@@ -125,6 +129,10 @@ export async function GET(request: NextRequest) {
     console.log(message);
     return NextResponse.json({ message });
   } catch (error) {
-    return NextResponse.json({ error: (error as unknown as Error).message });
+    console.error("Cron job failed:", error);
+    return NextResponse.json(
+      { error: (error as unknown as Error).message },
+      { status: 500 }
+    );
   }
 }

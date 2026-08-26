@@ -15,6 +15,7 @@ import { TaskParams } from "@/types/ServiceQueueItem";
 
 const CMAS_URL = "https://www.cmas.org";
 const EVENT_CALENDAR_URL = `${CMAS_URL}/freediving/calendar.html`;
+const CMAS_REQUEST_TIMEOUT_MS = 15_000;
 
 export const scrapeCmasCompetitions = async (
   params: TaskParams,
@@ -24,7 +25,9 @@ export const scrapeCmasCompetitions = async (
     // console.log(`Scrape from ${params.organization}`);
 
     // Fetch the HTML content
-    const response = await fetch(EVENT_CALENDAR_URL);
+    const response = await fetch(EVENT_CALENDAR_URL, {
+      signal: AbortSignal.timeout(CMAS_REQUEST_TIMEOUT_MS),
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch CMAS calendar: ${response.statusText}`);
     }

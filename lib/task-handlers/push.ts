@@ -3,6 +3,7 @@ import { serviceClient } from "@/lib/supabase/service-client";
 import { sendPushNotificationToUser } from "@/lib/webpush-sender";
 import { handleTaskFailure, handleTaskSuccess } from "./utils";
 import type { PushPayload } from "@/lib/notify";
+import { PUSH_NOTIFICATIONS_DISABLED } from "@/lib/constants";
 
 // Define structure for push notification data stored in the queue - Ensure this matches PushPayload
 type PushQueueData = {
@@ -13,6 +14,13 @@ type PushQueueData = {
 // Processes a single push notification item from the queue
 export const handlePush = async (item: ServiceQueueItem) => {
   console.log(`Handling push notification item ID: ${item.id}`);
+
+  if (PUSH_NOTIFICATIONS_DISABLED) {
+    console.log(`Removing disabled push notification item ${item.id}`);
+    await handleTaskSuccess(item);
+    return;
+  }
+
   let data: PushQueueData;
 
   try {

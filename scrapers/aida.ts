@@ -114,6 +114,8 @@ const fetchWithCookies = fetchCookie(
 ); // give each instance its own cookie jar
 
 const BASE_URL = "https://www.aidainternational.org/Events/EventCalendar";
+const AIDA_REQUEST_TIMEOUT_MS = 30_000;
+const MAX_AIDA_PAGES = 20;
 const AIDA_HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -126,8 +128,10 @@ export const fetchAidaCalendar = async (
   year: string = "",
   month: string = ""
 ) => {
+  const signal = AbortSignal.timeout(AIDA_REQUEST_TIMEOUT_MS);
   const initialResponse = await fetchWithCookies(BASE_URL, {
     headers: AIDA_HEADERS,
+    signal,
   });
   if (!initialResponse.ok) {
     throw new Error(
@@ -148,7 +152,7 @@ export const fetchAidaCalendar = async (
   const visitedPages = new Set<string>();
   let page = "1";
 
-  while (!visitedPages.has(page)) {
+  while (!visitedPages.has(page) && visitedPages.size < MAX_AIDA_PAGES) {
     visitedPages.add(page);
 
     const response =
@@ -161,6 +165,7 @@ export const fetchAidaCalendar = async (
               Referer: BASE_URL,
             },
             body: new URLSearchParams(params),
+            signal,
           })
         : await fetchWithCookies(BASE_URL, {
             method: "POST",
@@ -169,6 +174,7 @@ export const fetchAidaCalendar = async (
               Referer: `${BASE_URL}#title`,
             },
             body: new URLSearchParams({ change_page: page }),
+            signal,
           });
 
     if (!response.ok) {

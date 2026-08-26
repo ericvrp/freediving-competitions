@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Database } from "@/lib/db/database.types";
 import { serviceClient } from "@/lib/supabase/service-client";
 import type { PushPayload } from "@/lib/notify";
+import { PUSH_NOTIFICATIONS_DISABLED } from "@/lib/constants";
 
 // Zod schema for the subscription object (matching PushSubscription structure)
 const PushSubscriptionSchema = z.object({
@@ -71,6 +72,11 @@ export async function sendPushNotificationToUser(
   userId: string,
   payload: PushPayload
 ) {
+  if (PUSH_NOTIFICATIONS_DISABLED) {
+    console.log("Skipping push notification because push is disabled globally.");
+    return { success: true, message: "Push notifications are disabled." };
+  }
+
   if (!userId) {
     return { error: "Push notification recipient User ID is required." };
   }
@@ -130,7 +136,9 @@ export async function sendPushNotificationToUser(
         const subscription = validationResult.data as PushSubscription; // Type assertion after validation
 
         try {
-          await webpush.sendNotification(subscription, notificationPayload);
+          await webpush.sendNotification(subscription, notificationPayload, {
+            timeout: 10_000,
+          });
           console.log(
             `Push notification sent successfully to endpoint for user ${userId}:`,
             subscription.endpoint

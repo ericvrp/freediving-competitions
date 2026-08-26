@@ -5,6 +5,7 @@ import { cookies } from "next/headers"; // Need cookies for ssr client
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Database } from "@/lib/db/database.types"; // Correct path for DB types
+import { PUSH_NOTIFICATIONS_DISABLED } from "@/lib/constants";
 
 // Zod schema for the subscription object (matching PushSubscription structure)
 // Use unknown input type for safe parsing
@@ -23,6 +24,10 @@ type ValidSubscription = z.infer<typeof PushSubscriptionSchema>;
 export async function subscribePushNotification(
   subscription: unknown // Accept unknown type for safe parsing
 ): Promise<{ success: boolean; error?: string }> {
+  if (PUSH_NOTIFICATIONS_DISABLED) {
+    return { success: false, error: "Push notifications are disabled." };
+  }
+
   const cookieStore = cookies();
   // Create Supabase client using the ssr helper
   const supabase = createServerClient<Database>(

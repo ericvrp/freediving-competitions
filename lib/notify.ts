@@ -12,6 +12,7 @@ import { createGoogleMapsUrl } from "@/lib/freediving";
 import { FilterSubscription } from "@/types/FilterSubscription";
 import { type NotificationType } from "@/types/NotificationType";
 import { getUserEmailToIdMap } from "@/lib/db/user-utils";
+import { PUSH_NOTIFICATIONS_DISABLED } from "@/lib/constants";
 
 export const MAX_RETRIES = 3;
 
@@ -245,7 +246,7 @@ export const createAndQueueNotification = async (
       notificationType
     );
     emailEnabled = prefs.emailEnabled;
-    pushEnabled = prefs.pushEnabled;
+    pushEnabled = !PUSH_NOTIFICATIONS_DISABLED && prefs.pushEnabled;
     console.log(
       `Notification ${notificationId}: Respecting prefs for User ${userId} (${notificationType}) - Email: ${emailEnabled}, Push: ${pushEnabled}`
     );

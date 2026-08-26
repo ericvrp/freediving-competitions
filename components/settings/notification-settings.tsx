@@ -22,7 +22,7 @@ import {
   NotificationType,
   USER_CONFIGURABLE_NOTIFICATION_TYPES,
 } from "@/types/NotificationType";
-import { EMOJI } from "@/lib/constants";
+import { EMOJI, PUSH_NOTIFICATIONS_DISABLED } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -74,6 +74,11 @@ export function UserNotificationSettings() {
 
   // Effect for checking push support and permissions
   useEffect(() => {
+    if (PUSH_NOTIFICATIONS_DISABLED) {
+      setIsPushSupported(false);
+      return;
+    }
+
     if (
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&
@@ -193,6 +198,11 @@ export function UserNotificationSettings() {
 
   // Function to request push permission and subscribe
   const requestPushPermissionAndSubscribe = async () => {
+    if (PUSH_NOTIFICATIONS_DISABLED) {
+      toast.error("Push notifications are currently disabled.");
+      return false;
+    }
+
     if (!isPushSupported || !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
       toast.error("Push notifications are not supported or configured.");
       return false; // Indicate failure
@@ -260,6 +270,11 @@ export function UserNotificationSettings() {
 
     // --- Push Notification Permission Handling ---
     if (channel === "push" && enabled) {
+      if (PUSH_NOTIFICATIONS_DISABLED) {
+        toast.error("Push notifications are currently disabled.");
+        return;
+      }
+
       if (!isPushSupported) {
         toast.error("Push notifications are not supported on this browser.");
         return; // Don't proceed
@@ -330,7 +345,9 @@ export function UserNotificationSettings() {
 
   // Determine if push checkboxes should be disabled
   const disablePushCheckboxes =
-    !isPushSupported || pushPermissionStatus === "denied";
+    PUSH_NOTIFICATIONS_DISABLED ||
+    !isPushSupported ||
+    pushPermissionStatus === "denied";
 
   return (
     <Accordion type="single" collapsible className="w-full">
@@ -448,7 +465,10 @@ export function UserNotificationSettings() {
                                 <div className="flex items-center space-x-2">
                                   <Checkbox
                                     id={`push-${type}`}
-                                    checked={preferences[type]?.push ?? false}
+                                    checked={
+                                      !PUSH_NOTIFICATIONS_DISABLED &&
+                                      (preferences[type]?.push ?? false)
+                                    }
                                     disabled={disablePushCheckboxes} // Use calculated disabled state
                                     onCheckedChange={(checked) =>
                                       handlePreferenceChange(
@@ -473,7 +493,9 @@ export function UserNotificationSettings() {
                               {disablePushCheckboxes && ( // Only show tooltip content if disabled
                                 <TooltipContent>
                                   <p>
-                                    {pushPermissionStatus === "denied"
+                                    {PUSH_NOTIFICATIONS_DISABLED
+                                      ? "Push notifications are currently disabled."
+                                      : pushPermissionStatus === "denied"
                                       ? "Push notifications are blocked in browser settings."
                                       : "Push notifications not supported by this browser."}
                                   </p>
@@ -488,15 +510,12 @@ export function UserNotificationSettings() {
                   {/* Descriptive paragraph */}
                   <>
                     <p className="text-sm text-muted-foreground pt-2">
-                      * Choose how you want to receive notifications. Enabling
-                      Push Notifications requires separately allowing push
-                      notifications in your browser.{" "}
-                      {pushPermissionStatus === "denied" &&
-                        "Push notifications are currently blocked."}
+                      * Choose how you want to receive notifications. Push
+                      notifications are currently disabled.
                     </p>
 
                     {/* Message if push is not supported */}
-                    {!isPushSupported && (
+                    {!PUSH_NOTIFICATIONS_DISABLED && !isPushSupported && (
                       <p className="text-sm text-muted-foreground text-red-500">
                         ** Push notifications are not supported by your browser.
                       </p>

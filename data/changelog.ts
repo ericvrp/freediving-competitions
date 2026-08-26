@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.3.9",
+    date: "2026-08-26",
+    features: [
+      "🔕 Temporarily disable push notifications across the application",
+      "🛠️ Improve reliability of background jobs and competition scrapers with timeouts and error handling",
+    ],
+  },
+  {
     version: "0.3.8",
     date: "2025-12-28",
     features: [

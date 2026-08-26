@@ -202,7 +202,12 @@ export const scrapeFilmladderCity = async (city: string) => {
   const url = `https://www.filmladder.nl/${city.toLowerCase()}/bioscopen`;
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch ${city}: ${response.status}`);
+    }
     const html = await response.text();
     return scrapeFilmladderHtml(html);
   } catch (error) {
