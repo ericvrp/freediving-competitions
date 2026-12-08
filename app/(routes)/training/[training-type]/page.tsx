@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -51,17 +51,24 @@ export default function AdaptiveTrainingPage({
   const settings = useSettings();
   const { isLocked } = useClientSideState();
   const [time, setTime] = useState(0);
-  const [timeSinceLastStart, setTimeSinceLastStart] = useState(0);
   const [lastTimestamp, setLastTimestamp] = useState(0);
   const [totalRunningTime, setTotalRunningTime] = useState(0);
   const [mode, setMode] = useState<TimerMode>("stopped");
   const [isRunning, setIsRunning] = useState(false);
   const [breathholdInfo, setBreathholdInfo] = useState<BreathholdInfo[]>([]);
-  const [trainingId, setTrainingId] = useState(0);
+  const savedTrainingId = useRef(0);
+  const pendingSave = useRef(Promise.resolve());
   const [categories, setCategories] = useState<string[] | undefined>(undefined);
   const [category, setCategory] = useState(""); // current selected category
   const [breathholdId, setBreathholdId] = useState(0); // track current breathhold for oximeter reset
-  const [samples, setSamples] = useState<OximeterSample[]>([]);
+  // Bluetooth notifications can arrive while React has state updates queued.
+  // Read the timer and append samples independently of those updates.
+  const recording = useRef({
+    isRunning: false,
+    mode: "stopped" as TimerMode,
+    elapsed: 0,
+    samples: [] as OximeterSample[],
+  });
   const [trainingActive, setTrainingActive] = useState(false); // track if training has started to prevent redirects
 
   const showConditionalUI = !isLocked;
@@ -113,15 +120,18 @@ export default function AdaptiveTrainingPage({
     // First time starting or after reset
     if (mode === "stopped") {
       trainingFeedback("breathhold-start", settings);
-      setMode(settings.initialTimerSetting ? "countDown" : "countUp"); // immidiately start counting up unless the user choose an initial delay
+      const nextMode = settings.initialTimerSetting ? "countDown" : "countUp";
+      recording.current.mode = nextMode;
+      setMode(nextMode);
     }
+    recording.current.isRunning = true;
     setIsRunning(true);
     setLastTimestamp(Date.now());
   }, [isRunning, mode, settings]);
 
   //
   const saveTraining = useCallback(
-    async (newBreathholdInfo: BreathholdInfo[]) => {
+    (newBreathholdInfo: BreathholdInfo[]) => {
       const adaptiveRecoveryTraining: AdaptiveRecoveryTraining = {
         initialTimerSetting: settings.initialTimerSetting,
         breathholdInfo: newBreathholdInfo,
@@ -135,58 +145,36 @@ export default function AdaptiveTrainingPage({
         data: JSON.stringify(adaptiveRecoveryTraining, null, 2),
       };
 
-      if (!trainingId) {
-        // console.log(`insert training: ${JSON.stringify(training)}`);
+      // These writes replace the same data column. Save them in order so an
+      // earlier snapshot cannot overwrite newer samples.
+      pendingSave.current = pendingSave.current
+        .then(async () => {
+          const id = savedTrainingId.current;
+          const table = supabase.from("training");
+          const write = id
+            ? table.update([training]).eq("id", id)
+            : table.insert([training]);
+          const { data, error } = await write.select("id").single();
+          if (error) throw error;
 
-        const { data, error } = await supabase
-          .from("training")
-          .insert([training])
-          .select("*")
-          .single();
-        if (error) {
-          toast.error("Error saving training");
+          savedTrainingId.current = data.id;
+        })
+        .catch((error) => {
+          toast.error(
+            savedTrainingId.current
+              ? "Error updating training"
+              : "Error saving training",
+            { description: error?.message }
+          );
           console.error(error);
-        } else {
-          // console.log("saved to new trainindId", data.id);
-          setTrainingId(data.id); // store this the generated id for subsequent updates (below)
-          // console.log(
-          //   `inserted trainingId: ${data.id}: ${JSON.stringify(
-          //     training,
-          //     null,
-          //     2
-          //   )}`
-          // );
-        }
-      } else {
-        // console.log(
-        //   `update training ${trainingId}: ${JSON.stringify(training)}`
-        // );
-        const { data, error } = await supabase
-          .from("training")
-          .update([training])
-          .eq("id", trainingId)
-          .select("*")
-          .single();
-        if (error) {
-          toast.error(`Error updating training: ${error}`);
-          console.error(error);
-        } else {
-          // console.log(
-          //   `updated trainingId ${trainingId}: ${JSON.stringify(
-          //     training,
-          //     null,
-          //     2
-          //   )}`
-          // );
-        }
-      }
+        });
     },
-    [trainingId, category, trainingType, settings.initialTimerSetting]
+    [category, trainingType, settings.initialTimerSetting]
   );
 
   //
   const handleTimeToZero = useCallback(
-    async (triggeredByCode: boolean) => {
+    (triggeredByCode: boolean) => {
       if (!isRunning) {
         handleStart();
       } else {
@@ -228,7 +216,7 @@ export default function AdaptiveTrainingPage({
               {
                 duration: time,
                 recovery,
-                samples, // oximeter samples
+                samples: recording.current.samples.slice(),
                 comments: "",
               },
             ];
@@ -239,25 +227,30 @@ export default function AdaptiveTrainingPage({
               totalRunningTime >=
               settings.minimumTotalBreathholdDurationInSecondsBeforeSaving
             ) {
-              /*await*/ saveTraining(newBreathholdInfo);
+              saveTraining(newBreathholdInfo);
             }
+          } else {
+            // Recovery from an unrecorded hold must not update an earlier hold.
+            recording.current.samples = [];
           }
 
           setTime(recovery); // set the timer to the recovery duration
         } else if (mode === "countDown") {
           if (!triggeredByCode && settings.autoPilotDuringTraining) return; // in autopilot mode, we don't want the user to stop the timer manually
           setTime(0);
-          setTimeSinceLastStart(0);
+          recording.current.elapsed = 0;
           trainingFeedback("breathhold-start", settings, "official_top");
         }
 
         // If transitioning to countUp mode, increment breathholdId to trigger oximeter reset
         if (mode === "countDown" || mode === "stopped") {
           setBreathholdId((prev) => prev + 1);
-          setSamples([]);
+          recording.current.samples = [];
         }
 
-        setMode(mode === "countUp" ? "countDown" : "countUp");
+        const nextMode = mode === "countUp" ? "countDown" : "countUp";
+        recording.current.mode = nextMode;
+        setMode(nextMode);
       }
     },
     [
@@ -270,7 +263,6 @@ export default function AdaptiveTrainingPage({
       saveTraining,
       handleStart,
       settings,
-      samples,
     ]
   );
 
@@ -279,60 +271,33 @@ export default function AdaptiveTrainingPage({
   }, [handleTimeToZero]);
 
   const handlePause = useCallback(() => {
+    recording.current.isRunning = false;
     setIsRunning(false);
-  }, [setIsRunning]);
+  }, []);
 
   const handleStop = useCallback(() => {
+    recording.current.isRunning = false;
     router.push("/training");
   }, [router]);
 
   //
   const handleMeasurement = useCallback((measurement: OximeterMeasurement) => {
-    let _isRunning: boolean = false; // TS demands initialization here because it thinks the value might be used before it is set
-    setIsRunning((isRunning) => {
-      _isRunning = isRunning;
-      return isRunning;
-    });
-    if (!_isRunning) return;
+    const { isRunning, mode, elapsed, samples } = recording.current;
+    if (!isRunning || (mode === "countDown" && !samples.length)) return;
 
-    let _mode = "stopped" as TimerMode; // By using the type assertion as TimerMode, you're telling TypeScript to treat the variable as the full union type rather than narrowing it to just the literal "stopped". This way, TypeScript will allow the comparison with "countDown" later in the code.
-    setMode((mode) => {
-      _mode = mode;
-      return mode;
-    });
-
-    let _samples: OximeterSample[] = [];
-    setSamples((samples: OximeterSample[]) => {
-      _samples = samples;
-      return samples;
-    });
-
-    if (!_samples.length && _mode === "countDown") {
-      return; // ignore during initial countdown
-    }
-
-    let _timeSinceLastStart: number = 0;
-    setTimeSinceLastStart((timeSinceLastStart) => {
-      _timeSinceLastStart = timeSinceLastStart;
-      return timeSinceLastStart;
-    });
-
-    const newSample: OximeterSample = {
-      timeFromBeathholdStart: _timeSinceLastStart,
+    samples.push({
+      timeFromBeathholdStart: elapsed,
       measurement,
-    };
-    const newSamples = [..._samples, newSample];
-    setSamples(newSamples);
+    });
   }, []);
 
   useEffect(() => {
-    // stop if we are paused or are breathholding
-    if (mode !== "countDown") {
-      return;
-    }
+    // Check for new recovery samples on each timer tick.
+    const { isRunning, mode, elapsed, samples } = recording.current;
+    if (!isRunning || mode !== "countDown") return;
 
     // stop if we did not yet store a worthwhile breathhold
-    if (!trainingId || !breathholdInfo.length || !samples.length) {
+    if (!savedTrainingId.current || !breathholdInfo.length || !samples.length) {
       return;
     }
 
@@ -345,7 +310,7 @@ export default function AdaptiveTrainingPage({
     }
 
     // stop if we can be sure the user has recovered by now
-    const currentRecovery = timeSinceLastStart - savedBreathholdInfo.duration;
+    const currentRecovery = elapsed - savedBreathholdInfo.duration;
     if (currentRecovery > MAX_RECOVERY_DURATION_SAMPLE_MONITORING) {
       return;
     }
@@ -360,22 +325,13 @@ export default function AdaptiveTrainingPage({
     }
 
     // save the new samples every X seconds until the user has recovered
-    const newBreathholdInfo: BreathholdInfo[] = [...breathholdInfo]; // copy
-    newBreathholdInfo[newBreathholdInfo.length - 1].samples = samples;
+    const newBreathholdInfo: BreathholdInfo[] = [
+      ...breathholdInfo.slice(0, -1),
+      { ...savedBreathholdInfo, samples: samples.slice() },
+    ];
     setBreathholdInfo(newBreathholdInfo);
-    /*await*/ saveTraining(newBreathholdInfo);
-
-    // const msg = `${new Date().toLocaleString()} - ${newSamplesDuration}`;
-    // console.log(msg);
-    // toast.info(msg);
-  }, [
-    mode,
-    samples,
-    breathholdInfo,
-    timeSinceLastStart,
-    trainingId,
-    saveTraining,
-  ]);
+    saveTraining(newBreathholdInfo);
+  }, [breathholdInfo, lastTimestamp, saveTraining]);
 
   useEffect(() => {
     const getTrainingData = async () => {
@@ -404,11 +360,15 @@ export default function AdaptiveTrainingPage({
 
     if (isRunning) {
       interval = setInterval(() => {
+        if (!recording.current.isRunning || recording.current.mode !== mode) {
+          return;
+        }
+
         const d = (Date.now() - lastTimestamp) / SECOND;
         const lastTimestampDelta = d < 1.0 ? d : 0;
         setLastTimestamp(Date.now());
 
-        setTimeSinceLastStart((prev) => prev + lastTimestampDelta);
+        recording.current.elapsed += lastTimestampDelta;
 
         if (mode === "countUp") {
           const newTime = time + lastTimestampDelta;
