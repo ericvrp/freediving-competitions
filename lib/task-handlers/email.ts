@@ -39,15 +39,13 @@ export const handleSingleEmailItem = async (item: ServiceQueueItem) => {
     const sendMailResult = await transporter.sendMail(mailOptions);
     // console.log(JSON.stringify(sendMailResult, null, 2));
 
-    if (sendMailResult.accepted.includes(mailOptions.to)) {
-      await handleTaskSuccess(item); // Use shared success handler
-    } else {
-      const errorMessage = `Email recipient ${mailOptions.to} was not accepted by SMTP server`;
-      console.error(`Error for item ${item.id}: ${errorMessage}`);
-      await handleTaskFailure(item, errorMessage); // Use shared failure handler
+    if (!sendMailResult.accepted.includes(mailOptions.to)) {
+      throw new Error(`Email recipient ${mailOptions.to} was not accepted by SMTP server`);
     }
   } catch (error: any) {
     console.error(`Error sending email for item ${item.id}:`, error);
     await handleTaskFailure(item, error); // Use shared failure handler
+    return;
   }
+  await handleTaskSuccess(item);
 };

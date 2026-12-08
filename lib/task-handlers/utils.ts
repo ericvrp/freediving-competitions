@@ -28,13 +28,14 @@ export const handleTaskFailure = async (item: ServiceQueueItem, error: any) => {
   if (currentRetries > 0) {
     // If retries were > 0 before this failure, decrement the count
     const newRetryCount = currentRetries - 1;
-    await serviceClient
+    const { error: updateError } = await serviceClient
       .from("service_queue")
       .update({
         n_retries_remaining: newRetryCount,
         updated_at: "now()", // Update timestamp on failure
       })
       .eq("id", item.id);
+    if (updateError) throw updateError;
     console.log(
       `Task item ${item.id} failed, ${newRetryCount} retries remaining.`
     );
@@ -43,7 +44,7 @@ export const handleTaskFailure = async (item: ServiceQueueItem, error: any) => {
     console.log(
       `Task item ${item.id} failed with no retries remaining. Deleting from queue.`
     );
-    await serviceClient.from("service_queue").delete().eq("id", item.id);
+    await handleTaskSuccess(item);
   }
 };
 
@@ -60,6 +61,7 @@ export const handleTaskSuccess = async (item: ServiceQueueItem) => {
     return;
   }
   // console.log(`Handling success for item ${item.id} (Type: ${item.type}). Deleting.`);
-  await serviceClient.from("service_queue").delete().eq("id", item.id!);
+  const { error } = await serviceClient.from("service_queue").delete().eq("id", item.id);
+  if (error) throw error;
   console.log(`Task item ${item.id} processed successfully and deleted.`);
 };

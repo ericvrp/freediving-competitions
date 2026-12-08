@@ -354,10 +354,15 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   params: TaskParams
 ) => {
   const db = await createDatabaseUtils(serviceClient);
-  const [allExistingCompetitions, competitions] = await Promise.all([
+  const [allExistingCompetitions, scrapedCompetitions] = await Promise.all([
     db.getAllCompetitions(),
     scrapeCompetitions(params),
   ]);
+  const competitions = Array.from(
+    new Map(
+      scrapedCompetitions.map((competition) => [competition.url, competition])
+    ).values()
+  );
 
   const existingCompetitions = allExistingCompetitions.reduce(
     (acc: Record<string, Competition>, item) => {
@@ -384,7 +389,10 @@ export const addCompetitionChangeEmailsToTheServiceQueue = async (
   }));
   // console.log(JSON.stringify(upsertCompetitions, null, 2));
 
-  await serviceClient.from("competitions").upsert(upsertCompetitions);
+  const { error } = await serviceClient
+    .from("competitions")
+    .upsert(upsertCompetitions);
+  if (error) throw error;
 
   // compute array for changed competitions
   const changedCompetitions: Competition[] = [];

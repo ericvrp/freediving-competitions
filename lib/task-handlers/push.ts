@@ -39,10 +39,11 @@ export const handlePush = async (item: ServiceQueueItem) => {
       error
     );
     // Mark as failed permanently or handle error appropriately
-    await serviceClient
+    const { error: updateError } = await serviceClient
       .from("service_queue")
-      .update({ n_retries_remaining: 0, error_message: "Invalid data format" })
+      .update({ n_retries_remaining: 0 })
       .eq("id", item.id!);
+    if (updateError) throw updateError;
     return;
   }
 
@@ -50,13 +51,6 @@ export const handlePush = async (item: ServiceQueueItem) => {
     console.log(`Attempting to send push to user ${data.userId}`);
     await sendPushNotificationToUser(data.userId, data.payload);
 
-    // Remove placeholder log if sendPushNotificationToUser doesn't throw on success
-    // console.log(
-    //   `Placeholder: Successfully processed push for user ${data.userId}`
-    // );
-
-    // Use shared success handler
-    await handleTaskSuccess(item);
   } catch (error: any) {
     console.error(
       `Error sending push notification for item ${item.id} to user ${data.userId}:`,
@@ -65,5 +59,7 @@ export const handlePush = async (item: ServiceQueueItem) => {
 
     // Use shared failure handler
     await handleTaskFailure(item, error);
+    return;
   }
+  await handleTaskSuccess(item);
 };

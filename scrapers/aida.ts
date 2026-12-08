@@ -101,7 +101,7 @@ export const scrapeAidaCompetitions = async (
       }
     });
   } catch (error) {
-    console.error("Error scraping AIDA competitions:", error);
+    throw new Error("Error scraping AIDA competitions", { cause: error });
   }
 };
 

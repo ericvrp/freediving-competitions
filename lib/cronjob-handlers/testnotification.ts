@@ -17,10 +17,7 @@ export const CronjobTestNotification = async (
     const userId = userEmailToIdMap[recipientEmail];
 
     if (!userId) {
-      console.warn(
-        `Could not find user ID for email ${recipientEmail}, skipping notification. User not found.`
-      );
-      continue; // Skip if user ID cannot be found
+      throw new Error("Could not resolve the test notification recipient");
     }
 
     const notificationTitle = subject as string;
@@ -49,9 +46,7 @@ export const CronjobTestNotification = async (
         )}`
       );
     } else {
-      console.error(
-        `Failed to create/queue notification for ${recipientEmail} (Test Mail). Error: ${result.error}`
-      );
+      throw new Error(`Failed to queue the test notification: ${result.error}`);
     }
   }
 };

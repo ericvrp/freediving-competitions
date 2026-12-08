@@ -106,7 +106,6 @@ export const scrapeCmasCompetitions = async (
 
     return competitions;
   } catch (error) {
-    console.error("Error scraping CMAS competitions:", error);
-    return competitions;
+    throw new Error("Error scraping CMAS competitions", { cause: error });
   }
 };

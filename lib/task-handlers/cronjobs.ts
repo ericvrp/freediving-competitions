@@ -1,7 +1,6 @@
 import parser from "cron-parser"; // https://github.com/harrisiirak/cron-parser
 
 import { serviceClient } from "@/lib/supabase/service-client";
-import { ServiceQueueItem, Task } from "@/types/ServiceQueueItem";
 
 import { CronjobLog } from "@/lib/cronjob-handlers/log";
 import { CronjobTestNotification } from "@/lib/cronjob-handlers/testnotification";
@@ -78,14 +77,24 @@ const CRONJOBS: Cronjob[] = [
 ];
 
 //
-export const handleTaskCronjobs = async (
-  dataField: any,
-  _task: Task,
-  row: ServiceQueueItem
-) => {
-  // console.log(`BEFORE dataField: ${JSON.stringify(dataField)}`);
-  // console.log(`BEFORE task: ${JSON.stringify(task)}`);
+type CronState = {
+  cronjob_updated_at?: Record<string, string>;
+};
 
+const readCronState = async (stateId: number) => {
+  const { data: row, error } = await serviceClient
+    .from("service_queue")
+    .select("data")
+    .eq("id", stateId)
+    .single();
+  if (error) throw error;
+
+  return { raw: row.data, state: JSON.parse(row.data) as CronState };
+};
+
+export const handleTaskCronjobs = async (stateId: number) => {
+  const { state } = await readCronState(stateId);
+  const failures: unknown[] = [];
   for (const cronjob of CRONJOBS) {
     if (cronjob.disabled) continue; // oh no
 
@@ -93,7 +102,7 @@ export const handleTaskCronjobs = async (
       .parseExpression(cronjob.cronTime, {
         tz: "Europe/Amsterdam",
         currentDate: new Date(
-          dataField?.cronjob_updated_at[cronjob.id] || null
+          state.cronjob_updated_at?.[cronjob.id] ?? 0
         ),
       })
       .next()
@@ -101,20 +110,36 @@ export const handleTaskCronjobs = async (
 
     if (new Date() < new Date(next)) continue; // not yet
 
-    // console.log(
-    //   `Run cronjob ${cronjob.id} ${JSON.stringify(cronjob.fnParams)}`
-    // );
+    const startedAt = new Date().toISOString();
+    try {
+      await cronjob.fn(cronjob.fnParams);
 
-    // remember that we run the cronjob now
-    dataField.cronjob_updated_at = {
-      ...dataField?.cronjob_updated_at,
-      [cronjob.id]: new Date().toISOString(),
-    };
-    await serviceClient.from("service_queue").upsert({
-      ...row,
-      data: JSON.stringify(dataField),
-    });
-
-    await cronjob.fn(cronjob.fnParams); // actually run the cronjob
+      // Only record successful runs, without overwriting a concurrent change
+      // to the task cursor or another job's timestamp.
+      for (let attempt = 0; ; attempt++) {
+        const { raw, state } = await readCronState(stateId);
+        const previous = state.cronjob_updated_at?.[cronjob.id];
+        if (previous && previous >= startedAt) break;
+        state.cronjob_updated_at = {
+          ...state.cronjob_updated_at,
+          [cronjob.id]: startedAt,
+        };
+        const { data, error } = await serviceClient
+          .from("service_queue")
+          .update({ data: JSON.stringify(state) })
+          .eq("id", stateId)
+          .eq("data", raw)
+          .select("id")
+          .maybeSingle();
+        if (error) throw error;
+        if (data) break;
+        if (attempt === 4) throw new Error("Cron state changed while saving job progress");
+      }
+    } catch (error) {
+      failures.push(new Error(`Scheduled job ${cronjob.id} failed`, { cause: error }));
+    }
+  }
+  if (failures.length) {
+    throw new AggregateError(failures, "One or more scheduled jobs failed");
   }
 };

@@ -13,64 +13,64 @@ export const handleTaskProcessQueue = async (
   _dataField: any, // Not used directly here, but matches signature
   _task: Task // Not used directly here, but matches signature
 ) => {
-  /////////////////
-  // Fetch pending email and push items
-  const { data: queueData, error: queueError } = await serviceClient
-    .from("service_queue")
-    .select("*")
-    .in("type", ["email", "push"])
-    .gt("n_retries_remaining", 0)
-    .order("created_at", { ascending: true })
-    .limit(MAX_SIMULTANEOUS_ITEMS);
-  // console.log(`queueData?.length: ${queueData?.length}`);
+  const itemsToProcess: ServiceQueueItem[] = [];
+  let lastId: number | undefined;
 
-  if (queueError) {
-    console.error("Error fetching items from service_queue:", queueError);
-    return;
-  }
+  while (itemsToProcess.length < MAX_SIMULTANEOUS_ITEMS) {
+    const query = serviceClient
+      .from("service_queue")
+      .select("*")
+      .in("type", ["email", "push"])
+      .gt("n_retries_remaining", 0)
+      .order("id")
+      .limit(50);
+    if (lastId !== undefined) query.gt("id", lastId);
 
-  // find out which items are ready to be tried again (or for the first time (updated === created))
-  const itemsToProcess = (
-    (queueData as ServiceQueueItem[] | null) ?? []
-  ).filter(
-    (item) =>
-      !item.updated_at ||
-      item.updated_at === item.created_at ||
-      Date.now() >=
-        new Date(item.updated_at).getTime() +
-          RETRY_INTERVAL_MINUTES_QUEUE * MINUTE
-  );
-  // console.log(`itemsToProcess?.length: ${itemsToProcess?.length}`);
+    const { data, error } = await query;
+    if (error) throw error;
+    if (!data.length) break;
 
-  if (itemsToProcess.length === 0) {
-    // console.log("No pending email or push notifications to process.");
-    return;
-  }
+    for (const item of data) {
+      const lastAttempt = new Date(item.updated_at).getTime();
+      const now = Date.now();
+      if (
+        item.updated_at &&
+        item.updated_at !== item.created_at &&
+        now - lastAttempt < RETRY_INTERVAL_MINUTES_QUEUE * MINUTE
+      ) {
+        continue;
+      }
 
-  const emailCount = itemsToProcess.filter(
-    (item) => item.type === "email"
-  ).length;
-  const pushCount = itemsToProcess.filter(
-    (item) => item.type === "push"
-  ).length;
-  console.log(
-    `Processing ${itemsToProcess.length} queue items (${emailCount} email, ${pushCount} push)...`
-  );
+      // Move the row into its retry window only if another worker hasn't
+      // changed it since we read it. An interrupted worker's claim expires.
+      const claimTime = new Date(Math.max(now, (lastAttempt || 0) + 1));
+      const claim = serviceClient
+        .from("service_queue")
+        .update({ updated_at: claimTime.toISOString() })
+        .eq("id", item.id)
+        .eq("n_retries_remaining", item.n_retries_remaining);
+      if (item.updated_at === null) claim.is("updated_at", null);
+      else claim.eq("updated_at", item.updated_at);
 
-  /////////////////
-  // Process each item in the queue
-  const processingPromises = itemsToProcess.map((item) => {
-    if (item.type === "email") {
-      console.log(`Processing email item ${item.id}`);
-      return handleSingleEmailItem(item);
-    } else if (item.type === "push") {
-      console.log(`Processing push item ${item.id}`);
-      return handlePush(item);
+      const { data: claimed, error: claimError } = await claim
+        .select("*")
+        .maybeSingle();
+      if (claimError) throw claimError;
+      if (claimed) itemsToProcess.push(claimed as ServiceQueueItem);
+      if (itemsToProcess.length === MAX_SIMULTANEOUS_ITEMS) break;
     }
-    console.error(`Unknown notification type: ${item.type}`);
-    return Promise.resolve(); // Should not happen
-  });
+    lastId = data[data.length - 1].id;
+  }
 
-  await Promise.all(processingPromises);
-  console.log(`Finished processing batch of ${itemsToProcess.length} items.`);
+  const results = await Promise.allSettled(
+    itemsToProcess.map((item) =>
+      item.type === "email" ? handleSingleEmailItem(item) : handlePush(item)
+    )
+  );
+  const failures = results.flatMap((result) =>
+    result.status === "rejected" ? [result.reason] : []
+  );
+  if (failures.length) {
+    throw new AggregateError(failures, "Could not finish processing the notification queue");
+  }
 };

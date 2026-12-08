@@ -56,21 +56,33 @@ class DB extends BaseDB {
   }
 
   public async getAllCompetitions(): Promise<Competition[]> {
-    const { data, error } = await this.supabase
-      .from("competitions")
-      .select("data")
-      .order("url", { ascending: false });
+    const competitions: Competition[] = [];
+    let lastUrl: string | undefined;
 
-    if (error) throw error;
+    while (true) {
+      const query = this.supabase
+        .from("competitions")
+        .select("url,data")
+        .order("url")
+        .limit(500);
+      if (lastUrl !== undefined) query.gt("url", lastUrl);
 
-    const competitions = data.map((row) => JSON.parse(row.data));
+      const { data, error } = await query;
+      if (error) throw error;
+      if (!data.length) break;
 
-    return competitions.sort((a, b) => (a.startDate > b.startDate ? 1 : -1));
+      competitions.push(...data.map((row) => JSON.parse(row.data)));
+      lastUrl = data[data.length - 1].url;
+    }
+
+    return competitions.sort((a, b) => a.startDate.localeCompare(b.startDate));
   }
 
   public async getAllUpcomingCompetitions(): Promise<Competition[]> {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     return (await this.getAllCompetitions()).filter(
-      (competition) => new Date(competition.endDate) >= new Date()
+      (competition) => new Date(competition.endDate) >= today
     );
   }
 

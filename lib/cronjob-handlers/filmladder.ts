@@ -33,10 +33,7 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
     const userId = userEmailToIdMap[recipientEmail];
 
     if (!userId) {
-      console.warn(
-        `Could not find user ID for email ${recipientEmail} in the map, skipping Filmladder notification.`
-      );
-      continue;
+      throw new Error("Could not resolve the Filmladder notification recipient");
     }
 
     const notificationTitle = subject as string;
@@ -69,9 +66,7 @@ export const CronjobFilmladder = async (params: CronjobFunctionParams) => {
         )}`
       );
     } else {
-      console.error(
-        `Failed to create/queue notification for ${recipientEmail} (Filmladder Update). Error: ${result.error}`
-      );
+      throw new Error(`Failed to queue the Filmladder notification: ${result.error}`);
     }
   }
 };

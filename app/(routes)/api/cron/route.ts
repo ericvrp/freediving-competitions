@@ -17,12 +17,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 
-import {
-  DEFAULT_STATE,
-  ServiceQueueItem,
-  Task,
-  TASKS,
-} from "@/types/ServiceQueueItem";
+import { TASKS } from "@/types/ServiceQueueItem";
 import { handleTaskScrape } from "@/lib/task-handlers/scrape";
 import { handleTaskProcessQueue } from "@/lib/task-handlers/process-queue";
 import { handleRemoveOutdatedCompetitions } from "@/lib/task-handlers/remove-outdated-competitions";
@@ -31,74 +26,65 @@ import { serviceClient } from "@/lib/supabase/service-client";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 //
-const getDataFieldAndTaskAndUpdateState = async (
-  next_task: number
-): Promise<{
-  dataField: any;
-  task: Task;
-  row: ServiceQueueItem;
-}> => {
-  // get our next task from service_queue row where type === "state"
-  const result = await serviceClient
+const getNextTask = async (override: number | null) => {
+  const { data: row, error } = await serviceClient
     .from("service_queue")
     .select("*")
     .eq("type", "state")
     .single();
-  // console.log(JSON.stringify(result?.data, null, 2));
-
-  // note: this prefends infinite type: "state" tasks in case of any errors but it also means we need to have this in the database already!
-  if (result.error || !result.data) {
-    const message = result.error?.message || "Service queue state is missing";
-    console.log(message);
-    return {
-      dataField: {},
-      task: {
-        type: "error-message",
-        params: { message },
-      },
-      row: DEFAULT_STATE,
-    };
-  }
-
-  const row = result.data as ServiceQueueItem;
-  // console.log(data);
+  if (error) throw error;
 
   const dataField = JSON.parse(row.data);
-  const task = TASKS[(next_task || dataField.next_task) % TASKS.length];
-  // console.log(JSON.stringify(task));
+  const step = override ?? dataField.next_task;
+  if (!Number.isSafeInteger(step) || step < 0) {
+    throw new Error("Invalid cron task cursor");
+  }
+  const task = TASKS[step % TASKS.length];
 
-  // update the service_queue state only when we did not hardcode supply next_state for debugging
-  if (!next_task) {
-    dataField.next_task++; // increment before upsert to make sure dataField can be used later (for instance in cronjobs.ts)
-    await serviceClient.from("service_queue").upsert({
-      ...row,
-      data: JSON.stringify(dataField),
-      // data: JSON.stringify({
-      //     ...dataField,
-      //   next_task: dataField.next_task + 1,
-      // }),
-    });
+  if (override === null) {
+    dataField.next_task = step + 1;
+    const { data: claimed, error } = await serviceClient
+      .from("service_queue")
+      .update({ data: JSON.stringify(dataField) })
+      .eq("id", row.id)
+      .eq("data", row.data)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!claimed) return null;
   }
 
-  return { dataField, task, row };
+  return { dataField, task, stateId: row.id };
 };
 
 //
 export async function GET(request: NextRequest) {
   try {
     // Authenticate the cron job request using a secret token
-    const authHeader = request.headers.get("authorization");
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const startTime = Date.now();
 
-    const { dataField, task, row } = await getDataFieldAndTaskAndUpdateState(
-      Number(request.nextUrl.searchParams.get("next_step"))
-    );
+    const nextStep = request.nextUrl.searchParams.get("next_step");
+    const override = nextStep === null ? null : Number(nextStep);
+    if (
+      override !== null &&
+      (!nextStep?.trim() || !Number.isSafeInteger(override) || override < 0)
+    ) {
+      return NextResponse.json({ error: "Invalid next_step" }, { status: 400 });
+    }
+
+    const nextTask = await getNextTask(override);
+    if (!nextTask) {
+      return NextResponse.json({ message: "Cron task already claimed" });
+    }
+    const { dataField, task, stateId } = nextTask;
 
     switch (task.type) {
       case "scrape":
@@ -114,7 +100,7 @@ export async function GET(request: NextRequest) {
         break;
 
       case "cronjobs":
-        await handleTaskCronjobs(dataField, task, row);
+        await handleTaskCronjobs(stateId);
         break;
 
       default:
@@ -131,7 +117,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Cron job failed:", error);
     return NextResponse.json(
-      { error: (error as unknown as Error).message },
+      { error: "Cron job failed" },
       { status: 500 }
     );
   }

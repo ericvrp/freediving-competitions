@@ -2,6 +2,7 @@
  * API endpoint that returns competitions in iCalendar format
  * @see https://datatracker.ietf.org/doc/html/rfc5545 and https://github.com/sebbo2002/ical-generator
  */
+import { createHash } from "node:crypto";
 import ical from "ical-generator";
 import { NextResponse } from "next/server";
 
@@ -10,7 +11,7 @@ import { FilterSchema } from "@/types/FilterSubscription";
 import { notifyAboutThisCompetition } from "@/lib/notifyAboutThisCompetition";
 import { serviceClient } from "@/lib/supabase/service-client";
 
-// Force Next.js to revalidate this route every 1 minutes
+// Revalidate the feed every minute.
 export const revalidate = 1 * 60;
 
 //
@@ -18,11 +19,20 @@ export async function GET(
   request: Request,
   { params }: { params: { filters: string[] } }
 ) {
-  try {
-    const filters = params.filters?.length
-      ? FilterSchema.parse(JSON.parse(decodeURIComponent(params.filters[0])))
-      : null;
+  let filters = null;
+  if (params.filters?.length) {
+    try {
+      if (params.filters.length !== 1) throw new Error("Invalid filter path");
+      filters = FilterSchema.parse(JSON.parse(params.filters[0]));
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid competition filters" },
+        { status: 400 }
+      );
+    }
+  }
 
+  try {
     // console.log(
     //   `Scraping competitions at ${new Date().toISOString()} with filters ${JSON.stringify(
     //     filters
@@ -48,13 +58,20 @@ export async function GET(
       timezone: "UTC",
     });
 
-    competitions.map((competition) => {
+    for (const competition of competitions) {
       const startDate = new Date(competition.startDate);
       const endDate = new Date(competition.endDate);
       // console.log(competition.startDate, competition.endDate, startDate, endDate);
 
       // Validate dates before creating event
-      if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+      if (
+        !isNaN(startDate.getTime()) &&
+        !isNaN(endDate.getTime()) &&
+        endDate >= startDate
+      ) {
+        // All-day DTEND is exclusive; source dates include the final day.
+        endDate.setUTCDate(endDate.getUTCDate() + 1);
+        const eventId = createHash("sha256").update(competition.url).digest("hex");
         const venue = competition.venue ? competition.venue + "\n" : "";
         const type = {
           POOL: "Pool competition",
@@ -63,6 +80,7 @@ export async function GET(
         }[competition.type];
 
         calendar.createEvent({
+          id: `${eventId}@freedivingcompetitions.be-water.nl`,
           allDay: true,
 
           start: startDate,
@@ -72,7 +90,7 @@ export async function GET(
           location: competition.location,
         });
       }
-    });
+    }
 
     const icsContent = calendar.toString();
     return new NextResponse(icsContent, {
@@ -83,11 +101,11 @@ export async function GET(
     });
   } catch (error) {
     console.error(
-      "Error scraping competitions for calendar:",
+      "Error generating competition calendar:",
       (error as Error).message
     );
     return NextResponse.json(
-      { error: "Failed to scrape competition data" },
+      { error: "Failed to generate competition calendar" },
       { status: 500 }
     );
   }
