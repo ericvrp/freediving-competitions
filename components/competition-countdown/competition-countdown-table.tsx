@@ -24,6 +24,7 @@ export function CompetitionCountdownTable() {
     officialTops,
     hidePastOfficialTops,
     showOfficialTopOffsets,
+    showBreaks,
     // updateFollowingBreakText, // Not needed directly here, dialog calls hook
   } = useCompetitionCountdown();
   const _ = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
@@ -83,7 +84,8 @@ export function CompetitionCountdownTable() {
                   PAST_OFFICIALTOPS_MINUTES * MINUTE >
                   Date.now()
               ) {
-                const showBreakAfterThisRow = isBreakAfter(index);
+                const showBreakAfterThisRow =
+                  (showBreaks ?? true) && isBreakAfter(index);
                 return (
                   <React.Fragment key={`${top.timestamp}-${top.zone}-${index}`}>
                     <CompetitionCountdownRow

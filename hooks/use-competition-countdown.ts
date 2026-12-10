@@ -24,6 +24,7 @@ type CompetitionCountdownState = {
   hidePastOfficialTops: boolean;
   showOfficialTopOffsets: boolean;
   preventDeviceSleep: boolean;
+  showBreaks: boolean;
   officialTops: OfficialTop[];
 };
 
@@ -33,6 +34,7 @@ type CompetitionCountdownActions = {
   setHidePastOfficialTops: (hidePastOfficialTops: boolean) => void;
   setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) => void;
   setPreventDeviceSleep: (preventDeviceSleep: boolean) => void;
+  setShowBreaks: (showBreaks: boolean) => void;
   setOfficialTops: (officialTops: OfficialTop[]) => void;
   addStarts: (
     firstOfficialTop: string,
@@ -58,10 +60,22 @@ export const useCompetitionCountdown = create<
       hidePastOfficialTops: true,
       showOfficialTopOffsets: true,
       preventDeviceSleep: true,
+      showBreaks: true,
       officialTops: [],
 
       // actions
-      set: (newState: CompetitionCountdownState) => set(newState),
+      set: (newState: CompetitionCountdownState) =>
+        set((state) => ({
+          ...state,
+          ...newState,
+          // Backwards compatibility: schedules shared before showBreaks
+          // existed (via Copy to Clipboard link or old localStorage) won't
+          // have this field. Default to true (show breaks).
+          showBreaks:
+            (newState as Partial<CompetitionCountdownState>).showBreaks ??
+            state.showBreaks ??
+            true,
+        })),
 
       setIsMuted: (isMuted: boolean) => {
         set({ isMuted });
@@ -76,6 +90,8 @@ export const useCompetitionCountdown = create<
 
       setPreventDeviceSleep: (preventDeviceSleep: boolean) =>
         set({ preventDeviceSleep }),
+
+      setShowBreaks: (showBreaks: boolean) => set({ showBreaks }),
 
       setOfficialTops: (officialTops: OfficialTop[]) => {
         set({ officialTops: sortOfficialTops(officialTops) });
@@ -187,7 +203,18 @@ export const useCompetitionCountdown = create<
     }),
 
     // localStorage version
-    { name: "freedivingcompetitions-competition-countdown" }
+    {
+      name: "freedivingcompetitions-competition-countdown",
+      version: 1,
+      migrate: (persistedState: unknown) => {
+        const state = persistedState as Partial<CompetitionCountdownState>;
+        // Old persisted state predates showBreaks; default to true.
+        if (state && typeof state.showBreaks !== "boolean") {
+          state.showBreaks = true;
+        }
+        return state;
+      },
+    }
 
     // Supabase version
     // {

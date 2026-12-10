@@ -232,6 +232,11 @@ export function CompetitionCountdownHelpDialog() {
                 official top times, helping track schedule adjustments.
               </li>
               <li>
+                <span className="font-bold">Show Breaks:</span> Toggle to
+                display or hide break rows in the schedule. Breaks are still
+                part of the timing; this only controls their display.
+              </li>
+              <li>
                 <span className="font-bold">Prevent Device Sleep:</span> When
                 enabled, keeps your device awake during active countdowns to
                 ensure uninterrupted timing (browser support required).

@@ -205,6 +205,16 @@ export const CompetitionCountdownMenu = () => {
               Show Official Top Changes
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
+              checked={competitionCountdown.showBreaks ?? true}
+              onCheckedChange={() =>
+                competitionCountdown.setShowBreaks(
+                  !(competitionCountdown.showBreaks ?? true)
+                )
+              }
+            >
+              Show Breaks
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
               disabled={!("wakeLock" in navigator)}
               checked={
                 competitionCountdown.preventDeviceSleep &&
