@@ -40,9 +40,9 @@ export const DateTimetoLocaleStringWithoutSeconds = (datetime: Date) => {
 
 //
 // when no date is supplied today is assumed.
-// always set the seconds to 0.
+// Preserve seconds when supplied.
 //
-export const parseDateTimeAndRemoveSeconds = (input: string): Date => {
+export const parseScheduleDateTime = (input: string): Date => {
   // 24-hour time-only patterns (HH:MM or HH:MM:SS)
   const time24Pattern = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 
@@ -57,8 +57,10 @@ export const parseDateTimeAndRemoveSeconds = (input: string): Date => {
     const minutes = parseInt(time12Match[2]);
     const ampm = time12Match[4].toUpperCase();
 
+    const seconds = Number(time12Match[3] ?? 0);
+
     // Validate input
-    if (hours < 1 || hours > 12 || minutes > 59) {
+    if (hours < 1 || hours > 12 || minutes > 59 || seconds > 59) {
       throw new Error(`Invalid 12-hour time format in ${input}`);
     }
 
@@ -78,7 +80,7 @@ export const parseDateTimeAndRemoveSeconds = (input: string): Date => {
       today.getDate(),
       hours24,
       minutes,
-      0,
+      seconds,
       0
     );
 
@@ -92,8 +94,10 @@ export const parseDateTimeAndRemoveSeconds = (input: string): Date => {
     const hours = parseInt(time24Match[1]);
     const minutes = parseInt(time24Match[2]);
 
+    const seconds = Number(time24Match[3] ?? 0);
+
     // Validate hours and minutes
-    if (hours > 23 || minutes > 59) {
+    if (hours > 23 || minutes > 59 || seconds > 59) {
       throw new Error(`Invalid 24-hour time format in ${input}`);
     }
 
@@ -105,7 +109,7 @@ export const parseDateTimeAndRemoveSeconds = (input: string): Date => {
       today.getDate(),
       hours,
       minutes,
-      0,
+      seconds,
       0
     );
 
@@ -120,9 +124,6 @@ export const parseDateTimeAndRemoveSeconds = (input: string): Date => {
   if (isNaN(result.getTime())) {
     throw new Error(`Invalid date/time format in ${input}`);
   }
-
-  // Set seconds to 0
-  result.setSeconds(0, 0);
 
   return result;
 };

@@ -18,8 +18,6 @@ import { EMOJI } from "@/lib/constants";
 import { useState } from "react";
 import {
   PlusCircle,
-  FilePenLine,
-  MinusCircle,
   Trash2,
   FileUp,
 } from "lucide-react";
@@ -128,7 +126,7 @@ export function CompetitionCountdownHelpDialog() {
                   </li>
                   <li>
                     If you already have starts configured, you&apos;ll be asked
-                    to confirm before the import replaces existing starts.
+                    to confirm before merging or replacing existing starts.
                   </li>
                   <li>
                     The system will validate the CSV content before importing.
@@ -185,17 +183,8 @@ export function CompetitionCountdownHelpDialog() {
             <h1 className="font-bold">4. Modifying the Schedule</h1>
             <ul style={{ listStyleType: "disc" }} className="px-8">
               <li>
-                <FilePenLine className="inline h-4 w-4 mr-2" />
-                <span className="font-bold">Edit Last Start:</span> Adjust the
-                most recent start&apos;s time, zone, or athlete name. When
-                editing a zone, you&apos;ll have the option to update either
-                just the current start or all starts with the same original
-                zone.
-              </li>
-              <li>
-                <MinusCircle className="inline h-4 w-4 mr-2" />
-                <span className="font-bold">Delete Last Start:</span> Remove the
-                last scheduled start in case of errors.
+                Select a start in the table to edit its time, zone, or athlete
+                name, or to delete that start.
               </li>
               <li>
                 <Trash2 className="inline h-4 w-4 mr-2" />
@@ -219,7 +208,7 @@ export function CompetitionCountdownHelpDialog() {
               </li>
               <li>
                 <span className="font-bold">Testing 1, 2, 3:</span> Use this
-                feature to simulate and test the countdown for smooth execution.
+                feature to enable and test audio playback.
               </li>
               <li>
                 <span className="font-bold">Hide Past Official Tops:</span> Once

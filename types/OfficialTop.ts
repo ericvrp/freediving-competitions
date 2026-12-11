@@ -7,6 +7,7 @@ export const OfficialTopSchema = z
     timeOffsetMinutesSinceCreation: z.number(),
     zone: z.string(),
     followingBreakText: z.string(),
+    announceStart: z.boolean().optional(),
   })
   .strict();
 

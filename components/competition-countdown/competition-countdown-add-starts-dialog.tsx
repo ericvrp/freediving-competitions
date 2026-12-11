@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarIcon, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,14 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
-import { officialTopString } from "@/lib/freediving";
+import { OfficialTopPicker } from "./official-top-picker";
 const MINIMUM_N_STARTS = 1;
 const DEFAULT_N_STARTS = 20;
 const MAXIMUM_N_STARTS = 100;
@@ -61,7 +54,7 @@ export function CompetitionCountdownAddStartsDialog({
   lastExistingStart,
 }: CompetitionCountdownAddStartsDialogPropsProps) {
   const now = new Date();
-  now.setSeconds(0);
+  now.setSeconds(0, 0);
 
   const hours = now.getHours().toString().padStart(2, "0");
   const minutes = now.getMinutes().toString().padStart(2, "0");
@@ -124,60 +117,28 @@ export function CompetitionCountdownAddStartsDialog({
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-3 items-center --gap-4 [&>*]:m-1">
             <Label htmlFor="startDate">First Official Top</Label>
-            <Popover modal={true}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "col-span-2 justify-start text-left font-normal",
-                    !firstOfficialTopDate && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {firstOfficialTopDate ? (
-                    officialTopString(firstOfficialTopDate.toISOString())
-                  ) : (
-                    <span>Pick a date</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={firstOfficialTopDate}
-                  onSelect={(selectedDate) => {
-                    if (!selectedDate) return;
-
-                    const updatedDate = new Date(selectedDate);
-                    if (firstOfficialTopTime) {
-                      const [hours, minutes] = firstOfficialTopTime
-                        .split(":")
-                        .map(Number);
-                      updatedDate.setHours(hours, minutes);
-                    }
-                    setFirstOfficialTopDate(updatedDate);
-                  }}
-                  initialFocus
-                />
-                <Input
-                  type="time"
-                  value={firstOfficialTopTime}
-                  onChange={(e) => {
-                    // console.log(e.target.value);
-                    setFirstOfficialTopTime(e.target.value);
-
-                    if (e.target.value) {
-                      const [hours, minutes] = e.target.value
-                        .split(":")
-                        .map(Number);
-                      const updatedDate = firstOfficialTopDate;
-                      updatedDate.setHours(hours, minutes);
-                      setFirstOfficialTopDate(updatedDate);
-                    }
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
+            <OfficialTopPicker
+              id="startDate"
+              className="col-span-2"
+              date={firstOfficialTopDate}
+              time={firstOfficialTopTime}
+              onDateSelect={(selectedDate) => {
+                const updatedDate = new Date(selectedDate);
+                if (firstOfficialTopTime) {
+                  const [hours, minutes] = firstOfficialTopTime.split(":").map(Number);
+                  updatedDate.setHours(hours, minutes, 0, 0);
+                }
+                setFirstOfficialTopDate(updatedDate);
+              }}
+              onTimeChange={(time) => {
+                setFirstOfficialTopTime(time);
+                if (!time) return;
+                const [hours, minutes] = time.split(":").map(Number);
+                const updatedDate = new Date(firstOfficialTopDate);
+                updatedDate.setHours(hours, minutes, 0, 0);
+                setFirstOfficialTopDate(updatedDate);
+              }}
+            />
 
             <Label htmlFor="nStarts">Number of Start Times</Label>
             <Input

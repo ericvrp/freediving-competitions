@@ -13,7 +13,7 @@ const sortOfficialTops = (officialTops: OfficialTop[]) =>
     const timeA = new Date(a.timestamp).getTime();
     const timeB = new Date(b.timestamp).getTime();
     if (timeA === timeB) {
-      return a.zone.localeCompare(b.zone);
+      return a.zone.localeCompare(b.zone, undefined, { numeric: true });
     }
     return timeA - timeB;
   });
@@ -21,6 +21,9 @@ const sortOfficialTops = (officialTops: OfficialTop[]) =>
 //
 type CompetitionCountdownState = {
   isMuted: boolean;
+  warnWhenOnline: boolean;
+  fullCountUp: boolean;
+  lockClock: boolean;
   hidePastOfficialTops: boolean;
   showOfficialTopOffsets: boolean;
   preventDeviceSleep: boolean;
@@ -29,7 +32,10 @@ type CompetitionCountdownState = {
 };
 
 type CompetitionCountdownActions = {
-  set: (newState: CompetitionCountdownState) => void; // the whole thing
+  set: (newState: Partial<CompetitionCountdownState> & Pick<CompetitionCountdownState, "officialTops">) => void; // the whole thing
+  setWarnWhenOnline: (warnWhenOnline: boolean) => void;
+  setFullCountUp: (fullCountUp: boolean) => void;
+  setLockClock: (lockClock: boolean) => void;
   setIsMuted: (isMuted: boolean) => void;
   setHidePastOfficialTops: (hidePastOfficialTops: boolean) => void;
   setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) => void;
@@ -57,6 +63,9 @@ export const useCompetitionCountdown = create<
     (set, get) => ({
       // state defaults
       isMuted: false,
+      warnWhenOnline: true,
+      fullCountUp: true,
+      lockClock: true,
       hidePastOfficialTops: true,
       showOfficialTopOffsets: true,
       preventDeviceSleep: true,
@@ -64,18 +73,23 @@ export const useCompetitionCountdown = create<
       officialTops: [],
 
       // actions
-      set: (newState: CompetitionCountdownState) =>
+      set: (newState: Partial<CompetitionCountdownState> & Pick<CompetitionCountdownState, "officialTops">) =>
         set((state) => ({
           ...state,
           ...newState,
+          officialTops: sortOfficialTops(newState.officialTops),
           // Backwards compatibility: schedules shared before showBreaks
           // existed (via Copy to Clipboard link or old localStorage) won't
           // have this field. Default to true (show breaks).
           showBreaks:
-            (newState as Partial<CompetitionCountdownState>).showBreaks ??
+            newState.showBreaks ??
             state.showBreaks ??
             true,
         })),
+
+      setWarnWhenOnline: (warnWhenOnline) => set({ warnWhenOnline }),
+      setFullCountUp: (fullCountUp) => set({ fullCountUp }),
+      setLockClock: (lockClock) => set({ lockClock }),
 
       setIsMuted: (isMuted: boolean) => {
         set({ isMuted });

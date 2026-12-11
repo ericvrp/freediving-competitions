@@ -1,139 +1,235 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { Howler } from "howler";
 import { VolumeX } from "lucide-react";
 
 import {
   AIDA_COUNTDOWN_PROTOCOL,
   AIDA_COUNTUP_PROTOCOL,
+  AIDA_COUNTUP_LAST_SECOND,
+  AIDA_START_CANCELED_AFTER_SECONDS,
+  SHORT_COUNTUP_LAST_SECOND,
+  SHORT_COUNTUP_PROTOCOL,
 } from "@/data/countdown-protocols";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { useSettings } from "@/hooks/use-settings";
-import { playAudioSampleWithVoice } from "@/lib/training-feedback";
+import { getVoiceSample } from "@/lib/training-feedback";
 import { CompetitionCountdownHelpDialog } from "./competition-countdown-help-dialog";
 import { CompetitionCountdownMenu } from "./competition-countdown-menu";
-import { cn } from "@/lib/utils";
-import { timeToOfficialTop } from "@/lib/freediving";
-import { OfficialTop } from "@/types/OfficialTop";
-import { HOUR, SECOND } from "@/lib/constants";
+import {
+  getCompetitionCountdownDisplay,
+  timeIntervalInSecondsToString,
+} from "@/lib/freediving";
+import { SECOND } from "@/lib/constants";
 import { useClientSideState } from "@/hooks/use-client-side-state";
+
+const MAX_CUE_DELAY_MS = 200;
 
 //
 export const CompetitionCountdownAnnouncer = () => {
   const { isLocked } = useClientSideState();
   const { audioOffsetInSeconds, voice, voiceRate } = useSettings();
   const competitionCountdown = useCompetitionCountdown();
-  const [officialTimeForDisplay, setOfficialForDisplayTime] = useState<Date>(
-    new Date()
-  );
-  const [officialTimeForAudio, setOfficialForAudioTime] = useState<Date>(
-    new Date()
-  );
-
+  const { fullCountUp } = competitionCountdown;
+  const countUpLastSecond = fullCountUp
+    ? AIDA_COUNTUP_LAST_SECOND
+    : SHORT_COUNTUP_LAST_SECOND;
+  const [now, setNow] = useState(Date.now);
+  const lastAudioCheck = useRef(Date.now());
   const showConditionalUI = !isLocked;
 
-  // Update officialTimeForDisplay every second
+  const [isOnline, setIsOnline] = useState(false);
   useEffect(() => {
-    const timer = setInterval(() => {
-      const oldOfficialTimeForDisplaySeconds = Math.floor(
-        officialTimeForDisplay.getTime() / SECOND
+    const update = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    update();
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  const showOnlineWarning = competitionCountdown.warnWhenOnline && isOnline;
+
+  const startTimes = useMemo(() => {
+    const timestamps = competitionCountdown.officialTops.map((top) =>
+      Date.parse(top.timestamp)
+    );
+    return Array.from(new Set(timestamps.filter(Number.isFinite))).sort(
+      (a, b) => a - b
+    );
+  }, [competitionCountdown.officialTops]);
+
+  const announcedStartTimes = useMemo(
+    () =>
+      new Set(
+        competitionCountdown.officialTops
+          .filter((top) => top.announceStart !== false)
+          .map((top) => Date.parse(top.timestamp))
+      ),
+    [competitionCountdown.officialTops]
+  );
+
+  const cues = useMemo(() => {
+    if (voice === "None") return [];
+    const countUp = fullCountUp
+      ? [...AIDA_COUNTUP_PROTOCOL, -AIDA_START_CANCELED_AFTER_SECONDS]
+      : SHORT_COUNTUP_PROTOCOL;
+    const offsets = [...AIDA_COUNTDOWN_PROTOCOL, 0, ...countUp];
+    return startTimes
+      .filter((top) => announcedStartTimes.has(top))
+      .flatMap((top) =>
+        offsets.map((offset) => {
+          let sample = String(offset);
+          if (offset === 0) sample = "official_top";
+          if (offset === -AIDA_START_CANCELED_AFTER_SECONDS)
+            sample = "start_canceled";
+          return { at: top + (audioOffsetInSeconds - offset) * SECOND, sample };
+        })
+      )
+      .sort(
+        (a, b) =>
+          a.at - b.at ||
+          Number(b.sample === "official_top") - Number(a.sample === "official_top")
       );
-      const newOfficialTimeForDisplay = new Date();
-      const newOfficialTimeForDisplaySeconds = Math.floor(
-        newOfficialTimeForDisplay.getTime() / SECOND
-      );
-      if (oldOfficialTimeForDisplaySeconds === newOfficialTimeForDisplaySeconds)
-        return;
+  }, [startTimes, announcedStartTimes, audioOffsetInSeconds, fullCountUp, voice]);
 
-      setOfficialForDisplayTime(newOfficialTimeForDisplay);
-    }, SECOND / 10);
-
-    return () => clearInterval(timer);
-  }, [officialTimeForDisplay]);
-
-  // Update officialTimeForAudio every second (for speaking countdowns) note: audioOffsetInSeconds <= 0
+  const hasOverlappingCues = cues.some(
+    (cue, index) => cue.at >= now && index > 0 && cues[index - 1].at === cue.at
+  );
+  const [samples, setSamples] = useState<
+    Map<string, ReturnType<typeof getVoiceSample>>
+  >(() => new Map());
   useEffect(() => {
-    const timer = setInterval(() => {
-      const oldOfficialTimeForAudioSeconds = Math.floor(
-        officialTimeForAudio.getTime() / SECOND - audioOffsetInSeconds
-      );
-      const newOfficialTimeForAudio = new Date();
-      const newOfficialTimeForAudioSeconds = Math.floor(
-        newOfficialTimeForAudio.getTime() / SECOND - audioOffsetInSeconds
-      );
-      if (oldOfficialTimeForAudioSeconds === newOfficialTimeForAudioSeconds)
-        return;
-
-      setOfficialForAudioTime(newOfficialTimeForAudio);
-
-      if (competitionCountdown.isMuted) return;
-
-      let isSamplePlayed = false;
-
-      competitionCountdown.officialTops.forEach((ot) => {
-        if (isSamplePlayed) return;
-
-        const secondsToOfficialTop = Math.floor(
-          new Date(ot.timestamp).getTime() / SECOND -
-            newOfficialTimeForAudioSeconds
-        );
-
-        if (secondsToOfficialTop === 0) {
-          playAudioSampleWithVoice("official_top", voice, voiceRate);
-          isSamplePlayed = true;
-        }
-
-        if (
-          secondsToOfficialTop ===
-          AIDA_COUNTUP_PROTOCOL[AIDA_COUNTUP_PROTOCOL.length - 1] - 1
-        ) {
-          playAudioSampleWithVoice("start_canceled", voice, voiceRate);
-          isSamplePlayed = true;
-        }
-
-        if (
-          !AIDA_COUNTDOWN_PROTOCOL.includes(secondsToOfficialTop) &&
-          !AIDA_COUNTUP_PROTOCOL.includes(secondsToOfficialTop)
-        ) {
-          return;
-        }
-
-        playAudioSampleWithVoice(
-          secondsToOfficialTop.toString(),
-          voice,
-          voiceRate
-        );
-        isSamplePlayed = true;
-
-        // console.log(
-        //   `${secondsToOfficialTop} seconds until "${ot.name}" OT at ${new Date(
-        //     ot.timestamp
-        //   ).toISOString()}`
-        // );
+    const names = Array.from(new Set(cues.map((cue) => cue.sample)));
+    const loadedSamples = new Map<string, ReturnType<typeof getVoiceSample>>();
+    const cleanups = new Map<string, () => void>();
+    let disposed = false;
+    const load = (name: string) => {
+      const sample = getVoiceSample(name, voice, voiceRate);
+      loadedSamples.set(name, sample);
+      let retry: ReturnType<typeof setTimeout> | undefined;
+      const onError = () => {
+        if (!disposed) retry = setTimeout(() => load(name), 5000);
+      };
+      sample.once("loaderror", onError);
+      cleanups.set(name, () => {
+        sample.off("loaderror", onError);
+        clearTimeout(retry);
       });
-    }, SECOND / 10);
+    };
+    for (const name of names) load(name);
+    setSamples(loadedSamples);
+    return () => {
+      disposed = true;
+      cleanups.forEach((cleanup) => cleanup());
+    };
+  }, [cues, voice, voiceRate]);
 
-    return () => clearInterval(timer);
-  }, [
-    officialTimeForAudio,
-    audioOffsetInSeconds,
-    competitionCountdown.officialTops,
-    competitionCountdown.isMuted,
-    voice,
-    voiceRate,
-  ]);
+  const audioUnlocked = useRef(false);
+  useEffect(() => {
+    const unlock = () => {
+      audioUnlocked.current = true;
+    };
+    document.addEventListener("click", unlock, { once: true });
+    return () => document.removeEventListener("click", unlock);
+  }, []);
+  const [audioReady, setAudioReady] = useState(false);
 
-  //
-  const nextOfficialTops: OfficialTop[] =
-    competitionCountdown.officialTops.reduce((tops: OfficialTop[], ot) => {
-      const diff = new Date(ot.timestamp).getTime() - Date.now();
-      if (diff > 0 && diff < 12 * HOUR) {
-        if (tops.length === 0 || ot.timestamp === tops[0].timestamp) {
-          tops.push(ot);
+  useEffect(() => {
+    let cueIndex = 0;
+    let displayed:
+      | ReturnType<typeof getCompetitionCountdownDisplay>
+      | undefined;
+    const update = () => {
+      const current = Date.now();
+      const display = getCompetitionCountdownDisplay(
+        startTimes,
+        current,
+        countUpLastSecond,
+        announcedStartTimes
+      );
+      if (
+        displayed?.top !== display.top ||
+        displayed?.seconds !== display.seconds ||
+        displayed?.countingUp !== display.countingUp
+      ) {
+        displayed = display;
+        setNow(current);
+      }
+      const previous = lastAudioCheck.current;
+      lastAudioCheck.current = current;
+      while (cueIndex < cues.length && cues[cueIndex].at <= current) {
+        const cue = cues[cueIndex++];
+        // The first cue in a collision has priority; never mix the calls.
+        while (cues[cueIndex]?.at === cue.at) cueIndex++;
+        if (competitionCountdown.isMuted) continue;
+        // A brief delay is recoverable; never replay stale competition calls.
+        if (cue.at > previous && current - cue.at <= MAX_CUE_DELAY_MS) {
+          const sample = samples.get(cue.sample);
+          if (
+            sample?.state() === "loaded" &&
+            (Howler.usingWebAudio
+              ? Howler.ctx?.state === "running"
+              : audioUnlocked.current)
+          ) {
+            sample.play();
+          }
         }
       }
-      return tops;
-    }, []);
+    };
+    const timer = setInterval(update, 25);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [
+    cues,
+    samples,
+    startTimes,
+    competitionCountdown.isMuted,
+    countUpLastSecond,
+    announcedStartTimes,
+  ]);
+
+  useEffect(() => {
+    const autoSuspend = Howler.autoSuspend;
+    Howler.autoSuspend = false;
+    return () => {
+      Howler.autoSuspend = autoSuspend;
+    };
+  }, []);
+
+  useEffect(() => {
+    const update = () =>
+      setAudioReady(
+        (Howler.usingWebAudio
+          ? Howler.ctx?.state === "running"
+          : audioUnlocked.current) &&
+          Array.from(samples.values()).every(
+            (sample) => sample.state() === "loaded"
+          )
+      );
+    update();
+    const timer = setInterval(update, 250);
+    return () => clearInterval(timer);
+  }, [samples]);
+
+  const {
+    top: activeTop,
+    countingUp,
+    seconds,
+  } = getCompetitionCountdownDisplay(
+    startTimes,
+    now,
+    countUpLastSecond,
+    announcedStartTimes
+  );
+  const activeStarts = competitionCountdown.officialTops.filter(
+    (top) => Date.parse(top.timestamp) === activeTop
+  );
 
   //
   return (
@@ -147,29 +243,53 @@ export const CompetitionCountdownAnnouncer = () => {
 
       {competitionCountdown.officialTops.length > 0 && (
         <div className="flex flex-col items-center font-extrabold text-center gap-2 mb-6">
-          {competitionCountdown.isMuted && (
+          {(competitionCountdown.isMuted || showOnlineWarning) && (
             <div
-              className={
-                "flex items-center justify-center space-x-1.5 md:space-x-2 text-red-500 p-1.5 md:p-2 rounded-md bg-background/80 text-base md:text-lg lg:text-xl animate-pulse"
-              }
+              className="flex items-center justify-center gap-2 rounded-md bg-background/80 p-1.5 text-base font-semibold text-red-500 motion-safe:animate-pulse md:p-2 md:text-lg lg:text-xl"
+              role="status"
             >
-              <VolumeX className="h-5 w-5 md:h-6 lg:h-7 md:w-6 lg:w-7" />
-              <span className="font-semibold">MUTED</span>
+              {competitionCountdown.isMuted && (
+                <span className="flex items-center gap-1.5">
+                  <VolumeX className="h-5 w-5 md:h-6 md:w-6 lg:h-7 lg:w-7" />
+                  MUTED
+                </span>
+              )}
+              {competitionCountdown.isMuted && showOnlineWarning && (
+                <span aria-hidden="true">|</span>
+              )}
+              {showOnlineWarning && <span>ONLINE</span>}
             </div>
           )}
           <div className="text-2xl md:text-5xl lg:text-6xl">
-            {nextOfficialTops.length > 0 ? (
+            {!competitionCountdown.isMuted &&
+              cues.some((cue) => cue.at >= now) &&
+              !audioReady && (
+                <div className="mb-2 text-sm font-medium" role="status">
+                  Audio not ready. Use “Testing 1, 2, 3” in the menu to enable
+                  sound.
+                </div>
+              )}
+            {!competitionCountdown.isMuted && hasOverlappingCues && (
+              <div className="mb-2 text-sm font-medium" role="status">
+                Some scheduled announcements overlap. Space the starts farther
+                apart for clear audio.
+              </div>
+            )}
+            {activeTop !== undefined ? (
               <>
-                <div className="text-9xl mb-8 font-mono">
-                  {timeToOfficialTop(
-                    nextOfficialTops[0].timestamp,
-                    officialTimeForDisplay
-                  )}
+                <div className="text-[clamp(2rem,14vw,8rem)] mb-8 font-mono">
+                  <span
+                    aria-hidden={!countingUp}
+                    className={countingUp ? undefined : "invisible"}
+                  >
+                    +
+                  </span>
+                  {timeIntervalInSecondsToString(seconds)}
                 </div>
                 <table className="w-full mb-8">
                   <tbody>
-                    {nextOfficialTops.map((top) => (
-                      <tr key={`${top.timestamp}-${top.name}`}>
+                    {activeStarts.map((top, index) => (
+                      <tr key={`${top.timestamp}-${top.zone}-${index}`}>
                         {top.zone && (
                           <td className="text-right pr-4">{top.zone}.</td>
                         )}
@@ -180,7 +300,7 @@ export const CompetitionCountdownAnnouncer = () => {
                 </table>
               </>
             ) : (
-              "No Starts Today"
+              "No Upcoming Starts"
             )}
           </div>
         </div>

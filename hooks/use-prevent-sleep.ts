@@ -1,68 +1,39 @@
 "use client";
 
-import { useEffect, useCallback, useState } from "react";
-import { toast } from "sonner";
-
+import { useEffect, useState } from "react";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 
-// let nAlerts = 0;
-
 export const usePreventSleep = () => {
-  const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
-
-  const competitionCountdown = useCompetitionCountdown();
-  // console.log("preventDeviceSleep", competitionCountdown.preventDeviceSleep);
-
-  const setPreventSleep = useCallback(
-    async (prevent: boolean) => {
-      if (!competitionCountdown.preventDeviceSleep) {
-        return;
-      }
-
-      if (!("wakeLock" in navigator)) {
-        // if (nAlerts === 0) {
-        //   alert("Wake Lock API not supported");
-        //   nAlerts++;
-        // }
-        return;
-      }
-
-      // console.log("usePreventSleep.setPreventSleep:", prevent);
-
-      try {
-        if (prevent) {
-          const lock = await navigator.wakeLock.request("screen");
-          setWakeLock(lock);
-          // toast.info("Preventing device sleep");
-        } else {
-          wakeLock?.release();
-          setWakeLock(null);
-          // toast.info("Allowing device sleep");
-        }
-      } catch (err) {
-        console.error("Failed to set wake lock:", err);
-      }
-    },
-    [wakeLock, competitionCountdown.preventDeviceSleep]
-  );
+  const enabled = useCompetitionCountdown((state) => state.preventDeviceSleep);
+  const [requested, setPreventSleep] = useState(false);
 
   useEffect(() => {
-    const handleVisibilityChange = async () => {
-      if (wakeLock && document.visibilityState === "visible") {
-        await setPreventSleep(true);
+    if (!requested || !enabled || !("wakeLock" in navigator)) return;
+
+    let disposed = false;
+    let pending = false;
+    let lock: WakeLockSentinel | undefined;
+    const acquire = async () => {
+      if (pending || (lock && !lock.released) || document.hidden) return;
+      pending = true;
+      try {
+        const acquired = await navigator.wakeLock.request("screen");
+        if (disposed || document.hidden) await acquired.release();
+        else lock = acquired;
+      } catch (error) {
+        console.error("Failed to set wake lock:", error);
+      } finally {
+        pending = false;
       }
     };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
+    void acquire();
+    document.addEventListener("visibilitychange", acquire);
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      if (wakeLock) setPreventSleep(false);
+      disposed = true;
+      document.removeEventListener("visibilitychange", acquire);
+      void lock?.release();
     };
-  }, [setPreventSleep, wakeLock]);
+  }, [enabled, requested]);
 
-  return {
-    preventSleep: wakeLock !== null,
-    setPreventSleep,
-  };
+  return { preventSleep: requested, setPreventSleep };
 };

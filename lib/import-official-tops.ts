@@ -1,7 +1,7 @@
 import Papa from "papaparse";
 
 import { type OfficialTop } from "@/types/OfficialTop";
-import { parseDateTimeAndRemoveSeconds } from "./dates";
+import { parseScheduleDateTime } from "./dates";
 
 const normalizeHeader = (header: string): string =>
   header.toLowerCase().replace(/[_-]/g, " ");
@@ -97,7 +97,7 @@ export async function importOfficialTopsFromCSV(
     // const timestamp = new Date();
     // timestamp.setHours(hours, minutes, 0, 0);
 
-    const timestamp = parseDateTimeAndRemoveSeconds(row[officialTopKey!]);
+    const timestamp = parseScheduleDateTime(row[officialTopKey!].trim());
 
     return {
       timestamp: timestamp.toISOString(),

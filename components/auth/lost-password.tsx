@@ -102,7 +102,7 @@ export const LostPassword = () => {
         </form>
         <div className="mt-4 text-center text-sm">
           <a
-            href={`/auth/login?redirect=${redirect}`}
+            href={`/auth/login?redirect=${encodeURIComponent(redirect)}`}
             className="text-blue-600 hover:underline"
           >
             Back to Sign In

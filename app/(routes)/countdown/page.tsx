@@ -1,10 +1,19 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { z } from "zod";
+import {
+  AIDA_ANNOUNCEMENTS_END_SECONDS,
+  SHORT_COUNTUP_LAST_SECOND,
+} from "@/data/countdown-protocols";
+import { SECOND } from "@/lib/constants";
+import { OfficialTopSchema } from "@/types/OfficialTop";
 import { PlusCircle } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
+import { useClientSideState } from "@/hooks/use-client-side-state";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
 import { CompetitionCountdownImportButton } from "@/components/competition-countdown/competition-countdown-import-dialog";
@@ -16,42 +25,71 @@ import useTimeInSeconds from "@/hooks/use-time-in-seconds";
 import { usePreventSleep } from "@/hooks/use-prevent-sleep";
 import Delay from "@/components/delay";
 import { LockButton } from "@/components/ui/lock-button";
+import { cn } from "@/lib/utils";
 
-// This component handles the URL search param logic specifically.
-function HandleNewScheduleParam() {
-  const searchParams = useSearchParams();
+const sharedScheduleSchema = z.object({
+  isMuted: z.boolean().optional(),
+  warnWhenOnline: z.boolean().optional(),
+  fullCountUp: z.boolean().optional(),
+  lockClock: z.boolean().optional(),
+  hidePastOfficialTops: z.boolean().optional(),
+  showOfficialTopOffsets: z.boolean().optional(),
+  preventDeviceSleep: z.boolean().optional(),
+  showBreaks: z.boolean().optional(),
+  officialTops: z.array(
+    OfficialTopSchema.extend({
+      followingBreakText: z.string().default(""),
+    })
+  ),
+});
+
+function HandleScheduleLink({ loggedIn }: { loggedIn: boolean }) {
+  const query = useSearchParams().toString();
   const router = useRouter();
   const pathname = usePathname();
-  const competitionCountdown = useCompetitionCountdown();
+  const handled = useRef<string>();
 
-  const newSchedule = searchParams.get("new");
-
-  // useEffect(() => { // note: not using useEffect here because competitionCountdown.set(content); would cause a recursion
-  if (newSchedule) {
-    const content = JSON.parse(decodeURIComponent(newSchedule));
-    competitionCountdown.set(content);
-
-    // toast.info("Created new schedule");
-
-    const params = new URLSearchParams(searchParams.toString());
+  useEffect(() => {
+    if (!loggedIn) {
+      const destination = query ? `${pathname}?${query}` : pathname;
+      router.replace(
+        `/auth/login?${new URLSearchParams({ redirect: destination })}`
+      );
+      return;
+    }
+    const params = new URLSearchParams(query);
+    const incoming = params.get("new");
+    if (incoming === null || handled.current === incoming) return;
+    handled.current = incoming;
+    try {
+      const schedule = sharedScheduleSchema.parse(JSON.parse(incoming));
+      const store = useCompetitionCountdown.getState();
+      if (
+        !store.officialTops.length ||
+        window.confirm("Replace the current schedule with the shared schedule?")
+      ) {
+        store.set(schedule);
+        toast.success("Shared countdown schedule loaded.");
+      }
+    } catch {
+      toast.error("This countdown schedule link is invalid.");
+    }
     params.delete("new");
-    router.replace(`${pathname}?${params.toString()}`);
-  }
-  // }, [newSchedule, router, pathname, competitionCountdown, searchParams]);
+    router.replace(params.size ? `${pathname}?${params}` : pathname);
+  }, [loggedIn, pathname, query, router]);
 
-  return null; // This component does not render anything.
+  return null;
 }
 
-//
 export default function CompetitionCountdownPage() {
-  const { preventSleep, setPreventSleep } = usePreventSleep();
+  const { setPreventSleep } = usePreventSleep();
+  const isLocked = useClientSideState((state) => state.isLocked);
 
-  const router = useRouter();
   const pathname = usePathname();
   const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
   const { user, userStateFetched } = useAuth();
 
-  const seconds = useTimeInSeconds(); // this updates once per second and makes this table reactive for row coloring and hiliting
+  useTimeInSeconds();
   const competitionCountdown = useCompetitionCountdown();
 
   //
@@ -60,69 +98,79 @@ export default function CompetitionCountdownPage() {
     setLastVisitedPageUrl(pathname);
   }, [pathname, setLastVisitedPageUrl]); // Dependencies
 
+  const now = Date.now();
+  const hasUpcomingOfficialTops = competitionCountdown.officialTops.some(
+    (top) => Date.parse(top.timestamp) > now
+  );
+  const announcementsEndSeconds = competitionCountdown.fullCountUp
+    ? AIDA_ANNOUNCEMENTS_END_SECONDS
+    : SHORT_COUNTUP_LAST_SECOND + 1;
+  const needsWakeLock =
+    Boolean(user) &&
+    competitionCountdown.officialTops.some(
+      (top) =>
+        Date.parse(top.timestamp) +
+          (top.announceStart === false ? 0 : announcementsEndSeconds * SECOND) >
+        now
+    );
   useEffect(() => {
-    let hasUpcomingOfficialTops = false;
-    for (const officialTop of competitionCountdown.officialTops) {
-      if (new Date(officialTop.timestamp) > new Date()) {
-        hasUpcomingOfficialTops = true;
-        break;
-      }
-    }
-
-    if (hasUpcomingOfficialTops) {
-      if (!preventSleep) {
-        setPreventSleep(true);
-      }
-    } else {
-      if (preventSleep) {
-        setPreventSleep(false);
-      }
-    }
-  }, [
-    preventSleep,
-    setPreventSleep,
-    seconds,
-    competitionCountdown.officialTops,
-  ]);
+    setPreventSleep(needsWakeLock);
+  }, [setPreventSleep, needsWakeLock]);
 
   const [isAddStartsDialogOpen, setIsAddStartsDialogOpen] = useState(false);
 
   if (!userStateFetched) return null;
+  if (!user)
+    return (
+      <Suspense>
+        <HandleScheduleLink loggedIn={false} />
+      </Suspense>
+    );
 
-  if (!user) {
-    router.push(`/auth/login?redirect=${pathname}`);
-    return null;
-  }
-
-  let hasUpcomingOfficialTops = false;
-  for (const officialTop of competitionCountdown.officialTops) {
-    if (new Date(officialTop.timestamp) > new Date()) {
-      hasUpcomingOfficialTops = true;
-      break;
-    }
-  }
+  const hasStarts = competitionCountdown.officialTops.length > 0;
+  const lockClock = hasStarts && competitionCountdown.lockClock;
+  const scrollWhileLocked = lockClock && isLocked;
 
   return (
-    <div className="space-y-4">
+    <div
+      className={
+        lockClock
+          ? "flex h-[calc(100dvh-4.5rem)] flex-col gap-4 md:h-[calc(100dvh-4rem)]"
+          : "space-y-4"
+      }
+    >
       {/* This component now handles the side-effect, wrapped in Suspense */}
       <Suspense>
-        <HandleNewScheduleParam />
+        <HandleScheduleLink loggedIn />
       </Suspense>
 
-      <CompetitionCountdownAnnouncer />
+      <div className="shrink-0 space-y-4">
+        <CompetitionCountdownAnnouncer />
+      </div>
 
-      {competitionCountdown.officialTops.length > 0 && (
+      {hasStarts && (
         <>
-          <CompetitionCountdownTable />
-
-          <div className="fixed bottom-4 right-4">
-            <LockButton />
+          <div
+            className={cn(
+              lockClock && "min-h-24 flex-1 overflow-y-auto",
+              // Keep the scroll container above the lock overlay, below the unlock button.
+              scrollWhileLocked && "relative z-[41]"
+            )}
+            role={lockClock ? "region" : undefined}
+            aria-label={lockClock ? "Scheduled starts" : undefined}
+            tabIndex={lockClock ? 0 : undefined}
+          >
+            <div className={scrollWhileLocked ? "pointer-events-none" : undefined}>
+              <CompetitionCountdownTable />
+            </div>
           </div>
+
+          <LockButton className="fixed bottom-4 right-4" />
         </>
       )}
 
       {!hasUpcomingOfficialTops && (
-        <div className="text-center">
+        <div className="shrink-0 text-center">
           <div className="flex gap-2 justify-center">
             <Button
               onClick={() => setIsAddStartsDialogOpen(true)}
@@ -132,9 +180,11 @@ export default function CompetitionCountdownPage() {
               Add Starts
             </Button>
             <CompetitionCountdownImportButton
-              setOfficialTops={async (tops) => {
-                competitionCountdown.setOfficialTops(tops);
-                return Promise.resolve();
+              setOfficialTops={async (tops, mode) => {
+                const store = useCompetitionCountdown.getState();
+                store.setOfficialTops(
+                  mode === "merge" ? [...store.officialTops, ...tops] : tops
+                );
               }}
               existingStartsCount={competitionCountdown.officialTops.length}
             />
@@ -156,7 +206,7 @@ export default function CompetitionCountdownPage() {
         </div>
       )}
 
-      {competitionCountdown.officialTops.length === 0 && (
+      {!hasStarts && (
         <Delay>
           <div className="min-h-[80vh] flex items-center justify-center font-bold text-xl">
             Countdown system for competition organizers.

@@ -45,25 +45,27 @@ export function CompetitionCountdownTable() {
     setIsEditBreakTextDialogOpen(true);
   };
 
-  const isBreakAfter = (idx: number): boolean => {
-    // Need at least 3 items to compare two intervals:
-    // officialTops[idx-1] --(interval A)-- officialTops[idx] --(interval B)-- officialTops[idx+1]
-    // A break is after officialTops[idx] if interval B is much larger than interval A.
-    if (idx < 1 || idx >= officialTops.length - 1) {
-      return false; // Not enough elements for this relative comparison
+  const breaksByIndex = new Map<number, { end: number; owner: number }>();
+  let previousSlotTime: number | undefined;
+  for (let first = 0; first < officialTops.length;) {
+    const time = Date.parse(officialTops[first].timestamp);
+    let next = first + 1;
+    let markedIndex = officialTops[first].followingBreakText ? first : undefined;
+    while (next < officialTops.length && Date.parse(officialTops[next].timestamp) === time) {
+      if (officialTops[next].followingBreakText) markedIndex = next;
+      next++;
     }
-
-    const prevTopTime = new Date(officialTops[idx - 1].timestamp).getTime();
-    const currentTopTime = new Date(officialTops[idx].timestamp).getTime();
-    const nextTopTime = new Date(officialTops[idx + 1].timestamp).getTime();
-
-    const normalIntervalMs = currentTopTime - prevTopTime;
-    const currentGapMs = nextTopTime - currentTopTime;
-
-    // A break is detected if the current gap is larger than the previous "normal" interval
-    // by more than BREAK_DETECTION_MINUTES
-    return currentGapMs > normalIntervalMs + BREAK_DETECTION_MINUTES * MINUTE;
-  };
+    if (next < officialTops.length) {
+      const nextTime = Date.parse(officialTops[next].timestamp);
+      const inferredBreak = previousSlotTime !== undefined &&
+        nextTime - time > time - previousSlotTime + BREAK_DETECTION_MINUTES * MINUTE;
+      if (markedIndex !== undefined || inferredBreak) {
+        breaksByIndex.set(next - 1, { end: nextTime, owner: markedIndex ?? next - 1 });
+      }
+    }
+    previousSlotTime = time;
+    first = next;
+  }
 
   return (
     <>
@@ -78,17 +80,16 @@ export function CompetitionCountdownTable() {
           </TableHeader>
           <TableBody>
             {officialTops.map((top, index) => {
-              if (
-                !hidePastOfficialTops ||
-                new Date(top.timestamp).getTime() +
-                  PAST_OFFICIALTOPS_MINUTES * MINUTE >
-                  Date.now()
-              ) {
-                const showBreakAfterThisRow =
-                  (showBreaks ?? true) && isBreakAfter(index);
+              const now = Date.now();
+              const showStart = !hidePastOfficialTops ||
+                Date.parse(top.timestamp) + PAST_OFFICIALTOPS_MINUTES * MINUTE > now;
+              const followingBreak = breaksByIndex.get(index);
+              const showBreakAfterThisRow = (showBreaks ?? true) &&
+                followingBreak !== undefined && (!hidePastOfficialTops || followingBreak.end > now);
+              if (showStart || showBreakAfterThisRow) {
                 return (
                   <React.Fragment key={`${top.timestamp}-${top.zone}-${index}`}>
-                    <CompetitionCountdownRow
+                    {showStart && <CompetitionCountdownRow
                       top={top}
                       index={index}
                       firstActive={firstActive}
@@ -97,12 +98,12 @@ export function CompetitionCountdownTable() {
                         setSelectedTopIndex(index);
                         setIsRowDetailsDialogOpen(true);
                       }}
-                    />
+                    />}
                     {showBreakAfterThisRow && (
                       <CompetitionCountdownBreakRow
-                        text={top.followingBreakText || "Break"} // Use custom text or default "Break"
+                        text={officialTops[followingBreak.owner].followingBreakText || "Break"}
                         officialTopTimestamp={top.timestamp}
-                        onEdit={() => handleEditBreak(index)} // To edit top.followingBreakText
+                        onEdit={() => handleEditBreak(followingBreak.owner)}
                       />
                     )}
                   </React.Fragment>

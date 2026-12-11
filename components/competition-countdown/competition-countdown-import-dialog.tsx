@@ -8,7 +8,7 @@ import { importOfficialTopsFromCSV } from "@/lib/import-official-tops";
 import { ConfirmCsvImportDialog } from "./confirm-csv-import-dialog";
 
 interface CompetitionCountdownImportButtonProps {
-  setOfficialTops: (officialTops: OfficialTop[]) => Promise<void>;
+  setOfficialTops: (officialTops: OfficialTop[], mode: "merge" | "overwrite") => Promise<void>;
   existingStartsCount?: number;
   onImportComplete?: () => void;
   // autoTrigger prop is removed
@@ -41,7 +41,7 @@ export function CompetitionCountdownImportButton({
         setPendingImportTops(newOfficialTops);
         setShowConfirmDialog(true);
       } else {
-        await setOfficialTops(newOfficialTops);
+        await setOfficialTops(newOfficialTops, "overwrite");
         onImportComplete?.();
       }
     } catch (error) {
@@ -85,8 +85,7 @@ export function CompetitionCountdownImportButton({
             }
           }}
           onConfirm={async (mode: "merge" | "overwrite") => {
-            // mode will always be overwrite here
-            await setOfficialTops(pendingImportTops!); // pendingImportTops is guaranteed to be non-null here
+            await setOfficialTops(pendingImportTops, mode); // pendingImportTops is guaranteed to be non-null here
             setShowConfirmDialog(false);
             setPendingImportTops(null);
             onImportComplete?.(); // Call after successful confirmation

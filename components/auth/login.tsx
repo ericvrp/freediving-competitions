@@ -23,7 +23,11 @@ export const Login = () => {
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    searchParams.has("confirmationError")
+      ? "The confirmation link could not sign you in. Try signing in below."
+      : null
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const supabase = createClient();
@@ -150,7 +154,7 @@ export const Login = () => {
           <div>
             Don&apos;t have an account?{" "}
             <Link
-              href={`/auth/register?redirect=${redirect}`}
+              href={`/auth/register?redirect=${encodeURIComponent(redirect)}`}
               className="text-blue-600 hover:underline"
             >
               Register here
@@ -158,7 +162,7 @@ export const Login = () => {
           </div>
           <div>
             <Link
-              href={`/auth/lost-password?redirect=${redirect}`}
+              href={`/auth/lost-password?redirect=${encodeURIComponent(redirect)}`}
               className="text-blue-600 hover:underline"
             >
               Forgot your password?

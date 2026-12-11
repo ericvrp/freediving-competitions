@@ -1,3 +1,4 @@
+import { AIDA_COUNTUP_LAST_SECOND } from "@/data/countdown-protocols";
 import { OfficialTop } from "@/types/OfficialTop";
 import {
   DateTimetoLocaleStringWithoutSeconds,
@@ -29,10 +30,44 @@ export const timeToOfficialTop = (officialTop: string, now: Date) => {
   return timeIntervalInSecondsToString(differenceInSeconds);
 };
 
+export function getCompetitionCountdownDisplay(
+  startTimes: number[],
+  now: number,
+  countUpLastSecond = AIDA_COUNTUP_LAST_SECOND,
+  announcedStartTimes?: ReadonlySet<number>
+) {
+  const countUpEndMs = (countUpLastSecond + 1) * SECOND;
+  const recent = startTimes.findLast(
+    (top) => top <= now && now < top + countUpEndMs &&
+      (announcedStartTimes?.has(top) ?? true)
+  );
+  const top = recent ?? startTimes.find((time) => time > now);
+  const countingUp = recent !== undefined;
+  let seconds = 0;
+  if (top !== undefined) {
+    seconds = countingUp
+      ? Math.floor((now - top) / SECOND)
+      : Math.ceil((top - now) / SECOND);
+  }
+  return { top, countingUp, seconds };
+}
+
 //
 export const officialTopString = (timestamp: string) => {
   const now = new Date();
   const timestampDate = new Date(timestamp);
+
+  if (timestampDate.getSeconds() || timestampDate.getMilliseconds()) {
+    return timestampDate.toLocaleString(undefined, {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+      fractionalSecondDigits: timestampDate.getMilliseconds() ? 3 : undefined,
+    });
+  }
 
   return now.toDateString() === timestampDate.toDateString()
     ? DateTimetoLocaleTimeStringWithoutSeconds(timestampDate)

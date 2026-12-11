@@ -5,6 +5,25 @@ import { TrainingFeedbackEvent } from "@/types/Training";
 import { DEFAULT_SETTINGS, SettingsState } from "./default-settings";
 
 //
+const voiceSamples = new Map<string, Howl>();
+
+export function getVoiceSample(sample: string, voice: string, rate = 1) {
+  const path = `/voices/${voice}/${sample}.mp3`;
+  let audio = voiceSamples.get(path);
+  if (!audio) {
+    audio = new Howl({
+      src: [path],
+      onloaderror: function (this: Howl) {
+        if (voiceSamples.get(path) === this) voiceSamples.delete(path);
+        this.unload();
+      },
+    });
+    voiceSamples.set(path, audio);
+  }
+  audio.rate(rate);
+  return audio;
+}
+
 export const playAudioSampleWithVoice = (
   voiceSample: string,
   voice: string,
@@ -15,9 +34,7 @@ export const playAudioSampleWithVoice = (
 
   if (displayWithToast) toast(voiceSample);
 
-  const path = `/voices/${voice}/${voiceSample}.mp3`;
-  // console.log(path);
-  new Howl({ src: path, rate: voiceRate }).play();
+  getVoiceSample(voiceSample, voice, voiceRate).play();
 };
 
 //

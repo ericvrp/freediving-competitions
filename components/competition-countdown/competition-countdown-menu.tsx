@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
-import { playAudioSampleWithVoice } from "@/lib/training-feedback";
+import { getVoiceSample } from "@/lib/training-feedback";
 import { useSettings } from "@/hooks/use-settings";
 import { toast } from "sonner";
 import { importOfficialTopsFromCSV } from "@/lib/import-official-tops";
@@ -61,7 +61,7 @@ export const CompetitionCountdownMenu = () => {
         const newOfficialTops = await importOfficialTopsFromCSV(file);
         if (mode === "merge") {
           // Merge new tops with existing ones
-          const existingTops = competitionCountdown.officialTops;
+          const existingTops = useCompetitionCountdown.getState().officialTops;
           const mergedTops = [...existingTops, ...newOfficialTops];
           await competitionCountdown.setOfficialTops(mergedTops);
         } else if (mode === "overwrite") {
@@ -169,8 +169,10 @@ export const CompetitionCountdownMenu = () => {
             <DropdownMenuItem
               disabled={competitionCountdown.isMuted}
               onClick={() => {
-                playAudioSampleWithVoice("testing123", voice, voiceRate);
-                toast.info("You should hear a sound sample now.");
+                const sample = getVoiceSample("testing123", voice, voiceRate);
+                const id = sample.play();
+                sample.once("play", () => toast.success("Sound test playing."), id);
+                sample.once("playerror", () => toast.error("Sound test could not play."), id);
                 setMenuOpen(false);
               }}
             >
@@ -183,6 +185,24 @@ export const CompetitionCountdownMenu = () => {
 
           <DropdownMenuGroup>
             <DropdownMenuLabel>Settings</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem
+              checked={competitionCountdown.warnWhenOnline}
+              onCheckedChange={competitionCountdown.setWarnWhenOnline}
+            >
+              Warn when online
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={competitionCountdown.fullCountUp}
+              onCheckedChange={competitionCountdown.setFullCountUp}
+            >
+              Full count-up to +30
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={competitionCountdown.lockClock}
+              onCheckedChange={competitionCountdown.setLockClock}
+            >
+              Lock clock and athlete display
+            </DropdownMenuCheckboxItem>
             {/* Checkbox items handle their own state, no dialogs */}
             <DropdownMenuCheckboxItem
               checked={competitionCountdown.hidePastOfficialTops}
@@ -266,14 +286,15 @@ export const CompetitionCountdownMenu = () => {
               <span>Edit Last Start</span>
             </DropdownMenuItem> */}
             <DropdownMenuItem
-              onClick={() => {
-                const text = `${
-                  process.env.NEXT_PUBLIC_SITE_URL
-                }/countdown?new=${encodeURIComponent(
-                  JSON.stringify(competitionCountdown)
-                )}`;
-                /*await*/ navigator.clipboard.writeText(text);
-                toast.success("Copied to clipboard");
+              onClick={async () => {
+                const url = new URL("/countdown", window.location.origin);
+                url.searchParams.set("new", JSON.stringify(competitionCountdown));
+                try {
+                  await navigator.clipboard.writeText(url.toString());
+                  toast.success("Copied to clipboard");
+                } catch {
+                  toast.error("Could not copy the countdown schedule.");
+                }
                 setMenuOpen(false);
               }}
               disabled={competitionCountdown.officialTops.length === 0}

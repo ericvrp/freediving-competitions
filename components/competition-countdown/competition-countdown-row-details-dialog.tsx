@@ -25,8 +25,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { officialTopString } from "@/lib/freediving";
 import { MINUTE } from "@/lib/constants";
+import { OfficialTopPicker } from "./official-top-picker";
 
 //
 interface CompetitionCountdownRowDetailsDialogProps {
@@ -48,8 +48,34 @@ export function CompetitionCountdownRowDetailsDialog({
 
   const [name, setName] = useState(officialTops[currentOfficialTopIndex].name);
   const [zone, setZone] = useState(officialTops[currentOfficialTopIndex].zone);
+  const [announceStart, setAnnounceStart] = useState(
+    officialTops[currentOfficialTopIndex].announceStart !== false
+  );
   const [timeOffset, setTimeOffset] = useState("0");
   const [affectSubsequent, setAffectSubsequent] = useState(true);
+
+  const selectedTime = Date.parse(officialTops[selectedIndex].timestamp);
+  const offsetMs = Math.round(Number(timeOffset) * MINUTE);
+  const adjustedDate = new Date(selectedTime + offsetMs);
+  const validDate = Number.isFinite(adjustedDate.getTime());
+  const pickerDate = validDate ? adjustedDate : new Date(selectedTime);
+  const pickerTime = [pickerDate.getHours(), pickerDate.getMinutes()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+  const setOfficialTopDate = (date: Date) => {
+    setTimeOffset(String((date.getTime() - selectedTime) / MINUTE));
+  };
+  const movesWithSelectedStart = (index: number, time: number) =>
+    index === selectedIndex || (affectSubsequent && time >= selectedTime);
+  const canSave =
+    validDate &&
+    officialTops.every((top, index) => {
+      const time = Date.parse(top.timestamp);
+      return (
+        !movesWithSelectedStart(index, time) ||
+        Number.isFinite(new Date(time + offsetMs).getTime())
+      );
+    });
 
   // Track if zone was modified
   const [showZoneUpdateDialog, setShowZoneUpdateDialog] = useState(false);
@@ -71,7 +97,8 @@ export function CompetitionCountdownRowDetailsDialog({
   };
 
   const updateStarts = (updateAllWithSameZone: boolean) => {
-    const updatedOfficalTops = [...officialTops];
+    const updatedOfficalTops = officialTops.map((top) => ({ ...top }));
+    const offsetMinutes = offsetMs / MINUTE;
     
     if (updateAllWithSameZone) {
       // Update all starts that had the same initial zone
@@ -84,27 +111,18 @@ export function CompetitionCountdownRowDetailsDialog({
 
     // Update current start
     updatedOfficalTops[selectedIndex].name = name;
+    updatedOfficalTops[selectedIndex].announceStart = announceStart;
     if (!updateAllWithSameZone) {
       updatedOfficalTops[selectedIndex].zone = zone;
     }
 
-    // Update timestamps for the selected and subsequent entries if enabled
-    for (
-      let topIndex = selectedIndex;
-      topIndex < officialTops.length;
-      topIndex++
-    ) {
-      const originalDate = new Date(
-        updatedOfficalTops[topIndex].timestamp
-      ).getTime();
-      updatedOfficalTops[topIndex].timestamp = new Date(
-        originalDate + Number(timeOffset) * MINUTE
-      ).toISOString();
-      updatedOfficalTops[topIndex].timeOffsetMinutesSinceCreation +=
-        Number(timeOffset);
-
-      if (!affectSubsequent) break;
-    }
+    updatedOfficalTops.forEach((top, index) => {
+      const time = Date.parse(top.timestamp);
+      if (movesWithSelectedStart(index, time)) {
+        top.timestamp = new Date(time + offsetMs).toISOString();
+        top.timeOffsetMinutesSinceCreation += offsetMinutes;
+      }
+    });
 
     setOfficialTops(
       updatedOfficalTops.toSorted(
@@ -120,8 +138,10 @@ export function CompetitionCountdownRowDetailsDialog({
     if (selectedIndex > 0) {
       const newIndex = selectedIndex - 1;
       setSelectedIndex(newIndex);
+      setTimeOffset("0");
       setName(officialTops[newIndex].name);
       setZone(officialTops[newIndex].zone);
+      setAnnounceStart(officialTops[newIndex].announceStart !== false);
     }
   };
 
@@ -129,20 +149,22 @@ export function CompetitionCountdownRowDetailsDialog({
     if (selectedIndex < officialTops.length - 1) {
       const newIndex = selectedIndex + 1;
       setSelectedIndex(newIndex);
+      setTimeOffset("0");
       setName(officialTops[newIndex].name);
       setZone(officialTops[newIndex].zone);
+      setAnnounceStart(officialTops[newIndex].announceStart !== false);
     }
   };
 
   const handleTimeOffsetDecrease = () => {
     setTimeOffset((prevOffset) =>
-      Math.max(-1400, Number(prevOffset) - 1).toString()
+      (Number(prevOffset) - 1).toString()
     );
   };
 
   const handleTimeOffsetIncrease = () => {
     setTimeOffset((prevOffset) =>
-      Math.min(1400, Number(prevOffset) + 1).toString()
+      (Number(prevOffset) + 1).toString()
     );
   };
 
@@ -153,7 +175,7 @@ export function CompetitionCountdownRowDetailsDialog({
           onPointerDownOutside={(e) => {
             e.preventDefault();
           }}
-          className="max-w-sm"
+          className="max-w-md"
         >
           <DialogHeader>
             <DialogTitle>Edit Official Top Details</DialogTitle>
@@ -172,9 +194,24 @@ export function CompetitionCountdownRowDetailsDialog({
                 >
                   <ChevronLeftIcon className="h-4 w-4" />
                 </Button>
-                <span className="flex-grow text-center">
-                  {officialTopString(officialTops[selectedIndex].timestamp)}
-                </span>
+                <OfficialTopPicker
+                  id="start-select"
+                  className="flex-1"
+                  date={pickerDate}
+                  time={pickerTime}
+                  onDateSelect={(date) => {
+                    const updatedDate = new Date(pickerDate);
+                    updatedDate.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+                    setOfficialTopDate(updatedDate);
+                  }}
+                  onTimeChange={(time) => {
+                    if (!time) return;
+                    const [hours, minutes] = time.split(":").map(Number);
+                    const updatedDate = new Date(pickerDate);
+                    updatedDate.setHours(hours, minutes, 0, 0);
+                    setOfficialTopDate(updatedDate);
+                  }}
+                />
                 <Button
                   variant="outline"
                   size="icon"
@@ -223,8 +260,7 @@ export function CompetitionCountdownRowDetailsDialog({
                 <Input
                   id="time-offset"
                   type="number"
-                  min={-1400}
-                  max={1400}
+                  step="any"
                   value={timeOffset}
                   onChange={(e) => setTimeOffset(e.target.value)}
                   className="flex-grow text-center"
@@ -241,7 +277,7 @@ export function CompetitionCountdownRowDetailsDialog({
             <div className="grid grid-cols-4 items-center gap-4">
               <div className="col-span-4 flex items-center space-x-2">
                 <Label htmlFor="affect-subsequent">
-                  Apply offset to subsequent starts
+                  Apply offset to this time slot and later starts
                 </Label>
                 <Checkbox
                   id="affect-subsequent"
@@ -252,6 +288,22 @@ export function CompetitionCountdownRowDetailsDialog({
                 />
               </div>
             </div>
+            <div className="flex items-center space-x-2">
+              <Label htmlFor="announce-start">Voice announcements and count-up</Label>
+              <Checkbox
+                id="announce-start"
+                checked={announceStart}
+                onCheckedChange={(checked) => setAnnounceStart(checked === true)}
+              />
+            </div>
+            {officialTops.some((top, index) =>
+              index !== selectedIndex &&
+              Date.parse(top.timestamp) === Date.parse(officialTops[selectedIndex].timestamp)
+            ) && (
+              <p className="text-sm text-muted-foreground">
+                Starts at the same time share announcements and a count-up if any athlete has this enabled.
+              </p>
+            )}
           </div>
           <div className="flex justify-end space-x-2">
             <AlertDialog>
@@ -283,7 +335,12 @@ export function CompetitionCountdownRowDetailsDialog({
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button onClick={handleConfirm}>OK</Button>
+            <Button
+              disabled={!canSave}
+              onClick={handleConfirm}
+            >
+              OK
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

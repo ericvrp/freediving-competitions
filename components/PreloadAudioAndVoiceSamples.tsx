@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Howl } from "howler";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useSettings } from "@/hooks/use-settings";
+import { getVoiceSample } from "@/lib/training-feedback";
 import { SECOND } from "@/lib/constants";
 
 //
@@ -73,12 +74,7 @@ export function PreloadAudioAndVoiceSamples() {
       ];
 
       voiceSamples.forEach((voiceSample) => {
-        const src = `/voices/${settings.voice}/${voiceSample}.mp3`;
-        // console.log(`Preloading voice sample: ${src}`);
-        new Howl({
-          src: [src],
-          preload: true,
-        });
+        getVoiceSample(voiceSample, settings.voice, settings.voiceRate);
       });
     }, PRELOAD_DELAY);
 

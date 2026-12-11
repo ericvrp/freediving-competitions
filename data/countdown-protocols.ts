@@ -10,6 +10,17 @@ export const AIDA_COUNTUP_PROTOCOL = [
   -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -20, -25, -26, -27, -28, -29, -30,
 ];
 
+export const AIDA_COUNTUP_LAST_SECOND =
+  Math.abs(AIDA_COUNTUP_PROTOCOL[AIDA_COUNTUP_PROTOCOL.length - 1]);
+export const AIDA_START_CANCELED_AFTER_SECONDS = AIDA_COUNTUP_LAST_SECOND + 1;
+// Keep the device awake while the cancellation clip plays.
+export const AIDA_ANNOUNCEMENTS_END_SECONDS = AIDA_START_CANCELED_AFTER_SECONDS + 2;
+
+export const SHORT_COUNTUP_LAST_SECOND = 10;
+export const SHORT_COUNTUP_PROTOCOL = AIDA_COUNTUP_PROTOCOL.filter(
+  (offset) => offset >= -SHORT_COUNTUP_LAST_SECOND
+);
+
 export const CMAS_COUNTDOWN_PROTOCOL = [
   180, // last 3 minutes
   120, // 2 minutes

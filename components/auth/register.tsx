@@ -41,7 +41,7 @@ export const Register = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${location.origin}/auth/callback`,
+          emailRedirectTo: `${location.origin}/auth/callback?${new URLSearchParams({ redirect })}`,
         },
       });
 
@@ -124,7 +124,7 @@ export const Register = () => {
           <div>
             Already have an account?{" "}
             <Link
-              href={`/auth/login?redirect=${redirect}`}
+              href={`/auth/login?redirect=${encodeURIComponent(redirect)}`}
               className="text-blue-600 hover:underline"
             >
               Sign in here
@@ -132,7 +132,7 @@ export const Register = () => {
           </div>
           <div>
             <Link
-              href={`/auth/lost-password?redirect=${redirect}`}
+              href={`/auth/lost-password?redirect=${encodeURIComponent(redirect)}`}
               className="text-blue-600 hover:underline"
             >
               Forgot your password?
