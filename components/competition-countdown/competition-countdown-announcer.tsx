@@ -242,7 +242,7 @@ export const CompetitionCountdownAnnouncer = () => {
       )}
 
       {competitionCountdown.officialTops.length > 0 && (
-        <div className="flex flex-col items-center font-extrabold text-center gap-2 mb-6">
+        <div className="countdown-display flex flex-col items-center gap-1 text-center font-extrabold md:mb-6 md:gap-2">
           {(competitionCountdown.isMuted || showOnlineWarning) && (
             <div
               className="flex items-center justify-center gap-2 rounded-md bg-background/80 p-1.5 text-base font-semibold text-red-500 motion-safe:animate-pulse md:p-2 md:text-lg lg:text-xl"
@@ -277,7 +277,7 @@ export const CompetitionCountdownAnnouncer = () => {
             )}
             {activeTop !== undefined ? (
               <>
-                <div className="text-[clamp(2rem,14vw,8rem)] mb-8 font-mono">
+                <div className="countdown-clock text-[clamp(2rem,14vw,8rem)] mb-8 font-mono">
                   <span
                     aria-hidden={!countingUp}
                     className={countingUp ? undefined : "invisible"}
@@ -286,7 +286,7 @@ export const CompetitionCountdownAnnouncer = () => {
                   </span>
                   {timeIntervalInSecondsToString(seconds)}
                 </div>
-                <table className="w-full mb-8">
+                <table className="countdown-athletes w-full md:mb-8">
                   <tbody>
                     {activeStarts.map((top, index) => (
                       <tr key={`${top.timestamp}-${top.zone}-${index}`}>

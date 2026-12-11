@@ -118,6 +118,22 @@ export default function CompetitionCountdownPage() {
   }, [setPreventSleep, needsWakeLock]);
 
   const [isAddStartsDialogOpen, setIsAddStartsDialogOpen] = useState(false);
+  const hasStarts = competitionCountdown.officialTops.length > 0;
+  const lockClock = hasStarts && competitionCountdown.lockClock;
+  const scrollWhileLocked = lockClock && isLocked;
+
+  useEffect(() => {
+    if (!user || !lockClock) return;
+    const compactScreen = window.matchMedia(
+      "(width < 768px), (pointer: coarse) and (orientation: landscape)"
+    );
+    const resetPageScroll = () => {
+      if (compactScreen.matches) window.scrollTo(0, 0);
+    };
+    resetPageScroll();
+    compactScreen.addEventListener("change", resetPageScroll);
+    return () => compactScreen.removeEventListener("change", resetPageScroll);
+  }, [user, lockClock]);
 
   if (!userStateFetched) return null;
   if (!user)
@@ -127,24 +143,23 @@ export default function CompetitionCountdownPage() {
       </Suspense>
     );
 
-  const hasStarts = competitionCountdown.officialTops.length > 0;
-  const lockClock = hasStarts && competitionCountdown.lockClock;
-  const scrollWhileLocked = lockClock && isLocked;
-
   return (
     <div
-      className={
+      data-countdown-clock-locked={lockClock ? "" : undefined}
+      data-countdown-screen-locked={isLocked ? "" : undefined}
+      className={cn(
+        "countdown-page",
         lockClock
-          ? "flex h-[calc(100dvh-4.5rem)] flex-col gap-4 md:h-[calc(100dvh-4rem)]"
-          : "space-y-4"
-      }
+          ? "-mt-3 flex h-[calc(100dvh-3.75rem)] flex-col gap-1 md:mt-0 md:h-[calc(100dvh-4rem)] md:gap-4"
+          : "-mt-3 space-y-1 md:mt-0 md:space-y-4"
+      )}
     >
       {/* This component now handles the side-effect, wrapped in Suspense */}
       <Suspense>
         <HandleScheduleLink loggedIn />
       </Suspense>
 
-      <div className="shrink-0 space-y-4">
+      <div className="shrink-0 space-y-2 md:space-y-4">
         <CompetitionCountdownAnnouncer />
       </div>
 
@@ -152,7 +167,8 @@ export default function CompetitionCountdownPage() {
         <>
           <div
             className={cn(
-              lockClock && "min-h-24 flex-1 overflow-y-auto",
+              "countdown-schedule",
+              lockClock && "min-h-0 flex-1 overflow-y-auto overscroll-y-contain md:min-h-24",
               // Keep the scroll container above the lock overlay, below the unlock button.
               scrollWhileLocked && "relative z-[41]"
             )}

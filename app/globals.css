@@ -2,6 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (width < 768px), (pointer: coarse) and (orientation: landscape) {
+  html:has([data-countdown-clock-locked]),
+  body:has([data-countdown-clock-locked]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+@media (min-width: 768px) and (pointer: coarse) and (orientation: landscape) {
+  .countdown-page {
+    margin-top: -0.5rem;
+  }
+
+  .countdown-page[data-countdown-clock-locked] {
+    height: calc(100dvh - 3.5rem);
+    gap: 0.25rem;
+  }
+
+  .countdown-page[data-countdown-clock-locked] .countdown-schedule {
+    min-height: 0;
+  }
+
+  .countdown-page :not([hidden]) + .countdown-display {
+    margin-top: 0.25rem;
+  }
+
+  .countdown-page .countdown-display {
+    margin-bottom: 0;
+    gap: 0.25rem;
+  }
+
+  .countdown-page .countdown-athletes {
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .countdown-page .countdown-clock {
+    margin-bottom: 0.5rem;
+    font-size: clamp(2rem, 15dvh, 8rem);
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  main:has([data-countdown-screen-locked]) {
+    padding-top: max(0.25rem, env(safe-area-inset-top));
+  }
+
+  .countdown-page[data-countdown-screen-locked] {
+    margin-top: 0;
+  }
+
+  .countdown-page[data-countdown-screen-locked][data-countdown-clock-locked] {
+    height: calc(100dvh - max(0.25rem, env(safe-area-inset-top)) - 1rem);
+  }
+}
+
 .react-flow__attribution {
   display: none;
 }
