@@ -9,6 +9,83 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      countdown_schedule_share_limits: {
+        Row: {
+          actor_id: string
+          attempts: number
+          window_start: string
+        }
+        Insert: {
+          actor_id: string
+          attempts: number
+          window_start: string
+        }
+        Update: {
+          actor_id?: string
+          attempts?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
+      countdown_schedule_shares: {
+        Row: {
+          created_at: string
+          recipient_id: string
+          schedule_id: string
+        }
+        Insert: {
+          created_at?: string
+          recipient_id: string
+          schedule_id: string
+        }
+        Update: {
+          created_at?: string
+          recipient_id?: string
+          schedule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "countdown_schedule_shares_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "countdown_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      countdown_schedules: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          payload: NonNullable<Json>
+          revision: number
+          schema_version: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          payload: NonNullable<Json>
+          revision?: number
+          schema_version?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          payload?: NonNullable<Json>
+          revision?: number
+          schema_version?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       competitions: {
         Row: {
           created_at: string
@@ -221,7 +298,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      countdown_schedule_access: {
+        Args: { actor: string; addresses?: string[]; target: string }
+        Returns: Json
+      }
+      countdown_schedule_create: {
+        Args: { new_name: string; new_payload: Json }
+        Returns: { id: string; revision: number }[]
+      }
+      countdown_schedule_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          first_start: string
+          id: string
+          last_start: string
+          name: string
+          owned: boolean
+          revision: number
+          start_count: number
+          updated_at: string
+        }[]
+      }
+      countdown_schedule_mutate: {
+        Args: {
+          expected_recipients?: string[]
+          expected_revision?: number
+          new_name?: string
+          new_payload?: Json
+          operation: string
+          recipient?: string
+          target?: string
+        }
+        Returns: number
+      }
+      countdown_schedule_valid: { Args: { payload: Json }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

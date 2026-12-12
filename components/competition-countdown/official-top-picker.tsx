@@ -13,6 +13,7 @@ interface OfficialTopPickerProps {
   className?: string;
   date: Date;
   time: string;
+  displayText?: string;
   onDateSelect: (date: Date) => void;
   onTimeChange: (time: string) => void;
 }
@@ -22,6 +23,7 @@ export function OfficialTopPicker({
   className,
   date,
   time,
+  displayText,
   onDateSelect,
   onTimeChange,
 }: OfficialTopPickerProps) {
@@ -30,11 +32,12 @@ export function OfficialTopPicker({
       <PopoverTrigger asChild>
         <Button
           id={id}
+          type="button"
           variant="outline"
           className={cn("min-w-0 justify-start text-left font-normal", className)}
         >
           <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
-          <span className="truncate">{officialTopString(date.toISOString())}</span>
+          <span className="truncate">{displayText ?? officialTopString(date.toISOString())}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">

@@ -7,6 +7,7 @@ import {
   Volume2,
   VolumeX,
   PlusCircle,
+  CalendarDays,
   FileUp,
   // FilePenLine,
   // MinusCircle,
@@ -25,7 +26,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
+import {
+  countdownDraftSession,
+  useCompetitionCountdown,
+} from "@/hooks/use-competition-countdown";
+import { scheduleSnapshot } from "@/lib/countdown-schedule";
+import { CountdownSchedulesDialog } from "@/components/competition-countdown/countdown-schedules-dialog";
 import { getVoiceSample } from "@/lib/training-feedback";
 import { useSettings } from "@/hooks/use-settings";
 import { toast } from "sonner";
@@ -42,23 +48,27 @@ type MenuDialog =
   | "add-starts"
   | "import-csv"
   | "confirm-csv-import"
+  | "saved-schedules"
   // | "edit-last-start"
   // | "delete-last"
   | "delete-all";
 
 //
-export const CompetitionCountdownMenu = () => {
+export const CompetitionCountdownMenu = ({ account }: { account: string }) => {
   const competitionCountdown = useCompetitionCountdown();
   const { voice, voiceRate } = useSettings();
   const [openDialog, setOpenDialog] = useState<MenuDialog>("none");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingCsvFile, setPendingCsvFile] = useState<File | null>(null);
 
   const processCsvFile = useCallback(
     async (file: File, mode: "merge" | "overwrite") => {
+      const session = countdownDraftSession();
       try {
         const newOfficialTops = await importOfficialTopsFromCSV(file);
+        if (session !== countdownDraftSession()) return;
         if (mode === "merge") {
           // Merge new tops with existing ones
           const existingTops = useCompetitionCountdown.getState().officialTops;
@@ -66,12 +76,12 @@ export const CompetitionCountdownMenu = () => {
           await competitionCountdown.setOfficialTops(mergedTops);
         } else if (mode === "overwrite") {
           // Overwrite existing tops
-          await competitionCountdown.setOfficialTops(newOfficialTops);
+          competitionCountdown.setOfficialTops(newOfficialTops, true);
         } else {
           throw new Error("Invalid mode for CSV import");
         }
       } catch (error) {
-        alert("Error processing CSV file: " + error);
+        if (session === countdownDraftSession()) alert("Error processing CSV file: " + error);
       } finally {
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
@@ -143,7 +153,7 @@ export const CompetitionCountdownMenu = () => {
     <>
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon">
+          <Button ref={menuButtonRef} variant="outline" size="icon" aria-label="Countdown menu">
             <Menu />
           </Button>
         </DropdownMenuTrigger>
@@ -254,6 +264,13 @@ export const CompetitionCountdownMenu = () => {
 
           <DropdownMenuGroup>
             <DropdownMenuLabel>Management</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => {
+              setMenuOpen(false);
+              setOpenDialog("saved-schedules");
+            }}>
+              <CalendarDays className="mr-2 h-4 w-4" aria-hidden="true" />
+              <span>Countdown schedules…</span>
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
                 setOpenDialog("add-starts");
@@ -288,19 +305,18 @@ export const CompetitionCountdownMenu = () => {
             <DropdownMenuItem
               onClick={async () => {
                 const url = new URL("/countdown", window.location.origin);
-                url.searchParams.set("new", JSON.stringify(competitionCountdown));
+                url.searchParams.set("new", JSON.stringify(scheduleSnapshot(competitionCountdown)));
                 try {
                   await navigator.clipboard.writeText(url.toString());
-                  toast.success("Copied to clipboard");
+                  toast.success("Snapshot copied. Anyone with the link can import it after signing in.");
                 } catch {
                   toast.error("Could not copy the countdown schedule.");
                 }
-                setMenuOpen(false);
               }}
               disabled={competitionCountdown.officialTops.length === 0}
             >
               <Copy className="mr-2 h-4 w-4" />
-              <span>Copy to Clipboard</span>
+              <span>Copy snapshot link to Clipboard</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>
 
@@ -341,6 +357,14 @@ export const CompetitionCountdownMenu = () => {
         className="hidden"
         onChange={handleFileSelect}
       />
+
+      {openDialog === "saved-schedules" && (
+        <CountdownSchedulesDialog
+          account={account}
+          onClose={() => setOpenDialog("none")}
+          restoreFocus={() => menuButtonRef.current?.focus()}
+        />
+      )}
 
       {openDialog === "add-starts" && (
         <CompetitionCountdownAddStartsDialog

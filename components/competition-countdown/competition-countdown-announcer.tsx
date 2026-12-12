@@ -27,7 +27,7 @@ import { useClientSideState } from "@/hooks/use-client-side-state";
 const MAX_CUE_DELAY_MS = 200;
 
 //
-export const CompetitionCountdownAnnouncer = () => {
+export const CompetitionCountdownAnnouncer = ({ account }: { account: string }) => {
   const { isLocked } = useClientSideState();
   const { audioOffsetInSeconds, voice, voiceRate } = useSettings();
   const competitionCountdown = useCompetitionCountdown();
@@ -237,7 +237,7 @@ export const CompetitionCountdownAnnouncer = () => {
       {showConditionalUI && (
         <div className="flex text-center justify-between">
           <CompetitionCountdownHelpDialog />
-          <CompetitionCountdownMenu />
+          <CompetitionCountdownMenu account={account} />
         </div>
       )}
 

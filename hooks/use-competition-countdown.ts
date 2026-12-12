@@ -3,8 +3,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
+import { z } from "zod";
 
-import { type OfficialTop } from "@/types/OfficialTop";
+import type { OfficialTop } from "@/types/OfficialTop";
 import { MINUTE } from "@/lib/constants";
 
 // Sort function for consistent ordering across all state updates
@@ -41,7 +42,7 @@ type CompetitionCountdownActions = {
   setShowOfficialTopOffsets: (showOfficialTopOffsets: boolean) => void;
   setPreventDeviceSleep: (preventDeviceSleep: boolean) => void;
   setShowBreaks: (showBreaks: boolean) => void;
-  setOfficialTops: (officialTops: OfficialTop[]) => void;
+  setOfficialTops: (officialTops: OfficialTop[], replaceDraft?: boolean) => void;
   addStarts: (
     firstOfficialTop: string,
     nStarts: number,
@@ -55,22 +56,35 @@ type CompetitionCountdownActions = {
   deleteAllStarts: () => void;
   updateFollowingBreakText: (index: number, newText: string) => void;
 };
+type CountdownDraft = Parameters<CompetitionCountdownActions["set"]>[0];
+
+const draftStoragePrefix = "freedivingcompetitions-competition-countdown";
+const draftDefaults: CompetitionCountdownState = {
+  isMuted: false,
+  warnWhenOnline: true,
+  fullCountUp: true,
+  lockClock: true,
+  hidePastOfficialTops: true,
+  showOfficialTopOffsets: true,
+  preventDeviceSleep: true,
+  showBreaks: true,
+  officialTops: [],
+};
+let draftOwner: string | null = null;
+let draftSession = 0;
+let draftBaselines: Record<string, number> = {};
+const draftKey = (owner: string) => `${draftStoragePrefix}:${owner}`;
+
+export function countdownDraftSession() {
+  return draftSession;
+}
 
 export const useCompetitionCountdown = create<
   CompetitionCountdownState & CompetitionCountdownActions
 >()(
   persist(
     (set, get) => ({
-      // state defaults
-      isMuted: false,
-      warnWhenOnline: true,
-      fullCountUp: true,
-      lockClock: true,
-      hidePastOfficialTops: true,
-      showOfficialTopOffsets: true,
-      preventDeviceSleep: true,
-      showBreaks: true,
-      officialTops: [],
+      ...draftDefaults,
 
       // actions
       set: (newState: Partial<CompetitionCountdownState> & Pick<CompetitionCountdownState, "officialTops">) =>
@@ -107,7 +121,8 @@ export const useCompetitionCountdown = create<
 
       setShowBreaks: (showBreaks: boolean) => set({ showBreaks }),
 
-      setOfficialTops: (officialTops: OfficialTop[]) => {
+      setOfficialTops: (officialTops, replaceDraft = false) => {
+        if (replaceDraft) draftBaselines = {};
         set({ officialTops: sortOfficialTops(officialTops) });
 
         toast.success(
@@ -199,6 +214,7 @@ export const useCompetitionCountdown = create<
 
       deleteAllStarts: () => {
         // Reset officialTops to an empty array
+        draftBaselines = {};
         set({ officialTops: [] });
         toast.success("All starts deleted successfully.");
       },
@@ -218,8 +234,42 @@ export const useCompetitionCountdown = create<
 
     // localStorage version
     {
-      name: "freedivingcompetitions-competition-countdown",
+      name: draftStoragePrefix,
       version: 1,
+      skipHydration: true,
+      partialize: ({
+        isMuted, warnWhenOnline, fullCountUp, lockClock, hidePastOfficialTops,
+        showOfficialTopOffsets, preventDeviceSleep, showBreaks, officialTops,
+      }): CompetitionCountdownState => ({
+        isMuted, warnWhenOnline, fullCountUp, lockClock, hidePastOfficialTops,
+        showOfficialTopOffsets, preventDeviceSleep, showBreaks, officialTops,
+      }),
+      storage: {
+        getItem: () => {
+          if (!draftOwner) return null;
+          const value = localStorage.getItem(draftKey(draftOwner));
+          if (!value) return null;
+          const stored = JSON.parse(value);
+          const sources = z.record(z.number().int().positive()).safeParse(stored?.sources);
+          draftBaselines = sources.success ? sources.data : {};
+          return stored;
+        },
+        setItem: (_, value) => {
+          if (draftOwner) {
+            try {
+              localStorage.setItem(draftKey(draftOwner), JSON.stringify({
+                ...value,
+                sources: draftBaselines,
+              }));
+            } catch {
+              // Keep the active countdown usable if storage is unavailable or full.
+            }
+          }
+        },
+        removeItem: () => {
+          if (draftOwner) localStorage.removeItem(draftKey(draftOwner));
+        },
+      },
       migrate: (persistedState: unknown) => {
         const state = persistedState as Partial<CompetitionCountdownState>;
         // Old persisted state predates showBreaks; default to true.
@@ -229,11 +279,37 @@ export const useCompetitionCountdown = create<
         return state;
       },
     }
-
-    // Supabase version
-    // {
-    //   name: "competition-countdown",
-    //   storage: supabaseKeyValueStorage,
-    // }
   )
 );
+
+export function activateCountdownDraft(owner: string | null) {
+  if (owner === draftOwner) return;
+  draftOwner = null;
+  draftBaselines = {};
+  draftSession++;
+  useCompetitionCountdown.setState(draftDefaults);
+  draftOwner = owner;
+  if (owner) void useCompetitionCountdown.persist.rehydrate();
+}
+
+export function countdownDraftBaseline(id: string): number | undefined {
+  return draftBaselines[id];
+}
+
+export function rememberCountdownDraftSource(id: string, revision: number) {
+  draftBaselines[id] = revision;
+  // Persist the source metadata alongside the exact draft it describes.
+  if (draftOwner) useCompetitionCountdown.setState(useCompetitionCountdown.getState());
+}
+
+export function replaceCountdownDraft(draft: CountdownDraft, source?: { id: string; revision: number }) {
+  draftBaselines = source ? { [source.id]: source.revision } : {};
+  useCompetitionCountdown.getState().set(draft);
+}
+
+export function appendSavedCountdownStarts(draft: CountdownDraft, source: { id: string; revision: number }) {
+  const store = useCompetitionCountdown.getState();
+  const previous = draftBaselines[source.id] ?? source.revision;
+  draftBaselines[source.id] = Math.min(previous, source.revision);
+  store.set({ officialTops: [...store.officialTops, ...draft.officialTops] });
+}

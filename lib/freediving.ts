@@ -57,18 +57,6 @@ export const officialTopString = (timestamp: string) => {
   const now = new Date();
   const timestampDate = new Date(timestamp);
 
-  if (timestampDate.getSeconds() || timestampDate.getMilliseconds()) {
-    return timestampDate.toLocaleString(undefined, {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      fractionalSecondDigits: timestampDate.getMilliseconds() ? 3 : undefined,
-    });
-  }
-
   return now.toDateString() === timestampDate.toDateString()
     ? DateTimetoLocaleTimeStringWithoutSeconds(timestampDate)
     : DateTimetoLocaleStringWithoutSeconds(timestampDate);

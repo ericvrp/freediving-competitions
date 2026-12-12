@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -15,7 +15,12 @@ import { PlusCircle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useClientSideState } from "@/hooks/use-client-side-state";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useCompetitionCountdown } from "@/hooks/use-competition-countdown";
+import {
+  activateCountdownDraft,
+  countdownDraftSession,
+  replaceCountdownDraft,
+  useCompetitionCountdown,
+} from "@/hooks/use-competition-countdown";
 import { CompetitionCountdownImportButton } from "@/components/competition-countdown/competition-countdown-import-dialog";
 import { CompetitionCountdownAnnouncer } from "@/components/competition-countdown/competition-countdown-announcer";
 import { CompetitionCountdownTable } from "@/components/competition-countdown/competition-countdown-table";
@@ -68,7 +73,7 @@ function HandleScheduleLink({ loggedIn }: { loggedIn: boolean }) {
         !store.officialTops.length ||
         window.confirm("Replace the current schedule with the shared schedule?")
       ) {
-        store.set(schedule);
+        replaceCountdownDraft(schedule);
         toast.success("Shared countdown schedule loaded.");
       }
     } catch {
@@ -88,6 +93,19 @@ export default function CompetitionCountdownPage() {
   const pathname = usePathname();
   const { setLastVisitedPageUrl } = useLocalStorage(); // Get the setter function
   const { user, userStateFetched } = useAuth();
+  const account = user?.id ?? null;
+  const [draftAccount, setDraftAccount] = useState<string | null>(null);
+  const [isAddStartsDialogOpen, setIsAddStartsDialogOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    activateCountdownDraft(account);
+    setDraftAccount(account);
+    setIsAddStartsDialogOpen(false);
+    return () => {
+      activateCountdownDraft(null);
+      useClientSideState.getState().setIsLocked(false);
+    };
+  }, [account]);
 
   useTimeInSeconds();
   const competitionCountdown = useCompetitionCountdown();
@@ -106,7 +124,7 @@ export default function CompetitionCountdownPage() {
     ? AIDA_ANNOUNCEMENTS_END_SECONDS
     : SHORT_COUNTUP_LAST_SECOND + 1;
   const needsWakeLock =
-    Boolean(user) &&
+    Boolean(account && draftAccount === account) &&
     competitionCountdown.officialTops.some(
       (top) =>
         Date.parse(top.timestamp) +
@@ -117,7 +135,6 @@ export default function CompetitionCountdownPage() {
     setPreventSleep(needsWakeLock);
   }, [setPreventSleep, needsWakeLock]);
 
-  const [isAddStartsDialogOpen, setIsAddStartsDialogOpen] = useState(false);
   const hasStarts = competitionCountdown.officialTops.length > 0;
   const lockClock = hasStarts && competitionCountdown.lockClock;
   const scrollWhileLocked = lockClock && isLocked;
@@ -142,9 +159,12 @@ export default function CompetitionCountdownPage() {
         <HandleScheduleLink loggedIn={false} />
       </Suspense>
     );
+  if (draftAccount !== account) return null;
+  const session = countdownDraftSession();
 
   return (
     <div
+      key={account}
       data-countdown-clock-locked={lockClock ? "" : undefined}
       data-countdown-screen-locked={isLocked ? "" : undefined}
       className={cn(
@@ -160,7 +180,7 @@ export default function CompetitionCountdownPage() {
       </Suspense>
 
       <div className="shrink-0 space-y-2 md:space-y-4">
-        <CompetitionCountdownAnnouncer />
+        <CompetitionCountdownAnnouncer account={user.id} />
       </div>
 
       {hasStarts && (
@@ -197,9 +217,11 @@ export default function CompetitionCountdownPage() {
             </Button>
             <CompetitionCountdownImportButton
               setOfficialTops={async (tops, mode) => {
+                if (session !== countdownDraftSession()) return;
                 const store = useCompetitionCountdown.getState();
                 store.setOfficialTops(
-                  mode === "merge" ? [...store.officialTops, ...tops] : tops
+                  mode === "merge" ? [...store.officialTops, ...tops] : tops,
+                  mode === "overwrite"
                 );
               }}
               existingStartsCount={competitionCountdown.officialTops.length}
