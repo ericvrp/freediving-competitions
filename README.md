@@ -23,6 +23,46 @@ bun supabase:start
 bun supabase:generate:types
 ```
 
+## Database backup and recovery
+
+Set `SUPABASE_BACKUP_DB_URL` in your private environment to the project's direct
+or **session-pooler** PostgreSQL connection string from the Supabase Connect
+panel, with the database password. It must match `NEXT_PUBLIC_SUPABASE_URL`.
+Use PostgreSQL client tools (`pg_dump`, `pg_restore`, and `psql`) at least as
+new as the server. If they are outside `PATH`, set `PG_BIN_DIR` to their directory.
+
+```bash
+bun backup
+```
+
+The new backup captures the entire application schema and data, including
+countdown schedules, shares, and rate-limit records, plus Supabase Auth and
+Storage database records and migration history. All archives use one database
+snapshot. A completed directory contains a manifest with archive checksums.
+Keep an encrypted copy off this machine: the archives contain user data and
+authentication records. Older JSON backups still cover only their listed tables.
+
+To restore, provision a **separate, fresh Supabase project or local stack** with
+compatible PostgreSQL, Auth, and Storage versions and the same required extensions
+and custom roles. Don't run the application migrations first; their schema and
+history are in the backup. Set `SUPABASE_RESTORE_DB_URL` to that recovery database
+and run:
+
+```bash
+bun restore backups/production/<timestamp>
+```
+
+The restore checks archive integrity and applies the database changes in one
+transaction. Verify sign-in and application access before pointing the app at
+the recovered project. Keep deployment environment variables, Supabase project
+and OAuth settings, and any Storage bucket files separately; the database
+archives contain Storage metadata only. Browser-local drafts are stored on the
+device and are outside the database backup.
+
+For an older JSON export, use `SUPABASE_RESTORE_URL` and
+`SUPABASE_RESTORE_SERVICE_ROLE_KEY` for a separate recovery project with the
+matching schema already installed.
+
 ## Capacitor Mobile App Workflow
 
 This project uses Capacitor to wrap the web application for native mobile platforms (Android/iOS).

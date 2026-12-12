@@ -1,89 +1,83 @@
 #!/usr/bin/env bun
-// Full data backup of the production Supabase database via the REST API.
-// Usage: bun run scripts/backup-production.ts [output-dir]
-// Restores with: bun run scripts/restore-backup.ts <backup-dir>
-// Requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.
+// Usage: bun backup [output-dir]
 
 import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "path";
-import { execSync } from "child_process";
-
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-
-// Table -> column used for keyset pagination (must be unique + orderable).
-const TABLES: Record<string, string> = {
-  training: "id",
-  competitions: "url",
-  filtersubscriptions: "id",
-  service_queue: "id",
-  notifications: "id",
-  user_notification_preferences: "id",
-  push_subscriptions: "id",
-};
-
-const PAGE_SIZE = 500;
-
-async function fetchPage(table: string, orderCol: string, last: string | number | null) {
-  const url = new URL(`/rest/v1/${table}`, SUPABASE_URL);
-  const params = new URLSearchParams({ select: "*", order: `${orderCol}.asc`, limit: String(PAGE_SIZE) });
-  if (last !== null) params.set(orderCol, `gt.${last}`);
-  url.search = params.toString();
-  const res = await fetch(url, {
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`${table}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
-  return (await res.json()) as Record<string, unknown>[];
-}
-
-async function backupTable(table: string, orderCol: string) {
-  const rows: Record<string, unknown>[] = [];
-  let last: string | number | null = null;
-  for (;;) {
-    const page = await fetchPage(table, orderCol, last);
-    if (!page.length) break;
-    rows.push(...page);
-    last = page[page.length - 1][orderCol] as string | number;
-    if (page.length < PAGE_SIZE) break;
-  }
-  return rows;
-}
+import { dirname, join } from "node:path";
+import { SQL } from "bun";
+import {
+  applicationArchive, backupFormat, databaseConnection, managedDataArchive,
+  migrationArchive, postgresTool, sha256,
+} from "./postgres-backup";
 
 async function main() {
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const dir = process.argv[2] ?? join("backups", "production", stamp);
-  await mkdir(dir, { recursive: true });
+  const connection = databaseConnection("SUPABASE_BACKUP_DB_URL");
+  const appHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+  if (connection.local
+    ? !["127.0.0.1", "localhost", "[::1]"].includes(appHost)
+    : !connection.project || appHost !== `${connection.project}.supabase.co`) {
+    throw new Error("The backup connection does not match NEXT_PUBLIC_SUPABASE_URL.");
+  }
 
-  if (!SUPABASE_URL || !SERVICE_KEY) throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+  const timestamp = new Date().toISOString();
+  const stamp = timestamp.replace(/[:.]/g, "-");
+  const dir = process.argv[2] ?? join("backups", connection.local ? "local" : "production", stamp);
+  process.umask(0o077);
+  await mkdir(dirname(dir), { recursive: true, mode: 0o700 });
+  await mkdir(dir, { mode: 0o700 });
+  // An incomplete run has no manifest and cannot be restored by bun restore.
 
-  let gitTag = "unknown-tag";
+  const sql = new SQL(connection.url.href);
+  const files = [applicationArchive, managedDataArchive];
   try {
-    gitTag = execSync("git describe --tags --abbrev=0").toString().trim();
-  } catch {
-    /* keep default */
+    await sql.begin("isolation level repeatable read read only", async (tx) => {
+      const [source] = await tx`
+        select pg_export_snapshot() as snapshot,
+          to_regclass('supabase_migrations.schema_migrations') is not null as has_migrations
+      `;
+      const dump = (file: string, args: string[]) => postgresTool("pg_dump", [
+        "--no-password", "--format=custom", "--snapshot", source.snapshot,
+        "--file", join(dir, file), ...args, "--dbname", connection.nativeUrl,
+      ], connection);
+
+      await dump(applicationArchive, ["--schema=public"]);
+      const managedTables = await tx`
+        select format('%I.%I', schemaname, tablename) as name from pg_tables
+        where schemaname in ('auth', 'storage')
+      `;
+      const omittedData = ["auth.schema_migrations", "storage.migrations"];
+      for (const { name } of managedTables) {
+        if (omittedData.includes(name)) continue;
+        const [table] = await tx.unsafe(`select exists (select 1 from ${name}) as populated`);
+        // A COPY of an empty platform table can still require privileges which
+        // the administrator of a new Supabase project does not have.
+        if (!table.populated) omittedData.push(name);
+      }
+      await dump(managedDataArchive, [
+        "--data-only", "--schema=auth", "--schema=storage",
+        ...omittedData.map((table) => `--exclude-table-data=${table}`),
+      ]);
+      if (source.has_migrations) {
+        await dump(migrationArchive, ["--schema=supabase_migrations"]);
+        files.push(migrationArchive);
+      }
+    });
+  } finally {
+    await sql.close();
   }
 
-  const counts: Record<string, number> = {};
-  for (const [table, orderCol] of Object.entries(TABLES)) {
-    const rows = await backupTable(table, orderCol);
-    await writeFile(join(dir, `${table}.json`), JSON.stringify(rows));
-    counts[table] = rows.length;
-    console.log(`wrote ${table}.json (${rows.length} rows)`);
+  const checksums: Record<string, string> = {};
+  for (const file of files) {
+    await postgresTool("pg_restore", ["--list", join(dir, file)]);
+    checksums[file] = await sha256(join(dir, file));
+    console.log(`wrote ${file}`);
   }
-
-  await writeFile(
-    join(dir, "manifest.json"),
-    JSON.stringify(
-      { timestamp: new Date().toISOString(), supabaseUrl: SUPABASE_URL, gitTag, counts },
-      null,
-      2
-    )
-  );
+  await writeFile(join(dir, "manifest.json"), JSON.stringify({
+    format: backupFormat, timestamp, source: { project: connection.project, address: connection.address }, checksums,
+  }, null, 2), { flag: "wx" });
   console.log(`backup complete: ${dir}`);
 }
 
 main().catch((error) => {
-  console.error(error);
-  process.exit(1);
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
 });
