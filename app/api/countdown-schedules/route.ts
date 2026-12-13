@@ -74,8 +74,11 @@ export async function POST(request: Request) {
           if (result.error) return result;
 
           const ownedRows = result.data.filter((row) => row.owned);
+          const sharedRows = result.data.filter((row) => !row.owned);
           const sharedWithOthers = new Set<string>();
-          if (ownedRows.length) {
+          const ownerBySchedule = new Map<string, string>();
+          const emailByOwner = new Map<string, string | null>();
+          if (result.data.length) {
             const { serviceClient } = await import("@/lib/supabase/service-client");
             // Reuse the owner-checked grant lookup and return only a boolean.
             for (let offset = 0; offset < ownedRows.length; offset += 10) {
@@ -89,10 +92,31 @@ export async function POST(request: Request) {
                 if (Array.isArray(access.data) && access.data.length) sharedWithOthers.add(id);
               }
             }
+            // Read owner IDs through the recipient's RLS-scoped client before looking up emails.
+            for (let offset = 0; offset < sharedRows.length; offset += 100) {
+              const ids = sharedRows.slice(offset, offset + 100).map(({ id }) => id);
+              const owners = await client.from("countdown_schedules").select("id,owner_id").in("id", ids);
+              if (owners.error) return owners;
+              for (const { id, owner_id } of owners.data) ownerBySchedule.set(id, owner_id);
+            }
+            const ownerIds = Array.from(new Set(ownerBySchedule.values()));
+            for (let offset = 0; offset < ownerIds.length; offset += 10) {
+              await Promise.all(ownerIds.slice(offset, offset + 10).map(async (id) => {
+                const { data } = await serviceClient.auth.admin.getUserById(id);
+                emailByOwner.set(id, data.user?.email ?? null);
+              }));
+            }
           }
           return {
             error: null,
-            data: result.data.map((row) => ({ ...row, shared_with_others: sharedWithOthers.has(row.id) })),
+            data: result.data.map((row) => {
+              const ownerId = ownerBySchedule.get(row.id);
+              return {
+                ...row,
+                shared_with_others: sharedWithOthers.has(row.id),
+                shared_by_email: ownerId ? emailByOwner.get(ownerId) ?? null : null,
+              };
+            }),
           };
         }
         case "load":

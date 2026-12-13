@@ -32,6 +32,7 @@ export type CountdownSchedulePayload = z.infer<typeof countdownSchedulePayload>;
 export type CountdownScheduleSummary =
   Database["public"]["Functions"]["countdown_schedule_list"]["Returns"][number] & {
     shared_with_others: boolean;
+    shared_by_email: string | null;
   };
 export type CountdownScheduleRecord = Pick<
   Tables<"countdown_schedules">, "id" | "name" | "revision" | "schema_version"

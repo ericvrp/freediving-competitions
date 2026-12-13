@@ -393,7 +393,10 @@ export function CountdownSchedulesDialog({
                         <td>
                           {row.owned
                             ? (row.shared_with_others ? "Shared with others" : "Owned")
-                            : "Shared with me · Read-only"}
+                            : <>
+                              <span className="block break-all">Shared by {row.shared_by_email ?? "an unknown account"}</span>
+                              <span className="text-muted-foreground">Read-only</span>
+                            </>}
                         </td>
                         <td>{row.start_count}</td>
                         <td>{DateTimeStringtoLocaleStringWithoutSeconds(row.first_start)}</td>
@@ -422,6 +425,11 @@ export function CountdownSchedulesDialog({
                 load: "Load", overwrite: "Overwrite", access: "Manage access to",
               }[panel.kind]} ${panel.row.name}`}
             </h2>
+            {"row" in panel && !panel.row.owned && (
+              <p className="break-all text-sm text-muted-foreground">
+                Shared by {panel.row.shared_by_email ?? "an unknown account"} · Read-only
+              </p>
+            )}
             {(panel.kind === "save" || panel.kind === "rename") && (
               <label>Schedule name<Input required maxLength={100} disabled={busy} value={name} onChange={(event) => setName(event.target.value)} /></label>
             )}
